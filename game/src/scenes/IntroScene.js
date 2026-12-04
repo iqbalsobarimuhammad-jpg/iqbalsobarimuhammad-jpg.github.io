@@ -1,7 +1,7 @@
 // INTRO: "Sumpah Bara", pembukaan cerita bergaya sinematik.
 import { S } from '../art/pixel.js';
 import { Waves, Twinkles, Birds, fire, embers, smoke, sparkles } from '../fx.js';
-import { text, tapArea } from '../ui.js';
+import { text, tapArea, hdCamera, HD } from '../ui.js';
 
 const BAR = 60; // tinggi pita hitam sinematik (atas & bawah)
 
@@ -18,9 +18,9 @@ export class IntroScene extends Phaser.Scene {
     this.finished = false;
 
     // Kamera dunia (bisa di-zoom/fade) + kamera UI (pita hitam & teks)
-    this.cam = this.cameras.main;
+    this.cam = hdCamera(this.cameras.main);
     this.cam.setBackgroundColor('#000000');
-    this.uiCam = this.cameras.add(0, 0, 960, 540);
+    this.uiCam = hdCamera(this.cameras.add(0, 0, 1920, 1080));
 
     const ui = [];
     ui.push(this.add.rectangle(0, 0, 960, BAR, 0x000000).setOrigin(0).setDepth(90));
@@ -93,7 +93,7 @@ export class IntroScene extends Phaser.Scene {
     this.anim = [];
     this.tweens.killTweensOf(this.sub);
     this.sub.setText('').setAlpha(1);
-    this.cam.setZoom(1);
+    this.cam.setZoom(HD);
   }
 
   music(name) {
@@ -192,7 +192,7 @@ export class IntroScene extends Phaser.Scene {
     );
     this.keep(smoke(this, m.crater.x, m.crater.y - 2, { tint: 0x30265a, alpha: 0.6, w: 2, freq: 260, scale: 0.5, depth: 1 }));
     this.music('laut');
-    this.cam.zoomTo(1.04, 22000, 'Sine.easeInOut');
+    this.cam.zoomTo(HD * 1.04, 22000, 'Sine.easeInOut');
     await this.fadeIn(1800);
     await this.say('Di zaman ketika laut menjadi jalan dan pulau menjadi rumah, berdirilah sebuah kerajaan besar di Tanah Wilwa...');
     await this.say('Wilwapura.', 1500);
@@ -211,7 +211,7 @@ export class IntroScene extends Phaser.Scene {
     }
     this.keep(embers(this, { freq: 150 }));
     this.music('sumpah');
-    this.cam.zoomTo(1.05, 16000, 'Sine.easeInOut');
+    this.cam.zoomTo(HD * 1.05, 16000, 'Sine.easeInOut');
     await this.fadeIn(1300);
     await this.say('Di hadapan raja muda dan para bangsawan, sang Mahapatih mengangkat tombaknya...');
     await this.say('...lalu mengucapkan sumpah yang kelak membakar seluruh Nusantara.', 1600);
@@ -223,7 +223,7 @@ export class IntroScene extends Phaser.Scene {
     const c = this.art.oath;
     this.bg(c.key);
     this.keep(embers(this, { freq: 55, speed: 1.3 }));
-    this.cam.zoomTo(1.06, 15000, 'Sine.easeInOut');
+    this.cam.zoomTo(HD * 1.06, 15000, 'Sine.easeInOut');
     await this.wait(900);
 
     const q = this.keepUI(text(this, 700, 250, '', { size: 30, color: '#ffe2b0', wrap: 420, lineSpacing: 10 }).setDepth(20));
@@ -290,7 +290,7 @@ export class IntroScene extends Phaser.Scene {
     }
     this.keep(embers(this, { freq: 45, speed: 1.2 }));
     this.sfx((a, t) => a.crackle(t, 10, 0.8));
-    this.cam.zoomTo(1.04, 12000, 'Sine.easeInOut');
+    this.cam.zoomTo(HD * 1.04, 12000, 'Sine.easeInOut');
     await this.fadeIn(500);
     this.cam.shake(300, 0.003);
     await this.say('Yang menolak, dibakar.', 1300);

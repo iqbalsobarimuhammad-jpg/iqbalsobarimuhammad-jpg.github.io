@@ -306,6 +306,20 @@ export class Gamelan {
     }
   }
 
+  // Kentongan bambu (tanda bahaya desa): "tong-tong-tong"
+  kentongan(t, groups = 4, vel = 1) {
+    for (let g = 0; g < groups; g++) {
+      for (let k = 0; k < 3; k++) {
+        const tt = t + g * 0.75 + k * 0.16;
+        const e = this.env(tt, 0.5 * vel, 0.002, 0.14, this.dry);
+        this.osc('sine', 540, tt, 0.16, e);
+        const e2 = this.env(tt, 0.18 * vel, 0.002, 0.06, this.dry);
+        this.osc('triangle', 1180, tt, 0.08, e2);
+        this.noise(tt, 0.03, 1600, 0.2 * vel, 'bandpass', 3, this.dry);
+      }
+    }
+  }
+
   crackle(t, dur, vel = 1) {
     for (let i = 0; i < dur * 14; i++) {
       this.noise(t + Math.random() * dur, 0.02, 1200 + Math.random() * 3000, 0.07 * vel * Math.random(), 'highpass', 1);
