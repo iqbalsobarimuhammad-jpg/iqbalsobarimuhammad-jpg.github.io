@@ -61,7 +61,7 @@ export class TitleScene extends Phaser.Scene {
         'TENTANG GAME',
         () =>
           this.showModal(
-            'SUMPAH BARA  -  versi 0.1 (Prolog)',
+            'SUMPAH BARA  -  versi 0.2 (Bab 1)',
             'Kisah fiksi yang terinspirasi sejarah Majapahit.\nSemua nama dan tokoh adalah rekaan.\n\nMusik: gamelan sintesis buatan sendiri\nMesin: Phaser  -  Huruf: Pixelify Sans & Jersey 10',
           ),
       ],
@@ -86,7 +86,7 @@ export class TitleScene extends Phaser.Scene {
     this.tweens.add({ targets: this.cursor, x: '+=6', duration: 450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.select(0);
 
-    text(this, 16, 524, 'v0.1  Prolog', { size: 16, color: '#7d7466', ox: 0 }).setDepth(10);
+    text(this, 16, 524, 'v0.2  Bab 1', { size: 16, color: '#7d7466', ox: 0 }).setDepth(10);
 
     this.input.keyboard?.on('keydown', (e) => {
       if (this.modal) {
