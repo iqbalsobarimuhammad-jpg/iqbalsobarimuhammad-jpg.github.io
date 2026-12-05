@@ -1,7 +1,7 @@
 // LAYAR JUDUL: "SUMPAH BARA"
 import { S, makeBaseTextures } from '../art/pixel.js';
 import { Waves, Twinkles, embers } from '../fx.js';
-import { text, tapArea } from '../ui.js';
+import { text, tapArea, hdCamera } from '../ui.js';
 
 export class TitleScene extends Phaser.Scene {
   constructor() {
@@ -9,6 +9,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create() {
+    hdCamera(this.cameras.main);
     makeBaseTextures(this);
     this.audio = this.registry.get('audio');
     const art = this.registry.get('art');
@@ -54,7 +55,7 @@ export class TitleScene extends Phaser.Scene {
 
     // Menu
     const items = [
-      ['MULAI PETUALANGAN', () => this.showModal('BAB 1: ABU KALISARI', 'Sang empu masih menempa bab ini.\nTunggu update berikutnya!')],
+      ['MULAI PETUALANGAN', () => this.go('Kalisari')],
       ['PUTAR ULANG INTRO', () => this.replay()],
       [
         'TENTANG GAME',
@@ -119,8 +120,12 @@ export class TitleScene extends Phaser.Scene {
   }
 
   replay() {
+    this.go('Intro');
+  }
+
+  go(key) {
     this.cameras.main.fadeOut(500, 0, 0, 0);
-    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Intro'));
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start(key));
   }
 
   showModal(head, body) {

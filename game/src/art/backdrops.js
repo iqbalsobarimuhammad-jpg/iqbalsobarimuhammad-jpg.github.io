@@ -1,6 +1,7 @@
 // Lukisan latar untuk tiap adegan intro (dilukis sekali di awal, lalu dipakai ulang)
 import { newCanvas, tmpCanvas, vgrad, glowDisc, disc, shadedDisc, stamp, stars, island, cloudBand, crisp, LW, LH } from './pixel.js';
 import * as sh from './shapes.js';
+import { chibiA } from '../../desain/banyu-desain.js';
 
 // 1. Laut malam, bulan, dan gunung api di kejauhan
 export function nightSea(scene, key = 'bg_night') {
@@ -311,4 +312,11 @@ export function banyuWalk(scene) {
     crisp(ctx);
     tex.refresh();
   }
+}
+
+// Sprite Banyu (konsep A terpilih) untuk berdiri di peta
+export function chibiSprites(scene) {
+  const key = 'banyu_chibi';
+  if (scene.textures.exists(key)) scene.textures.remove(key);
+  scene.textures.addCanvas(key, chibiA().toCanvas(1));
 }

@@ -3,7 +3,9 @@
 import { makeBaseTextures } from '../art/pixel.js';
 import * as bd from '../art/backdrops.js';
 import { Gamelan } from '../audio/gamelan.js';
-import { text, isPortrait } from '../ui.js';
+import { text, isPortrait, hdCamera } from '../ui.js';
+
+const POTRET = ['banyu-senang', 'banyu-marah'];
 
 function paintAll(scene) {
   const art = {
@@ -18,6 +20,7 @@ function paintAll(scene) {
   };
   bd.ships(scene);
   bd.banyuWalk(scene);
+  bd.chibiSprites(scene);
   scene.registry.set('art', art);
 }
 
@@ -26,7 +29,14 @@ export class StartScene extends Phaser.Scene {
     super('Start');
   }
 
+  preload() {
+    // Potret HD para tokoh
+    for (const k of POTRET) this.load.image(k, `assets/potret/${k}.webp`);
+  }
+
   create() {
+    hdCamera(this.cameras.main);
+    for (const k of POTRET) if (this.textures.exists(k)) this.textures.get(k).setFilter(Phaser.Textures.FilterMode.LINEAR);
     makeBaseTextures(this);
     this.ready = false;
 

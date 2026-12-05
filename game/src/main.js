@@ -1,6 +1,7 @@
 import { StartScene } from './scenes/StartScene.js';
 import { IntroScene } from './scenes/IntroScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
+import { KalisariScene } from './scenes/KalisariScene.js';
 
 async function loadFonts() {
   const list = [
@@ -26,8 +27,10 @@ await loadFonts();
 window.game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: 960,
-  height: 540,
+  // Kanvas 1920x1080 (HD). Dunia game tetap memakai koordinat 960x540,
+  // kamera tiap scene di-zoom 2x supaya potret HD dan teks tetap tajam.
+  width: 1920,
+  height: 1080,
   backgroundColor: '#000000',
   pixelArt: true,
   scale: {
@@ -36,5 +39,5 @@ window.game = new Phaser.Game({
   },
   audio: { noAudio: true },
   input: { activePointers: 2 },
-  scene: [StartScene, IntroScene, TitleScene],
+  scene: [StartScene, IntroScene, TitleScene, KalisariScene],
 });
