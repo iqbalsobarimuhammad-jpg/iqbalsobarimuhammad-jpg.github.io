@@ -1,10 +1,13 @@
 export const FONT = '"Pixelify Sans", "Trebuchet MS", sans-serif';
 export const DISPLAY = '"Jersey 10", "Pixelify Sans", sans-serif';
+// Huruf untuk adegan bergaya ilustrasi HD
+export const HD_BODY = 'Nunito, "Trebuchet MS", sans-serif';
+export const HD_TITLE = 'Cinzel, Georgia, serif';
 
 // Teks dengan gaya standar game
 export function text(scene, x, y, str, o = {}) {
   const t = scene.add.text(x, y, str, {
-    fontFamily: o.display ? DISPLAY : FONT,
+    fontFamily: o.font ?? (o.display ? DISPLAY : FONT),
     fontSize: `${o.size ?? 24}px`,
     color: o.color ?? '#f6ecd6',
     align: o.align ?? 'center',
