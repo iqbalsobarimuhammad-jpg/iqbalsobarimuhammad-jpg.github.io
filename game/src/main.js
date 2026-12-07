@@ -8,6 +8,10 @@ async function loadFonts() {
     ['Pixelify Sans', 'assets/fonts/pixelify-sans-latin-400-normal.woff2', '400'],
     ['Pixelify Sans', 'assets/fonts/pixelify-sans-latin-700-normal.woff2', '700'],
     ['Jersey 10', 'assets/fonts/jersey-10-latin-400-normal.woff2', '400'],
+    ['Cinzel', 'assets/fonts/cinzel-latin-700-normal.woff2', '700'],
+    ['Nunito', 'assets/fonts/nunito-latin-400-normal.woff2', '400'],
+    ['Nunito', 'assets/fonts/nunito-latin-700-normal.woff2', '700'],
+    ['Nunito', 'assets/fonts/nunito-latin-800-normal.woff2', '800'],
   ];
   await Promise.all(
     list.map(async ([family, url, weight]) => {

@@ -1,44 +1,116 @@
-// BAB 1: ABU KALISARI, adegan pembuka (uji coba kotak dialog + potret HD)
-import { S } from '../art/pixel.js';
-import { Waves, Birds, smoke } from '../fx.js';
-import { text, hdCamera } from '../ui.js';
+// BAB 1: ABU KALISARI, adegan pembuka. Gaya ilustrasi HD (latar lukisan + tokoh badan penuh).
+import { text, hdCamera, HD_BODY, HD_TITLE } from '../ui.js';
 import { Dialog } from '../dialog.js';
+
+const LINEAR = () => Phaser.Textures.FilterMode.LINEAR;
+
+// Tekstur kecil halus dari kanvas 2D (titik cahaya, asap, bayangan, burung)
+function softTextures(scene) {
+  const make = (key, w, h, draw) => {
+    if (scene.textures.exists(key)) return;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    draw(c.getContext('2d'), w, h);
+    scene.textures.addCanvas(key, c).setFilter(LINEAR());
+  };
+  make('soft-dot', 64, 64, (g, w) => {
+    const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+    r.addColorStop(0, 'rgba(255,255,255,1)');
+    r.addColorStop(0.35, 'rgba(255,255,255,0.5)');
+    r.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = r;
+    g.fillRect(0, 0, w, w);
+  });
+  make('soft-shadow', 128, 32, (g, w, h) => {
+    g.translate(w / 2, h / 2);
+    g.scale(1, h / w);
+    const r = g.createRadialGradient(0, 0, 0, 0, 0, w / 2);
+    r.addColorStop(0, 'rgba(40,24,10,0.55)');
+    r.addColorStop(1, 'rgba(40,24,10,0)');
+    g.fillStyle = r;
+    g.fillRect(-w / 2, -w / 2, w, w);
+  });
+  make('gull', 48, 20, (g) => {
+    g.strokeStyle = 'rgba(70,60,70,0.85)';
+    g.lineWidth = 3;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(3, 6);
+    g.quadraticCurveTo(14, 2, 24, 13);
+    g.quadraticCurveTo(34, 2, 45, 6);
+    g.stroke();
+  });
+}
 
 export class KalisariScene extends Phaser.Scene {
   constructor() {
     super('Kalisari');
   }
 
+  preload() {
+    if (!this.textures.exists('latar-kalisari')) this.load.image('latar-kalisari', 'assets/latar/kalisari-pagi.webp');
+    if (!this.textures.exists('tokoh-banyu')) this.load.image('tokoh-banyu', 'assets/tokoh/banyu.webp');
+  }
+
   create() {
     this.audio = this.registry.get('audio');
-    const art = this.registry.get('art');
     this.cam = hdCamera(this.cameras.main);
-    this.anim = [];
-    this.events.on('update', (time) => {
-      for (const a of this.anim) a.update(time / 1000);
+    for (const k of ['latar-kalisari', 'tokoh-banyu']) this.textures.get(k).setFilter(LINEAR());
+    softTextures(this);
+
+    // Latar desa Kalisari (lukisan)
+    this.add.image(480, 270, 'latar-kalisari').setDisplaySize(960, 540);
+
+    // Cahaya pagi dari kiri
+    const sun = this.add.image(90, 110, 'soft-dot').setTint(0xffe2a8).setBlendMode('ADD').setAlpha(0.35).setScale(9);
+    this.tweens.add({ targets: sun, alpha: 0.22, duration: 3200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+
+    // Kilau di permukaan laut
+    this.add.particles(0, 0, 'soft-dot', {
+      x: { min: 20, max: 430 },
+      y: { min: 288, max: 372 },
+      lifespan: { min: 700, max: 1500 },
+      // Kilau membesar lalu mengecil lagi
+      scaleX: { onEmit: () => 0, onUpdate: (p, k, t) => Math.sin(t * Math.PI) * 0.16 },
+      scaleY: { onEmit: () => 0, onUpdate: (p, k, t) => Math.sin(t * Math.PI) * 0.045 },
+      alpha: 0.85,
+      tint: 0xfff4d6,
+      blendMode: 'ADD',
+      frequency: 30,
+    }).setDepth(2);
+
+    // Burung camar
+    this.gulls = [
+      [120, 70, 9, 0.5],
+      [170, 88, 9.6, 0.42],
+      [600, 55, -7, 0.36],
+    ].map(([x, y, vx, s]) => {
+      const b = this.add.image(x, y, 'gull').setScale(s).setDepth(3);
+      b.vx = vx;
+      b.y0 = y;
+      this.tweens.add({ targets: b, scaleY: s * 0.35, duration: 260 + Math.random() * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      return b;
+    });
+    this.events.on('update', (time, dt) => {
+      for (const b of this.gulls) {
+        b.x += (b.vx * dt) / 1000;
+        b.y = b.y0 + Math.sin(time / 900 + b.vx) * 3;
+        if (b.x > 1000) b.x = -40;
+        if (b.x < -40) b.x = 1000;
+      }
     });
 
-    // Latar desa Kalisari
-    const m = art.village;
-    this.add.image(0, 0, m.key).setOrigin(0).setScale(S);
-    this.anim.push(
-      new Waves(this, {
-        y0: m.horizon + 1,
-        y1: 150,
-        seed: 21,
-        count: 120,
-        colors: ['#ffe0c0', '#f7c6b0', '#c3a6c6'],
-        refl: { x: m.sun.x, w: 36, color: '#fff2d0', count: 70 },
-        depth: 2,
-      }),
-    );
-    this.anim.push(new Birds(this, [{ x: 40, y: 38, vx: 4 }, { x: 52, y: 44, vx: 4.4 }, { x: 230, y: 26, vx: -3 }]));
+    // Banyu berdiri di pasir
+    const H = 240;
+    this.banyuShadow = this.add.image(640, 512, 'soft-shadow').setDisplaySize(110, 22).setDepth(5);
+    this.banyu = this.add.image(640, 514, 'tokoh-banyu').setOrigin(0.5, 1).setDepth(6);
+    this.banyu.setScale(H / this.banyu.height).setTint(0xfff4e4);
+    const s0 = this.banyu.scaleY;
+    this.breath = this.tweens.add({ targets: this.banyu, scaleY: s0 * 1.008, duration: 1700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-    // Banyu berdiri di pantai
-    this.banyu = this.add.image(240 * S, 158 * S, 'banyu_chibi').setOrigin(0.5, 1).setScale(S).setDepth(6);
-    this.tweens.add({ targets: this.banyu, y: this.banyu.y - S, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-
-    this.tint = this.add.rectangle(480, 270, 960, 540, 0xff3a10, 0).setDepth(20).setBlendMode('MULTIPLY');
+    // Warna suasana saat bahaya datang
+    this.tint = this.add.rectangle(480, 270, 960, 540, 0xff6a3a, 0).setDepth(20).setBlendMode('MULTIPLY');
     this.dialog = new Dialog(this, 80).place('atas');
 
     this.run();
@@ -50,30 +122,52 @@ export class KalisariScene extends Phaser.Scene {
 
   async chapterCard() {
     const shade = this.add.rectangle(480, 270, 960, 540, 0x000000, 1).setDepth(100);
-    const t1 = text(this, 480, 230, 'BAB 1', { size: 26, color: '#c9b48c', spacing: 6 }).setDepth(101).setAlpha(0);
-    const t2 = text(this, 480, 290, 'ABU KALISARI', { display: true, size: 92, color: '#f3e2c0', spacing: 6 }).setDepth(101).setAlpha(0);
+    const t1 = text(this, 480, 222, 'BAB 1', { font: HD_BODY, bold: true, size: 24, color: '#d8c49a', spacing: 8 }).setDepth(101).setAlpha(0);
+    const t2 = text(this, 480, 282, 'Abu Kalisari', { font: HD_TITLE, bold: true, size: 76, color: '#f3e2c0', spacing: 4 }).setDepth(101).setAlpha(0);
+    const grd = t2.context.createLinearGradient(0, 0, 0, t2.height);
+    grd.addColorStop(0.2, '#fff3cc');
+    grd.addColorStop(0.9, '#d9a24e');
+    t2.setFill(grd);
+    const line = this.add.rectangle(480, 336, 360, 2, 0xd9b26a, 0.8).setDepth(101).setScale(0, 1);
     if (this.audio?.ctx.state === 'running') this.audio.gong(this.audio.now + 0.05, 46, 0.9);
     this.audio?.seq.play('sunyi');
     this.tweens.add({ targets: [t1, t2], alpha: 1, duration: 1200 });
+    this.tweens.add({ targets: line, scaleX: 1, duration: 1400, ease: 'Cubic.easeOut', delay: 300 });
     await this.wait(3000);
-    this.tweens.add({ targets: [t1, t2], alpha: 0, duration: 800 });
+    this.tweens.add({ targets: [t1, t2, line], alpha: 0, duration: 800 });
     await this.wait(700);
     this.audio?.seq.play('desa');
     this.tweens.add({ targets: shade, alpha: 0, duration: 1400 });
     await this.wait(1500);
-    for (const o of [shade, t1, t2]) o.destroy();
+    for (const o of [shade, t1, t2, line]) o.destroy();
   }
 
   async alarm() {
     const a = this.audio;
     if (a?.ctx.state === 'running') a.kentongan(a.now + 0.05, 5, 1);
     a?.seq.play('sunyi');
-    this.cam.shake(500, 0.004);
-    this.tweens.add({ targets: this.tint, fillAlpha: 0.35, duration: 2500 });
-    // Asap hitam mulai naik di kejauhan
-    smoke(this, 20, 104, { w: 4, alpha: 0.7, scale: 1.2, freq: 160, tint: 0x241418, depth: 1 });
+    this.cam.shake(500, 0.003);
+    this.tweens.add({ targets: this.tint, fillAlpha: 0.32, duration: 2500 });
+    // Asap hitam naik dari balik rumah-rumah panggung, dengan cahaya api di bawahnya
+    for (const [x, y] of [[730, 236], [850, 226]]) {
+      const glow = this.add.image(x, y + 10, 'soft-dot').setTint(0xff7a2a).setBlendMode('ADD').setScale(2.2).setAlpha(0).setDepth(1);
+      this.tweens.add({ targets: glow, alpha: { from: 0.35, to: 0.6 }, duration: 380, yoyo: true, repeat: -1, delay: 600 });
+      this.add
+        .particles(x, y, 'soft-dot', {
+          lifespan: 6000,
+          speedY: { min: -30, max: -18 },
+          speedX: { min: -16, max: -6 },
+          scale: { start: 0.5, end: 3.2 },
+          alpha: { start: 0.42, end: 0 },
+          tint: [0x2c2428, 0x4a4044, 0x6a5e5e],
+          x: { min: -14, max: 14 },
+          frequency: 55,
+        })
+        .setDepth(1);
+    }
     await this.wait(900);
-    this.tweens.add({ targets: this.banyu, x: this.banyu.x - 6, duration: 90, yoyo: true, repeat: 3 });
+    // Banyu kaget
+    this.tweens.add({ targets: this.banyu, y: this.banyu.y - 6, duration: 110, yoyo: true, ease: 'Quad.easeOut' });
   }
 
   async run() {
@@ -99,13 +193,14 @@ export class KalisariScene extends Phaser.Scene {
       { who: 'Sekar', text: 'Banyu! Tunggu! Jangan nekat!' },
     ]);
     d.hide();
-    // Banyu berlari keluar layar
-    this.tweens.killTweensOf(this.banyu);
-    this.tweens.add({ targets: this.banyu, x: -60, duration: 1600, ease: 'Quad.easeIn' });
+    // Banyu berlari ke arah asap
+    this.breath.stop();
+    this.tweens.add({ targets: [this.banyu, this.banyuShadow], x: 1080, duration: 1500, ease: 'Quad.easeIn' });
+    this.tweens.add({ targets: this.banyu, y: this.banyu.y - 7, duration: 140, yoyo: true, repeat: 5 });
     await this.wait(1400);
     this.cam.fadeOut(1200, 0, 0, 0);
     await this.wait(1300);
-    const t = text(this, 480, 270, 'Bersambung...', { size: 32, color: '#e9d8b8', spacing: 3 }).setDepth(101);
+    const t = text(this, 480, 270, 'Bersambung...', { font: HD_TITLE, bold: true, size: 34, color: '#e9d8b8', spacing: 3 }).setDepth(101);
     this.cam.resetFX();
     this.add.rectangle(480, 270, 960, 540, 0x000000).setDepth(100);
     t.setAlpha(0);
