@@ -5,7 +5,7 @@ import * as bd from '../art/backdrops.js';
 import { Gamelan } from '../audio/gamelan.js';
 import { text, isPortrait, hdCamera } from '../ui.js';
 
-const POTRET = ['banyu-senang', 'banyu-marah'];
+const POTRET = ['banyu-senang', 'banyu-marah', 'mboksari'];
 
 function paintAll(scene) {
   const art = {
