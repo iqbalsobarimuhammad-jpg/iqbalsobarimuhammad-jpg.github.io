@@ -76,6 +76,8 @@ kekuatan **unsur**: Tirta (air), Bara (api), Bayu (angin), Bumi (tanah), dan Aka
   Ia kabur setelah melihat pembantaian pertama.
 - Satu-satunya yang tahu cara memulihkan Keris Tirta Wening.
 - Peran: mentor, sekaligus penempa senjata di markas.
+- **Teman pria pertama** yang bergabung ke party Banyu (di Bab 1, saat Kalisari dibakar).
+  Di battle ia petarung barisan depan yang lambat tapi kuat, memakai palu tempa.
 
 ### Prabu Paksi Anom, 17 tahun
 - Raja muda Wilwapura, terinspirasi dari Hayam Wuruk ("hayam" = ayam, "paksi" = burung).
