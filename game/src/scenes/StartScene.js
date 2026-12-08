@@ -83,8 +83,16 @@ export class StartScene extends Phaser.Scene {
           /* tidak apa-apa */
         }
       }
+      // Untuk pengujian: ?peta=kalisari|bengkel|dunia&tahap=ikan|serangan langsung ke peta jelajah
+      const q = new URLSearchParams(location.search);
+      const peta = q.get('peta');
+      if (peta) this.registry.set('flags', { tahap: q.get('tahap') ?? 'ikan', tutor: q.has('tutor') ? false : undefined, tujuan: 'Uji coba' });
       this.cameras.main.fadeOut(500, 0, 0, 0);
-      this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Intro'));
+      this.cameras.main.once('camerafadeoutcomplete', () => {
+        if (peta === 'dunia') this.scene.start('World', { at: q.get('di') ?? 'kalisari' });
+        else if (peta) this.scene.start('Field', { map: peta, spawn: q.get('di') ?? 'dariDunia' });
+        else this.scene.start('Intro');
+      });
     };
     this.input.on('pointerup', go);
     this.input.keyboard?.on('keydown', go);

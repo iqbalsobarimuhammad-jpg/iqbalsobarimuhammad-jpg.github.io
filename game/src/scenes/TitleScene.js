@@ -42,13 +42,19 @@ export class TitleScene extends Phaser.Scene {
 
     // Menu
     const items = [
-      ['MULAI PETUALANGAN', () => this.go('Kalisari')],
+      [
+        'MULAI PETUALANGAN',
+        () => {
+          this.registry.set('flags', null);
+          this.go('Kalisari');
+        },
+      ],
       ['PUTAR ULANG INTRO', () => this.replay()],
       [
         'TENTANG GAME',
         () =>
           this.showModal(
-            'SUMPAH BARA  ·  versi 0.3 (Bab 1)',
+            'SUMPAH BARA  ·  versi 0.4 (Bab 1)',
             'Kisah fiksi yang terinspirasi sejarah Majapahit.\nSemua nama dan tokoh adalah rekaan.\n\nIlustrasi: dibuat dengan bantuan AI (Gemini, FLUX)\nMusik: gamelan sintesis buatan sendiri\nMesin: Phaser  ·  Huruf: Cinzel & Nunito',
           ),
       ],
@@ -73,7 +79,7 @@ export class TitleScene extends Phaser.Scene {
     this.tweens.add({ targets: this.cursor, x: '+=6', duration: 450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.select(0);
 
-    text(this, 16, 522, 'v0.3  Bab 1', { font: HD_BODY, size: 14, color: '#9d9484', ox: 0 }).setDepth(10);
+    text(this, 16, 522, 'v0.4  Bab 1', { font: HD_BODY, size: 14, color: '#9d9484', ox: 0 }).setDepth(10);
 
     this.input.keyboard?.on('keydown', (e) => {
       if (this.modal) {

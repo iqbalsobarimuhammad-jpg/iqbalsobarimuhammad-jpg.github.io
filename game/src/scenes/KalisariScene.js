@@ -2,6 +2,7 @@
 import { text, hdCamera, HD_BODY, HD_TITLE } from '../ui.js';
 import { Dialog } from '../dialog.js';
 import { softTextures, LINEAR } from '../fxhd.js';
+import { getFlags, loadFieldSprites } from '../field/common.js';
 
 export class KalisariScene extends Phaser.Scene {
   constructor() {
@@ -69,9 +70,12 @@ export class KalisariScene extends Phaser.Scene {
     const s0 = this.banyu.scaleY;
     this.breath = this.tweens.add({ targets: this.banyu, scaleY: s0 * 1.008, duration: 1700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-    // Warna suasana saat bahaya datang
-    this.tint = this.add.rectangle(480, 270, 960, 540, 0xff6a3a, 0).setDepth(20).setBlendMode('MULTIPLY');
     this.dialog = new Dialog(this, 80).place('atas');
+
+    // Muat peta jelajah di belakang layar selama adegan berlangsung
+    if (!this.textures.exists('peta-kalisari')) this.load.image('peta-kalisari', 'assets/peta/kalisari.webp');
+    loadFieldSprites(this);
+    this.load.start();
 
     this.run();
   }
@@ -102,34 +106,6 @@ export class KalisariScene extends Phaser.Scene {
     for (const o of [shade, t1, t2, line]) o.destroy();
   }
 
-  async alarm() {
-    const a = this.audio;
-    if (a?.ctx.state === 'running') a.kentongan(a.now + 0.05, 5, 1);
-    a?.seq.play('sunyi');
-    this.cam.shake(500, 0.003);
-    this.tweens.add({ targets: this.tint, fillAlpha: 0.32, duration: 2500 });
-    // Asap hitam naik dari balik rumah-rumah panggung, dengan cahaya api di bawahnya
-    for (const [x, y] of [[730, 236], [850, 226]]) {
-      const glow = this.add.image(x, y + 10, 'soft-dot').setTint(0xff7a2a).setBlendMode('ADD').setScale(2.2).setAlpha(0).setDepth(1);
-      this.tweens.add({ targets: glow, alpha: { from: 0.35, to: 0.6 }, duration: 380, yoyo: true, repeat: -1, delay: 600 });
-      this.add
-        .particles(x, y, 'soft-dot', {
-          lifespan: 6000,
-          speedY: { min: -30, max: -18 },
-          speedX: { min: -16, max: -6 },
-          scale: { start: 0.5, end: 3.2 },
-          alpha: { start: 0.42, end: 0 },
-          tint: [0x2c2428, 0x4a4044, 0x6a5e5e],
-          x: { min: -14, max: 14 },
-          frequency: 55,
-        })
-        .setDepth(1);
-    }
-    await this.wait(900);
-    // Banyu kaget
-    this.tweens.add({ targets: this.banyu, y: this.banyu.y - 6, duration: 110, yoyo: true, ease: 'Quad.easeOut' });
-  }
-
   async run() {
     const d = this.dialog;
     const B = 'Banyu';
@@ -143,32 +119,18 @@ export class KalisariScene extends Phaser.Scene {
       { who: B, face: 'banyu-senang', text: 'Dua-duanya! Suatu hari aku juga mau jadi prajurit sehebat beliau, Sekar. Lihat saja nanti!' },
       { who: 'Sekar', face: 'sekar', text: 'Prajurit? Dicapit kepiting saja kamu nangis tiga hari.' },
       { who: B, face: 'banyu-senang', text: 'I-itu kan waktu aku masih kecil!' },
-      () => this.alarm(),
-      { text: 'Tiba-tiba, kentongan desa dipukul bertalu-talu.' },
-      { who: 'Warga', face: 'warga', text: 'Pasukan Bayang! Pasukan Bayang datang menagih upeti!' },
-      { who: 'Mbok Sari', face: 'mboksari', text: 'Upeti lagi? Padahal hasil panen bulan lalu sudah habis mereka ambil...' },
-      () => this.audio?.seq.play('sumpah'),
-      { who: B, face: 'banyu-marah', text: 'Mereka nggak bisa seenaknya begitu! Ini desa kita!' },
-      { who: B, face: 'banyu-marah', text: 'Mbok, Sekar, tunggu di sini. Aku mau lihat ke gerbang desa!' },
-      { who: 'Sekar', face: 'sekar', text: 'Banyu! Tunggu! Jangan nekat!' },
+      { who: 'Mbok Sari', face: 'mboksari', text: 'Sudah, sudah. Le, tolong antarkan kakap ini ke Empu Galih di bukit barat, ya. Buat bayar pisau Mbok yang dia perbaiki.' },
+      { who: B, face: 'banyu-senang', text: 'Empu Galih? Kakek galak yang tinggal sendirian di hutan itu?' },
+      { who: 'Mbok Sari', face: 'mboksari', text: 'Hush! Beliau orang baik. Jangan lupa bilang terima kasih.' },
+      { who: B, face: 'banyu-senang', text: '(Sekalian aku tunjukkan benda yang kutemukan di dasar laut kemarin... keris patah yang bisa bercahaya biru ini.)' },
+      { who: B, face: 'banyu-senang', text: '(Empu Galih kan pandai keris. Mungkin dia tahu ini apa.)' },
     ]);
     d.hide();
-    // Banyu berlari ke arah asap
-    this.breath.stop();
-    this.tweens.add({ targets: [this.banyu, this.banyuShadow], x: 1080, duration: 1500, ease: 'Quad.easeIn' });
-    this.tweens.add({ targets: this.banyu, y: this.banyu.y - 7, duration: 140, yoyo: true, repeat: 5 });
-    await this.wait(1400);
-    this.cam.fadeOut(1200, 0, 0, 0);
-    await this.wait(1300);
-    const t = text(this, 480, 270, 'Bersambung...', { font: HD_TITLE, bold: true, size: 34, color: '#e9d8b8', spacing: 3 }).setDepth(101);
-    this.cam.resetFX();
-    this.add.rectangle(480, 270, 960, 540, 0x000000).setDepth(100);
-    t.setAlpha(0);
-    this.tweens.add({ targets: t, alpha: 1, duration: 900 });
-    this.audio?.seq.play('sunyi');
-    await this.wait(2800);
-    this.cam.fadeOut(800, 0, 0, 0);
-    await this.wait(850);
-    this.scene.start('Title');
+    const f = getFlags(this);
+    f.tahap = 'ikan';
+    f.tujuan = 'Antar kakap ke bengkel Empu Galih';
+    this.cam.fadeOut(900, 0, 0, 0);
+    await this.wait(950);
+    this.scene.start('Field', { map: 'kalisari', spawn: 'awal' });
   }
 }

@@ -337,6 +337,9 @@ const MEL = {
   perangB: parse('5 6 7 1^ 7 6 5 4 5 6 7 2^ 1^ 7 6 5', pl),
   desaBal: parse('3 5 6 5 3 2 1 2 3 5 3 2 1 6_ 1 2', sl),
   judul: parse('6 5 3 2 3 5 6 1^ 6 5 3 5 2 3 5 6', sl),
+  dunia: parse('1 2 3 5 6 5 3 2 3 5 6 1^ 6 5 3 5', sl),
+  duniaB: parse('5 . 6 1^ . 6 5 3 . 5 3 2 1 2 3 .', sl),
+  hutan: parse('6_ 1 2 3 2 1 6_ 5_ 6_ 1 3 2 1 6_ 5_ 6_', sl),
 };
 
 // [nada, oktaf, ketukan]
@@ -442,6 +445,46 @@ const PAT = {
         g.drone(t, sl(1, -1), d * 4.4, 0.03);
         g.kempul(t, sl(2, -1), 0.35);
       }
+    },
+  },
+
+  // Peta dunia: berjalan, bersemangat
+  dunia: {
+    bpm: 92,
+    beat(g, b, t, d) {
+      const i = b % 16;
+      const m = MEL.dunia[i];
+      if (m) g.saron(t, m, 0.42);
+      const n = MEL.duniaB[i];
+      if (n) g.bonang(t + d / 2, n * 2, 0.22);
+      const pat = i % 4 === 3 ? ['D', 't', 'D', null] : ['D', null, 't', null];
+      pat.forEach((p, j) => p && g.kendang(t + (j * d) / 4, p, j === 0 ? 0.55 : 0.35));
+      if (i % 8 === 4) g.kempul(t, sl(5, -1), 0.45);
+      if (i === 0) {
+        g.gong(t, 48, 0.7);
+        g.drone(t, sl(1, -2), d * 16.5, 0.03);
+      }
+      if (i % 4 === 0 && MEL.dunia[(i + 2) % 16]) g.suling(t + d * 0.05, MEL.dunia[(i + 2) % 16] * 2, d * 1.8, 0.5);
+    },
+  },
+
+  // Hutan di sekitar bengkel: tenang, suling panjang, kicau peking
+  hutan: {
+    bpm: 58,
+    beat(g, b, t, d) {
+      const i = b % 16;
+      const m = MEL.hutan[i];
+      if (m && i % 2 === 0) g.suling(t, m * 2, d * 1.9, 0.6);
+      if (m) g.saron(t, m, 0.18);
+      if (b % 7 === 3) {
+        g.peking(t + d * 0.25, sl(5, 2), 0.12);
+        g.peking(t + d * 0.4, sl(6, 2), 0.1);
+      }
+      if (i === 0) {
+        g.gong(t, 48, 0.5);
+        g.drone(t, sl(6, -3), d * 16.5, 0.03);
+      }
+      if (i === 8) g.kempul(t, sl(6, -1), 0.3);
     },
   },
 
