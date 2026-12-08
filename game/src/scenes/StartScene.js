@@ -1,28 +1,24 @@
 // Layar pertama: "Sentuh layar untuk memulai".
 // Wajib ada karena browser HP baru mengizinkan suara setelah layar disentuh.
-import { makeBaseTextures } from '../art/pixel.js';
-import * as bd from '../art/backdrops.js';
 import { Gamelan } from '../audio/gamelan.js';
-import { text, isPortrait, hdCamera } from '../ui.js';
+import { text, isPortrait, hdCamera, HD_BODY } from '../ui.js';
 
-const POTRET = ['banyu-senang', 'banyu-marah', 'mboksari'];
+const POTRET = ['banyu-senang', 'banyu-marah', 'mboksari', 'sekar', 'warga', 'mahesa', 'empu-galih', 'daeng-lamba', 'lintang', 'paksi-anom', 'dyah-kencana'];
 
-function paintAll(scene) {
-  const art = {
-    night: bd.nightSea(scene),
-    hall: bd.balairung(scene),
-    oath: bd.sumpahClose(scene),
-    fleet: bd.armadaSea(scene),
-    burn: bd.burningVillage(scene),
-    village: bd.kalisari(scene),
-    shore: bd.shore(scene),
-    split: bd.split(scene),
-  };
-  bd.ships(scene);
-  bd.banyuWalk(scene);
-  bd.chibiSprites(scene);
-  scene.registry.set('art', art);
-}
+// Gambar besar untuk intro & bab 1, dimuat di belakang layar sambil menunggu sentuhan
+const LATAR = {
+  'intro-nusantara': 'assets/latar/intro-nusantara.webp',
+  'intro-malam': 'assets/latar/intro-malam.webp',
+  'intro-balairung': 'assets/latar/intro-balairung.webp',
+  'intro-sumpah': 'assets/latar/intro-sumpah.webp',
+  'intro-armada': 'assets/latar/intro-armada.webp',
+  'intro-desa-terbakar': 'assets/latar/intro-desa-terbakar.webp',
+  'intro-cahaya': 'assets/latar/intro-cahaya.webp',
+  'latar-kalisari': 'assets/latar/kalisari-pagi.webp',
+  'tokoh-banyu': 'assets/tokoh/banyu.webp',
+  'mahesa-badan': 'assets/tokoh/mahesa-badan.webp',
+  'banyu-marah-badan': 'assets/potret/banyu-marah-badan.webp',
+};
 
 export class StartScene extends Phaser.Scene {
   constructor() {
@@ -37,21 +33,33 @@ export class StartScene extends Phaser.Scene {
   create() {
     hdCamera(this.cameras.main);
     for (const k of POTRET) if (this.textures.exists(k)) this.textures.get(k).setFilter(Phaser.Textures.FilterMode.LINEAR);
-    makeBaseTextures(this);
     this.ready = false;
 
-    const tap = text(this, 480, 270, 'SENTUH LAYAR UNTUK MEMULAI', { size: 30, color: '#f3e2c0', spacing: 2 });
-    this.tweens.add({ targets: tap, alpha: 0.25, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    text(this, 480, 330, 'Nyalakan suara untuk mendengar gamelan', { size: 18, color: '#8f8676' });
-    this.hint = text(this, 480, 470, 'Putar HP ke posisi mendatar (landscape) biar layarnya penuh', { size: 18, color: '#d9a066' });
+    const tap = text(this, 480, 270, 'Memuat gambar... 0%', { font: HD_BODY, bold: true, size: 26, color: '#f3e2c0', spacing: 3 });
+    text(this, 480, 322, 'Nyalakan suara untuk mendengar gamelan', { font: HD_BODY, size: 18, color: '#8f8676' });
+    this.hint = text(this, 480, 470, 'Putar HP ke posisi mendatar (landscape) biar layarnya penuh', { font: HD_BODY, size: 18, color: '#d9a066' });
     this.hint.setVisible(isPortrait());
     this.scale.on('resize', () => this.hint.setVisible(isPortrait()));
 
-    // Lukis semua latar sambil menunggu sentuhan pertama
-    this.time.delayedCall(30, () => {
-      paintAll(this);
+    // Muat lukisan intro sambil menunggu sentuhan pertama
+    const siap = () => {
       this.ready = true;
-    });
+      tap.setText('SENTUH LAYAR UNTUK MEMULAI');
+      this.tweens.add({ targets: tap, alpha: 0.25, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    };
+    let n = 0;
+    for (const [k, url] of Object.entries(LATAR)) {
+      if (!this.textures.exists(k)) {
+        this.load.image(k, url);
+        n++;
+      }
+    }
+    if (n === 0) siap();
+    else {
+      this.load.on('progress', (p) => !this.ready && tap.setText(`Memuat gambar... ${Math.round(p * 100)}%`));
+      this.load.once('complete', siap);
+      this.load.start();
+    }
 
     const go = () => {
       if (!this.ready || this.started) return;

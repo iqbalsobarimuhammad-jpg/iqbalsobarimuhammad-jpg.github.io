@@ -1,52 +1,39 @@
 // LAYAR JUDUL: "SUMPAH BARA"
-import { S, makeBaseTextures } from '../art/pixel.js';
-import { Waves, Twinkles, embers } from '../fx.js';
-import { text, tapArea, hdCamera } from '../ui.js';
+import { text, tapArea, hdCamera, HD_BODY, HD_TITLE } from '../ui.js';
+import { softTextures, painting, embersHD, glintsHD } from '../fxhd.js';
 
 export class TitleScene extends Phaser.Scene {
   constructor() {
     super('Title');
   }
 
+  preload() {
+    if (!this.textures.exists('intro-malam')) this.load.image('intro-malam', 'assets/latar/intro-malam.webp');
+  }
+
   create() {
     hdCamera(this.cameras.main);
-    makeBaseTextures(this);
+    softTextures(this);
     this.audio = this.registry.get('audio');
-    const art = this.registry.get('art');
-    this.anim = [];
     this.modal = null;
 
-    const m = art.night;
-    this.add.image(0, 0, m.key).setOrigin(0).setScale(S);
-    this.anim.push(new Twinkles(this, 12, 45, 92, 1));
-    this.anim.push(
-      new Waves(this, {
-        y0: m.horizon + 1,
-        y1: 180,
-        seed: 4,
-        count: 110,
-        colors: ['#3a3170', '#4c3f86', '#5a4a96'],
-        refl: { x: m.moon.x, w: 34, color: '#f6e9c8', count: 60 },
-        depth: 2,
-      }),
-    );
-    embers(this, { freq: 260, speed: 0.7, depth: 4 });
-    // Gelap di tengah biar judul terbaca
-    this.add.rectangle(480, 210, 960, 300, 0x000000, 0.35).setDepth(3);
-
-    this.events.on('update', (time) => {
-      const t = time / 1000;
-      for (const a of this.anim) a.update(t);
-    });
+    // Latar: lukisan laut malam Tanah Wilwa
+    painting(this, 'intro-malam');
+    glintsHD(this, 410, 330, 520, 470, { freq: 22, tint: 0xeef2ff });
+    glintsHD(this, 60, 30, 900, 190, { freq: 160, w: 0.05, h: 0.05, tint: 0xffffff, alpha: 1 });
+    embersHD(this, { freq: 240, speed: 0.6, size: 0.07, depth: 4 });
+    // Gelap di tengah biar judul dan menu terbaca
+    this.add.rectangle(480, 270, 960, 540, 0x05030c, 0.45).setDepth(3);
+    this.add.image(480, 270, 'vignette').setDisplaySize(960, 540).setDepth(3);
 
     // Judul dengan gradasi api
-    const title = text(this, 480, 170, 'SUMPAH BARA', { display: true, size: 132, color: '#ffb050', spacing: 6, stroke: '#2a0606', strokeThickness: 8 }).setDepth(10);
+    const title = text(this, 480, 170, 'Sumpah Bara', { font: HD_TITLE, bold: true, size: 104, color: '#ffb050', spacing: 6, stroke: '#2a0606', strokeThickness: 6 }).setDepth(10);
     const grd = title.context.createLinearGradient(0, 0, 0, title.height);
     grd.addColorStop(0.15, '#fff1b0');
     grd.addColorStop(0.5, '#ff9a3a');
     grd.addColorStop(0.9, '#c2261a');
     title.setFill(grd);
-    const sub = text(this, 480, 262, 'KISAH DARI TANAH WILWAPURA', { size: 22, color: '#e9d8b8', spacing: 5 }).setDepth(10);
+    const sub = text(this, 480, 252, 'KISAH DARI TANAH WILWAPURA', { font: HD_BODY, bold: true, size: 18, color: '#e9d8b8', spacing: 6 }).setDepth(10);
 
     title.setAlpha(0).setScale(1.08);
     sub.setAlpha(0);
@@ -61,14 +48,14 @@ export class TitleScene extends Phaser.Scene {
         'TENTANG GAME',
         () =>
           this.showModal(
-            'SUMPAH BARA  -  versi 0.2 (Bab 1)',
-            'Kisah fiksi yang terinspirasi sejarah Majapahit.\nSemua nama dan tokoh adalah rekaan.\n\nMusik: gamelan sintesis buatan sendiri\nMesin: Phaser  -  Huruf: Pixelify Sans & Jersey 10',
+            'SUMPAH BARA  ·  versi 0.3 (Bab 1)',
+            'Kisah fiksi yang terinspirasi sejarah Majapahit.\nSemua nama dan tokoh adalah rekaan.\n\nIlustrasi: dibuat dengan bantuan AI (Gemini, FLUX)\nMusik: gamelan sintesis buatan sendiri\nMesin: Phaser  ·  Huruf: Cinzel & Nunito',
           ),
       ],
     ];
     this.sel = 0;
     this.menu = items.map(([label, fn], i) => {
-      const t = text(this, 480, 360 + i * 48, label, { size: 26, color: '#d8ccb4', spacing: 2 }).setDepth(10).setAlpha(0);
+      const t = text(this, 480, 350 + i * 46, label, { font: HD_BODY, bold: true, size: 22, color: '#d8ccb4', spacing: 3 }).setDepth(10).setAlpha(0);
       tapArea(t, 60, 10)
         .on('pointerover', () => this.select(i))
         .on('pointerup', () => {
@@ -81,12 +68,12 @@ export class TitleScene extends Phaser.Scene {
       t.fn = fn;
       return t;
     });
-    this.cursor = text(this, 0, 0, '>', { size: 26, color: '#ffb050' }).setDepth(10).setAlpha(0);
+    this.cursor = text(this, 0, 0, '›', { font: HD_BODY, bold: true, size: 30, color: '#ffb050' }).setDepth(10).setAlpha(0);
     this.tweens.add({ targets: this.cursor, alpha: 1, duration: 600, delay: 1600 });
     this.tweens.add({ targets: this.cursor, x: '+=6', duration: 450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.select(0);
 
-    text(this, 16, 524, 'v0.2  Bab 1', { size: 16, color: '#7d7466', ox: 0 }).setDepth(10);
+    text(this, 16, 522, 'v0.3  Bab 1', { font: HD_BODY, size: 14, color: '#9d9484', ox: 0 }).setDepth(10);
 
     this.input.keyboard?.on('keydown', (e) => {
       if (this.modal) {
@@ -134,9 +121,9 @@ export class TitleScene extends Phaser.Scene {
     const shade = this.add.rectangle(480, 270, 960, 540, 0x000000, 0.6).setInteractive();
     const box = this.add.rectangle(480, 270, 640, 280, 0x140c18, 0.96).setStrokeStyle(4, 0xc8883a);
     const inner = this.add.rectangle(480, 270, 620, 260).setStrokeStyle(2, 0x5a3a2a);
-    const h = text(this, 480, 175, head, { size: 26, color: '#ffcf80' });
-    const b = text(this, 480, 268, body, { size: 20, color: '#e8dcc4', lineSpacing: 6 });
-    const ok = text(this, 480, 368, '[ OK ]', { size: 22, color: '#fff1c8' });
+    const h = text(this, 480, 170, head, { font: HD_TITLE, bold: true, size: 22, color: '#ffcf80' });
+    const b = text(this, 480, 268, body, { font: HD_BODY, size: 18, color: '#e8dcc4', lineSpacing: 6 });
+    const ok = text(this, 480, 372, 'OK', { font: HD_BODY, bold: true, size: 20, color: '#fff1c8', spacing: 3 });
     c.add([shade, box, inner, h, b, ok]);
     c.setAlpha(0);
     this.tweens.add({ targets: c, alpha: 1, duration: 200 });
