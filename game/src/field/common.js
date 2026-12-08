@@ -27,8 +27,12 @@ export function loadingText(scene) {
     .text(480, 270, 'Memuat...', { fontFamily: HD_BODY, fontSize: '22px', color: '#bfb6a0' })
     .setOrigin(0.5)
     .setResolution(2);
-  scene.load.on('progress', (p) => t.setText(`Memuat... ${Math.round(p * 100)}%`));
-  scene.load.once('complete', () => t.destroy());
+  const onProgress = (p) => t.setText(`Memuat... ${Math.round(p * 100)}%`);
+  scene.load.on('progress', onProgress);
+  scene.load.once('complete', () => {
+    scene.load.off('progress', onProgress);
+    t.destroy();
+  });
 }
 
 // Kotak tujuan di pojok kiri atas

@@ -40,6 +40,7 @@ export const MAPS = {
     spawns: {
       awal: { at: pt(1000, 540), dir: 'down' },
       dariDunia: { at: pt(1022, 975), dir: 'up' },
+      istirahat: { at: pt(770, 800), dir: 'down' }, // depan rumah Banyu
     },
     npcs: [
       { id: 'mboksari', name: 'Mbok Sari', sprite: 'npc-mboksari', at: pt(815, 750) },
@@ -81,6 +82,7 @@ export const MAPS = {
     ],
     spawns: {
       dariDunia: { at: pt(1005, 1040), dir: 'up' },
+      istirahat: { at: pt(600, 565), dir: 'up' }, // depan gubuk Empu Galih
     },
     npcs: [{ id: 'galih', name: 'Empu Galih', sprite: 'npc-empu-galih', at: pt(1070, 770), when: (f) => !f.galih }],
     spots: [

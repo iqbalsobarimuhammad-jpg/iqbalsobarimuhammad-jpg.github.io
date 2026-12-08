@@ -164,6 +164,36 @@ pilihan-pilihan Banyu.*
 
 ---
 
+## Sistem tarung (sudah dibuat, versi 0.5)
+
+- **Pertemuan acak:** monster hanya muncul di peta dunia, di luar desa dan bengkel. Makin jauh berjalan,
+  makin dekat pertemuan berikutnya.
+- **Zona & level monster:** tiap daerah punya rentang level dan jenis monster sendiri. Level monster
+  mengikuti rata-rata level kelompok, tapi dibatasi rentang zona.
+
+  | Zona | Level | Monster |
+  |---|---|---|
+  | Pesisir Utara | 1–4 | Ketam Karang, Camar Garang, Tikus Lumbung |
+  | Persawahan | 1–6 | Tikus Lumbung, Camar Garang, Memedi Sawah, Ulo Lumpur |
+  | Lereng Gunung | 1–8 | Ulo Lumpur, Kalong Merah, Celeng Alas, Lelembut Kabut |
+  | Pinggiran Ibu Kota | 6–12 | Celeng Alas, Memedi Sawah, Kalong Merah, Lelembut Kabut |
+
+- **EXP:** 100 EXP untuk tiap naik level. EXP dihitung per tokoh. Monster yang levelnya jauh di bawah
+  tokoh hampir tidak memberi EXP.
+- **Perintah:** Serang, Jurus (memakai Tenaga), Barang, Bertahan, ditambah Otomatis dan Kabur.
+- **Jurus:**
+  - Banyu (unsur Tirta, senjata serampang): Tetes Embun (pulihkan HP) dan Gelombang Pasang (Lv 3, serang semua musuh).
+  - Empu Galih (unsur Bara, palu tempa): Hantaman Bara dan Gempa Paron (Lv 6).
+- **HP tidak pulih sendiri** (aturan JRPG klasik): HP dan Tenaga terbawa dari satu pertarungan ke
+  pertarungan berikutnya. Naik level hanya menaikkan HP maksimal. Untuk memulihkan: istirahat atau pakai barang.
+- **Barang** (jatuh dari monster, bisa dipakai saat bertarung atau lewat tombol Barang di peta dunia):
+  Jamu (60 HP), Madu Hutan (150 HP, dari monster lereng gunung), Air Kelapa (10 Tenaga).
+  Kepeng juga terkumpul untuk toko nanti.
+- **Istirahat:** di rumah Banyu (Kalisari) dan gubuk Empu Galih. HP dan Tenaga pulih penuh.
+- **Kalah:** ulangi pertarungan, atau bangun di tempat istirahat terakhir.
+
+---
+
 ## Catatan hak cipta
 
 Gameplay boleh mirip genre JRPG klasik. Tapi **cerita, nama, karakter, gambar, dan musik semuanya

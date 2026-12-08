@@ -71,7 +71,11 @@ export const CERITA = {
     s.say([narasi(s.flags.tahap === 'serangan' ? 'Warga bergantian menimba air untuk memadamkan api.' : 'Sumur desa. Kata Mbok, airnya tidak pernah kering, bahkan di musim kemarau.')]),
   'kalisari.perahu': async (s) => s.say([narasi('Perahu Bapak. Sejak Bapak hilang di laut, perahu ini tidak pernah dipakai lagi.'), bs('(Suatu hari aku akan berlayar dengan perahu ini, Pak. Aku janji.)')]),
   'kalisari.ujung': async (s) => s.say([narasi('Laut utara terbentang luas. Di dasar sana, kemarin pagi, Banyu menemukan sebilah keris patah yang bercahaya biru.')]),
-  'kalisari.rumahBanyu': async (s) => s.say([narasi('Rumah Banyu dan Mbok Sari. Kain-kain batik buatan Mbok dijemur di dalam.')]),
+  'kalisari.rumahBanyu': async (s) => {
+    if (s.flags.tahap === 'serangan') await s.say([narasi('Mbok Sari buru-buru membalut luka-luka kecil Banyu dengan kain batik.'), mbok('Pelan-pelan, Le. Jangan sampai Mbok kehilangan kamu juga.')]);
+    else await s.say([narasi('Rumah Banyu dan Mbok Sari. Kain-kain batik buatan Mbok dijemur di dalam.'), bs('(Istirahat sebentar, ah.)')]);
+    await s.rest();
+  },
   'kalisari.rumahLurah': async (s) => s.say([narasi('Rumah Pak Lurah. Pintunya terkunci. Katanya beliau sedang ke ibu kota.')]),
   'kalisari.rumahDarmo': async (s) => s.say([narasi('Rumah Kakek Darmo. Ada bau ikan asin yang menggoda.')]),
   'kalisari.rumahSekar': async (s) => s.say([narasi('Rumah keluarga Sekar. Bau ramuan obat tercium dari jendela.')]),
@@ -108,6 +112,12 @@ export const CERITA = {
     await s.endChapter('Pertarungan pertama melawan Pasukan Bayang menanti di bagian berikutnya.');
   },
 
+  // Bangun setelah kalah dalam pertarungan
+  'umum.bangun': async (s) => {
+    s.flags.restAt = s.mapId;
+    await s.say([narasi('Banyu membuka mata. Entah berapa lama ia pingsan...'), narasi('Tubuhnya masih pegal, tapi tenaganya sudah kembali.'), bs('(Aku harus lebih hati-hati di luar sana.)')]);
+  },
+
   // ---------------- BENGKEL EMPU GALIH ----------------
   'bengkel.galih': async (s) => {
     if (s.flags.tahap !== 'ikan') return;
@@ -140,5 +150,8 @@ export const CERITA = {
   },
   'bengkel.tungku': async (s) => s.say([narasi('Bara di tungku menyala merah. Panasnya terasa sampai ke wajah.')]),
   'bengkel.landasan': async (s) => s.say([narasi('Paron besi tua di atas tunggul kayu. Penuh bekas pukulan palu.')]),
-  'bengkel.gubuk': async (s) => s.say([narasi('Rumah Empu Galih. Sederhana, tapi semuanya tertata rapi.')]),
+  'bengkel.gubuk': async (s) => {
+    await s.say([narasi('Rumah Empu Galih. Sederhana, tapi semuanya tertata rapi. Ada kendi berisi air sejuk dari mata air gunung.')]);
+    await s.rest();
+  },
 };

@@ -8,6 +8,7 @@ import { Pad } from '../field/pad.js';
 import { MAPS, SKALA_TOKOH } from '../field/maps.js';
 import { CERITA } from '../field/cerita.js';
 import { getFlags, loadFieldSprites, loadingText, Objective, placeBanner } from '../field/common.js';
+import { getParty, restParty } from '../battle/data.js';
 
 const ZOOM = 1.4;
 const WALK = 165;
@@ -25,6 +26,7 @@ export class FieldScene extends Phaser.Scene {
   init(data) {
     this.mapId = data.map ?? 'kalisari';
     this.spawnId = data.spawn ?? 'awal';
+    this.bangun = !!data.bangun; // baru bangun setelah kalah
     this.def = MAPS[this.mapId];
   }
 
@@ -76,7 +78,7 @@ export class FieldScene extends Phaser.Scene {
 
     this.audio?.seq.play(this.def.music(this.flags));
     this.cam.fadeIn(500, 0, 0, 0);
-    this.time.delayedCall(550, () => this.runScript(`${this.mapId}.masuk`));
+    this.time.delayedCall(550, () => this.runScript(this.bangun ? 'umum.bangun' : `${this.mapId}.masuk`));
   }
 
   // ---------------- pembuatan objek ----------------
@@ -364,6 +366,16 @@ export class FieldScene extends Phaser.Scene {
   async say(lines) {
     await this.dialog.play(lines);
     this.dialog.hide();
+  }
+
+  // Istirahat: HP & Tenaga semua anggota pulih
+  async rest() {
+    restParty(getParty(this));
+    this.flags.restAt = this.mapId; // kalau kalah, bangun di sini
+    this.sfx((a, t) => a.shimmer(t, 0.8));
+    this.cam.flash(500, 255, 244, 214);
+    await this.wait(500);
+    await this.say([{ text: 'HP dan Tenaga semua anggota kelompok pulih sepenuhnya.' }]);
   }
 
   objective(str) {

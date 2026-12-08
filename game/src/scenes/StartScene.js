@@ -86,10 +86,15 @@ export class StartScene extends Phaser.Scene {
       // Untuk pengujian: ?peta=kalisari|bengkel|dunia&tahap=ikan|serangan langsung ke peta jelajah
       const q = new URLSearchParams(location.search);
       const peta = q.get('peta');
-      if (peta) this.registry.set('flags', { tahap: q.get('tahap') ?? 'ikan', tutor: q.has('tutor') ? false : undefined, tujuan: 'Uji coba' });
+      const tarung = q.get('tarung'); // ?tarung=pesisir&lv=3&galih=1&musuh=ketam:2,camar:3
+      if (peta || tarung) this.registry.set('flags', { tahap: q.get('tahap') ?? 'ikan', galih: q.has('galih'), tutor: q.has('tutor') ? false : undefined, tujuan: 'Uji coba' });
+      if (q.has('lv')) this.registry.set('party', { kepeng: 0, items: { jamu: 3, kelapa: 1 }, members: [{ id: 'banyu', lv: +q.get('lv'), xp: 0, hp: 9999, tp: 999 }] });
       this.cameras.main.fadeOut(500, 0, 0, 0);
       this.cameras.main.once('camerafadeoutcomplete', () => {
-        if (peta === 'dunia') this.scene.start('World', { at: q.get('di') ?? 'kalisari' });
+        if (tarung) {
+          const musuh = (q.get('musuh') ?? 'ketam:1').split(',').map((x) => ({ id: x.split(':')[0], lv: +(x.split(':')[1] ?? 1) }));
+          this.scene.start('Battle', { zone: tarung, enemies: musuh, back: { at: 'kalisari' } });
+        } else if (peta === 'dunia') this.scene.start('World', { at: q.get('di') ?? 'kalisari' });
         else if (peta) this.scene.start('Field', { map: peta, spawn: q.get('di') ?? 'dariDunia' });
         else this.scene.start('Intro');
       });

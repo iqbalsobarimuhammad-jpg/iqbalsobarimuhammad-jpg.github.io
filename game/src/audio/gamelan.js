@@ -325,6 +325,32 @@ export class Gamelan {
       this.noise(t + Math.random() * dur, 0.02, 1200 + Math.random() * 3000, 0.07 * vel * Math.random(), 'highpass', 1);
     }
   }
+
+  // ---------- efek suara pertarungan ----------
+  // Ayunan senjata: desis pendek naik
+  swing(t, vel = 1) {
+    const n = this.noise(t, 0.2, 700, 0.3 * vel, 'bandpass', 1.3);
+    n.fl.frequency.setValueAtTime(500, t);
+    n.fl.frequency.exponentialRampToValueAtTime(4200, t + 0.18);
+  }
+
+  // Pukulan kena: hentakan kendang + debam
+  hit(t, vel = 1) {
+    this.noise(t, 0.14, 650, 0.55 * vel, 'lowpass', 0.9);
+    this.kendang(t, 'D', 0.8 * vel);
+  }
+
+  // Lagu kemenangan singkat
+  menang(t) {
+    const notes = [[1, 0], [2, 0], [3, 0], [5, 0], [3, 0], [5, 0], [6, 0], [1, 1]];
+    notes.forEach(([n, o], i) => {
+      const tt = t + i * 0.13 + (i === 7 ? 0.12 : 0);
+      this.saron(tt, sl(n, o), 0.6);
+      this.bonang(tt, sl(n, o + 1), 0.25);
+    });
+    this.gong(t + 1.15, 48, 0.9);
+    this.suling(t + 1.15, sl(1, 2), 1.6, 0.6);
+  }
 }
 
 // ------------------------------------------------------------------
