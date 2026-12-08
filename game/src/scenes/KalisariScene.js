@@ -177,7 +177,7 @@ export class KalisariScene extends Phaser.Scene {
     await d.play([
       { text: 'Desa Kalisari, pesisir utara Tanah Wilwa. Pagi hari.' },
       { who: B, face: 'banyu-senang', text: 'Mbok! Mbok Sari! Lihat, hari ini aku dapat kakap sebesar lenganku!' },
-      { who: 'Mbok Sari', text: 'Hush, jangan teriak-teriak, Le. Nanti ikannya malu, terus kabur lagi ke laut.' },
+      { who: 'Mbok Sari', face: 'mboksari', text: 'Hush, jangan teriak-teriak, Le. Nanti ikannya malu, terus kabur lagi ke laut.' },
       { who: B, face: 'banyu-senang', text: 'Ikannya kan sudah mati, Mbok... Eh, nanti sore aku ke dermaga lagi, ya! Katanya armada Wilwapura mau lewat!' },
       { who: 'Sekar', text: 'Mau lihat kapal, atau mau lihat Mahapatih Mahesa lagi?' },
       { who: B, face: 'banyu-senang', text: 'Dua-duanya! Suatu hari aku juga mau jadi prajurit sehebat beliau, Sekar. Lihat saja nanti!' },
@@ -186,7 +186,7 @@ export class KalisariScene extends Phaser.Scene {
       () => this.alarm(),
       { text: 'Tiba-tiba, kentongan desa dipukul bertalu-talu.' },
       { who: 'Warga', text: 'Pasukan Bayang! Pasukan Bayang datang menagih upeti!' },
-      { who: 'Mbok Sari', text: 'Upeti lagi? Padahal hasil panen bulan lalu sudah habis mereka ambil...' },
+      { who: 'Mbok Sari', face: 'mboksari', text: 'Upeti lagi? Padahal hasil panen bulan lalu sudah habis mereka ambil...' },
       () => this.audio?.seq.play('sumpah'),
       { who: B, face: 'banyu-marah', text: 'Mereka nggak bisa seenaknya begitu! Ini desa kita!' },
       { who: B, face: 'banyu-marah', text: 'Mbok, Sekar, tunggu di sini. Aku mau lihat ke gerbang desa!' },
