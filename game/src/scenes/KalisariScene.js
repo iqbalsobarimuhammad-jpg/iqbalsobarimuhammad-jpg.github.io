@@ -1,47 +1,7 @@
 // BAB 1: ABU KALISARI, adegan pembuka. Gaya ilustrasi HD (latar lukisan + tokoh badan penuh).
 import { text, hdCamera, HD_BODY, HD_TITLE } from '../ui.js';
 import { Dialog } from '../dialog.js';
-
-const LINEAR = () => Phaser.Textures.FilterMode.LINEAR;
-
-// Tekstur kecil halus dari kanvas 2D (titik cahaya, asap, bayangan, burung)
-function softTextures(scene) {
-  const make = (key, w, h, draw) => {
-    if (scene.textures.exists(key)) return;
-    const c = document.createElement('canvas');
-    c.width = w;
-    c.height = h;
-    draw(c.getContext('2d'), w, h);
-    scene.textures.addCanvas(key, c).setFilter(LINEAR());
-  };
-  make('soft-dot', 64, 64, (g, w) => {
-    const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
-    r.addColorStop(0, 'rgba(255,255,255,1)');
-    r.addColorStop(0.35, 'rgba(255,255,255,0.5)');
-    r.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = r;
-    g.fillRect(0, 0, w, w);
-  });
-  make('soft-shadow', 128, 32, (g, w, h) => {
-    g.translate(w / 2, h / 2);
-    g.scale(1, h / w);
-    const r = g.createRadialGradient(0, 0, 0, 0, 0, w / 2);
-    r.addColorStop(0, 'rgba(40,24,10,0.55)');
-    r.addColorStop(1, 'rgba(40,24,10,0)');
-    g.fillStyle = r;
-    g.fillRect(-w / 2, -w / 2, w, w);
-  });
-  make('gull', 48, 20, (g) => {
-    g.strokeStyle = 'rgba(70,60,70,0.85)';
-    g.lineWidth = 3;
-    g.lineCap = 'round';
-    g.beginPath();
-    g.moveTo(3, 6);
-    g.quadraticCurveTo(14, 2, 24, 13);
-    g.quadraticCurveTo(34, 2, 45, 6);
-    g.stroke();
-  });
-}
+import { softTextures, LINEAR } from '../fxhd.js';
 
 export class KalisariScene extends Phaser.Scene {
   constructor() {
@@ -179,18 +139,18 @@ export class KalisariScene extends Phaser.Scene {
       { who: B, face: 'banyu-senang', text: 'Mbok! Mbok Sari! Lihat, hari ini aku dapat kakap sebesar lenganku!' },
       { who: 'Mbok Sari', face: 'mboksari', text: 'Hush, jangan teriak-teriak, Le. Nanti ikannya malu, terus kabur lagi ke laut.' },
       { who: B, face: 'banyu-senang', text: 'Ikannya kan sudah mati, Mbok... Eh, nanti sore aku ke dermaga lagi, ya! Katanya armada Wilwapura mau lewat!' },
-      { who: 'Sekar', text: 'Mau lihat kapal, atau mau lihat Mahapatih Mahesa lagi?' },
+      { who: 'Sekar', face: 'sekar', text: 'Mau lihat kapal, atau mau lihat Mahapatih Mahesa lagi?' },
       { who: B, face: 'banyu-senang', text: 'Dua-duanya! Suatu hari aku juga mau jadi prajurit sehebat beliau, Sekar. Lihat saja nanti!' },
-      { who: 'Sekar', text: 'Prajurit? Dicapit kepiting saja kamu nangis tiga hari.' },
+      { who: 'Sekar', face: 'sekar', text: 'Prajurit? Dicapit kepiting saja kamu nangis tiga hari.' },
       { who: B, face: 'banyu-senang', text: 'I-itu kan waktu aku masih kecil!' },
       () => this.alarm(),
       { text: 'Tiba-tiba, kentongan desa dipukul bertalu-talu.' },
-      { who: 'Warga', text: 'Pasukan Bayang! Pasukan Bayang datang menagih upeti!' },
+      { who: 'Warga', face: 'warga', text: 'Pasukan Bayang! Pasukan Bayang datang menagih upeti!' },
       { who: 'Mbok Sari', face: 'mboksari', text: 'Upeti lagi? Padahal hasil panen bulan lalu sudah habis mereka ambil...' },
       () => this.audio?.seq.play('sumpah'),
       { who: B, face: 'banyu-marah', text: 'Mereka nggak bisa seenaknya begitu! Ini desa kita!' },
       { who: B, face: 'banyu-marah', text: 'Mbok, Sekar, tunggu di sini. Aku mau lihat ke gerbang desa!' },
-      { who: 'Sekar', text: 'Banyu! Tunggu! Jangan nekat!' },
+      { who: 'Sekar', face: 'sekar', text: 'Banyu! Tunggu! Jangan nekat!' },
     ]);
     d.hide();
     // Banyu berlari ke arah asap
