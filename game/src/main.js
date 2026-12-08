@@ -2,6 +2,8 @@ import { StartScene } from './scenes/StartScene.js';
 import { IntroScene } from './scenes/IntroScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
 import { KalisariScene } from './scenes/KalisariScene.js';
+import { FieldScene } from './scenes/FieldScene.js';
+import { WorldScene } from './scenes/WorldScene.js';
 
 async function loadFonts() {
   const list = [
@@ -42,6 +44,6 @@ window.game = new Phaser.Game({
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
   audio: { noAudio: true },
-  input: { activePointers: 2 },
-  scene: [StartScene, IntroScene, TitleScene, KalisariScene],
+  input: { activePointers: 3 },
+  scene: [StartScene, IntroScene, TitleScene, KalisariScene, FieldScene, WorldScene],
 });

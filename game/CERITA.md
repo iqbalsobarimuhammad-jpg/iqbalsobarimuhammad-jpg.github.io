@@ -105,6 +105,11 @@ Sang Mahapatih mengucap sumpahnya di balairung istana. Armada berlayar, desa-des
 Di desa nelayan kecil, Banyu menemukan cahaya biru di dasar laut.
 
 ### Bab 1: Abu Kalisari
+- *(Sudah bisa dimainkan)* Pagi hari, Mbok Sari menyuruh Banyu mengantar kakap ke bengkel Empu Galih.
+  Pemain menjelajah desa, bicara dengan warga, lalu berjalan lewat peta dunia ke bengkel.
+- Banyu menunjukkan keris patah bercahaya biru. Empu Galih mengenalinya dan menyuruh Banyu menyembunyikannya.
+- Kentongan berbunyi: Pasukan Bayang menyerang Kalisari. **Empu Galih bergabung** dan ikut kembali ke desa.
+- Di dermaga, kapal hitam berbendera api berlabuh. *(Bagian berikutnya: pertarungan pertama.)*
 - Pasukan Bayang datang menagih upeti dan menculik para pemuda untuk kerja rodi di galangan kapal.
 - Banyu bersemangat, karena sang idola, **Mahapatih Mahesa, datang sendiri** ke desanya.
 - Kenyataannya, Mahesa memerintahkan Kalisari dibakar sebagai contoh bagi desa lain yang menunggak upeti.
