@@ -7,7 +7,9 @@ import { Pad } from '../field/pad.js';
 import { DUNIA } from '../field/maps.js';
 import { MASK } from '../field/dunia-mask.js';
 import { getFlags, loadFieldSprites, loadingText, Objective, placeBanner } from '../field/common.js';
-import { getParty, statsOf, zoneAt, rollEncounter, useItemOn, ZONES, MONSTERS, HEROES, ITEMS } from '../battle/data.js';
+import { getParty, statsOf, zoneAt, rollEncounter, ZONES, MONSTERS, HEROES } from '../battle/data.js';
+import { PartyMenu } from '../field/panels.js';
+import { saveGame } from '../save.js';
 
 const ZOOM = 1.5;
 const SCALE = 2; // 1 piksel sprite = 2 piksel peta = 3 piksel layar
@@ -26,6 +28,7 @@ export class WorldScene extends Phaser.Scene {
     this.at = data.at ?? 'kalisari';
     this.pos = data.pos ?? null; // posisi semula setelah pertarungan
     this.dir0 = data.dir ?? 'down';
+    this.muat = !!data.muat;
   }
 
   preload() {
@@ -37,6 +40,7 @@ export class WorldScene extends Phaser.Scene {
 
   create() {
     this.flags = getFlags(this);
+    this.flags.bab ??= 1;
     this.audio = this.registry.get('audio');
     this.busy = false;
     this.leaving = false;
@@ -78,7 +82,7 @@ export class WorldScene extends Phaser.Scene {
     this.pad = new Pad(this, this.U);
     this.pad.onAction = () => this.action();
     this.goal = new Objective(this, this.U);
-    if (!this.pos) placeBanner(this, this.U, 'Tanah Wilwa');
+    if (!this.pos || this.muat) placeBanner(this, this.U, 'Tanah Wilwa');
 
     // Pertemuan monster: hitung mundur jarak tempuh. Pertama kali keluar desa: lebih cepat.
     this.party = getParty(this);
@@ -90,136 +94,75 @@ export class WorldScene extends Phaser.Scene {
 
     this.audio?.seq.play('dunia');
     this.cam.fadeIn(500, 0, 0, 0);
+    this.time.delayedCall(300, () => this.autosave());
   }
 
-  // Status kelompok di pojok kanan atas + tombol Barang di bawahnya
+  autosave() {
+    if (this.leaving || !this.sys.isActive()) return false;
+    return saveGame(this, { scene: 'World', at: this.at, pos: [Math.round(this.px), Math.round(this.py)], dir: this.dir });
+  }
+
+  // Status kelompok di pojok kanan atas + tombol Menu di bawahnya
   makeHud() {
     this.hud?.destroy();
     this.hud = this.U(this.add.container(0, 0).setDepth(150));
     const n = this.party.members.length;
     const x0 = 742;
-    const h = 14 + n * 30;
+    const rh = n > 3 ? 24 : 30;
+    const h = 12 + n * rh;
     const g = this.add.graphics();
     g.fillStyle(0x0a0e1e, 0.62).fillRect(x0, 10, 208, h).lineStyle(1, 0xf0d08a, 0.5).strokeRect(x0, 10, 208, h);
     this.hud.add(g);
     const txt = (x, y, str, size, color, ox = 0) => this.hud.add(this.add.text(x, y, str, { fontFamily: HD_BODY, fontSize: `${size}px`, fontStyle: '800', color }).setOrigin(ox, 0).setResolution(2));
     this.party.members.forEach((m, i) => {
       const st = statsOf(m);
-      const y = 18 + i * 30;
-      txt(x0 + 10, y, HEROES[m.id].name.replace('Empu ', ''), 14, '#f0d08a');
-      txt(x0 + 70, y + 1, `Lv${m.lv}`, 12, '#c9bea4');
-      txt(x0 + 198, y, `${m.hp}/${st.hp}`, 13, m.hp / st.hp <= 0.25 ? '#ff9a7a' : '#f6f0e2', 1);
+      const y = 16 + i * rh;
+      txt(x0 + 10, y, HEROES[m.id].name.split(' ').pop(), n > 3 ? 12 : 14, '#f0d08a');
+      txt(x0 + 74, y + 1, `Lv${m.lv}`, 11, '#c9bea4');
+      txt(x0 + 198, y, `${m.hp}/${st.hp}`, n > 3 ? 12 : 13, m.hp / st.hp <= 0.25 ? '#ff9a7a' : '#f6f0e2', 1);
       const r = Math.max(0, m.hp / st.hp);
-      g.fillStyle(0x000000, 0.6).fillRoundedRect(x0 + 10, y + 19, 188, 5, 2);
-      g.fillStyle(r > 0.5 ? 0x7ad36a : r > 0.25 ? 0xe8c24a : 0xe0563a, 1).fillRoundedRect(x0 + 10, y + 19, Math.max(2, 188 * r), 5, 2);
+      const by = y + (n > 3 ? 16 : 19);
+      g.fillStyle(0x000000, 0.6).fillRoundedRect(x0 + 10, by, 188, 4, 2);
+      g.fillStyle(r > 0.5 ? 0x7ad36a : r > 0.25 ? 0xe8c24a : 0xe0563a, 1).fillRoundedRect(x0 + 10, by, Math.max(2, 188 * r), 4, 2);
     });
-    // Tombol Barang
     this.bagBtn = { x: x0 + 208 - 112, y: 10 + h + 6, w: 112, h: 34 };
     const b = this.bagBtn;
     g.fillStyle(0x1c2a4c, 0.88).fillRoundedRect(b.x, b.y, b.w, b.h, 8).lineStyle(1.5, 0xf0d08a, 0.75).strokeRoundedRect(b.x, b.y, b.w, b.h, 8);
-    txt(b.x + b.w / 2, b.y + 8, 'Barang', 15, '#f6f0e2', 0.5);
+    txt(b.x + b.w / 2, b.y + 8, 'Menu', 15, '#f6f0e2', 0.5);
   }
 
-  // Panel barang: pakai Jamu/Madu/Air Kelapa di luar pertarungan
+  // Menu kelompok: Barang / Formasi / Status
   setupBag() {
     const inR = (u, r) => u.x >= r.x && u.x <= r.x + r.w && u.y >= r.y && u.y <= r.y + r.h;
     this.input.on('pointerdown', (p) => {
       const u = { x: p.x / 2, y: p.y / 2 };
-      if (this.bag) return this.bagTap(u, inR);
-      if (!this.busy && !this.leaving && inR(u, this.bagBtn)) this.openBag();
+      if (!this.busy && !this.leaving && !this.panel && inR(u, this.bagBtn)) this.openBag();
     });
     this.input.keyboard?.on('keydown', (e) => {
-      if (this.bag && ['x', 'X', 'Escape', 'b', 'B'].includes(e.key)) this.closeBag();
-      else if (!this.bag && !this.busy && !this.leaving && ['b', 'B'].includes(e.key)) this.openBag();
+      if (!this.busy && !this.leaving && !this.panel && ['b', 'B', 'm', 'M'].includes(e.key)) this.openBag();
     });
   }
 
-  openBag() {
+  async openBag() {
     this.busy = true;
     this.pad.setEnabled(false);
-    this.bag = { sel: null, msg: 'Pilih barang, lalu ketuk anggota kelompok.' };
     this.tipT?.destroy();
-    this.sfx((a, t) => a.peking(t, 620, 0.15));
-    this.drawBag();
-  }
-
-  closeBag() {
-    this.bag?.c.destroy();
-    this.bag = null;
+    this.panel = new PartyMenu(this, this.U, this.party, this.flags, () => this.makeHud());
+    await this.panel.open();
+    this.panel = null;
+    this.makeHud();
+    this.autosave();
     this.busy = false;
     this.pad.setEnabled(true);
   }
 
-  drawBag() {
-    const B = this.bag;
-    B.c?.destroy();
-    B.c = this.U(this.add.container(0, 0).setDepth(260));
-    const g = this.add.graphics();
-    B.c.add(g);
-    const txt = (x, y, str, size, color, ox = 0, oy = 0) => B.c.add(this.add.text(x, y, str, { fontFamily: HD_BODY, fontSize: `${size}px`, fontStyle: '800', color }).setOrigin(ox, oy).setResolution(2));
-    g.fillStyle(0x000000, 0.5).fillRect(0, 0, 960, 540);
-    g.fillStyle(0x0a0e1e, 0.96).fillRoundedRect(190, 96, 580, 344, 14).lineStyle(2, 0xf0d08a, 0.9).strokeRoundedRect(190, 96, 580, 344, 14);
-    txt(214, 112, 'BARANG', 22, '#f0d08a');
-    txt(746, 116, `Kepeng: ${this.party.kepeng}`, 15, '#e8d6a8', 1);
-    B.items = [];
-    Object.keys(ITEMS).forEach((k, i) => {
-      const r = { x: 212, y: 152 + i * 62, w: 258, h: 54, k };
-      const n = this.party.items[k] ?? 0;
-      const on = B.sel === k;
-      g.fillStyle(on ? 0x3a5590 : 0x1c2a4c, n ? 0.95 : 0.5).fillRoundedRect(r.x, r.y, r.w, r.h, 9);
-      g.lineStyle(on ? 2.5 : 1.2, 0xf0d08a, on ? 1 : n ? 0.6 : 0.2).strokeRoundedRect(r.x, r.y, r.w, r.h, 9);
-      txt(r.x + 14, r.y + 8, ITEMS[k].name, 17, n ? '#f6f0e2' : '#6f6a60');
-      txt(r.x + r.w - 14, r.y + 8, `×${n}`, 17, n ? '#f0d08a' : '#6f6a60', 1);
-      txt(r.x + 14, r.y + 31, ITEMS[k].info, 13, n ? '#9fb0cc' : '#5a5850');
-      B.items.push(r);
-    });
-    B.mems = [];
-    this.party.members.forEach((m, i) => {
-      const st = statsOf(m);
-      const r = { x: 490, y: 152 + i * 62, w: 258, h: 54, m };
-      g.fillStyle(0x121a30, 0.95).fillRoundedRect(r.x, r.y, r.w, r.h, 9).lineStyle(1.2, B.sel ? 0x9fe0ff : 0xf0d08a, B.sel ? 0.9 : 0.4).strokeRoundedRect(r.x, r.y, r.w, r.h, 9);
-      txt(r.x + 14, r.y + 7, `${HEROES[m.id].name}  Lv ${m.lv}`, 15, '#f0d08a');
-      txt(r.x + 14, r.y + 29, `HP ${m.hp}/${st.hp}`, 14, m.hp / st.hp <= 0.25 ? '#ff9a7a' : '#f6f0e2');
-      txt(r.x + r.w - 14, r.y + 29, `Tenaga ${m.tp}/${st.tp}`, 14, '#cfe6ff', 1);
-      B.mems.push(r);
-    });
-    txt(480, 352, B.msg, 15, '#d8cfbf', 0.5);
-    B.close = { x: 420, y: 384, w: 120, h: 40 };
-    g.fillStyle(0x1c2a4c, 0.95).fillRoundedRect(B.close.x, B.close.y, B.close.w, B.close.h, 9).lineStyle(1.5, 0xf0d08a, 0.7).strokeRoundedRect(B.close.x, B.close.y, B.close.w, B.close.h, 9);
-    txt(480, 404, 'Tutup', 17, '#f6f0e2', 0.5, 0.5);
-  }
-
-  bagTap(u, inR) {
-    const B = this.bag;
-    if (inR(u, B.close)) return this.closeBag();
-    for (const r of B.items) {
-      if (!inR(u, r)) continue;
-      if (!(this.party.items[r.k] > 0)) return;
-      B.sel = r.k;
-      B.msg = `${ITEMS[r.k].name}: untuk siapa?`;
-      this.sfx((a, t) => a.peking(t, 700, 0.12));
-      return this.drawBag();
-    }
-    for (const r of B.mems) {
-      if (!inR(u, r) || !B.sel) continue;
-      const res = useItemOn(this.party, B.sel, r.m);
-      if (res) {
-        this.sfx((a, t) => a.shimmer(t, 0.6));
-        B.msg = `${HEROES[r.m.id].name} ${res}`;
-        if (!(this.party.items[B.sel] > 0)) B.sel = null;
-      } else B.msg = `${HEROES[r.m.id].name} tidak membutuhkannya sekarang.`;
-      this.makeHud();
-      return this.drawBag();
-    }
-  }
-
   // Petunjuk sekali saja setelah pertarungan pertama
   tipHp() {
-    if (!this.pos || this.flags.tipHp) return;
+    if (!this.pos || this.muat || this.flags.tipHp) return;
     this.flags.tipHp = true;
     const t = (this.tipT = this.U(
       this.add
-        .text(480, 330, 'HP tidak pulih dengan sendirinya.\nPakai Jamu lewat tombol Barang, atau istirahat di rumah Banyu / gubuk Empu Galih.', {
+        .text(480, 330, 'HP tidak pulih dengan sendirinya.\nPakai Jamu lewat tombol Menu, atau istirahat di rumah Banyu / gubuk Empu Galih.', {
           fontFamily: HD_BODY, fontSize: '18px', fontStyle: '700', color: '#fff4d6', align: 'center', lineSpacing: 6, backgroundColor: 'rgba(10,14,30,0.78)', padding: { x: 18, y: 12 },
         })
         .setOrigin(0.5)
@@ -253,8 +196,8 @@ export class WorldScene extends Phaser.Scene {
     this.pad.setEnabled(false);
     this.animate(false);
     const zone = zoneAt(this.px, this.py);
-    const enemies = rollEncounter(zone, this.party);
-    const open = this.nodes.filter((n) => !n.kunci);
+    const enemies = rollEncounter(zone, this.party, this.flags.bab ?? 1);
+    const open = this.nodes.filter((n) => !this.locked(n));
     const home = open.reduce((a, b) => (Phaser.Math.Distance.Between(this.px, this.py, b.at[0], b.at[1]) < Phaser.Math.Distance.Between(this.px, this.py, a.at[0], a.at[1]) ? b : a));
     this.registry.set('encLeft', null);
     this.audio?.seq.play('sunyi');
@@ -289,14 +232,21 @@ export class WorldScene extends Phaser.Scene {
       [800, 900, 18],
     ].map(([x, y, s]) => this.W(this.add.image(x, y, 'soft-dot').setTint(0x10202c).setScale(s, s * 0.6).setAlpha(0.13).setDepth(20)));
     // Desa Kalisari terbakar (setelah serangan dimulai)
-    if (this.flags.tahap === 'serangan') {
+    if ((this.flags.bab ?? 1) >= 2) {
+      this.W(smokeHD(this, 300 * K, 235 * K, { freq: 110, s0: 0.3, s1: 1.8, alpha: 0.16, tint: [0x5a5254, 0x6e6466], advance: 5000, depth: 22 }));
+    } else if (this.flags.tahap === 'serangan' || this.flags.tahap === 'abu') {
       this.W(glowHD(this, 300 * K, 250 * K, { scale: 3, alpha: 0.6, speed: 180, depth: 21 }));
       this.W(smokeHD(this, 300 * K, 235 * K, { freq: 45, s0: 0.35, s1: 2.4, alpha: 0.3, tint: [0x3a3236, 0x544a4c, 0x6e6466], advance: 5000, depth: 22 }));
     }
   }
 
+  // Tempat terkunci? kunci bisa berupa teks tetap atau fungsi bendera -> teks/null
+  locked(n) {
+    return typeof n.kunci === 'function' ? n.kunci(this.flags) : n.kunci;
+  }
+
   makeNodes() {
-    this.nodes = DUNIA.nodes.map((n) => {
+    this.nodes = DUNIA.nodes.filter((n) => !n.when || n.when(this.flags)).map((n) => {
       const label = this.W(
         this.add
           .text(n.at[0], n.at[1] - n.r - 14, n.name, { fontFamily: HD_BODY, fontSize: '22px', fontStyle: '800', color: '#fff4d6' })
@@ -326,7 +276,7 @@ export class WorldScene extends Phaser.Scene {
       g.stroke();
       this.textures.addCanvas('tanda', c).setFilter(LINEAR());
     }
-    const target = this.flags.tahap === 'ikan' ? 'bengkel' : 'kalisari';
+    const target = this.flags.tandai ?? (this.flags.tahap === 'ikan' ? 'bengkel' : 'kalisari');
     const tn = this.nodes.find((n) => n.id === target);
     if (tn) {
       const m = this.W(this.add.image(tn.at[0], tn.at[1] - tn.r - 50, 'tanda').setScale(0.7).setDepth(31));
@@ -386,7 +336,7 @@ export class WorldScene extends Phaser.Scene {
       if (d < n.r + 45) this.near = n;
       if (moving && d < n.r) return this.enter(n);
     }
-    this.pad.setLabel(this.near ? (this.near.kunci ? 'Periksa' : 'Masuk') : '');
+    this.pad.setLabel(this.near ? (this.locked(this.near) ? 'Periksa' : 'Masuk') : '');
   }
 
   animate(moving) {
@@ -404,10 +354,11 @@ export class WorldScene extends Phaser.Scene {
   }
 
   async enter(n) {
-    if (n.kunci) {
+    const lock = this.locked(n);
+    if (lock) {
       this.busy = true;
       this.pad.setEnabled(false);
-      await this.dialog.play([{ who: n.name, text: n.kunci }]);
+      await this.dialog.play([{ who: n.name, text: lock }]);
       this.dialog.hide();
       // Mundur sedikit keluar dari lingkaran tempat
       const a = Math.atan2(this.py - n.at[1], this.px - n.at[0]);
@@ -422,7 +373,7 @@ export class WorldScene extends Phaser.Scene {
     this.pad.setEnabled(false);
     this.sfx((au, t) => au.bonang(t, 520, 0.3));
     this.cam.fadeOut(450, 0, 0, 0);
-    this.cam.once('camerafadeoutcomplete', () => this.scene.start('Field', { map: n.map, spawn: 'dariDunia' }));
+    this.cam.once('camerafadeoutcomplete', () => this.scene.start('Field', { map: n.map, spawn: n.spawn ?? 'dariDunia' }));
   }
 
   sfx(fn) {

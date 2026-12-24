@@ -3,12 +3,29 @@
 // kamera UI terpisah (960x540) untuk joystick, dialog, dan tulisan.
 import { hdCamera, HD_BODY, HD_TITLE } from '../ui.js';
 import { Dialog } from '../dialog.js';
-import { softTextures, glintsHD, embersHD, glowHD, LINEAR } from '../fxhd.js';
+import { softTextures, glintsHD, embersHD, glowHD, smokeHD, LINEAR } from '../fxhd.js';
 import { Pad } from '../field/pad.js';
 import { MAPS, SKALA_TOKOH } from '../field/maps.js';
 import { CERITA } from '../field/cerita.js';
+import { CERITA2 } from '../field/cerita2.js';
 import { getFlags, loadFieldSprites, loadingText, Objective, placeBanner } from '../field/common.js';
-import { getParty, restParty } from '../battle/data.js';
+import { getParty, restParty, joinParty, rollEncounter, HEROES } from '../battle/data.js';
+import { PartyMenu, Shop, Forge, Choice } from '../field/panels.js';
+import { saveGame } from '../save.js';
+
+const MENU_BTN = { x: 846, y: 10, w: 104, h: 34 };
+
+// Muat gambar (lukisan cerita) saat dibutuhkan saja
+const TEX_PATH = (key) => (key === 'mahesa-badan' ? 'assets/tokoh/mahesa-badan.webp' : key.startsWith('intro-') || key.startsWith('tarung-') ? `assets/latar/${key}.webp` : null);
+export function ensureTex(scene, key) {
+  if (scene.textures.exists(key) || !TEX_PATH(key)) return Promise.resolve();
+  return new Promise((res) => {
+    scene.load.image(key, TEX_PATH(key));
+    scene.load.once('complete', res);
+    scene.load.start();
+  });
+}
+const inR = (u, r) => u.x >= r.x && u.x <= r.x + r.w && u.y >= r.y && u.y <= r.y + r.h;
 
 const ZOOM = 1.4;
 const WALK = 165;
@@ -26,6 +43,8 @@ export class FieldScene extends Phaser.Scene {
   init(data) {
     this.mapId = data.map ?? 'kalisari';
     this.spawnId = data.spawn ?? 'awal';
+    this.pos0 = data.pos ?? null; // posisi tersimpan (muat simpanan)
+    this.dir0 = data.dir ?? null;
     this.bangun = !!data.bangun; // baru bangun setelah kalah
     this.def = MAPS[this.mapId];
   }
@@ -39,10 +58,12 @@ export class FieldScene extends Phaser.Scene {
 
   create() {
     this.flags = getFlags(this);
+    this.flags.bab ??= 1;
     this.audio = this.registry.get('audio');
     this.busy = false;
     this.leaving = false;
     this.fired = new Set();
+    this.party = getParty(this);
     softTextures(this);
 
     const [W, H] = this.def.size;
@@ -75,10 +96,76 @@ export class FieldScene extends Phaser.Scene {
     this.goal = new Objective(this, this.U);
     placeBanner(this, this.U, this.def.name);
     this.tutorial();
+    this.makeMenuButton();
+    this.enc = 500 + Math.random() * 500;
+
+    // Setelah pertarungan cerita / pertemuan monster: kamera & musik kembali
+    const onWake = () => {
+      this.cam.resetFX();
+      this.uiCam.resetFX();
+      this.cam.fadeIn(400, 0, 0, 0);
+      this.uiCam.fadeIn(400, 0, 0, 0);
+      this.audio?.seq.play(this.def.music(this.flags));
+    };
+    this.events.on('wake', onWake);
+    this.events.once('shutdown', () => this.events.off('wake', onWake));
 
     this.audio?.seq.play(this.def.music(this.flags));
     this.cam.fadeIn(500, 0, 0, 0);
+    this.time.delayedCall(300, () => this.autosave());
     this.time.delayedCall(550, () => this.runScript(this.bangun ? 'umum.bangun' : `${this.mapId}.masuk`));
+  }
+
+  autosave() {
+    if (this.leaving || !this.sys.isActive()) return false;
+    return saveGame(this, { scene: 'Field', map: this.mapId, pos: [Math.round(this.px), Math.round(this.py)], dir: this.dir });
+  }
+
+  // Tombol Menu (Barang / Formasi / Status) di pojok kanan atas
+  makeMenuButton() {
+    const b = MENU_BTN;
+    const g = this.U(this.add.graphics().setDepth(150));
+    g.fillStyle(0x1c2a4c, 0.85).fillRoundedRect(b.x, b.y, b.w, b.h, 8).lineStyle(1.5, 0xf0d08a, 0.75).strokeRoundedRect(b.x, b.y, b.w, b.h, 8);
+    this.U(this.add.text(b.x + b.w / 2, b.y + b.h / 2, 'Menu', { fontFamily: HD_BODY, fontSize: '15px', fontStyle: '800', color: '#f6f0e2' }).setOrigin(0.5).setResolution(2).setDepth(151));
+    this.menuParts = [g];
+    this.input.on('pointerdown', (p) => {
+      if (this.busy || this.leaving || this.panel) return;
+      if (inR({ x: p.x / 2, y: p.y / 2 }, b)) this.openMenu();
+    });
+    this.input.keyboard?.on('keydown', (e) => {
+      if (['m', 'M', 'b', 'B'].includes(e.key) && !this.busy && !this.leaving && !this.panel) this.openMenu();
+    });
+  }
+
+  async openPanel(panel) {
+    const wasBusy = this.busy;
+    this.busy = true;
+    this.pad.setEnabled(false);
+    this.panel = panel;
+    const v = await panel.open();
+    this.panel = null;
+    if (!wasBusy && !this.leaving) {
+      this.busy = false;
+      this.pad.setEnabled(true);
+    }
+    return v;
+  }
+
+  openMenu() {
+    return this.openPanel(new PartyMenu(this, this.U, this.party, this.flags, () => this.autosave()));
+  }
+
+  shop(title, stock) {
+    return this.openPanel(new Shop(this, this.U, this.party, { title, stock }));
+  }
+
+  forge() {
+    return this.openPanel(new Forge(this, this.U, this.party, this.flags.bab ?? 1));
+  }
+
+  // Pilihan cerita. Mengembalikan nomor pilihan (0, 1, ...)
+  choose(question, options) {
+    return this.openPanel(new Choice(this, this.U, question, options));
   }
 
   // ---------------- pembuatan objek ----------------
@@ -87,7 +174,15 @@ export class FieldScene extends Phaser.Scene {
     const K = 1.024;
     if (this.mapId === 'kalisari') {
       this.W(glintsHD(this, 0, 10, 2048, 220, { freq: 20, w: 0.3, h: 0.07 }));
-      if (f.tahap === 'serangan') {
+      if ((f.bab ?? 1) >= 2) {
+        // Desa yang sudah ditinggalkan: abu kelabu dan asap tipis sisa kebakaran
+        this.W(this.add.rectangle(1024, 576, 2048, 1152, 0x9a9aa4, 0.3).setBlendMode('MULTIPLY').setDepth(1999));
+        for (const [x, y] of [[455, 285], [1510, 290], [560, 600]]) {
+          this.W(this.add.particles(x * K, y * K - 30, 'soft-dot', { x: { min: -20, max: 20 }, lifespan: 6000, speedY: { min: -30, max: -18 }, speedX: { min: -14, max: -4 }, scale: { start: 0.4, end: 2.6 }, alpha: { start: 0.18, end: 0 }, tint: [0x5a5254, 0x6e6466], frequency: 160, advance: 5000 }).setDepth(2005));
+        }
+      } else if (f.tahap === 'serangan' || f.tahap === 'abu') {
+        // Malam setelah serangan: gelap kebiruan, sisa api masih menyala
+        if (f.tahap === 'abu') this.W(this.add.rectangle(1024, 576, 2048, 1152, 0x0a1030, 0.45).setDepth(1998));
         // Desa terbakar: asap hitam, cahaya api, bara, warna merah
         for (const [x, y] of [[455, 285], [1510, 290], [560, 600]]) {
           this.fire(x * K, y * K);
@@ -96,6 +191,21 @@ export class FieldScene extends Phaser.Scene {
         const tint = this.W(this.add.rectangle(1024, 576, 2048, 1152, 0xff5a2a, 0.22).setBlendMode('MULTIPLY').setDepth(1999));
         this.tweens.add({ targets: tint, fillAlpha: 0.3, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       }
+    }
+    if (this.mapId === 'rempah') this.W(glintsHD(this, 0, 990, 2048, 1150, { freq: 24, w: 0.3, h: 0.07 }));
+    if (this.mapId === 'pura') {
+      this.W(glintsHD(this, 0, 1010, 2048, 1150, { freq: 24, w: 0.3, h: 0.07 }));
+      this.W(glintsHD(this, 1400, 650, 1720, 800, { freq: 60, w: 0.12, h: 0.04 })); // kolam suci
+      // Kabut tipis yang melayang pelan
+      this.W(this.add.particles(0, 0, 'soft-dot', { x: { min: -100, max: 2100 }, y: { min: 120, max: 900 }, lifespan: 9000, speedX: { min: 6, max: 18 }, scale: { start: 3, end: 6 }, alpha: { start: 0, end: 0.1, ease: 'Sine.easeInOut' }, tint: 0xf2f4ee, frequency: 260, advance: 9000 }).setDepth(2004));
+    }
+    if (this.mapId === 'kawah' && !f.tamat) {
+      // Lahar kawah menyala, bara beterbangan, asap dari celah belerang
+      this.W(glowHD(this, 1027, 120, { scale: 9, alpha: 0.4, tint: 0xff6a20, speed: 900, flicker: 0.7, depth: 2000 }));
+      this.W(embersHD(this, { x0: 780, x1: 1280, y0: 60, y1: 200, freq: 45, speed: 2, size: 0.1, depth: 2002 }));
+      for (const [x, y] of [[1540, 290], [1667, 470]]) this.W(smokeHD(this, x, y, { tint: [0x9a9090, 0xb8b0aa, 0xd0c8c0], alpha: 0.22, freq: 120, advance: 5000, depth: 2003 }));
+      const tint = this.W(this.add.rectangle(1024, 576, 2048, 1152, 0xff7a3a, 0.1).setBlendMode('MULTIPLY').setDepth(1999));
+      this.tweens.add({ targets: tint, fillAlpha: 0.16, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
     if (this.mapId === 'bengkel') {
       this.W(glowHD(this, 1000 * K, 600 * K, { scale: 3.2, alpha: 0.55, speed: 160, flicker: 0.6, depth: 2000 }));
@@ -150,13 +260,19 @@ export class FieldScene extends Phaser.Scene {
   }
 
   makeNpcs() {
+    for (const n of this.npcs ?? []) {
+      n.breath?.stop();
+      n.img.destroy();
+      n.sh.destroy();
+    }
     this.npcs = [];
     for (const n of this.def.npcs) {
       if (n.when && !n.when(this.flags)) continue;
+      if (!this.textures.exists(n.sprite)) continue;
       this.textures.get(n.sprite).setFilter(LINEAR());
       const [x, y] = n.at;
       const sh = this.W(this.add.image(x, y, 'soft-shadow').setDisplaySize(70, 18).setDepth(1));
-      const img = this.W(this.add.image(x, y, n.sprite).setOrigin(0.5, 1).setScale(SKALA_TOKOH).setDepth(y));
+      const img = this.W(this.add.image(x, y, n.sprite).setOrigin(0.5, 1).setScale(SKALA_TOKOH).setDepth(y).setFlipX(!!n.flip));
       const breath = this.tweens.add({ targets: img, scaleY: SKALA_TOKOH * 1.012, duration: 1500 + Math.random() * 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       this.npcs.push({ ...n, x, y, img, sh, breath, pi: 1, t: 0 });
     }
@@ -165,8 +281,8 @@ export class FieldScene extends Phaser.Scene {
   makePlayer() {
     this.textures.get('banyu-jalan').setFilter(LINEAR());
     const sp = this.def.spawns[this.spawnId] ?? Object.values(this.def.spawns)[0];
-    [this.px, this.py] = sp.at;
-    this.dir = sp.dir;
+    [this.px, this.py] = this.pos0 ?? sp.at;
+    this.dir = this.dir0 ?? sp.dir;
     this.walkT = 0;
     this.pShadow = this.W(this.add.image(this.px, this.py, 'soft-shadow').setDisplaySize(70, 18).setDepth(1));
     this.player = this.W(this.add.sprite(this.px, this.py, 'banyu-jalan', FRAME[sp.dir] ?? 0).setOrigin(0.5, (CH - 4) / CH).setScale(SKALA_TOKOH));
@@ -251,7 +367,51 @@ export class FieldScene extends Phaser.Scene {
     } else this.walkT = 0;
     this.animate(moving, m.run);
     this.findTarget();
-    if (moving) this.checkZones();
+    if (moving) {
+      // Pertemuan monster di peta jelajah tertentu (hutan, benteng, padang)
+      const E = this.def.encounter;
+      if (E && (!E.when || E.when(this.flags))) {
+        this.enc -= ((m.run ? RUN : WALK) * dt) / 1000;
+        if (this.enc <= 0) return this.randomBattle();
+      }
+      this.checkZones();
+    }
+  }
+
+  async randomBattle() {
+    this.enc = 600 + Math.random() * 700;
+    const zone = this.def.encounter.zone;
+    const enemies = rollEncounter(zone, this.party, this.flags.bab ?? 1);
+    this.busy = true;
+    this.pad.setEnabled(false);
+    await this.battle({ zone, enemies, random: true });
+    this.busy = false;
+    this.pad.setEnabled(true);
+    this.autosave();
+  }
+
+  // Masuk pertarungan tanpa meninggalkan peta: peta ditidurkan, lalu dibangunkan lagi.
+  // Mengembalikan 'menang' | 'kalah' | 'kabur' | 'cerita'
+  battle(o) {
+    return new Promise((res) => {
+      this.audio?.seq.play('sunyi');
+      this.sfx((a, t) => {
+        a.kendang(t, 'D', 1);
+        a.gong(t + 0.02, 52, 0.7);
+        a.whoosh(t + 0.05, 0.7, 0.9);
+      });
+      this.cam.flash(200, 255, 255, 255);
+      this.cam.shake(260, 0.004);
+      this.time.delayedCall(220, () => {
+        this.cam.fadeOut(450, 255, 255, 255);
+        this.uiCam.fadeOut(450, 255, 255, 255);
+      });
+      this.cam.once('camerafadeoutcomplete', () => {
+        this.game.events.once('battle-end', (r) => res(r));
+        this.scene.sleep();
+        this.scene.launch('Battle', { ...o, story: this.scene.key });
+      });
+    });
   }
 
   animate(moving) {
@@ -306,6 +466,7 @@ export class FieldScene extends Phaser.Scene {
     }
     if (!best) {
       for (const s of this.def.spots) {
+        if (s.when && !s.when(this.flags)) continue;
         const d = Phaser.Math.Distance.Between(fx, fy, s.at[0], s.at[1]);
         if (d < s.r && d < bd) [best, bd] = [s, d];
       }
@@ -316,7 +477,18 @@ export class FieldScene extends Phaser.Scene {
 
   checkZones() {
     const hit = (r) => this.px > r[0] && this.px < r[0] + r[2] && this.py > r[1] && this.py < r[1] + r[3];
-    for (const e of this.def.exits) if (hit(e.rect)) return this.leave(e.to);
+    for (const e of this.def.exits) {
+      if (!hit(e.rect)) continue;
+      if (e.when && !e.when(this.flags)) {
+        if (e.script) {
+          // Belum boleh lewat: mundur sedikit lalu jalankan naskah penjelasan
+          this.py -= 30;
+          return this.runScript(e.script);
+        }
+        continue;
+      }
+      return this.leave(e.to, e);
+    }
     for (const t of this.def.triggers) {
       if (this.fired.has(t.id) || (t.when && !t.when(this.flags)) || !hit(t.rect)) continue;
       this.fired.add(t.id);
@@ -340,7 +512,7 @@ export class FieldScene extends Phaser.Scene {
   }
 
   async runScript(key) {
-    const fn = CERITA[key];
+    const fn = CERITA2[key] ?? CERITA[key];
     if (!fn || this.busy) return;
     this.busy = true;
     this.pad.setEnabled(false);
@@ -350,6 +522,7 @@ export class FieldScene extends Phaser.Scene {
       if (!this.leaving && this.sys.isActive()) {
         this.busy = false;
         this.pad.setEnabled(true);
+        this.autosave();
       }
     }
   }
@@ -375,7 +548,8 @@ export class FieldScene extends Phaser.Scene {
     this.sfx((a, t) => a.shimmer(t, 0.8));
     this.cam.flash(500, 255, 244, 214);
     await this.wait(500);
-    await this.say([{ text: 'HP dan Tenaga semua anggota kelompok pulih sepenuhnya.' }]);
+    this.autosave();
+    await this.say([{ text: 'HP dan Tenaga semua anggota kelompok pulih sepenuhnya. Perjalanan tersimpan.' }]);
   }
 
   objective(str) {
@@ -391,10 +565,12 @@ export class FieldScene extends Phaser.Scene {
     }
   }
 
-  // Pemberitahuan "X bergabung!"
-  async join(name, face) {
-    this.flags.galih = true;
-    this.flags.party = [...new Set([...(this.flags.party ?? ['Banyu']), name])];
+  // Anggota baru bergabung + pemberitahuan "X bergabung!"
+  async join(id, minLv = 1) {
+    const h = HEROES[id];
+    if (id === 'galih') this.flags.galih = true;
+    joinParty(this.party, id, minLv);
+    this.flags.party = [...new Set([...(this.flags.party ?? ['Banyu']), h.name])];
     this.sfx((a, t) => {
       a.gong(t + 0.02, 48, 0.9);
       a.bonang(t + 0.1, 660, 0.4);
@@ -403,10 +579,10 @@ export class FieldScene extends Phaser.Scene {
     const c = this.U(this.add.container(480, 200).setDepth(250).setAlpha(0));
     const bg = this.add.rectangle(0, 0, 470, 132, 0x0a0e1e, 0.9).setStrokeStyle(2, 0xf0d08a, 0.9);
     const fbg = this.add.rectangle(-170, 0, 104, 104, 0x2a3a62);
-    const pic = this.add.image(-170, 0, face);
+    const pic = this.add.image(-170, 0, h.face);
     pic.setScale(104 / pic.width).setCrop(0, 0, pic.width, pic.height);
     const fr = this.add.rectangle(-170, 0, 104, 104).setStrokeStyle(2, 0xf0d08a);
-    const t1 = this.add.text(-100, -22, name.toUpperCase(), { fontFamily: HD_TITLE, fontSize: '28px', fontStyle: '700', color: '#f0d08a' }).setOrigin(0, 0.5).setResolution(2);
+    const t1 = this.add.text(-100, -22, h.name.toUpperCase(), { fontFamily: HD_TITLE, fontSize: h.name.length > 11 ? '23px' : '28px', fontStyle: '700', color: '#f0d08a' }).setOrigin(0, 0.5).setResolution(2);
     const t2 = this.add.text(-100, 20, 'bergabung dengan kelompok!', { fontFamily: HD_BODY, fontSize: '20px', fontStyle: '700', color: '#f6f0e2' }).setOrigin(0, 0.5).setResolution(2);
     c.add([bg, fbg, pic, fr, t1, t2]);
     c.setScale(0.9);
@@ -416,12 +592,82 @@ export class FieldScene extends Phaser.Scene {
     await this.wait(400);
   }
 
-  leave(to) {
+  // Lukisan layar penuh di belakang kotak dialog (adegan cerita)
+  async picture(key, ms = 700) {
+    this.hidePicture(0);
+    await ensureTex(this, key);
+    if (!this.textures.exists(key)) return;
+    this.textures.get(key).setFilter(LINEAR());
+    const img = this.U(this.add.image(480, 270, key).setDisplaySize(960, 540).setDepth(90).setAlpha(0));
+    this.pic = img;
+    this.tweens.add({ targets: img, alpha: 1, duration: ms });
+    await this.wait(ms);
+  }
+
+  async hidePicture(ms = 600) {
+    const img = this.pic;
+    this.pic = null;
+    if (!img) return;
+    if (!ms) return img.destroy();
+    this.tweens.add({ targets: img, alpha: 0, duration: ms, onComplete: () => img.destroy() });
+    await this.wait(ms);
+  }
+
+  // Layar judul bab baru
+  async chapterCard(n, title) {
+    this.flags.bab = n;
+    const shade = this.U(this.add.rectangle(480, 270, 960, 540, 0x000000, 0).setDepth(380));
+    this.tweens.add({ targets: shade, fillAlpha: 1, duration: 700 });
+    await this.wait(800);
+    this.sfx((a, t) => a.gong(t, 44, 1));
+    const t1 = this.U(this.add.text(480, 226, `BAB ${n}`, { fontFamily: HD_TITLE, fontSize: '30px', fontStyle: '700', color: '#d9b26a' }).setOrigin(0.5).setResolution(2).setLetterSpacing(8).setDepth(381).setAlpha(0));
+    const t2 = this.U(this.add.text(480, 284, title, { fontFamily: HD_TITLE, fontSize: '44px', fontStyle: '700', color: '#fff1c8' }).setOrigin(0.5).setResolution(2).setDepth(381).setAlpha(0));
+    const line = this.U(this.add.rectangle(480, 322, 360, 2, 0xd9b26a, 0.9).setDepth(381).setScale(0, 1));
+    this.tweens.add({ targets: [t1, t2], alpha: 1, duration: 900 });
+    this.tweens.add({ targets: line, scaleX: 1, duration: 1100, ease: 'Cubic.easeOut' });
+    await this.wait(3200);
+    this.tweens.add({ targets: [t1, t2, line, shade], alpha: 0, duration: 800, onComplete: () => [t1, t2, line, shade].forEach((o) => o.destroy()) });
+    await this.wait(800);
+  }
+
+  // Pindah peta dari dalam naskah cerita
+  goto(map, spawn, extra = {}) {
+    this.leaving = true;
+    this.pad.setEnabled(false);
+    this.cam.fadeOut(600, 0, 0, 0);
+    this.uiCam.fadeOut(600, 0, 0, 0);
+    this.cam.once('camerafadeoutcomplete', () => {
+      if (map === 'dunia') this.scene.start('World', { at: spawn });
+      else if (map === 'laut') this.scene.start('Laut', { at: spawn ?? this.mapId });
+      else if (map === 'judul') this.scene.start('Title');
+      else this.scene.start('Field', { map, spawn, ...extra });
+    });
+    return new Promise(() => {}); // naskah berhenti di sini
+  }
+
+  // Tokoh NPC berjalan ke titik tertentu (adegan)
+  async npcWalk(id, x, y, ms = 900) {
+    const n = this.npcs.find((v) => v.id === id && v.img.visible);
+    if (!n) return;
+    n.img.setFlipX(x < n.x);
+    this.tweens.add({ targets: [n.img], x, y, duration: ms });
+    this.tweens.add({ targets: [n.sh], x, y, duration: ms });
+    await this.wait(ms);
+    n.x = x;
+    n.y = y;
+    n.img.setDepth(y);
+  }
+
+  leave(to, e = {}) {
     if (this.leaving) return;
     this.leaving = true;
     this.pad.setEnabled(false);
     this.cam.fadeOut(400, 0, 0, 0);
-    this.cam.once('camerafadeoutcomplete', () => this.scene.start('World', { at: to }));
+    this.cam.once('camerafadeoutcomplete', () => {
+      if (to === 'laut') this.scene.start('Laut', { at: this.mapId });
+      else if (e.map) this.scene.start('Field', { map: e.map, spawn: e.spawn });
+      else this.scene.start('World', { at: to });
+    });
   }
 
   // Akhir bagian cerita yang sudah dibuat

@@ -11,7 +11,7 @@ export function getFlags(scene) {
   return f;
 }
 
-export const NPC_SPRITES = ['npc-mboksari', 'npc-sekar', 'npc-nelayan-tua', 'npc-nelayan-muda', 'npc-bocah', 'npc-empu-galih'];
+export const NPC_SPRITES = ['npc-mboksari', 'npc-sekar', 'npc-nelayan-tua', 'npc-nelayan-muda', 'npc-bocah', 'npc-empu-galih', 'npc-lamba', 'npc-lintang', 'npc-kencana', 'npc-prajurit', 'npc-pendeta'];
 
 // Muat sprite jelajah yang belum ada (dipanggil di preload)
 export function loadFieldSprites(scene) {
