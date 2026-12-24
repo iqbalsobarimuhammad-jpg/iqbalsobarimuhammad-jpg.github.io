@@ -317,12 +317,12 @@ export class Shop extends Panel {
 
 // ---------------- Tempa senjata ----------------
 export class Forge extends Panel {
-  constructor(scene, add, party, bab, onChange) {
+  constructor(scene, add, party, bab, onChange, bonus = 0) {
     super(scene, add);
     this.party = party;
-    this.max = TEMPA_MAX[bab] ?? 1;
+    this.max = Math.min(8, (TEMPA_MAX[bab] ?? 1) + bonus);
     this.onChange = onChange;
-    this.msg = `Empu Galih bisa menempa sampai Lv ${this.max} saat ini.`;
+    this.msg = `Senjata bisa ditempa sampai Lv ${this.max} saat ini.${bonus ? ' (Besi Emas +1)' : ''}`;
   }
 
   draw() {

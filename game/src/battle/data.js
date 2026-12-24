@@ -221,31 +221,33 @@ export const MONSTERS = {
   },
 };
 
-// Zona pertemuan monster (koordinat gambar 2048x1152). Zona peta dunia diperiksa berurutan.
+// Zona pertemuan monster. Zona 'dunia' (Tanah Wilwa) dipilih WorldScene menurut medan & letak;
+// zona pulau lain (swarna, raya, ugi, ...) dan laut (laut, samudra) mengikuti petak peta dunia.
 // pool: [monster, bobot, level minimal monster itu muncul]. lv naik sesuai bab cerita (lihat BAB_LV).
 export const ZONES = {
   pesisir: {
     name: 'Pesisir Utara', bg: 'tarung-pesisir', lv: [1, 4], dunia: true,
     pool: [['ketam', 3, 1], ['camar', 3, 1], ['tikus', 1, 2], ['gurita', 2, 8], ['todak', 1, 10]],
-    match: (x, y) => (x < 640 && y < 470) || x < 200,
   },
   lereng: {
     name: 'Lereng Gunung', bg: 'tarung-lereng', lv: [1, 8], dunia: true,
     pool: [['ulo', 2, 1], ['kalong', 3, 2], ['celeng', 2, 4], ['lelembut', 1, 5], ['banaspati', 2, 14], ['wanara', 1, 16]],
-    match: (x, y) => x >= 560 && x < 1350 && y < 760,
   },
   kota: {
     name: 'Pinggiran Ibu Kota', bg: 'tarung-sawah', lv: [6, 12], dunia: true,
     pool: [['celeng', 2, 1], ['memedi', 2, 1], ['kalong', 2, 1], ['lelembut', 2, 1], ['bayang', 2, 14], ['bayang2', 1, 16]],
-    match: (x, y) => x >= 1350 || (x >= 1000 && y >= 760),
   },
   sawah: {
     name: 'Persawahan', bg: 'tarung-sawah', lv: [1, 6], dunia: true,
     pool: [['tikus', 3, 1], ['camar', 1, 1], ['memedi', 2, 2], ['ulo', 2, 3], ['bayang', 1, 14]],
-    match: () => true,
   },
   // Bukan peta dunia: dipakai pelayaran & peta jelajah tertentu
-  laut: { name: 'Laut Lepas', bg: 'tarung-laut', lv: [5, 30], pool: [['camar', 2, 1], ['todak', 3, 1], ['gurita', 3, 1]] },
+  laut: { name: 'Perairan Nusantara', bg: 'tarung-laut', lv: [5, 30], pool: [['camar', 2, 1], ['todak', 3, 1], ['gurita', 3, 1]] },
+  samudra: { name: 'Laut Lepas', bg: 'tarung-laut', lv: [12, 32], pool: [['todak', 3, 1], ['gurita', 3, 1], ['camar', 1, 1], ['utara', 1, 20]] },
+  swarna: { name: 'Pulau Swarna', bg: 'tarung-lereng', lv: [8, 20], pool: [['celeng', 3, 1], ['ulo', 2, 1], ['kalong', 2, 1], ['buaya', 2, 10], ['wanara', 1, 14]] },
+  raya: { name: 'Tanjung Raya', bg: 'tarung-lereng', lv: [12, 26], pool: [['buaya', 3, 1], ['wanara', 2, 1], ['kalong', 2, 1], ['ulo', 1, 1], ['lelembut', 1, 16]] },
+  ugi: { name: 'Tanah Ugi', bg: 'tarung-pesisir', lv: [10, 22], pool: [['ketam', 2, 1], ['gurita', 2, 1], ['celeng', 2, 1], ['bayang', 2, 14]] },
+  lontar: { name: 'Nusa Lontar', bg: 'tarung-pesisir', lv: [14, 28], pool: [['banaspati', 2, 1], ['wanara', 2, 1], ['celeng', 2, 1], ['ketam', 1, 1]] },
   benteng: { name: 'Benteng Pulau Sela', bg: 'tarung-pesisir', lv: [5, 9], pool: [['ketam', 2, 1], ['gurita', 3, 1], ['camar', 1, 1]] },
   rempah: { name: 'Hutan Pala', bg: 'tarung-lereng', lv: [9, 20], pool: [['kalong', 2, 1], ['celeng', 2, 1], ['buaya', 3, 1], ['ulo', 1, 1]] },
   pura: { name: 'Hutan Pura', bg: 'tarung-lereng', lv: [11, 22], pool: [['wanara', 3, 1], ['lelembut', 2, 1], ['banaspati', 2, 1], ['kalong', 1, 1]] },
@@ -255,11 +257,6 @@ export const ZONES = {
 
 // Monster peta dunia ikut menguat sesuai bab cerita
 export const BAB_LV = { 1: 0, 2: 3, 3: 8, 4: 14, 5: 20 };
-
-export function zoneAt(x, y) {
-  for (const [id, z] of Object.entries(ZONES)) if (z.match(x, y)) return id;
-  return 'sawah';
-}
 
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

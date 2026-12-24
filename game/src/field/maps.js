@@ -237,18 +237,3 @@ export const MAPS = {
     encounter: { zone: 'kawah', when: (f) => !f.tamat },
   },
 };
-
-// Peta dunia: tempat-tempat yang bisa dimasuki
-export const DUNIA = {
-  image: 'peta-dunia',
-  file: 'assets/peta/dunia.webp',
-  size: [2048, 1152],
-  nodes: [
-    { id: 'kalisari', name: 'Desa Kalisari', at: pt(330, 290), r: 62, map: 'kalisari', keluar: pt(345, 375) },
-    { id: 'bengkel', name: 'Bengkel Empu Galih', at: pt(680, 675), r: 48, map: 'bengkel', keluar: pt(620, 745) },
-    { id: 'gubuk', name: 'Gubuk Ladang', at: pt(452, 515), r: 44, kunci: 'Gubuk peladang yang kosong. Pemiliknya sedang di sawah.' },
-    { id: 'wilwapura', name: 'Wilwapura, Ibu Kota', at: pt(1030, 895), r: 62, kunci: 'Gerbang ibu kota dijaga ketat. Rakyat desa tidak boleh masuk tanpa surat izin.' },
-    { id: 'padang', name: 'Padang Ratri', at: [1870, 680], r: 56, map: 'padang', keluar: [1792, 680], when: (f) => (f.bab ?? 1) >= 4, kunci: (f) => (f.tahap === 'padang' || f.padangSelesai ? null : 'Padang rumput luas di timur ibu kota. Belum ada alasan untuk ke sana.') },
-    { id: 'kawah', name: 'Jalur Kawah Suci', at: [1290, 640], r: 50, map: 'kawah', keluar: [1240, 690], when: (f) => (f.bab ?? 1) >= 5, kunci: (f) => (f.tahap === 'kawah' ? null : 'Jalan setapak menuju kawah gunung suci. Asapnya makin tebal.') },
-  ],
-};

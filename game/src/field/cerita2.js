@@ -4,7 +4,7 @@
 // urusan naskah ini, ia meneruskan ke naskah lama (CERITA).
 // s = scene yang menjalankan: punya say, battle, join, picture, chapterCard, choose, goto, objective, ...
 import { CERITA } from './cerita.js';
-import { restParty, getParty } from '../battle/data.js';
+import { restParty, getParty, fixForm } from '../battle/data.js';
 import { HD_BODY, HD_TITLE } from '../ui.js';
 
 const bs = (text) => ({ who: 'Banyu', face: 'banyu-senang', text });
@@ -35,6 +35,19 @@ function giliran(s, key, pilihan) {
 
 // Pertarungan cerita: tidak bisa kabur. Kalah = ulangi (diatur layar tarung).
 const tarung = (s, o) => s.battle({ noFlee: true, ...o });
+
+const punya = (s, id) => getParty(s).members.some((m) => m.id === id);
+const petani = (text) => ({ who: 'Tetua Petani', text });
+const geni = (text) => ({ who: 'Senapati Geni', text });
+const jaya = (text) => ({ who: 'Prabu Jayasena', text });
+
+// Anggota pergi dari kelompok (pilihan pemain)
+function pisah(s, id, nama) {
+  const p = getParty(s);
+  p.members = p.members.filter((m) => m.id !== id);
+  fixForm(p);
+  s.flags.party = (s.flags.party ?? []).filter((n) => n !== nama);
+}
 
 function pulihkan(s) {
   restParty(getParty(s));
@@ -370,7 +383,7 @@ export const CERITA2 = {
     await s.hidePicture(600);
     await s.say([
       narasi('Pagi harinya, sebuah perahu nelayan merapat. Seorang pemuda berkain lusuh turun, tapi langkahnya tegap seperti bangsawan.'),
-      lintang('...Tidak mungkin. Itu Prabu Paksi Anom. Raja Wilwapura.'),
+      punya(s, 'lintang') ? lintang('...Tidak mungkin. Itu Prabu Paksi Anom. Raja Wilwapura.') : lamba('...Tunggu. Wajah itu ada di koin perak Wilwa. Itu Prabu Paksi Anom! Raja Wilwapura!'),
       paksi('Ssst. Tidak ada yang tahu aku di sini. Bagi istana, Prabu sedang bersemedi di kamarnya.'),
       paksi('Aku raja yang tidak punya kuasa. Setiap titahku ditulis oleh Mahesa. Tapi kali ini aku tidak bisa diam saja.'),
       paksi('Putri Dyah Kencana dari Saunggalih sedang dalam perjalanan ke Trowangga untuk menikah denganku. Rombongannya berkemah di Padang Ratri.'),
@@ -401,6 +414,7 @@ export const CERITA2 = {
     return s.shop('Pasar Rempah', ['jamu', 'kelapa', 'madu', 'minyak', 'ramuan']);
   },
   'rempah.kedai': async (s) => {
+    if (s.flags.rempahSelesai && s.flags.rempahDijual) return s.say([{ who: 'Pemilik Kedai', text: 'Syahbandar sudah pergi, rempah kami juga ikut pergi. ...Mau pesan apa? Cepat saja.' }]);
     if (s.flags.rempahSelesai) return s.say([{ who: 'Pemilik Kedai', text: 'Gudang Syahbandar sudah dibuka untuk rakyat! Rempah kami kembali jadi milik kami. Terima kasih, anak-anak muda!' }]);
     return s.say(
       giliran(s, 'kedai', [
@@ -411,6 +425,7 @@ export const CERITA2 = {
     );
   },
   'rempah.gudang': async (s) => {
+    if (s.flags.rempahSelesai && s.flags.rempahDijual) return s.say([narasi('Gudang itu kosong melompong. Dua petani di depannya memandang kalian dengan dingin.')]);
     if (s.flags.rempahSelesai) return s.say([narasi('Pintu gudang terbuka lebar. Para petani bergantian mengambil kembali karung-karung rempah mereka.')]);
     await s.say([
       narasi('Pintu gudang syahbandar dijaga ketat. Karung-karung rempah rampasan menumpuk sampai langit-langit.'),
@@ -438,15 +453,35 @@ export const CERITA2 = {
     s.flags.tahap = 'pura';
     s.makeNpcs?.(); // penjaga gudang pergi
     const p = getParty(s);
-    p.kepeng += 300;
     await s.say([
       lintang('Kau... bertarung bukan untuk dirimu sendiri. Aneh.'),
       bs('Kamu juga, kan? Matamu nggak kelihatan seperti orang yang suka membunuh.'),
       lintang('...Jangan sok tahu.'),
       narasi('Lintang melempar bom asap dan menghilang.'),
-      narasi('Rakyat Bandar Rempah membuka gudang dan membagikan rempah sitaan. Mereka memberi 300 kepeng sebagai tanda terima kasih.'),
-      galih('Besi bintang sudah di tangan. Sekarang air suci dari Nusa Pura.'),
+      narasi('Gudang itu kini tanpa penjaga. Ratusan karung pala dan cengkih sitaan menumpuk sampai langit-langit.'),
+      lamba('Rempah sebanyak ini... kalau dijual ke saudagar Swarna, bisa membiayai perang kita setahun penuh.'),
+      sekar('Tapi ini rempah milik petani di sini. Mereka yang menanam dan memetiknya.'),
     ]);
+    const v = await s.choose('Apa yang dilakukan dengan rempah sitaan?', ['Kembalikan kepada para petani', 'Jual untuk biaya perang']);
+    if (v === 0) {
+      s.flags.rempahDibagi = true;
+      p.kepeng += 150;
+      await s.say([
+        narasi('Kalian membuka pintu gudang lebar-lebar. Para petani berebut masuk, menangis sambil memeluk karung-karung rempah mereka.'),
+        petani('Kami tidak punya banyak. Terimalah 150 kepeng ini.'),
+        petani('Dan ingat, anak muda: kalau suatu hari kalian butuh bantuan di laut, perahu-perahu kami akan datang.'),
+      ]);
+    } else {
+      s.flags.rempahDijual = true;
+      p.kepeng += 900;
+      await s.say([
+        narasi('Rempah sitaan dijual kepada saudagar Swarna. Kalian mendapat 900 kepeng.'),
+        petani('...Jadi kalian sama saja dengan Syahbandar. Cuma beda bendera.'),
+        bm('...'),
+        lamba('Perang butuh biaya, Pak Tua. Kelak kalian akan mengerti.'),
+      ]);
+    }
+    await s.say([galih('Besi bintang sudah di tangan. Sekarang air suci dari Nusa Pura.')]);
     s.objective('Berlayar ke Nusa Pura');
   },
   'rempah.penjaga': async (s) => s.say([prajurit('Minggir, bocah! Gudang Syahbandar ini milik Mahapatih. Yang mendekat pintu, kami tangkap!')]),
@@ -506,9 +541,27 @@ export const CERITA2 = {
       lintang('Aku yatim sejak kecil. Mahesa menemukanku di desa yang terbakar dan membesarkanku di barak Bayang.'),
       lintang('Dia bilang bajak laut yang membakar desaku. Hari ini, prajurit tadi mengaku... desaku dibakar atas perintah Mahesa sendiri.'),
       bm('Sama seperti Kalisari...'),
-      lintang('Pisauku milikmu, Banyu. Sampai Mahesa membayar semuanya.'),
-      galih('Besi bintang dan air suci sudah lengkap. Kita pulang ke Pulau Sela.'),
+      lintang('Izinkan aku ikut, Banyu. Pisauku untukmu, sampai Mahesa membayar semuanya.'),
+      lamba('Hati-hati, Banyu. Kemarin dia masih menodongkan pisau ke leher kita.'),
     ]);
+    const v = await s.choose('Lintang ingin ikut bertarung bersama kalian.', ['"Selamat datang, Lintang."', '"Maaf. Aku belum bisa percaya padamu."']);
+    if (v === 0) {
+      await s.say([
+        bs('Selamat datang, Lintang. Musuh kita sama sekarang.'),
+        lintang('...Terima kasih. Aku tidak akan membuatmu menyesal.'),
+      ]);
+    } else {
+      s.flags.lintangDiusir = true;
+      pisah(s, 'lintang', 'Lintang');
+      await s.say([
+        bm('Maaf. Kemarin kau hampir menangkap kami. Aku belum bisa percaya padamu.'),
+        lintang('...Wajar. Aku pun tidak akan percaya pada diriku sendiri.'),
+        lintang('Aku akan mencari jalanku sendiri. Mungkin pulang ke tempat aku dulu kehilangan rumah.'),
+        narasi('Lintang membalut bahunya, lalu menghilang ke balik kabut Nusa Pura.'),
+        sekar('...Kau yakin, Banyu?'),
+      ]);
+    }
+    await s.say([galih('Besi bintang dan air suci sudah lengkap. Kita pulang ke Pulau Sela.')]);
     await s.chapterCard(4, 'Tragedi Padang Ratri');
     s.objective('Pulang ke Pulau Sela, temui Empu Galih di tungku');
   },
@@ -533,8 +586,30 @@ export const CERITA2 = {
   },
   'padang.medan': async (s) => {
     s.audio?.seq.play('perang');
-    await s.say([narasi('Kalian menerjang ke tengah pertempuran.'), prajurit('Ada pemberontak membantu orang Saunggalih! Hadang mereka!')]);
-    await tarung(s, { zone: 'padang', enemies: [{ id: 'bayang', lv: 18 }, { id: 'bayang2', lv: 18 }, { id: 'bayang', lv: 18 }] });
+    await s.say([
+      narasi('Dari punggung bukit, medan perang terlihat terbelah dua. Di barat, kemah komando Senapati Geni berpanji api. Di timur, tenda besar Saunggalih mulai dikepung.'),
+      lamba('Kalau kita hantam kemah komandonya, pasukan mereka kehilangan kepala!'),
+      sekar('Tapi barisan di depan tenda raja hampir jebol! Kalau kita terlambat...'),
+    ]);
+    const v = await s.choose('Ke mana Banyu memimpin kawan-kawannya?', ['Terobos ke tenda raja Saunggalih', 'Serbu kemah komando Geni']);
+    const tenda = v === 0;
+    s.flags.padangJalan = tenda ? 'tenda' : 'kemah';
+    if (tenda) {
+      await s.say([narasi('Kalian menerjang ke tengah pertempuran, langsung menuju tenda raja.'), prajurit('Ada pemberontak membantu orang Saunggalih! Hadang mereka!')]);
+      await tarung(s, { zone: 'padang', enemies: [{ id: 'bayang', lv: 18 }, { id: 'bayang2', lv: 18 }, { id: 'bayang', lv: 18 }] });
+    } else {
+      await s.say([narasi('Kalian memutar lewat ilalang tinggi dan menyerbu kemah komando dari belakang.'), prajurit('Serangan dari belakang! Lindungi peta perang!')]);
+      await tarung(s, { zone: 'padang', enemies: [{ id: 'bayang', lv: 18 }, { id: 'bayang2', lv: 18 }, { id: 'bayang', lv: 18 }] });
+      getParty(s).kepeng += 400;
+      s.flags.petaArmada = true;
+      await s.say([
+        narasi('Di meja komando tergeletak peti kepeng dan sebuah peta laut bertanda merah: tempat berlabuhnya Armada Langit Utara.'),
+        lamba('Peta armada! Dengan ini aku tahu celah di antara kapal-kapal mereka!'),
+        narasi('Dapat 400 kepeng dan Peta Armada.'),
+        narasi('Tapi dari timur terdengar jerit para dayang. Asap hitam membubung dari tenda Saunggalih.'),
+        bm('Tenda raja! Cepat!'),
+      ]);
+    }
     await s.say([
       narasi('Seorang perempuan berkain hijau menebas barisan prajurit dengan kipas besinya, melindungi para dayang di belakangnya.'),
       { who: '???', text: 'Siapa kalian? Prajurit Mahesa tidak bertarung melawan rekannya sendiri.' },
@@ -545,23 +620,64 @@ export const CERITA2 = {
     await tarung(s, { zone: 'padang', enemies: [{ id: 'utara', lv: 19 }, { id: 'utara', lv: 19 }, { id: 'bayang2', lv: 19 }] });
     await s.say([
       kencana('Prajurit berbaju besi itu... bukan orang Nusantara. Itu prajurit Armada Langit Utara!'),
-      { who: 'Senapati Geni', text: 'Hahaha! Bocah Kalisari! Kita bertemu lagi!' },
-      { who: 'Senapati Geni', text: 'Serahkan sang putri sebagai tanda takluk Saunggalih, dan sisa rombongannya boleh pulang hidup-hidup!' },
+      geni('Hahaha! Bocah Kalisari! Kita bertemu lagi!'),
+      geni('Serahkan sang putri sebagai tanda takluk Saunggalih, dan sisa rombongannya boleh pulang hidup-hidup!'),
       kencana('Saunggalih datang membawa persahabatan, bukan upeti!'),
       galih('Geni... Kau bahkan bersekutu dengan orang asing sekarang?'),
-      { who: 'Senapati Geni', text: 'Mahapatih punya rencana besar, tua bangka. Kali ini aku tidak akan kalah!' },
+      geni('Mahapatih punya rencana besar, tua bangka. Kali ini aku tidak akan kalah!'),
     ]);
+    if (tenda) {
+      await s.say([
+        narasi('Senapati Geni mengangkat tangan. Di belakangnya, seorang pemanah membidik Prabu Jayasena yang berdiri di depan tenda.'),
+        bm('AWAS!'),
+        narasi('Banyu melompat dan menangkis anak panah itu dengan Tirta Wening. Panah patah dua dan jatuh di kaki sang raja.'),
+        jaya('Anak muda...!'),
+      ]);
+    }
     await tarung(s, { zone: 'padang', enemies: [{ id: 'senapati', lv: 21, pos: [300, 360] }, { id: 'utara', lv: 19 }, { id: 'utara', lv: 19 }] });
     await s.say([
-      { who: 'Senapati Geni', text: 'Kenapa... kenapa aku kalah... dengan pedang yang sama yang diajarkan Empu...' },
-      galih('Karena pedangmu bertarung untuk ketakutan, Geni. Pulanglah. Kalau masih ada hati, tinggalkan Mahesa.'),
-      narasi('Senapati Geni mundur bersama sisa pasukannya. Sang putri selamat, tapi dengan harga yang mahal.'),
-      narasi('Di dalam tenda yang koyak, Prabu Jayasena, raja Saunggalih dan ayah Dyah Kencana, terbaring dengan luka panah di dadanya.'),
-      { who: 'Prabu Jayasena', text: 'Kencana... jangan balas api dengan api... Bergandengan tanganlah dengan anak muda ini... bukan berlutut, bukan pula membakar...' },
-      kencana('Ayahanda...!'),
-      narasi('Prabu Jayasena menghembuskan napas terakhirnya saat matahari tenggelam di Padang Ratri.'),
-      narasi('Kabar tragedi itu menyebar ke seluruh Nusantara. Saunggalih memutuskan hubungan dengan istana dan berdiri bersama panji Pulau Sela.'),
+      geni('Kenapa... kenapa aku kalah... dengan pedang yang sama yang diajarkan Empu...'),
+      galih('Karena pedangmu bertarung untuk ketakutan, Geni.'),
     ]);
+    const a = await s.choose('Senapati Geni berlutut dengan pedang patah. Apa yang dilakukan?', ['Biarkan dia pergi', 'Tawan dia']);
+    if (a === 0) {
+      s.flags.geniAmpun = true;
+      await s.say([
+        bs('Pergilah. Kalau masih ada hati, tinggalkan Mahesa.'),
+        galih('Dengarkan anak ini, Geni. Pulanglah.'),
+        geni('...Kau masih memanggilku dengan nama itu, Empu. Seperti dulu.'),
+        narasi('Senapati Geni pergi seorang diri, tanpa menoleh. Sisa pasukannya kocar-kacir.'),
+      ]);
+    } else {
+      s.flags.geniDitawan = true;
+      await s.say([
+        kencana('Dia akan diadili di Saunggalih.'),
+        geni('Hah... Silakan. Tapi dengar ini, bocah. Bara Murka melemah kalau disiram air suci. Mahesa tidak pernah mau ada yang tahu itu.'),
+        galih('...Kenapa kau memberi tahu kami?'),
+        geni('Karena aku muak jadi anjingnya.'),
+        narasi('Senapati Geni dibawa sebagai tawanan Saunggalih. Sisa pasukannya kocar-kacir.'),
+      ]);
+    }
+    if (tenda) {
+      s.flags.jayasenaHidup = true;
+      await s.say([
+        jaya('Kencana, putriku... Anak-anak muda inilah yang menyelamatkan nyawa ayahmu.'),
+        kencana('Ayahanda! Syukurlah...'),
+        jaya('Saunggalih datang membawa persahabatan, dan hari ini persahabatan itu dibalas dengan panah. Tapi tidak oleh kalian.'),
+        jaya('Kencana, bergandengan tanganlah dengan anak muda ini. Bukan berlutut, bukan pula membakar.'),
+        narasi('Banyak prajurit dan dayang Saunggalih gugur hari itu, tapi sang raja selamat. Kabar Padang Ratri menyebar ke seluruh Nusantara.'),
+        narasi('Saunggalih memutuskan hubungan dengan istana dan berdiri bersama panji Pulau Sela.'),
+      ]);
+    } else {
+      await s.say([
+        narasi('Sang putri selamat, tapi dengan harga yang mahal.'),
+        narasi('Di dalam tenda yang koyak, Prabu Jayasena, raja Saunggalih dan ayah Dyah Kencana, terbaring dengan luka panah di dadanya.'),
+        jaya('Kencana... jangan balas api dengan api... Bergandengan tanganlah dengan anak muda ini... bukan berlutut, bukan pula membakar...'),
+        kencana('Ayahanda...!'),
+        narasi('Prabu Jayasena menghembuskan napas terakhirnya saat matahari tenggelam di Padang Ratri.'),
+        narasi('Kabar tragedi itu menyebar ke seluruh Nusantara. Saunggalih memutuskan hubungan dengan istana dan berdiri bersama panji Pulau Sela.'),
+      ]);
+    }
     s.flags.padangSelesai = true;
     s.flags.tandai = null;
     s.makeNpcs?.();
@@ -570,7 +686,7 @@ export const CERITA2 = {
     await s.say([
       kencana('Mata-mata Saunggalih membawa kabar. Mahesa berjanji memberikan rempah Nusantara kepada Armada Langit Utara.'),
       kencana('Sebagai gantinya, mereka memberinya meriam dan kapal untuk menundukkan semua pulau.'),
-      lintang('Armada itu sedang berlabuh di laut utara, menunggu sinyal untuk menyerang Pulau Sela.'),
+      punya(s, 'lintang') ? lintang('Armada itu sedang berlabuh di laut utara, menunggu sinyal untuk menyerang Pulau Sela.') : kencana('Armada itu berlabuh di laut utara, menunggu sinyal untuk menyerang Pulau Sela.'),
       lamba('Kalau begitu kita serang duluan! Si Camar kecil, tapi lincah!'),
       bm('Kita hadang mereka di laut. Lalu kita ke kawah. Mbok Sari dan semua orang menunggu.'),
     ]);
@@ -597,14 +713,38 @@ export const CERITA2 = {
       kencana('Kita naiki kapal induknya dan jatuhkan laksamana mereka. Tanpa pemimpin, armada akan kacau.'),
     ]);
     await s.hidePicture(500);
-    await tarung(s, { zone: 'laut', bg: 'tarung-laut', enemies: [{ id: 'utara', lv: 23 }, { id: 'utara', lv: 23 }, { id: 'utara', lv: 24 }] });
-    await s.say([narasi('Kalian melompat dari kapal ke kapal, menembus barisan pelaut asing.')]);
-    await tarung(s, { zone: 'laut', bg: 'tarung-laut', enemies: [{ id: 'utara', lv: 24 }, { id: 'gurita', lv: 24 }, { id: 'utara', lv: 24 }, { id: 'todak', lv: 23 }] });
+    if (s.flags.ugiSekutu) {
+      await s.say([
+        narasi('Dari balik tanjung, belasan pinisi berlayar merah muncul memotong jalur kapal-kapal pengawal.'),
+        lamba('Ha! Galangan Ugi menepati janjinya! Saudara-saudaraku akan menahan kapal pengawal!'),
+        narasi('Gelombang pertama Armada Utara tertahan oleh pinisi-pinisi Tanah Ugi.'),
+      ]);
+    } else {
+      await tarung(s, { zone: 'laut', bg: 'tarung-laut', enemies: [{ id: 'utara', lv: 23 }, { id: 'utara', lv: 23 }, { id: 'utara', lv: 24 }] });
+    }
+    if (s.flags.petaArmada) {
+      await s.say([
+        narasi('Berkat peta rampasan dari kemah Geni, Daeng Lamba menyelipkan Si Camar lewat celah sempit, langsung ke lambung kapal induk.'),
+        lamba('Mereka tidak tahu kita sudah di bawah hidung mereka!'),
+      ]);
+    } else {
+      await s.say([narasi('Kalian melompat dari kapal ke kapal, menembus barisan pelaut asing.')]);
+      await tarung(s, { zone: 'laut', bg: 'tarung-laut', enemies: [{ id: 'utara', lv: 24 }, { id: 'gurita', lv: 24 }, { id: 'utara', lv: 24 }, { id: 'todak', lv: 23 }] });
+    }
     await s.say([
       { who: 'Laksamana Utara', text: 'Penduduk pulau berani naik ke kapalku? Mahesa bilang kalian cuma nelayan dan petani.' },
       bm('Nelayan dan petani yang tanahnya mau kalian rampas!'),
       { who: 'Laksamana Utara', text: 'Rempah, emas, budak... Negeri kalian terlalu kaya untuk dibiarkan bebas. Habisi mereka!' },
     ]);
+    if (s.flags.rempahDibagi) {
+      await s.say([
+        narasi('Tiba-tiba puluhan perahu kecil merapat ke lambung kapal induk. Para petani Bandar Rempah naik membawa air, ramuan, dan nasi bungkus.'),
+        petani('Kami datang membalas budi, anak muda! Makan dulu, baru bertarung!'),
+      ]);
+      pulihkan(s);
+      await s.wait(400);
+      await s.say([narasi('HP dan Tenaga semua anggota pulih.')]);
+    }
     await tarung(s, { zone: 'laut', bg: 'tarung-laut', enemies: [{ id: 'laksamana', lv: 25, pos: [300, 360] }, { id: 'utara', lv: 22 }, { id: 'utara', lv: 22 }] });
     await s.say([narasi('Laksamana Utara tumbang. Terompet mundur terdengar, dan kapal-kapal asing mulai berputar meninggalkan perairan Nusantara.')]);
     s.audio?.seq.play('sumpah');
@@ -651,11 +791,27 @@ export const CERITA2 = {
     await s.say([
       narasi('Kawah Suci. Tanah bergetar, udara berbau belerang. Di dinding kawah, ratusan pekerja rodi dirantai.'),
       bm('Mbok... Mbok Sari pasti ada di antara mereka!'),
-      lintang('Tenang. Kalau kita gegabah, para mandor akan melukai mereka. Kita langsung ke puncak, ke Mahesa.'),
+      punya(s, 'lintang') ? lintang('Tenang. Kalau kita gegabah, para mandor akan melukai mereka. Kita langsung ke puncak, ke Mahesa.') : sekar('Tenang, Banyu. Kalau kita gegabah, para mandor akan melukai mereka. Kita langsung ke puncak.'),
     ]);
+    if (s.flags.geniAmpun) {
+      const p = getParty(s);
+      p.items.ramuan = (p.items.ramuan ?? 0) + 2;
+      await s.say([
+        geni('Bocah Kalisari. Jangan pandangi aku begitu. Aku bukan anjing Mahesa lagi.'),
+        geni('Mandor-mandor di lereng ini dulu anak buahku. Biar aku yang urus mereka dan rantai para pekerja. Kalian naik ke puncak.'),
+        galih('Geni...'),
+        geni('Ambil ini, Empu. Ramuan dari barak. Aku tidak membutuhkannya lagi.'),
+        narasi('Dapat 2 Ramuan Tabib.'),
+      ]);
+    }
     s.objective('Hentikan Mahesa di puncak kawah');
   },
-  'kawah.mandor': async (s) => s.say([{ who: 'Mandor Rodi', text: 'Kembali bekerja, kalian! ...Eh? Kalian bukan pekerja. Pe-penyusup! Mahapatih ada di puncak, kalian tidak akan bisa lewat!' }]),
+  'kawah.mandor': async (s) =>
+    s.say([
+      s.flags.geniAmpun && !s.flags.tamat
+        ? { who: 'Mandor Rodi', text: 'Senapati Geni menyuruh kami minggir... Ka-kalian lewat saja. Jangan bilang Mahapatih.' }
+        : { who: 'Mandor Rodi', text: 'Kembali bekerja, kalian! ...Eh? Kalian bukan pekerja. Pe-penyusup! Mahapatih ada di puncak, kalian tidak akan bisa lewat!' },
+    ]),
   'kawah.pondok': async (s) => {
     if (s.flags.tamat) return s.say([narasi('Pondok para pekerja kosong. Rantai-rantai sudah dilepas.')]);
     return s.say([
@@ -682,7 +838,14 @@ export const CERITA2 = {
       mahesa('API KAWAH, BANGUNLAH! JADIKAN AKU BARA ITU SENDIRI!'),
     ]);
     s.cam.shake(600, 0.006);
-    await tarung(s, { zone: 'kawah', enemies: [{ id: 'mahesa', lv: 30, name: 'Mahesa, Bara Murka', tint: 0xff8a60, big: 1.12, hp: 2200, pos: [300, 370] }] });
+    if (s.flags.geniDitawan) {
+      await s.say([
+        sekar('Ingat kata Geni! Bara Murka melemah kalau disiram air suci!'),
+        resi('Air dari Pura Tirta masih ada padaku. Terimalah!'),
+        narasi('Resi Wiradharma menyiramkan air suci ke arah Mahesa. Api di tubuhnya mendesis dan meredup.'),
+      ]);
+    }
+    await tarung(s, { zone: 'kawah', enemies: [{ id: 'mahesa', lv: 30, name: 'Mahesa, Bara Murka', tint: 0xff8a60, big: 1.12, hp: s.flags.geniDitawan ? 1600 : 2200, pos: [300, 370] }] });
     s.audio?.seq.play('cahaya');
     await s.picture('intro-cahaya', 1000);
     await s.say([
@@ -707,7 +870,9 @@ export const CERITA2 = {
     }
     await s.hidePicture(600);
     await s.say([
-      narasi('Rantai-rantai dilepas. Ratusan pekerja rodi turun dari dinding kawah, saling berpelukan dan menangis.'),
+      s.flags.geniAmpun
+        ? narasi('Di lereng, Senapati Geni sudah memutus rantai-rantai itu satu per satu. Ratusan pekerja rodi turun dari dinding kawah, saling berpelukan dan menangis.')
+        : narasi('Rantai-rantai dilepas. Ratusan pekerja rodi turun dari dinding kawah, saling berpelukan dan menangis.'),
       mbok('Le...? Banyu...?'),
       bm('MBOK!'),
       mbok('Anak Mbok... Anak Mbok datang menjemput...'),
@@ -717,13 +882,44 @@ export const CERITA2 = {
     s.flags.tahap = 'tamat';
     s.flags.tandai = null;
     s.objective('');
-    return layarAkhir(s, [
-      ['Bulan berganti bulan...', ''],
-      ['Prabu Paksi Anom memerintah sendiri', 'Kerja paksa dihapuskan dan upeti diringankan. Saunggalih dan Wilwapura berdamai, dan desa-desa yang terbakar dibangun kembali bersama-sama.'],
-      ['Pulau Sela', 'Benteng tua di ujung karang menjadi tempat para utusan dari seluruh pulau bertemu. Di depan prasasti leluhur, mereka bersumpah:'],
-      ['"Bhinneka Tunggal Ika"', 'Berbeda-beda, tetapi tetap satu. Tirta Wening dan Bara Murka disimpan berdampingan di benteng itu, sebagai pengingat.'],
-      ['Desa Kalisari', 'Dan di sebuah desa nelayan yang mulai ramai lagi, seorang pemuda kembali melaut setiap pagi, dengan perahu peninggalan bapaknya.'],
-      ['SUMPAH BARA', 'TAMAT\n\nTerima kasih sudah bermain!'],
-    ]);
+    return layarAkhir(s, epilog(s));
   },
 };
+
+// Epilog: halaman-halamannya bergantung pada pilihan pemain sepanjang cerita
+function epilog(s) {
+  const f = s.flags;
+  const h = [['Bulan berganti bulan...', '']];
+  h.push([
+    'Prabu Paksi Anom memerintah sendiri',
+    f.pilihan === 'tawar'
+      ? 'Mahesa diadili di hadapan rakyat, lalu menghabiskan sisa hidupnya membangun kembali desa-desa yang dulu ia bakar. Kerja paksa dihapuskan dan upeti diringankan.'
+      : 'Kerja paksa dihapuskan dan upeti diringankan. Nama Mahesa perlahan hilang dari prasasti, seperti asap kawah yang tertiup angin.',
+  ]);
+  h.push(
+    f.jayasenaHidup
+      ? ['Saunggalih dan Wilwapura', 'Prabu Jayasena sendiri mengantar putrinya ke Trowangga. Pernikahan Dyah Kencana dan Prabu Paksi Anom menyatukan dua kerajaan sebagai saudara.']
+      : ['Saunggalih dan Wilwapura', 'Dyah Kencana naik takhta Saunggalih dan menepati pesan terakhir ayahnya: tidak berlutut, tidak pula membakar. Dua kerajaan berdamai.'],
+  );
+  h.push(
+    f.rempahDibagi
+      ? ['Kepulauan Rempah', 'Bandar Rempah kembali menjadi pasar paling meriah di Nusantara. Para petani menamai pala terbaik mereka "Pala Banyu".']
+      : ['Kepulauan Rempah', 'Petani Bandar Rempah bangkit dengan tangan mereka sendiri. Mereka tidak lupa siapa yang menjual rempah mereka, tapi mereka belajar memaafkan.'],
+  );
+  h.push(
+    punya(s, 'lintang')
+      ? ['Lintang', 'Lintang kembali ke Desa Lada dan membangun rumah di atas abu desanya. Pisau-pisaunya kini dipakai untuk memanen lada.']
+      : ['Lintang', 'Konon, seorang perempuan bertudung berkelana sendirian dari pulau ke pulau, memburu sisa-sisa Pasukan Bayang. Tidak ada yang tahu namanya.'],
+  );
+  if (f.geniAmpun) h.push(['Senapati Geni', 'Geni datang ke Pulau Sela sebagai murid Empu Galih. Kali ini ia belajar menempa bajak dan cangkul, bukan pedang.']);
+  else if (f.geniDitawan) h.push(['Senapati Geni', 'Geni menjalani hukumannya di Saunggalih. Pengakuannya membuka semua kejahatan Mahesa di hadapan rakyat.']);
+  if (f.ugiSekutu) h.push(['Tanah Ugi', 'Daeng Lamba dan galangan Ugi membangun armada penjaga laut Nusantara, terbuka untuk kapal dari pulau mana pun.']);
+  h.push(
+    ['Pulau Sela', 'Benteng tua di ujung karang menjadi tempat para utusan dari seluruh pulau bertemu. Di depan prasasti leluhur, mereka bersumpah:'],
+    ['"Bhinneka Tunggal Ika"', 'Berbeda-beda, tetapi tetap satu. Tirta Wening dan Bara Murka disimpan berdampingan di benteng itu, sebagai pengingat.'],
+    ['Desa Kalisari', 'Dan di sebuah desa nelayan yang mulai ramai lagi, seorang pemuda kembali melaut setiap pagi, dengan perahu peninggalan bapaknya.'],
+    ['SUMPAH BARA', 'TAMAT\n\nSetiap pilihanmu membentuk akhir ini.\nTerima kasih sudah bermain!'],
+  );
+  return h;
+}
+

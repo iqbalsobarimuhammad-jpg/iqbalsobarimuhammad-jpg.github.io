@@ -6,6 +6,7 @@
 import { hdCamera, HD_BODY, HD_TITLE } from '../ui.js';
 import { softTextures, LINEAR } from '../fxhd.js';
 import { loadingText } from '../field/common.js';
+import { TEMPAT_ID } from '../field/tempat.js';
 import {
   HEROES, MONSTERS, JURUS, ITEMS, ZONES, UNITES, XP_LEVEL, MAX_LV,
   getParty, battleMembers, statsOf, learnedJurus, monsterStats, restParty, xpGain, physDamage, magicDamage, healAmount, uniteDamage,
@@ -1395,6 +1396,7 @@ export class BattleScene extends Phaser.Scene {
     // Seperti JRPG klasik: kalah = bangun lagi di tempat istirahat terakhir.
     // Pertarungan cerita (bos): ulangi, atau kembali ke layar judul untuk memuat simpanan.
     const restAt = this.registry.get('flags')?.restAt ?? 'kalisari';
+    const kota = restAt.startsWith('kota:') ? restAt.slice(5) : null; // penginapan di peta dunia
     const boss = this.story && !this.data0.random;
     const stopStory = () => this.story && this.scene.stop(this.story);
     if (boss) {
@@ -1404,7 +1406,7 @@ export class BattleScene extends Phaser.Scene {
         this.scene.start('Title');
       });
     } else
-      back.set('Bangun di Tempat Istirahat', REST_NAME[restAt] ?? 'Tempat istirahat', () => {
+      back.set('Bangun di Tempat Istirahat', kota ? `Penginapan ${TEMPAT_ID[kota]?.name.split(',')[0] ?? ''}` : REST_NAME[restAt] ?? 'Tempat istirahat', () => {
         const p = JSON.parse(JSON.stringify(this.snapshot));
         restParty(p);
         this.registry.set('party', p);
@@ -1412,7 +1414,8 @@ export class BattleScene extends Phaser.Scene {
         this.cameras.main.fadeOut(400, 0, 0, 0);
         this.cameras.main.once('camerafadeoutcomplete', () => {
           stopStory();
-          this.scene.start('Field', { map: restAt, spawn: 'istirahat', bangun: true });
+          if (kota) this.scene.start('World', { at: kota, bangun: true });
+          else this.scene.start('Field', { map: restAt, spawn: 'istirahat', bangun: true });
         });
       });
     this.mode = 'menu';
