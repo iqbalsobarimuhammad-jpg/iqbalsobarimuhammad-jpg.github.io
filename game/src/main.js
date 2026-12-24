@@ -5,6 +5,8 @@ import { KalisariScene } from './scenes/KalisariScene.js';
 import { FieldScene } from './scenes/FieldScene.js';
 import { WorldScene } from './scenes/WorldScene.js';
 import { BattleScene } from './scenes/BattleScene.js';
+import { LautScene } from './scenes/LautScene.js';
+import { SinggahScene } from './scenes/SinggahScene.js';
 
 async function loadFonts() {
   const list = [
@@ -46,5 +48,5 @@ window.game = new Phaser.Game({
   },
   audio: { noAudio: true },
   input: { activePointers: 3 },
-  scene: [StartScene, IntroScene, TitleScene, KalisariScene, FieldScene, WorldScene, BattleScene],
+  scene: [StartScene, IntroScene, TitleScene, KalisariScene, FieldScene, WorldScene, BattleScene, LautScene, SinggahScene],
 });

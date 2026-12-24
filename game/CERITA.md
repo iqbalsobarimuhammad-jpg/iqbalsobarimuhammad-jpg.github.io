@@ -104,51 +104,52 @@ kekuatan **unsur**: Tirta (air), Bara (api), Bayu (angin), Bumi (tanah), dan Aka
 Sang Mahapatih mengucap sumpahnya di balairung istana. Armada berlayar, desa-desa terbakar.
 Di desa nelayan kecil, Banyu menemukan cahaya biru di dasar laut.
 
-### Bab 1: Abu Kalisari
-- *(Sudah bisa dimainkan)* Pagi hari, Mbok Sari menyuruh Banyu mengantar kakap ke bengkel Empu Galih.
-  Pemain menjelajah desa, bicara dengan warga, lalu berjalan lewat peta dunia ke bengkel.
-- Banyu menunjukkan keris patah bercahaya biru. Empu Galih mengenalinya dan menyuruh Banyu menyembunyikannya.
-- Kentongan berbunyi: Pasukan Bayang menyerang Kalisari. **Empu Galih bergabung** dan ikut kembali ke desa.
-- Di dermaga, kapal hitam berbendera api berlabuh. *(Bagian berikutnya: pertarungan pertama.)*
-- Pasukan Bayang datang menagih upeti dan menculik para pemuda untuk kerja rodi di galangan kapal.
-- Banyu bersemangat, karena sang idola, **Mahapatih Mahesa, datang sendiri** ke desanya.
-- Kenyataannya, Mahesa memerintahkan Kalisari dibakar sebagai contoh bagi desa lain yang menunggak upeti.
-- Mahesa melihat Banyu melawan dan membiarkannya hidup: *"Ada bara di matamu, bocah. Kelak kau akan
-  mengerti, Nusantara hanya bisa disatukan lewat api."*
-- Banyu, Sekar, dan Empu Galih kabur. Nasib Mbok Sari belum diketahui. Ini benang cerita yang
-  menggantung sampai akhir.
+### Bab 1: Abu Kalisari *(bisa dimainkan)*
+- Pagi hari, Mbok Sari menyuruh Banyu mengantar kakap ke bengkel Empu Galih. Banyu menunjukkan keris
+  patah bercahaya biru; Galih mengenalinya sebagai **Tirta Wening**.
+- Kentongan berbunyi: Pasukan Bayang menyerang Kalisari. **Empu Galih bergabung.**
+- Di dermaga, **Sekar bergabung**. Pertarungan melawan Prajurit Bayang, lalu bos **Senapati Geni**
+  (bekas murid Galih di barak istana).
+- **Mahesa datang sendiri.** Pertarungan cerita yang mustahil dimenangkan (berhenti setelah 2 ronde).
+  *"Ada bara di matamu, bocah. Kelak kau akan mengerti, Nusantara hanya bisa disatukan lewat api."*
+- Mbok Sari, Kang Bagus, dan para pemuda dirantai untuk kerja rodi. Malam itu Kalisari tinggal abu.
+  Banyu, Sekar, dan Galih kabur dengan perahu peninggalan Bapak.
 
-### Bab 2: Benteng di Ujung Karang
-- Mereka bersembunyi di **Pulau Sela**, sebuah benteng tua yang terbengkalai.
-- Benteng ini menjadi **markas**. Setiap sekutu yang direkrut membuat markas makin ramai dan berkembang:
-  ada pandai besi, dapur, pasar, dermaga, dan perpustakaan.
-- Daeng Lamba bergabung, dan mereka mendapat kapal.
+### Bab 2: Benteng di Ujung Karang *(bisa dimainkan)*
+- Pulau Sela: benteng tua yang "dihuni siluman" (ada pertemuan monster di dalam benteng).
+- Prasasti leluhur: *Keris Tirta Wening si penyejuk, Tombak Bara Murka si pembakar... hanya bila
+  keduanya bersaudara, Nusantara berdiri.* Galih mengaku dulu ia yang membangkitkan Tombak Bara Murka.
+- Bos **Naga Karang**, penjaga prasasti. Benteng menjadi **markas**.
+- Setelah istirahat di barak, pengungsi Kalisari datang: Kakek Darmo, Ningsih, dan Kang Bagus yang lolos
+  dari kapal rodi. Bagus membuka **warung** (toko), Galih menyalakan **tungku tempa**.
+- Kapal pinisi dikejar Pasukan Bayang: **Daeng Lamba bergabung**. Si Camar menjadi kapal pelayaran.
 
-### Bab 3: Panji Sedulur
-- Banyu berkeliling pulau: Swarna, Tanjung Raya, Nusa Pura, Tanah Ugi, Kepulauan Rempah.
-- Di tiap pulau ia menolong rakyat kecil, bukan menaklukkan mereka. Pulau-pulau itu bergabung
-  karena **percaya**, bukan karena takut.
-- Mahesa menaklukkan pulau-pulau yang sama dengan api. Dua cara ini terus berbenturan.
-- Lintang dikirim memburu Banyu, lalu perlahan membelot.
+### Bab 3: Panji Sedulur *(bisa dimainkan)*
+- Galih butuh dua bahan untuk menempa ulang Tirta Wening: **besi bintang** dan **air suci**.
+- **Kepulauan Rempah:** Syahbandar Juragan Durga menyita besi bintang. Bos Juragan Durga, lalu
+  **Lintang** (bos) muncul dan kabur.
+- **Nusa Pura:** ujian Wanara Agung di gerbang pura. Resi Wiradharma memberi air suci dan ikut ke markas.
+  Lintang datang terluka, diburu pasukannya sendiri karena gagal. Ia tahu desanya dulu dibakar atas
+  perintah Mahesa. **Lintang bergabung.**
 
-### Bab 4: Tragedi Padang Ratri
-*(Terinspirasi dari Perang Bubat)*
-- Rombongan Dyah Kencana tiba di Padang Ratri untuk pernikahan kerajaan.
-- Mahesa menuntut sang putri diserahkan sebagai **tanda takluk**, bukan sebagai pengantin.
-- Rombongan Saunggalih menolak dan dibantai. Kerajaan Saunggalih bergabung dengan Banyu.
-- Prabu Paksi Anom hancur hatinya, lalu diam-diam mulai melawan Mahesa dari dalam istana.
+### Bab 4: Tragedi Padang Ratri *(bisa dimainkan, terinspirasi Perang Bubat)*
+- Galih dan Resi menempa ulang keris: **Tirta Wening utuh** (Banyu belajar jurus Tirta Wening).
+- **Prabu Paksi Anom** menyelinap ke Pulau Sela: Mahesa ingin Dyah Kencana diserahkan sebagai tanda takluk
+  Saunggalih, bukan sebagai pengantin.
+- Padang Ratri: rombongan Saunggalih dikepung Pasukan Bayang dan prajurit Armada Langit Utara.
+  **Dyah Kencana bergabung.** Bos Senapati Geni (kedua kalinya).
+- Prabu Jayasena, ayah Kencana, gugur. Saunggalih berdiri bersama panji Pulau Sela.
 
-### Bab 5: Bara dan Tirta
-- Armada Langit Utara benar-benar datang. Ketakutan Mahesa ternyata bukan omong kosong.
-- **Pilihan besar:** bertarung bersama Mahesa melawan musuh asing, atau melawan keduanya?
-- Pertarungan terakhir terjadi di kawah gunung api suci. Keris Tirta Wening yang sudah utuh
-  berhadapan dengan Tombak Bara Murka.
-- **Akhir Mahesa:** setelah kalah, ia menghilang tanpa jejak. Seperti legenda Gajah Mada yang
-  "moksa", tak ada yang tahu ia mati atau pergi.
-- Pulau-pulau bersatu dengan panji baru bertuliskan *Bhinneka Tunggal Ika*.
-
-*Kemungkinan ada beberapa ending, tergantung berapa banyak sekutu yang berhasil direkrut dan
-pilihan-pilihan Banyu.*
+### Bab 5: Bara dan Tirta *(bisa dimainkan)*
+- Mahesa menjanjikan rempah Nusantara kepada **Armada Langit Utara**. Pertempuran laut, bos
+  **Laksamana Utara**.
+- Armada mengkhianati Mahesa. Mahesa mengajak Banyu menyatukan dua pusaka di kawah.
+  **Pilihan:** menawar ("bebaskan pekerja rodi dulu") atau menolak ("persatuan yang dipaksa bukan persatuan").
+- **Kawah Suci:** Mahesa (bos), lalu **Mahesa, Bara Murka** (wujud api). Tirta Wening mendinginkan kawah.
+- **Akhir bergantung pilihan:** menawar = Mahesa menyerahkan diri dan membebaskan pekerja rodi;
+  menolak = Mahesa melangkah ke asap kawah dan tak pernah terlihat lagi (seperti legenda "moksa").
+- Banyu bertemu kembali dengan **Mbok Sari**. Para utusan pulau bersumpah di Pulau Sela:
+  *Bhinneka Tunggal Ika*. TAMAT.
 
 ---
 
@@ -164,7 +165,20 @@ pilihan-pilihan Banyu.*
 
 ---
 
-## Sistem tarung (sudah dibuat, versi 0.5)
+## Fitur yang sudah dibuat (versi 0.6)
+
+- **Simpan otomatis** di penyimpanan browser (setiap selesai kejadian, istirahat, pindah tempat).
+  Layar judul punya **LANJUTKAN**.
+- **Menu kelompok:** Barang, Formasi (barisan depan/belakang, 6 orang), Status (jurus & serangan gabungan).
+- **Toko:** warung Kang Bagus di markas, Pasar Rempah, perbekalan Saunggalih.
+- **Tempa senjata** di tungku Empu Galih (batas level tempa naik tiap bab).
+- **Pelayaran:** peta laut Nusantara dengan kapal Si Camar; bisa bertemu monster laut di tengah jalan.
+- **Tempat singgah:** Kepulauan Rempah, Nusa Pura, Padang Ratri, dan Kawah Suci memakai lukisan +
+  daftar tujuan (belum punya peta jelajah sendiri).
+- **Serangan gabungan** (Uap Tirta Bara, Sumpah Kalisari, Panah Embun, Ombak Pinisi, Bayang Kembar, Tari Tirta Kujang).
+- Sprite tarung Mahesa sementara memakai lukisan setengah badan sebagai bos raksasa.
+
+## Sistem tarung (dibuat di versi 0.5)
 
 - **Pertemuan acak:** monster hanya muncul di peta dunia, di luar desa dan bengkel. Makin jauh berjalan,
   makin dekat pertemuan berikutnya.

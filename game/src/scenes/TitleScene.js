@@ -1,6 +1,7 @@
 // LAYAR JUDUL: "SUMPAH BARA"
 import { text, tapArea, hdCamera, HD_BODY, HD_TITLE } from '../ui.js';
 import { softTextures, painting, embersHD, glintsHD } from '../fxhd.js';
+import { loadSave, applySave, saveLabel, clearSave } from '../save.js';
 
 export class TitleScene extends Phaser.Scene {
   constructor() {
@@ -41,29 +42,41 @@ export class TitleScene extends Phaser.Scene {
     this.tweens.add({ targets: sub, alpha: 1, duration: 1200, delay: 900 });
 
     // Menu
+    const save = loadSave();
+    const baru = () => {
+      clearSave();
+      this.registry.set('flags', null);
+      this.registry.set('party', null);
+      this.registry.set('encLeft', null);
+      this.go('Kalisari');
+    };
     const items = [
-      [
-        'MULAI PETUALANGAN',
-        () => {
-          this.registry.set('flags', null);
-          this.registry.set('party', null);
-          this.registry.set('encLeft', null);
-          this.go('Kalisari');
-        },
-      ],
+      ...(save
+        ? [
+            [
+              'LANJUTKAN',
+              () => {
+                this.cameras.main.fadeOut(500, 0, 0, 0);
+                this.cameras.main.once('camerafadeoutcomplete', () => applySave(this, save));
+              },
+            ],
+          ]
+        : []),
+      ['MULAI PETUALANGAN', () => (save ? this.confirm('Mulai dari awal?', 'Simpanan lama akan terhapus:\n' + saveLabel(save), baru) : baru())],
       ['PUTAR ULANG INTRO', () => this.replay()],
       [
         'TENTANG GAME',
         () =>
           this.showModal(
-            'SUMPAH BARA  ·  versi 0.5 (Bab 1)',
+            'SUMPAH BARA  ·  versi 0.6 (Bab 1-5)',
             'Kisah fiksi yang terinspirasi sejarah Majapahit.\nSemua nama dan tokoh adalah rekaan.\n\nIlustrasi: dibuat dengan bantuan AI (Gemini, FLUX)\nMusik: gamelan sintesis buatan sendiri\nMesin: Phaser  ·  Huruf: Cinzel & Nunito',
           ),
       ],
     ];
     this.sel = 0;
+    const y0 = items.length > 3 ? 330 : 350;
     this.menu = items.map(([label, fn], i) => {
-      const t = text(this, 480, 350 + i * 46, label, { font: HD_BODY, bold: true, size: 22, color: '#d8ccb4', spacing: 3 }).setDepth(10).setAlpha(0);
+      const t = text(this, 480, y0 + i * 46, label, { font: HD_BODY, bold: true, size: 22, color: '#d8ccb4', spacing: 3 }).setDepth(10).setAlpha(0);
       tapArea(t, 60, 10)
         .on('pointerover', () => this.select(i))
         .on('pointerup', () => {
@@ -81,7 +94,8 @@ export class TitleScene extends Phaser.Scene {
     this.tweens.add({ targets: this.cursor, x: '+=6', duration: 450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.select(0);
 
-    text(this, 16, 522, 'v0.5  Bab 1', { font: HD_BODY, size: 14, color: '#9d9484', ox: 0 }).setDepth(10);
+    text(this, 16, 522, 'v0.6  Bab 1-5', { font: HD_BODY, size: 14, color: '#9d9484', ox: 0 }).setDepth(10);
+    if (save) text(this, 480, 330 + items.length * 46 + 4, saveLabel(save), { font: HD_BODY, size: 14, color: '#9d9484' }).setDepth(10);
 
     this.input.keyboard?.on('keydown', (e) => {
       if (this.modal) {
@@ -136,6 +150,28 @@ export class TitleScene extends Phaser.Scene {
     c.setAlpha(0);
     this.tweens.add({ targets: c, alpha: 1, duration: 200 });
     shade.on('pointerup', () => this.closeModal());
+    this.modal = c;
+  }
+
+  // Kotak konfirmasi Ya / Batal
+  confirm(head, body, onYes) {
+    if (this.modal) return;
+    const c = this.add.container(0, 0).setDepth(50);
+    const shade = this.add.rectangle(480, 270, 960, 540, 0x000000, 0.6).setInteractive();
+    const box = this.add.rectangle(480, 270, 640, 260, 0x140c18, 0.96).setStrokeStyle(4, 0xc8883a);
+    const h = text(this, 480, 182, head, { font: HD_TITLE, bold: true, size: 24, color: '#ffcf80' });
+    const b = text(this, 480, 258, body, { font: HD_BODY, size: 17, color: '#e8dcc4', lineSpacing: 6 });
+    const yes = text(this, 390, 345, 'YA, MULAI BARU', { font: HD_BODY, bold: true, size: 19, color: '#ffb39a', spacing: 2 });
+    const no = text(this, 600, 345, 'BATAL', { font: HD_BODY, bold: true, size: 19, color: '#fff1c8', spacing: 2 });
+    tapArea(yes, 20, 14).on('pointerup', () => {
+      this.closeModal();
+      this.click();
+      onYes();
+    });
+    tapArea(no, 30, 14).on('pointerup', () => this.closeModal());
+    c.add([shade, box, h, b, yes, no]);
+    c.setAlpha(0);
+    this.tweens.add({ targets: c, alpha: 1, duration: 200 });
     this.modal = c;
   }
 
