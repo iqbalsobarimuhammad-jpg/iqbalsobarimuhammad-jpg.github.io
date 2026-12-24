@@ -191,6 +191,49 @@ dan berlayar dengan Si Camar di laut. Kapal bisa dilabuhkan di pantai mana pun, 
 
 ---
 
+## Sang Dalang: dunia yang berpikir sendiri (versi 0.8)
+
+Dalang adalah orang yang menggerakkan wayang. Di SUMPAH BARA, "Sang Dalang" (`src/field/dalang.js`)
+menjalankan dunia sendiri di seluruh peta, tidak hanya di titik cerita tertentu. Setiap permainan
+punya benih acak sendiri, jadi dua permainan tidak akan pernah sama. Keadaan dunia ikut tersimpan.
+
+**Waktu.** Jam dan hari berjalan saat Banyu berjalan atau berlayar, dan pelan saat diam. Ada pagi,
+siang, sore, dan malam. Malam hari monster lebih sering muncul dan lebih kuat, dan lampu desa menyala.
+Menginap membuat waktu maju sampai pagi, dan pemilik penginapan menceritakan apa yang terjadi semalam.
+
+**Rombongan yang berjalan di peta:**
+
+| Rombongan | Sifat |
+|---|---|
+| Pasukan Bayang / Kapal Hitam | Berangkat dari Trowangga menyerbu kota. Bisa dihadang di jalan. |
+| Bajak Laut | Berkeliaran dekat pelabuhan, mengejar kapal, menjarah nelayan. |
+| Pemburu Bayang | Dikirim Mahesa saat Banyu makin terkenal, melacak dan mengejar. |
+| Perampok | Muncul malam hari kalau kantong kepeng tebal. |
+| Biang Wabah | Monster raksasa, bangkit di wilayah yang terlalu sering dijadikan tempat berburu. |
+| Kafilah / Kapal Dagang | Berdagang antarkota (bisa dirampok musuh di jalan). Bisa diajak berjual-beli. |
+| Pendekar Kelana | Menantang duel. |
+| Laskar Kujang / Pinisi Ugi | Sekutu (hasil pilihan cerita) yang ikut memburu musuh. |
+
+**Kota punya keadaan:** aman, diduduki Bayang (toko mahal, penginapan tutup, bisa diusir),
+dijarah/terbakar (bisa disumbang supaya cepat dibangun), pesta rakyat (penginapan gratis,
+harga turun), dan wabah monster.
+
+**Cara Dalang menimbang (berdasarkan cara pemain bermain):**
+- Kota yang sering ditolong Banyu justru jadi sasaran balas dendam Mahesa.
+- Pasukan Bayang lebih suka menyerang tempat yang jauh dari Banyu.
+- Sering kabur dari pertarungan membuat musuh makin berani, dan warga ikut mengejek.
+- Kota yang dibiarkan diduduki akan dijarah. Nama baik di mata rakyat turun.
+- Kalau kelompok sekarat, Dalang menahan musuh dan mengirim pedagang keliling.
+- Kalau dunia sepi terlalu lama, Dalang mengirim sesuatu ke dekat pemain.
+- Pilihan cerita ikut berpengaruh: Jayasena hidup = Laskar Kujang berpatroli; Ugi bersekutu =
+  pinisi memburu bajak laut; Geni diampuni = serbuan lebih jarang.
+- Kabar angin di kota menyebut arah rombongan, keadaan kota lain, dan apa yang sudah Banyu lakukan.
+- Peta penuh menunjukkan keadaan kota, rombongan yang sudah diketahui, dan kabar terakhir.
+- Di akhir cerita ada halaman **Catatan Sang Dalang** dengan julukan sesuai gaya bermain
+  (Perisai Rakyat, Pemburu Biang, Si Kaki Angin, Pahlawan yang Datang Terlambat, dan lain-lain).
+
+---
+
 ## Fitur gameplay yang direncanakan (genre JRPG)
 
 - **Rekrut sekutu:** puluhan karakter tersebar di seluruh Nusantara, masing-masing dengan cara rekrut sendiri.
@@ -203,7 +246,7 @@ dan berlayar dengan Si Camar di laut. Kapal bisa dilabuhkan di pantai mana pun, 
 
 ---
 
-## Fitur yang sudah dibuat (versi 0.7)
+## Fitur yang sudah dibuat (versi 0.8)
 
 - **Simpan otomatis** di penyimpanan browser (setiap selesai kejadian, istirahat, pindah tempat),
   plus tombol **Simpan** manual di Menu. Layar judul punya **LANJUTKAN**.
@@ -211,6 +254,8 @@ dan berlayar dengan Si Camar di laut. Kapal bisa dilabuhkan di pantai mana pun, 
 - **Toko:** warung Kang Bagus di markas, Pasar Rempah, perbekalan Saunggalih.
 - **Tempa senjata** di tungku Empu Galih (batas level tempa naik tiap bab).
 - **Peta dunia terbuka:** satu peta Nusantara besar, jalan kaki dan berlayar bebas (lihat di atas).
+- **Sang Dalang:** jam siang-malam, rombongan yang berjalan sendiri, kota yang bisa diduduki/dijarah/berpesta,
+  kabar angin dinamis, dan harga toko yang naik-turun (lihat di atas).
 - **Peta jelajah pulau:** Bandar Rempah, Nusa Pura, Padang Ratri, dan Kawah Suci punya peta sendiri
   yang bisa dijelajahi jalan kaki (gambar dibuat dengan Cloudflare Workers AI).
 - **Serangan gabungan** (Uap Tirta Bara, Sumpah Kalisari, Panah Embun, Ombak Pinisi, Bayang Kembar, Tari Tirta Kujang).

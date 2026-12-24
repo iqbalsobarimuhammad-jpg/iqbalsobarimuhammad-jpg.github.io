@@ -277,9 +277,10 @@ export class PartyMenu extends Panel {
 
 // ---------------- Toko ----------------
 export class Shop extends Panel {
-  constructor(scene, add, party, { title, stock, onChange }) {
+  constructor(scene, add, party, { title, stock, onChange, kali = 1 }) {
     super(scene, add);
     this.party = party;
+    this.kali = kali; // pengali harga (kota diduduki, pesta, nama baik, bajak laut ...)
     this.title = title;
     this.stock = stock;
     this.onChange = onChange;
@@ -290,7 +291,7 @@ export class Shop extends Panel {
     this.begin(190, 70, 580, 400, this.title);
     this.txt(570, 92, `Kepeng ${this.party.kepeng}`, 16, '#e8d6a8', 1, 0.5);
     this.stock.forEach((k, i) => {
-      const it = ITEMS[k];
+      const it = { ...ITEMS[k], harga: Math.max(1, Math.round(ITEMS[k].harga * this.kali)) };
       const r = { x: 212, y: 124 + i * 54, w: 536, h: 48 };
       const can = this.party.kepeng >= it.harga;
       this.box(r, { dim: !can });

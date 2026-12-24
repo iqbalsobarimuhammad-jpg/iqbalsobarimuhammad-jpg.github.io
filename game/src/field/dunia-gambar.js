@@ -760,3 +760,92 @@ export function makeIcons(scene) {
   }
   return GUNUNG_API;
 }
+
+// ---------------- Rombongan yang berkeliaran (Sang Dalang) & penanda keadaan kota ----------------
+const RPAL = {
+  k: 0x1a1418, // garis
+  s: 0xe0a878, // kulit
+  S: 0xb8805a,
+  n: 0x16161c, // hitam
+  d: 0x3a3442, // kain gelap
+  r: 0xc83a2a, // merah
+  w: 0xf0ece0, // putih
+  m: 0xc8d0d8, // logam
+  b: 0x7a4a28, // cokelat
+  B: 0xa87040,
+  c: 0xe8d8b0, // layar krem
+  g: 0x2f7a36, // hijau
+  G: 0x5fb04e,
+  y: 0xf0c040, // kuning
+  p: 0x4a2a6a, // ungu gelap
+  P: 0x9a5ad0, // ungu
+  u: 0x2e5a9a, // biru
+  U: 0x7aa8e8,
+  h: 0xc8a050, // caping
+  o: 0xff9a30,
+};
+
+const PRAJURIT = ['.....m', '.nnn.k', 'nsssnk', '.sss.k', 'ndrddk', 'nddrdk', '.ddd.k', '.dkd.k', '.d.d..', '.n.n..'];
+
+function regu(warna) {
+  const pal = { ...RPAL, ...warna };
+  const one = pix(PRAJURIT, pal);
+  const [c, g] = canvas(16, 12);
+  g.drawImage(one, 5, 0);
+  g.drawImage(one, 0, 2);
+  g.drawImage(one, 10, 2);
+  return c;
+}
+
+const KAPAL = [
+  '.......r..........',
+  '.......kk.........',
+  '......kwk.........',
+  '.....kwwk...k.....',
+  '....kwwwk..kwk....',
+  '...kwwwwk.kwwk....',
+  '..kwwwwwkkwwwk....',
+  '..kkkkkkkkkkkk....',
+  '.......b...b......',
+  'kddddddddddddddddk',
+  '.kdDDDDDDDDDDDDdk.',
+  '..kkkkkkkkkkkkkk..',
+];
+
+export function makeRombongan(scene) {
+  const add = (key, c) => {
+    if (!scene.textures.exists(key)) scene.textures.addCanvas(key, c).setFilter(Phaser.Textures.FilterMode.NEAREST);
+  };
+  add('rb-pasukan', regu({}));
+  add('rb-kujang', regu({ d: 0x2f7a36, r: 0xf0c040, n: 0x1e4a22 }));
+  add(
+    'rb-pemburu',
+    pix(['..ppp..', '.pPPPp.', '.pnnnp.', '.pynyp.', '.ppppp.', 'pppPppp', 'pkpPpkp', '.ppppp.', '.pp.pp.', '.pp.pp.', '.nn.nn.'], RPAL),
+  );
+  add(
+    'rb-perampok',
+    pix(['..bbb..', '.bbbbb.', '.rrrrr.', '.sksks.', '.sssss.', 'BbbbbbB', 'sbbybbs', '.bbbbb.', '.bb.bb.', '.bb.bb.', '.nn.nn.'], RPAL),
+  );
+  add(
+    'rb-pendekar',
+    pix(['....hh....', '..hhhhhh..', 'hhhhhhhhhh', '...ssss...', '...kssk...', '...ssss..m', '..uuUuuum.', '.suuUuum..', '..uuUuu...', '..uuuuu...', '..uu.uu...', '..nn.nn...'], RPAL),
+  );
+  add(
+    'rb-biang',
+    pix(['..w........w..', '..ww......ww..', '...pppppppp...', '..pPPPPPPPPp..', '.pPyPPPPPPyPp.', '.pPPPPPPPPPPp.', 'pPPPnwnwnwPPPp', 'pPPPPnnnnPPPPp', '.pPPPPPPPPPPp.', '..pPPp..pPPp..', '..pPp....pPp..', '..nn......nn..'], RPAL),
+  );
+  add(
+    'rb-kafilah',
+    pix(['..........cccc....', '.........cbBBbc...', '........cbBBBBbc..', '..ww....kbbbbbbk..', '.wbbbk..kbbbbbbk..', 'wbbbbbbbkkkkkkkkk.', '.bbbbbb..k.....k..', '.b.b.bb.knk...knk.', '.b.b..b..k.....k..'], RPAL),
+  );
+  const kapal = (w, r, d, D) => pix(KAPAL, { ...RPAL, w, r, d, D, k: 0x141014, b: 0x5a3a22 });
+  add('rb-kapalhitam', kapal(0x2c2a34, 0xd83a2a, 0x1c1a22, 0x3a3644));
+  add('rb-bajak', kapal(0x463a36, 0xf0ece0, 0x6a4226, 0x8a5a32));
+  add('rb-kapaldagang', kapal(0xe8d8b0, 0xf0c040, 0x8a5a32, 0xa87040));
+  add('rb-pinisi', kapal(0xd84a3a, 0xf0ece0, 0x8a5a32, 0xb87a42));
+  // penanda keadaan kota
+  add('st-bendera', pix(['knnnnn.', 'knrrrn.', 'knrnrn.', 'knnnnn.', 'k......', 'k......', 'k......', 'k......', 'k......', 'kk.....'], RPAL));
+  add('st-lampion', pix(['..k..', '.yry.', 'rrrrr', 'ryryr', 'rrrrr', '.yry.', '..y..'], RPAL));
+  add('st-wabah', pix(['.PPPPP.', 'PPPPPPP', 'PnPPPnP', 'PPPPPPP', '.PnPnP.', '.PPPPP.', '..P.P..'], RPAL));
+  add('st-seru', pix(['.kk.', 'kyyk', 'kyyk', 'kyyk', 'kyyk', '.kk.', '....', '.kk.', 'kyyk', '.kk.'], RPAL));
+}
