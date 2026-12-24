@@ -294,7 +294,7 @@ export function generate(places = []) {
 const BIAYA = { [T.PASIR]: 1.8, [T.RUMPUT]: 1, [T.HUTAN]: 2.2, [T.RIMBA]: 3, [T.BUKIT]: 3.5, [T.ABU]: 2.5, [T.SAWAH]: 1.4, [T.JALAN]: 0.45 };
 
 // Antrean prioritas (binary heap) kecil
-class Heap {
+export class Heap {
   constructor() {
     this.k = [];
     this.v = [];

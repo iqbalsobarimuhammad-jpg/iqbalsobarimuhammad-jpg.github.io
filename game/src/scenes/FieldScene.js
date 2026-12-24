@@ -155,8 +155,8 @@ export class FieldScene extends Phaser.Scene {
     return this.openPanel(new PartyMenu(this, this.U, this.party, this.flags, () => this.autosave()));
   }
 
-  shop(title, stock) {
-    return this.openPanel(new Shop(this, this.U, this.party, { title, stock }));
+  shop(title, stock, kali = 1) {
+    return this.openPanel(new Shop(this, this.U, this.party, { title, stock, kali }));
   }
 
   forge() {

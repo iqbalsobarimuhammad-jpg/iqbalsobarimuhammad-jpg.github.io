@@ -7,14 +7,15 @@ import { Dialog } from '../dialog.js';
 import { softTextures } from '../fxhd.js';
 import { Pad } from '../field/pad.js';
 import { getFlags, loadFieldSprites, loadingText, Objective, placeBanner } from '../field/common.js';
-import { getParty, statsOf, rollEncounter, restParty, ZONES, MONSTERS, HEROES, ITEMS } from '../battle/data.js';
+import { getParty, statsOf, rollEncounter, restParty, partyLevel, ZONES, MONSTERS, HEROES, ITEMS } from '../battle/data.js';
 import { saveGame } from '../save.js';
 import { FieldScene } from './FieldScene.js';
 import { CERITA2 } from '../field/cerita2.js';
 import { KOTA, kabar } from '../field/kota.js';
 import { T, W, H, AIR, DARAT_BISA, GUNUNG_API, generate, buatJalan, labuh } from '../field/nusantara.js';
 import { TEMPAT, TEMPAT_ID, JALAN, locked, visible } from '../field/tempat.js';
-import { Pelukis, makeIcons, petaKecil, SEL, POT } from '../field/dunia-gambar.js';
+import { Pelukis, makeIcons, makeRombongan, petaKecil, SEL, POT } from '../field/dunia-gambar.js';
+import * as D from '../field/dalang.js';
 
 const TS = SEL; // piksel per petak
 const CH = SEL * POT; // piksel per potongan peta
@@ -35,6 +36,9 @@ const TUJU = { ikan: 'bengkel', serangan: 'kalisari', abu: 'kalisari', sela: 'ma
 const PETA_BAWAH = new Set(['bengkel', 'kawah', 'padang', 'pandan', 'blambang', 'lontar', 'pura', 'lada']);
 
 const BESAR = new Set(['kota', 'istana', 'pelabuhan', 'desa']);
+const SUMBANG = 50;
+const ST_LABEL = { dikuasai: ['diduduki Bayang', '#ff9a7a'], terbakar: ['dijarah', '#b8b0a8'], pesta: ['berpesta', '#ffe08a'], wabah: ['wabah monster', '#d8a8ff'] };
+const namaK = (t) => t.name.split(',')[0];
 
 const NAMA_PULAU = { wilwa: 'Tanah Wilwa', garam: 'Tanah Wilwa', swarna: 'Pulau Swarna', raya: 'Tanjung Raya', ugi: 'Tanah Ugi', sela: 'Pulau Sela', pura: 'Nusa Pura', lontar: 'Nusa Lontar', rempah: 'Kepulauan Rempah', kecil: 'Pulau Karang' };
 
@@ -99,6 +103,11 @@ export class WorldScene extends Phaser.Scene {
     this.U = (o) => (this.uiL.add(o), o);
 
     makeIcons(this);
+    makeRombongan(this);
+    this.dn = D.siapkan(this.flags);
+    this.rbSpr = new Map();
+    this.antre = [];
+    this.dmAkum = 0;
     this.textures.get('banyu-px').setFilter(NEAREST());
     this.makeSmallTex();
     this.chunks = new Map();
@@ -119,6 +128,9 @@ export class WorldScene extends Phaser.Scene {
     this.makeHud();
     this.makeButtons();
     this.makeMarker();
+    this.makeLangit();
+    this.segarkanKota();
+    this.pengaruh = D.pengaruhMonster(this.dn, this.px / TS, this.py / TS, this.naik);
     if (!this.pos0 || this.muat) placeBanner(this, this.U, this.naik ? 'Laut Nusantara' : this.pulauDi(this.px, this.py));
 
     this.enc = this.registry.get('encLeft') ?? 380 + Math.random() * 250;
@@ -313,7 +325,8 @@ export class WorldScene extends Phaser.Scene {
           .setDepth(40)
           .setAlpha(0),
       );
-      this.places.push({ t, x, y: ty * TS + 8, img, label, shown: false });
+      const glow = this.U(this.add.image(0, 0, 'soft-dot').setTint(0xff9a40).setScale(t.laut ? 0 : 1.1).setAlpha(0).setDepth(2).setBlendMode(Phaser.BlendModes.ADD));
+      this.places.push({ t, x, y: ty * TS + 8, img, label, glow, shown: false });
     }
   }
 
@@ -410,6 +423,10 @@ export class WorldScene extends Phaser.Scene {
     // nama daerah di bawah tombol
     this.daerahT = this.add.text(950, this.menuBtn.y + 44, this.daerahLama ?? '', { fontFamily: HD_BODY, fontSize: '13px', fontStyle: '800', color: '#e8dcc0' }).setOrigin(1, 0).setResolution(2).setShadow(0, 2, 'rgba(0,0,0,0.9)', 3, false, true);
     this.hud.add(this.daerahT);
+    this.jamT = this.add.text(950, this.menuBtn.y + 62, '', { fontFamily: HD_BODY, fontSize: '12px', fontStyle: '800', color: '#ffe7a8' }).setOrigin(1, 0).setResolution(2).setShadow(0, 2, 'rgba(0,0,0,0.9)', 3, false, true);
+    this.hud.add(this.jamT);
+    this.jamLama = '';
+    this.perbaruiJam();
   }
 
   makeButtons() {
@@ -501,6 +518,8 @@ export class WorldScene extends Phaser.Scene {
         this.tweens.add({ targets: p.label, alpha: show ? 1 : 0, duration: 250 });
       }
       if (p.shown || p.label.alpha > 0) p.label.setPosition(sx(p.x), sy(p.img.y - p.img.height - 2));
+      if (this.gelap > 0.05 && d < 22 && !p.t.laut && !(p.t.kota && this.dn.kota[p.t.id]?.st === 'terbakar')) p.glow.setVisible(true).setPosition(sx(p.x), sy(p.img.y - p.img.height / 2)).setAlpha(this.gelap * (0.55 + Math.sin(time / 300 + p.x) * 0.08));
+      else p.glow.setVisible(false);
     }
     const tj = this.tujuan();
     if (!tj || this.busy) {
@@ -541,6 +560,8 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     this.updateOverlay(time);
+    this.syncRombongan(time);
+    this.tampilBerita();
     if (this.busy || this.leaving) return this.animate(false);
 
     const m = this.pad.read();
@@ -558,6 +579,8 @@ export class WorldScene extends Phaser.Scene {
       if (this.px === ox && this.py === oy && (this.naik ? this.cobaTurun(m) : this.cobaNaik(m))) return;
       this.walkT += dt * (m.run ? 1.6 : 1);
       const moved = Math.hypot(this.px - ox, this.py - oy);
+      this.waktuJalan(dt, moved);
+      if (this.cekTemu()) return;
       if (moved > 0) {
         // Masuk tempat dengan berjalan ke ikonnya
         const p = this.naik ? null : this.tempatDi(this.px, this.py);
@@ -567,12 +590,16 @@ export class WorldScene extends Phaser.Scene {
         if (!this.dekatTempat()) {
           const tt = this.terAt(this.px, this.py);
           const k = this.naik ? 0.85 : tt === T.JALAN ? 0.35 : tt === T.HUTAN || tt === T.RIMBA ? 1.3 : 1;
-          this.enc -= moved * 1.6 * k;
+          this.enc -= moved * 1.6 * k * (this.pengaruh?.kali ?? 1);
           this.registry.set('encLeft', this.enc);
           if (this.enc <= 0) return this.encounter();
         }
       }
-    } else this.walkT = 0;
+    } else {
+      this.walkT = 0;
+      this.waktuJalan(dt, 0);
+      if (this.cekTemu()) return;
+    }
     this.animate(moving);
 
     const daerah = this.naik ? (this.G.zona[tile(this.py) * W + tile(this.px)] === 'samudra' ? 'Laut Lepas' : 'Perairan Nusantara') : this.pulauDi(this.px, this.py);
@@ -776,13 +803,18 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  // Kota / desa singgah: penginapan, toko, kabar, dan kejadian
+  // Kota / desa singgah: penginapan, toko, kabar, dan kejadian. Isinya berubah sesuai keadaan kota (Sang Dalang).
   async kota(t) {
     const k = t.kota;
+    const dn = this.dn;
+    const ks = () => dn.kota[t.id] ?? { st: 'aman' };
+    const nm = namaK(t);
     this.diKota = true;
     this.sfx((a, tm) => a.bonang(tm, 520, 0.3));
     this.musik();
     await this.picture(k.lukisan, 500);
+    const warna = { dikuasai: [0x5a0a0a, 0.38], terbakar: [0x101010, 0.55], pesta: [0xffb040, 0.12], wabah: [0x3a1a5a, 0.3] }[ks().st];
+    const tirai = warna ? this.U(this.add.rectangle(480, 270, 960, 540, warna[0], warna[1]).setDepth(91)) : null;
     const judul = this.U(
       this.add
         .text(480, 40, t.name, { fontFamily: HD_TITLE, fontSize: '30px', fontStyle: '700', color: '#fff1c8' })
@@ -791,29 +823,109 @@ export class WorldScene extends Phaser.Scene {
         .setShadow(0, 3, 'rgba(0,0,0,0.9)', 6, false, true)
         .setDepth(95),
     );
-    const sub = this.U(this.add.text(480, 72, t.pulau, { fontFamily: HD_BODY, fontSize: '14px', fontStyle: '800', color: '#e8dcc0' }).setOrigin(0.5).setResolution(2).setShadow(0, 2, 'rgba(0,0,0,0.9)', 3, false, true).setDepth(95));
+    const stl = ST_LABEL[ks().st];
+    const sub = this.U(this.add.text(480, 72, stl ? `${t.pulau} · ${stl[0]}` : t.pulau, { fontFamily: HD_BODY, fontSize: '14px', fontStyle: '800', color: stl ? stl[1] : '#e8dcc0' }).setOrigin(0.5).setResolution(2).setShadow(0, 2, 'rgba(0,0,0,0.9)', 3, false, true).setDepth(95));
     const ev = KOTA[t.id];
-    if (ev?.masuk) await ev.masuk(this, t);
+    const st0 = ks().st;
+    if (st0 === 'dikuasai') await this.say([{ text: `Prajurit Bayang berjaga di gerbang ${nm}. Warga menunduk ketakutan di balik pintu.` }]);
+    else if (st0 === 'terbakar') await this.say([{ text: `Rumah-rumah ${nm} tinggal arang. Warga mendirikan gubuk darurat di antara puing.` }]);
+    else if (st0 === 'pesta') await this.say([{ text: `${nm} sedang berpesta! Lampion bergantungan dan gamelan bertalu-talu.` }]);
+    else if (st0 === 'wabah') await this.say([{ text: `Warga ${nm} mengunci pintu rapat-rapat. Monster dari hutan makin sering datang.` }]);
+    else if (ev?.masuk) await ev.masuk(this, t);
+    D.singgah(dn, t.id);
     while (!this.leaving) {
-      const opts = [[`Penginapan (${k.inap} kepeng)`, 'inap'], ['Toko', 'toko'], ['Dengar kabar', 'kabar']];
-      const ac = ev?.acara?.(this.flags, this);
-      if (ac) opts.push([ac.label, 'acara']);
+      const st = ks().st;
+      const kali = D.hargaKali(dn, t.id);
+      const opts = [];
+      if (st === 'dikuasai') opts.push(['Usir Pasukan Bayang', 'usir'], ['Toko gelap (mahal)', 'toko'], ['Dengar bisik warga', 'kabar']);
+      else if (st === 'terbakar') {
+        if (!ks().dibantu) opts.push([`Sumbang untuk membangun (${SUMBANG} kepeng)`, 'sumbang']);
+        opts.push(['Toko darurat', 'tokoD'], ['Dengar kabar', 'kabar']);
+        const ac = ev?.acara?.(this.flags, this);
+        if (ac) opts.push([ac.label, 'acara', ac]);
+      } else {
+        opts.push([st === 'pesta' ? 'Penginapan (gratis selama pesta)' : `Penginapan (${k.inap} kepeng)`, 'inap'], [kali < 0.97 ? 'Toko (lebih murah)' : kali > 1.03 ? 'Toko (lebih mahal)' : 'Toko', 'toko'], ['Dengar kabar', 'kabar']);
+        if (st === 'pesta' && !ks().ikutPesta) opts.push(['Ikut pesta rakyat', 'pesta']);
+        const ac = ev?.acara?.(this.flags, this);
+        if (ac) opts.push([ac.label, 'acara', ac]);
+      }
       opts.push(['Keluar', 'keluar']);
       const v = await this.choose(`Kepeng: ${this.party.kepeng}`, opts.map((o) => o[0]));
       const id = opts[v]?.[1];
       if (!id || id === 'keluar') break;
       if (id === 'inap') await this.inap(t);
-      else if (id === 'toko') await this.shop(`Toko ${t.name.split(',')[0]}`, typeof k.toko === 'function' ? k.toko(this.flags) : k.toko);
-      else if (id === 'kabar') await this.say(kabar(t.id, this.flags));
-      else if (id === 'acara') await ac.run(this);
+      else if (id === 'toko') await this.shop(`Toko ${nm}`, typeof k.toko === 'function' ? k.toko(this.flags) : k.toko, kali);
+      else if (id === 'tokoD') await this.shop(`Toko darurat ${nm}`, ['jamu', 'kelapa'], kali);
+      else if (id === 'kabar') await this.say([...(st === 'aman' || st === 'pesta' ? kabar(t.id, this.flags) : []), ...D.kabarDunia(dn, t.id, this.ctxD())]);
+      else if (id === 'acara') await opts[v][2].run(this);
+      else if (id === 'usir') await this.usir(t);
+      else if (id === 'sumbang') await this.sumbang(t);
+      else if (id === 'pesta') await this.ikutPesta(t);
+      if (ks().st !== st) {
+        // keadaan kota berubah (dibebaskan / dibangun): perbarui tirai dan tulisan
+        tirai?.setVisible(false);
+        const s2 = ST_LABEL[ks().st];
+        sub.setText(s2 ? `${t.pulau} · ${s2[0]}` : t.pulau).setColor(s2 ? s2[1] : '#e8dcc0');
+      }
     }
+    tirai?.destroy();
     judul.destroy();
     sub.destroy();
+    this.segarkanKota();
     await this.hidePicture(400);
   }
 
+  // Mengusir Pasukan Bayang yang menduduki kota
+  async usir(t) {
+    const nm = namaK(t);
+    const lv = partyLevel(this.party) + 1;
+    const bab = this.flags.bab ?? 1;
+    const v = await this.choose(`Belasan prajurit Bayang (sekitar Lv ${lv}) menjaga ${nm}. Serbu sekarang?`, ['Serbu!', 'Nanti dulu']);
+    if (v !== 0) return;
+    const zone = this.zonaDi(t.at[0] * TS + 8, t.at[1] * TS + 8);
+    const bg = ZONES[zone]?.bg ?? 'tarung-sawah';
+    let r = await this.battle({ zone, bg, enemies: [{ id: 'bayang', lv }, { id: 'bayang2', lv }, { id: 'bayang', lv: lv - 1 }], random: true });
+    if (r !== 'menang') return this.say([{ text: 'Kalian mundur ke balik pepohonan untuk menyusun kekuatan.' }]);
+    await this.say([{ who: 'Kepala Jaga Bayang', text: `Berani-beraninya kalian mengacau di ${nm}! Hadapi aku!` }]);
+    r = await this.battle({ zone, bg, enemies: [{ id: 'senapati', lv: lv + 1, name: 'Kepala Jaga Bayang', tint: 0xb0a0d0, pos: [300, 360] }, { id: bab >= 4 ? 'utara' : 'bayang2', lv }], random: true, noFlee: true });
+    if (r !== 'menang') return;
+    D.bebaskan(this.dn, t.id);
+    const hadiah = 80 + lv * 10;
+    this.party.kepeng += hadiah;
+    this.party.items.ramuan = (this.party.items.ramuan ?? 0) + 1;
+    this.segarkanKota();
+    this.sfx((a, tm) => a.gong(tm + 0.02, 48, 0.9));
+    await this.say([
+      { text: `${nm} bebas! Warga keluar dari rumah-rumah mereka dan bersorak menyambut kalian.` },
+      { who: 'Tetua desa', text: `Terimalah ${hadiah} kepeng dan Ramuan Tabib ini. ${nm} tidak akan melupakan budi kalian.` },
+    ]);
+  }
+
+  async sumbang(t) {
+    if (this.party.kepeng < SUMBANG) return this.say([{ who: 'Tetua desa', text: 'Niat baikmu sudah cukup, Nak. Simpan kepengmu dulu.' }]);
+    this.party.kepeng -= SUMBANG;
+    D.sumbang(this.dn, t.id, SUMBANG);
+    this.sfx((a, tm) => a.shimmer(tm, 0.6));
+    await this.say([{ who: 'Tetua desa', text: `Terima kasih, Nak. Dengan ini ${namaK(t)} bisa bangkit lebih cepat.` }]);
+  }
+
+  async ikutPesta(t) {
+    const k = this.dn.kota[t.id];
+    k.ikutPesta = true;
+    this.dn.prof.pesta++;
+    for (const m of this.party.members) m.hp = Math.min(statsOf(m).hp, m.hp + Math.round(statsOf(m).hp * 0.5));
+    const hadiah = ['madu', 'minyak', 'ramuan', 'kelapa'][Math.floor(Math.random() * 4)];
+    this.party.items[hadiah] = (this.party.items[hadiah] ?? 0) + 1;
+    this.sfx((a, tm) => a.gong(tm, 52, 0.5));
+    this.makeHud();
+    await this.say([
+      { text: 'Kalian ikut menari, makan nasi tumpeng, dan tertawa bersama warga. Lelah perjalanan terasa berkurang.' },
+      { who: 'Warga', text: `Ini untukmu, Nak! (Dapat 1 ${ITEMS[hadiah].name}.)` },
+    ]);
+  }
+
   async inap(t) {
-    const c = t.kota.inap;
+    const c = this.dn.kota[t.id]?.st === 'pesta' ? 0 : t.kota.inap;
     if (this.party.kepeng < c) return this.say([{ who: 'Pemilik penginapan', text: `Semalam ${c} kepeng, Nak. Kepengmu belum cukup.` }]);
     const v = await this.choose(`Menginap semalam di ${t.name.split(',')[0]}? (${c} kepeng)`, ['Ya, istirahat', 'Tidak jadi']);
     if (v !== 0) return;
@@ -824,9 +936,20 @@ export class WorldScene extends Phaser.Scene {
     const shade = this.U(this.add.rectangle(480, 270, 960, 540, 0x000000, 0).setDepth(380));
     this.tweens.add({ targets: shade, fillAlpha: 1, duration: 500, yoyo: true, hold: 700, onComplete: () => shade.destroy() });
     await this.wait(1800);
+    // tidur sampai pagi: dunia tetap berjalan selama kalian tidur
+    const w = D.waktu(this.dn);
+    let dm = (((30 - w.jam) % 24) * 60 - w.mnt + 1440) % 1440;
+    if (dm < 180) dm += 1440;
+    const out = D.majukan(this.dn, dm, { ...this.ctxD(), aman: true });
+    D.singgah(this.dn, t.id);
+    this.segarkanKota();
+    this.perbaruiJam();
     this.makeHud();
     this.autosave();
-    await this.say([{ text: 'HP dan Tenaga semua anggota pulih sepenuhnya. Perjalanan tersimpan.' }]);
+    const lines = [{ text: `Pagi hari ke-${D.waktu(this.dn).hari}. HP dan Tenaga semua anggota pulih sepenuhnya. Perjalanan tersimpan.` }];
+    const penting = out.filter((b) => b.penting).slice(-3);
+    if (penting.length) lines.push({ who: 'Pemilik penginapan', text: `Selama kalian tidur, ada kabar: ${penting.map((b) => b.teks).join(' ')}` });
+    await this.say(lines);
   }
 
   // Gua / candi / hutan berbahaya: beberapa gelombang musuh, lalu penjaga, lalu harta
@@ -870,11 +993,236 @@ export class WorldScene extends Phaser.Scene {
     await this.hidePicture(400);
   }
 
+  // ---------------- Sang Dalang: waktu, rombongan, kabar ----------------
+  makeLangit() {
+    this.malamR = this.U(this.add.rectangle(480, 270, 960, 540, 0x0a1438, 0).setDepth(1));
+    this.senjaR = this.U(this.add.rectangle(480, 270, 960, 540, 0xff7a30, 0).setDepth(1));
+    this.perbaruiJam();
+  }
+
+  perbaruiJam() {
+    if (!this.dn) return;
+    const w = D.waktu(this.dn);
+    this.gelap = w.gelap;
+    this.malamR?.setFillStyle(0x0a1438, w.gelap);
+    this.senjaR?.setFillStyle(0xff7a30, w.senja * 0.13);
+    const s = `Hari ${w.hari} · ${w.bagian} ${String(w.jam).padStart(2, '0')}:${String(Math.floor(w.mnt / 10) * 10).padStart(2, '0')}`;
+    if (s !== this.jamLama) {
+      this.jamLama = s;
+      this.jamT?.setText(s);
+    }
+  }
+
+  ctxD() {
+    const ms = this.party.members;
+    const hp = ms.reduce((a, m) => a + Math.max(0, m.hp), 0) / Math.max(1, ms.reduce((a, m) => a + statsOf(m).hp, 0));
+    return { G: this.G, flags: this.flags, plv: partyLevel(this.party), x: this.px / TS, y: this.py / TS, naik: this.naik, aman: this.dekatTempat(), hp, kepeng: this.party.kepeng, n: ms.length };
+  }
+
+  // Waktu dunia berjalan saat Banyu bergerak (dan pelan saat diam)
+  waktuJalan(dt, moved) {
+    this.dmAkum += (moved / TS) * (this.naik ? D.MENIT_PETAK.laut : D.MENIT_PETAK.darat) + (dt / 1000) * 0.8;
+    if (this.dmAkum < 2) return;
+    const dm = this.dmAkum;
+    this.dmAkum = 0;
+    const out = D.majukan(this.dn, dm, this.ctxD());
+    if (out.length) this.beritaMasuk(out);
+    this.pengaruh = D.pengaruhMonster(this.dn, this.px / TS, this.py / TS, this.naik);
+    this.perbaruiJam();
+  }
+
+  beritaMasuk(out) {
+    for (const b of out) if (b.penting) this.antre.push(b);
+    if (this.antre.length > 4) this.antre.splice(0, this.antre.length - 4);
+    this.segarkanKota();
+  }
+
+  // Kabar penting muncul sebentar di kiri atas
+  tampilBerita() {
+    if (this.toast || !this.antre.length || this.leaving) return;
+    const b = this.antre.shift();
+    const c = this.U(this.add.container(12, 54).setDepth(160).setAlpha(0));
+    const t = this.add.text(38, 9, b.teks, { fontFamily: HD_BODY, fontSize: '14px', fontStyle: '800', color: '#fff1c8', wordWrap: { width: 470 }, lineSpacing: 2 }).setResolution(2);
+    const h = Math.max(36, t.height + 18);
+    const g = this.add.graphics();
+    g.fillStyle(0x140c18, 0.9).fillRoundedRect(0, 0, 524, h, 8).lineStyle(1.5, 0xd9a050, 0.9).strokeRoundedRect(0, 0, 524, h, 8);
+    const ic = this.add.text(19, h / 2, '!', { fontFamily: HD_TITLE, fontSize: '22px', fontStyle: '700', color: '#ffd36a' }).setOrigin(0.5).setResolution(2);
+    c.add([g, ic, t]);
+    this.toast = c;
+    this.sfx((a, tm) => a.bonang(tm, 760, 0.18));
+    this.tweens.add({
+      targets: c,
+      alpha: 1,
+      duration: 250,
+      hold: 4600,
+      yoyo: true,
+      onComplete: () => {
+        c.destroy();
+        this.toast = null;
+      },
+    });
+  }
+
+  // Tanda keadaan kota di peta: bendera Bayang, asap jarahan, lampion pesta, tanda wabah
+  segarkanKota() {
+    if (!this.dn) return;
+    for (const p of this.places) {
+      if (!p.t.kota) continue;
+      const k = this.dn.kota[p.t.id];
+      if (!k) continue;
+      const key = { dikuasai: 'st-bendera', pesta: 'st-lampion', wabah: 'st-wabah' }[k.st] ?? null;
+      if (p.stKey !== key) {
+        p.stImg?.destroy();
+        p.stImg = key ? this.W(this.add.image(p.x + p.img.width / 2 - 2, p.img.y - p.img.height + 10, key).setOrigin(0.5, 1).setScale(2).setDepth(p.img.y + 2)) : null;
+        if (p.stImg && key !== 'st-bendera') this.tweens.add({ targets: p.stImg, y: p.stImg.y - 2, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        p.stKey = key;
+      }
+      const asap = k.st === 'terbakar' || k.st === 'dikuasai';
+      if (!!p.asap !== asap) {
+        p.asap?.destroy();
+        p.asap = asap
+          ? this.W(
+              this.add
+                .particles(p.x, p.img.y - p.img.height / 2, 'px-asap', { lifespan: 3200, speedY: { min: -10, max: -6 }, speedX: { min: 1, max: 4 }, scale: { start: 0.8, end: 2 }, alpha: { start: k.st === 'terbakar' ? 0.75 : 0.45, end: 0 }, frequency: k.st === 'terbakar' ? 220 : 600, x: { min: -8, max: 8 }, advance: 2500 })
+                .setDepth(5000),
+            )
+          : null;
+      }
+      p.img.setTint(k.st === 'terbakar' ? 0x7a6e66 : 0xffffff);
+      const lb = ST_LABEL[k.st];
+      p.label.setText(lb ? `${p.t.name}\n(${lb[0]})` : p.t.name).setColor(lb ? lb[1] : locked(p.t, this.flags) ? '#d8cbb0' : '#fff4d6').setAlign('center');
+    }
+  }
+
+  // Sprite rombongan di sekitar layar
+  syncRombongan(time) {
+    const v = this.cam.worldView;
+    const ada = new Set();
+    for (const r of this.dn.rb) {
+      const J = D.JENIS[r.j];
+      const x = r.x * TS;
+      const y = r.y * TS;
+      if (x < v.x - 80 || x > v.right + 80 || y < v.y - 80 || y > v.bottom + 80) continue;
+      ada.add(r.id);
+      let s = this.rbSpr.get(r.id);
+      if (!s) {
+        s = this.W(this.add.image(x, y, J.ikon).setOrigin(0.5, J.laut ? 0.7 : 0.92).setScale(J.laut ? 1 : 2));
+        s.bay = J.laut ? null : this.W(this.add.image(x, y, 'px-bayang').setDepth(1).setAlpha(0.8).setScale(s.width / 8, 1.4));
+        s.seru = this.W(this.add.image(x, y, 'st-seru').setOrigin(0.5, 1).setVisible(false));
+        s.lx = x;
+        this.rbSpr.set(r.id, s);
+      }
+      const gerak = Math.abs(x - s.lx) + Math.abs(y - (s.ly ?? y)) > 0.01;
+      if (Math.abs(x - s.lx) > 0.05) s.setFlipX(x < s.lx);
+      s.lx = x;
+      s.ly = y;
+      const bob = J.laut ? Math.sin(time / 320 + r.id) * 0.8 : gerak ? -Math.abs(Math.sin(time / 120 + r.id)) * 1.5 : 0;
+      s.setPosition(Math.round(x), Math.round(y + bob)).setDepth(y);
+      s.bay?.setPosition(Math.round(x), Math.round(y));
+      s.seru.setVisible(r.mode === 'kejar').setPosition(Math.round(x), Math.round(y - s.displayHeight * s.originY - 1 - Math.abs(Math.sin(time / 150)) * 2)).setDepth(y + 1);
+    }
+    for (const [id, s] of this.rbSpr) {
+      if (ada.has(id)) continue;
+      s.bay?.destroy();
+      s.seru?.destroy();
+      s.destroy();
+      this.rbSpr.delete(id);
+    }
+  }
+
+  cekTemu() {
+    const r = D.sentuhan(this.dn, this.px / TS, (this.py - 4) / TS, this.naik);
+    if (!r) return false;
+    this.temu(r);
+    return true;
+  }
+
+  async temu(r) {
+    if (this.busy || this.leaving) return;
+    this.busy = true;
+    this.pad.setEnabled(false);
+    this.animate(false);
+    try {
+      await this.temuIsi(r);
+    } finally {
+      if (!this.leaving && this.sys.isActive()) {
+        this.busy = false;
+        this.pad.setEnabled(true);
+        this.makeHud();
+        this.segarkanKota();
+        this.autosave();
+      }
+    }
+  }
+
+  async temuIsi(r) {
+    const J = D.JENIS[r.j];
+    const dn = this.dn;
+    r.jeda = dn.menit + 25;
+    if (J.pihak === 'musuh') {
+      const buka = {
+        pasukan: `Pasukan Bayang yang berbaris ke ${D.KOTA_D.includes(r.tuju) ? namaK(TEMPAT_ID[r.tuju]) : 'desa'} menghadang jalan kalian!`,
+        kapalBayang: 'Kapal hitam Bayang memepet Si Camar! Prajuritnya melompat ke geladak!',
+        bajak: 'Bajak laut menyerbu Si Camar! "Serahkan muatanmu!"',
+        pemburu: 'Pemburu Bayang: "Ketemu juga kau, bocah Kalisari! Kepalamu dihargai mahal oleh Mahapatih!"',
+        perampok: 'Perampok: "Serahkan kepengmu, atau nyawamu!"',
+        biang: `Biang ${MONSTERS[r.mon]?.name ?? 'monster'} mengaum dan menerjang!`,
+      }[r.j];
+      this.cam.shake(200, 0.003);
+      await this.say([{ text: buka }]);
+      const zone = J.laut ? 'laut' : r.j === 'biang' && ZONES[r.zona] ? r.zona : this.zonaDi(this.px, this.py);
+      const res = await this.battle({ zone, bg: ZONES[zone]?.bg ?? 'tarung-sawah', enemies: D.musuhUntuk(dn, r, this.ctxD()), random: true });
+      if (res === 'menang') await this.beriHadiah(D.menang(dn, r, this.ctxD()));
+      else if (res === 'kabur') r.jeda = dn.menit + 45;
+      return;
+    }
+    if (r.j === 'kafilah' || r.j === 'kapalDagang') {
+      const v = await this.choose(`${J.nama}: "Mampir, Tuan Muda! Barang dari seluruh Nusantara!"`, ['Lihat dagangan', 'Lanjut jalan']);
+      if (v === 0) await this.shop(J.nama, ['jamu', 'kelapa', 'madu', 'minyak', 'ramuan'], Math.round(D.hargaKali(dn, null) * 90) / 100);
+      r.jeda = dn.menit + 120;
+      return;
+    }
+    if (r.j === 'pendekar') {
+      const v = await this.choose('Pendekar Kelana: "Hei, pengembara! Jurusmu kelihatan menarik. Mau beradu ilmu denganku?"', ['Terima tantangan', 'Tolak dengan sopan']);
+      if (v !== 0) {
+        r.jeda = dn.menit + 300;
+        return this.say([{ who: 'Pendekar Kelana', text: 'Hmph. Lain kali saja, kalau nyalimu sudah cukup.' }]);
+      }
+      const zone = this.zonaDi(this.px, this.py);
+      const res = await this.battle({ zone, bg: ZONES[zone]?.bg ?? 'tarung-sawah', enemies: D.musuhUntuk(dn, r, this.ctxD()), random: true, noFlee: true });
+      if (res === 'menang') await this.beriHadiah(D.menang(dn, r, this.ctxD()));
+      return;
+    }
+    // laskar sekutu
+    const lines =
+      r.j === 'kujang'
+        ? [{ who: 'Laskar Kujang', text: 'Salam, sahabat Saunggalih! Atas titah Prabu Jayasena, kami menjaga jalan-jalan dari Pasukan Bayang.' }]
+        : [{ who: 'Pelaut Ugi', text: 'Hoi, Si Camar! Selama pinisi Ugi berpatroli, bajak laut tidak akan berani macam-macam!' }];
+    if (!r.hadiah) {
+      r.hadiah = true;
+      this.party.items.jamu = (this.party.items.jamu ?? 0) + 2;
+      lines.push({ text: 'Mereka membekali kalian 2 Jamu.' });
+    }
+    r.jeda = dn.menit + 300;
+    await this.say(lines);
+  }
+
+  async beriHadiah(h) {
+    this.party.kepeng += h.kepeng ?? 0;
+    for (const [id, n] of Object.entries(h.items ?? {})) this.party.items[id] = (this.party.items[id] ?? 0) + n;
+    this.sfx((a, tm) => a.gong(tm + 0.02, 50, 0.6));
+    const isi = [`${h.kepeng} kepeng`, ...Object.entries(h.items ?? {}).map(([id, n]) => `${ITEMS[id]?.name ?? id} x${n}`)].join(', ');
+    await this.say([...h.teks.map((t) => (t.includes(':') && t.startsWith('Pendekar') ? { who: 'Pendekar Kelana', text: t.split(': ').slice(1).join(': ').replace(/^"|"$/g, '') } : { text: t })), { text: `Dapat ${isi}.` }]);
+  }
+
   // ---------------- pertemuan monster ----------------
   async encounter() {
     const zone = this.zonaDi(this.px, this.py);
     const z = ZONES[zone];
-    const enemies = rollEncounter(zone, this.party, this.flags.bab ?? 1);
+    const pg = this.pengaruh ?? { lv: 0, tambah: 0 };
+    let enemies = rollEncounter(zone, this.party, this.flags.bab ?? 1);
+    if (pg.lv) enemies = enemies.map((e) => ({ ...e, lv: e.lv + pg.lv }));
+    if (pg.tambah && enemies.length < 5) enemies.push({ ...enemies[0] });
     this.registry.set('encLeft', null);
     this.busy = true;
     this.pad.setEnabled(false);
@@ -914,6 +1262,12 @@ export class WorldScene extends Phaser.Scene {
       const kunci = locked(p.t, this.flags);
       g.fillStyle(0x000000, 1).fillRect(x - 3.5, y - 3.5, 7, 7);
       g.fillStyle(p.t.gua ? 0xff7a5a : kunci ? 0xb0a48a : 0xfff1c8, 1).fillRect(x - 2.5, y - 2.5, 5, 5);
+      const ks = p.t.kota && this.dn.kota[p.t.id]?.st;
+      const ik = { dikuasai: 'st-bendera', pesta: 'st-lampion', wabah: 'st-wabah', terbakar: 'px-asap' }[ks];
+      if (ik) {
+        g.lineStyle(4, 0x000000, 0.7).strokeCircle(x, y, 8).lineStyle(2, Phaser.Display.Color.HexStringToColor(ST_LABEL[ks][1]).color, 1).strokeCircle(x, y, 8);
+        c.add(this.add.image(x + 9, y - 2, ik).setOrigin(0.5, 1).setScale(ks === 'terbakar' ? 1.6 : 1.3).setTint(ks === 'terbakar' ? 0x8a8078 : 0xffffff));
+      }
       const bawah = PETA_BAWAH.has(p.t.id);
       c.add(
         this.add
@@ -931,6 +1285,34 @@ export class WorldScene extends Phaser.Scene {
     if (this.flags.kapal && !this.naik && this.flags.kapalPos) {
       const [kx, ky] = this.flags.kapalPos;
       c.add(this.add.image(ox + (kx + 0.5) * S, oy + (ky + 0.5) * S, 'kapal-px', 0).setScale(1.2));
+    }
+    // rombongan yang sudah terlihat atau terdengar kabarnya
+    for (const r of this.dn.rb) {
+      if (!r.kenal) continue;
+      const J = D.JENIS[r.j];
+      const x = ox + r.x * S;
+      const y = oy + r.y * S;
+      if (r.p && !r.tiba) {
+        // garis tujuan pasukan yang sedang menyerbu
+        const n = r.p.length / 2;
+        g.lineStyle(1.5, J.pihak === 'musuh' ? 0xff6a5a : 0xd8d0b8, 0.55).beginPath().moveTo(x, y);
+        for (let k = Math.ceil(r.i ?? 0); k < n; k += 3) g.lineTo(ox + (r.p[k * 2] + 0.5) * S, oy + (r.p[k * 2 + 1] + 0.5) * S);
+        g.strokePath();
+      }
+      c.add(this.add.image(x, y, J.ikon).setScale(J.laut ? 0.85 : 1));
+    }
+    // dua kabar terakhir, di jalur laut paling bawah peta supaya tidak menutupi pulau
+    const log = this.dn.log.slice(0, 2);
+    if (log.length) {
+      const w = D.waktu(this.dn);
+      const bw = W * S - 12;
+      const bh = 14 + log.length * 15;
+      const bx = ox + 6;
+      const by = oy + H * S - bh - 5;
+      const pendek = (t) => (t.length > 118 ? `${t.slice(0, 116)}…` : t);
+      c.add(this.add.graphics().fillStyle(0x0a0e18, 0.78).fillRoundedRect(bx, by, bw, bh, 6).lineStyle(1, 0xd9b26a, 0.6).strokeRoundedRect(bx, by, bw, bh, 6));
+      c.add(this.add.text(bx + 10, by + 7, `HARI ${w.hari}`, { fontFamily: HD_BODY, fontSize: '11px', fontStyle: '800', color: '#ffd36a' }).setResolution(2));
+      c.add(this.add.text(bx + 62, by + 7, log.map((l) => pendek(`Hari ${l.h}: ${l.t}`)).join('\n'), { fontFamily: HD_BODY, fontSize: '11px', fontStyle: '700', color: '#efe6d0', lineSpacing: 2 }).setResolution(2));
     }
     const me = this.add.circle(ox + (this.px / TS) * S, oy + (this.py / TS) * S, 5, 0xff4a3a).setStrokeStyle(2, 0xffffff);
     c.add(me);
@@ -987,6 +1369,20 @@ export class WorldScene extends Phaser.Scene {
 // Pinjam fungsi cerita dari peta jelajah (dialog, pilihan, pertarungan, gambar, toko, dll.)
 const PINJAM = ['say', 'wait', 'sfx', 'join', 'picture', 'hidePicture', 'chapterCard', 'battle', 'goto', 'choose', 'openPanel', 'openMenu', 'objective', 'shop', 'forge'];
 for (const k of PINJAM) WorldScene.prototype[k] = FieldScene.prototype[k];
+// Setiap pertarungan di peta dunia dicatat Sang Dalang (gaya bertarung pemain) dan memakan waktu
+WorldScene.prototype.battle = async function (o) {
+  const r = await FieldScene.prototype.battle.call(this, o);
+  if (this.dn && !this.leaving) {
+    D.catatTarung(this.dn, r, o.random ? o.zone : null);
+    const out = D.majukan(this.dn, 15, this.ctxD());
+    if (out.length) this.beritaMasuk(out);
+    this.perbaruiJam();
+  }
+  return r;
+};
+WorldScene.prototype.shop = function (title, stock, kali = 1) {
+  return FieldScene.prototype.shop.call(this, title, stock, kali);
+};
 // Anggota baru di peta dunia: panel kelompok ikut diperbarui
 WorldScene.prototype.join = async function (id, minLv) {
   await FieldScene.prototype.join.call(this, id, minLv);

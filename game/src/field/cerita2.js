@@ -6,6 +6,7 @@
 import { CERITA } from './cerita.js';
 import { restParty, getParty, fixForm } from '../battle/data.js';
 import { HD_BODY, HD_TITLE } from '../ui.js';
+import { epilogDalang } from './dalang.js';
 
 const bs = (text) => ({ who: 'Banyu', face: 'banyu-senang', text });
 const bm = (text) => ({ who: 'Banyu', face: 'banyu-marah', text });
@@ -918,6 +919,9 @@ function epilog(s) {
     ['Pulau Sela', 'Benteng tua di ujung karang menjadi tempat para utusan dari seluruh pulau bertemu. Di depan prasasti leluhur, mereka bersumpah:'],
     ['"Bhinneka Tunggal Ika"', 'Berbeda-beda, tetapi tetap satu. Tirta Wening dan Bara Murka disimpan berdampingan di benteng itu, sebagai pengingat.'],
     ['Desa Kalisari', 'Dan di sebuah desa nelayan yang mulai ramai lagi, seorang pemuda kembali melaut setiap pagi, dengan perahu peninggalan bapaknya.'],
+  );
+  if (f.dunia?.v) h.push(['Catatan Sang Dalang', epilogDalang(f.dunia)]);
+  h.push(
     ['SUMPAH BARA', 'TAMAT\n\nSetiap pilihanmu membentuk akhir ini.\nTerima kasih sudah bermain!'],
   );
   return h;
