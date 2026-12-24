@@ -117,8 +117,8 @@ export class FieldScene extends Phaser.Scene {
   }
 
   autosave() {
-    if (this.leaving || !this.sys.isActive()) return;
-    saveGame(this, { scene: 'Field', map: this.mapId, pos: [Math.round(this.px), Math.round(this.py)], dir: this.dir });
+    if (this.leaving || !this.sys.isActive()) return false;
+    return saveGame(this, { scene: 'Field', map: this.mapId, pos: [Math.round(this.px), Math.round(this.py)], dir: this.dir });
   }
 
   // Tombol Menu (Barang / Formasi / Status) di pojok kanan atas

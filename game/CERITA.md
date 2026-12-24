@@ -167,8 +167,8 @@ Di desa nelayan kecil, Banyu menemukan cahaya biru di dasar laut.
 
 ## Fitur yang sudah dibuat (versi 0.6)
 
-- **Simpan otomatis** di penyimpanan browser (setiap selesai kejadian, istirahat, pindah tempat).
-  Layar judul punya **LANJUTKAN**.
+- **Simpan otomatis** di penyimpanan browser (setiap selesai kejadian, istirahat, pindah tempat),
+  plus tombol **Simpan** manual di Menu. Layar judul punya **LANJUTKAN**.
 - **Menu kelompok:** Barang, Formasi (barisan depan/belakang, 6 orang), Status (jurus & serangan gabungan).
 - **Toko:** warung Kang Bagus di markas, Pasar Rempah, perbekalan Saunggalih.
 - **Tempa senjata** di tungku Empu Galih (batas level tempa naik tiap bab).

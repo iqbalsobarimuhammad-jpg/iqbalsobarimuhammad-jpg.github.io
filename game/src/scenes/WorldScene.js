@@ -98,8 +98,8 @@ export class WorldScene extends Phaser.Scene {
   }
 
   autosave() {
-    if (this.leaving || !this.sys.isActive()) return;
-    saveGame(this, { scene: 'World', at: this.at, pos: [Math.round(this.px), Math.round(this.py)], dir: this.dir });
+    if (this.leaving || !this.sys.isActive()) return false;
+    return saveGame(this, { scene: 'World', at: this.at, pos: [Math.round(this.px), Math.round(this.py)], dir: this.dir });
   }
 
   // Status kelompok di pojok kanan atas + tombol Menu di bawahnya

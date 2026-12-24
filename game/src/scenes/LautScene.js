@@ -142,7 +142,7 @@ export class LautScene extends Phaser.Scene {
 
     this.audio?.seq.play('laut');
     this.cam.fadeIn(500, 0, 0, 0);
-    this.time.delayedCall(300, () => saveGame(this, { scene: 'Laut', at: this.at }));
+    this.time.delayedCall(300, () => this.autosave());
   }
 
   makeMarkers() {
@@ -221,6 +221,11 @@ export class LautScene extends Phaser.Scene {
     wake.destroy();
     this.at = id;
     this.arrive(id);
+  }
+
+  autosave() {
+    if (this.leaving || !this.sys.isActive()) return false;
+    return saveGame(this, { scene: 'Laut', at: this.at });
   }
 
   async arrive(id) {

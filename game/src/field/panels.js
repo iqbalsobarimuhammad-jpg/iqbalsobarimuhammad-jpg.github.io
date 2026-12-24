@@ -129,6 +129,7 @@ export class PartyMenu extends Panel {
     tabs.forEach(([k, label], i) =>
       this.btn({ x: 150 + i * 118, y: 66, w: 110, h: 34 }, label, () => {
         this.tab = k;
+        this.saved = null;
         this.msg = '';
         this.sel = null;
         this.slot = null;
@@ -136,7 +137,14 @@ export class PartyMenu extends Panel {
         this.draw();
       }, { on: this.tab === k }),
     );
-    this.txt(700, 83, `Kepeng ${this.party.kepeng}`, 15, '#e8d6a8', 1, 0.5);
+    // Simpan manual (permainan juga tersimpan otomatis setiap kejadian penting)
+    const label = this.saved === true ? 'Tersimpan ✓' : this.saved === false ? 'Gagal!' : 'Simpan';
+    this.btn({ x: 506, y: 66, w: 96, h: 34 }, label, () => {
+      this.saved = !!this.scene.autosave?.();
+      this.sfx((a, t) => (this.saved ? a.bonang(t, 660, 0.25) : a.peking(t, 300, 0.2)));
+      this.draw();
+    }, { on: this.saved === true, size: this.saved === true ? 13 : 16 });
+    this.txt(708, 83, `Kepeng ${this.party.kepeng}`, 14, '#e8d6a8', 1, 0.5);
     if (this.tab === 'barang') this.drawItems();
     if (this.tab === 'formasi') this.drawForm();
     if (this.tab === 'status') this.drawStatus();
