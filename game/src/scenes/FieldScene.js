@@ -16,7 +16,7 @@ import { saveGame } from '../save.js';
 const MENU_BTN = { x: 846, y: 10, w: 104, h: 34 };
 
 // Muat gambar (lukisan cerita) saat dibutuhkan saja
-const TEX_PATH = (key) => (key === 'mahesa-badan' ? 'assets/tokoh/mahesa-badan.webp' : key.startsWith('intro-') || key.startsWith('tarung-') ? `assets/latar/${key}.webp` : null);
+const TEX_PATH = (key) => (key === 'mahesa-badan' ? 'assets/tokoh/mahesa-badan.webp' : key.startsWith('intro-') || key.startsWith('tarung-') || key === 'kalisari-pagi' ? `assets/latar/${key}.webp` : null);
 export function ensureTex(scene, key) {
   if (scene.textures.exists(key) || !TEX_PATH(key)) return Promise.resolve();
   return new Promise((res) => {
@@ -160,7 +160,7 @@ export class FieldScene extends Phaser.Scene {
   }
 
   forge() {
-    return this.openPanel(new Forge(this, this.U, this.party, this.flags.bab ?? 1));
+    return this.openPanel(new Forge(this, this.U, this.party, this.flags.bab ?? 1, null, this.flags.besiEmas ? 1 : 0));
   }
 
   // Pilihan cerita. Mengembalikan nomor pilihan (0, 1, ...)
@@ -638,7 +638,7 @@ export class FieldScene extends Phaser.Scene {
     this.uiCam.fadeOut(600, 0, 0, 0);
     this.cam.once('camerafadeoutcomplete', () => {
       if (map === 'dunia') this.scene.start('World', { at: spawn });
-      else if (map === 'laut') this.scene.start('Laut', { at: spawn ?? this.mapId });
+      else if (map === 'laut') this.scene.start('World', { at: spawn ?? this.mapId, naik: true });
       else if (map === 'judul') this.scene.start('Title');
       else this.scene.start('Field', { map, spawn, ...extra });
     });
@@ -664,7 +664,7 @@ export class FieldScene extends Phaser.Scene {
     this.pad.setEnabled(false);
     this.cam.fadeOut(400, 0, 0, 0);
     this.cam.once('camerafadeoutcomplete', () => {
-      if (to === 'laut') this.scene.start('Laut', { at: this.mapId });
+      if (to === 'laut') this.scene.start('World', { at: this.mapId, naik: true });
       else if (e.map) this.scene.start('Field', { map: e.map, spawn: e.spawn });
       else this.scene.start('World', { at: to });
     });

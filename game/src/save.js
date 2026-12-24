@@ -10,7 +10,8 @@ export const BAB_NAMA = {
   5: 'Bab 5 · Bara dan Tirta',
 };
 
-// loc: { scene: 'Field', map, pos, dir } | { scene: 'World', pos, dir } | { scene: 'Laut', at }
+// loc: { scene: 'Field', map, pos, dir } | { scene: 'World', peta: 'nusantara', at, pos, dir, naik }
+// (simpanan lama { scene: 'Laut', at } dibuka di peta dunia, di atas kapal)
 // (simpanan lama { scene: 'Singgah', place } dibuka di peta jelajah pulau yang sama)
 export function saveGame(scene, loc) {
   const r = scene.registry;
@@ -61,7 +62,7 @@ export function applySave(scene, d) {
   r.set('encLeft', d.encLeft);
   const L = d.loc;
   if (L.scene === 'Field') scene.scene.start('Field', { map: L.map, pos: L.pos, dir: L.dir });
-  else if (L.scene === 'Laut') scene.scene.start('Laut', { at: L.at });
+  else if (L.scene === 'Laut') scene.scene.start('World', { at: L.at, naik: true, muat: true });
   else if (L.scene === 'Singgah') scene.scene.start('Field', { map: L.place });
-  else scene.scene.start('World', { at: L.at ?? 'kalisari', pos: L.pos, dir: L.dir, muat: true });
+  else scene.scene.start('World', { at: L.at ?? 'kalisari', pos: L.pos, dir: L.dir, peta: L.peta, naik: L.naik, muat: true });
 }

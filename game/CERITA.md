@@ -130,7 +130,11 @@ Di desa nelayan kecil, Banyu menemukan cahaya biru di dasar laut.
   **Lintang** (bos) muncul dan kabur.
 - **Nusa Pura:** ujian Wanara Agung di gerbang pura. Resi Wiradharma memberi air suci dan ikut ke markas.
   Lintang datang terluka, diburu pasukannya sendiri karena gagal. Ia tahu desanya dulu dibakar atas
-  perintah Mahesa. **Lintang bergabung.**
+  perintah Mahesa.
+- **Pilihan 1 (Rempah):** rempah sitaan **dikembalikan ke petani** (+150 kepeng, petani berjanji membantu di laut)
+  atau **dijual** untuk biaya perang (+900 kepeng, rakyat Bandar Rempah kecewa).
+- **Pilihan 2 (Lintang):** **terima** Lintang (bergabung), atau **tolak** dia. Kalau ditolak, Lintang pulang ke
+  reruntuhan desanya di **Desa Lada** (Pulau Swarna) dan bisa direkrut lagi mulai Bab 4 kalau Banyu meminta maaf.
 
 ### Bab 4: Tragedi Padang Ratri *(bisa dimainkan, terinspirasi Perang Bubat)*
 - Galih dan Resi menempa ulang keris: **Tirta Wening utuh** (Banyu belajar jurus Tirta Wening).
@@ -138,11 +142,18 @@ Di desa nelayan kecil, Banyu menemukan cahaya biru di dasar laut.
   Saunggalih, bukan sebagai pengantin.
 - Padang Ratri: rombongan Saunggalih dikepung Pasukan Bayang dan prajurit Armada Langit Utara.
   **Dyah Kencana bergabung.** Bos Senapati Geni (kedua kalinya).
-- Prabu Jayasena, ayah Kencana, gugur. Saunggalih berdiri bersama panji Pulau Sela.
+- **Pilihan 3 (Padang):** **terobos ke tenda raja** = Banyu menangkis panah, **Prabu Jayasena selamat**;
+  atau **serbu kemah komando Geni** = dapat 400 kepeng dan **Peta Armada**, tapi Prabu Jayasena gugur.
+- **Pilihan 4 (Geni):** **biarkan pergi** = Geni meninggalkan Mahesa dan menolong di Kawah Suci (ramuan, membebaskan
+  pekerja rodi); atau **tawan** = Geni membocorkan kelemahan Bara Murka (bos terakhir lebih lemah).
+- Saunggalih berdiri bersama panji Pulau Sela.
 
 ### Bab 5: Bara dan Tirta *(bisa dimainkan)*
 - Mahesa menjanjikan rempah Nusantara kepada **Armada Langit Utara**. Pertempuran laut, bos
-  **Laksamana Utara**.
+  **Laksamana Utara**. Sekutu yang dikumpulkan sebelumnya ikut membantu:
+  - **Galangan Ugi** (acara opsional di Bandar Ugi bersama Daeng Lamba): menahan gelombang pertama.
+  - **Peta Armada** (kemah Geni): gelombang kedua dilewati.
+  - **Petani Bandar Rempah** (rempah dikembalikan): memulihkan kelompok sebelum melawan Laksamana.
 - Armada mengkhianati Mahesa. Mahesa mengajak Banyu menyatukan dua pusaka di kawah.
   **Pilihan:** menawar ("bebaskan pekerja rodi dulu") atau menolak ("persatuan yang dipaksa bukan persatuan").
 - **Kawah Suci:** Mahesa (bos), lalu **Mahesa, Bara Murka** (wujud api). Tirta Wening mendinginkan kawah.
@@ -150,6 +161,33 @@ Di desa nelayan kecil, Banyu menemukan cahaya biru di dasar laut.
   menolak = Mahesa melangkah ke asap kawah dan tak pernah terlihat lagi (seperti legenda "moksa").
 - Banyu bertemu kembali dengan **Mbok Sari**. Para utusan pulau bersumpah di Pulau Sela:
   *Bhinneka Tunggal Ika*. TAMAT.
+- **Epilog berubah sesuai semua pilihan:** nasib Mahesa, Saunggalih (pernikahan atau Kencana naik takhta),
+  Bandar Rempah, Lintang, Senapati Geni, dan Tanah Ugi.
+
+## Peta dunia terbuka (versi 0.7)
+
+Seluruh Nusantara jadi satu peta besar (360 x 200 petak) yang bisa dijelajahi bebas, jalan kaki di darat
+dan berlayar dengan Si Camar di laut. Kapal bisa dilabuhkan di pantai mana pun, lalu dinaiki lagi.
+
+- **Tempat cerita** (peta jelajah sendiri): Kalisari, Bengkel Galih, Pulau Sela, Bandar Rempah, Nusa Pura,
+  Padang Ratri, Kawah Suci. Sebagian terkunci sampai bab-nya tiba.
+- **Kota & desa singgah:** Desa Pandan, Kota Saunggalih, Bandar Giri, Blambangan, Bandar Ugi, Kota Swarna,
+  Desa Lada, Kampung Sungai (pandai besi Raya), Nusa Lontar, dan Trowangga (setelah tamat).
+  Isinya penginapan, toko, kabar warga (berubah per bab dan per pilihan), dan acara opsional.
+- **Gua rahasia** (bos opsional): Gua Bajak Laut (Raja Ketam), Candi Emas di Pulau Swarna (Naga Emas,
+  hadiah Besi Emas: batas tempa +1), Hutan Tua di Tanjung Raya (Raja Kalong).
+- **Tombol Peta:** peta Nusantara penuh dengan tempat yang sudah dikenal, posisi kapal, dan tujuan cerita.
+  Panah emas di layar selalu menunjuk tujuan berikutnya.
+
+| Zona | Level | Wilayah |
+|---|---|---|
+| Pesisir / Persawahan / Lereng | 1–12 | Tanah Wilwa |
+| Perairan Nusantara | 5–30 | laut dangkal |
+| Laut Lepas | 12–32 | laut dalam |
+| Pulau Swarna | 8–20 | barat |
+| Tanjung Raya | 12–26 | utara |
+| Tanah Ugi | 10–22 | timur |
+| Nusa Lontar | 14–28 | tenggara |
 
 ---
 
@@ -165,14 +203,14 @@ Di desa nelayan kecil, Banyu menemukan cahaya biru di dasar laut.
 
 ---
 
-## Fitur yang sudah dibuat (versi 0.6)
+## Fitur yang sudah dibuat (versi 0.7)
 
 - **Simpan otomatis** di penyimpanan browser (setiap selesai kejadian, istirahat, pindah tempat),
   plus tombol **Simpan** manual di Menu. Layar judul punya **LANJUTKAN**.
 - **Menu kelompok:** Barang, Formasi (barisan depan/belakang, 6 orang), Status (jurus & serangan gabungan).
 - **Toko:** warung Kang Bagus di markas, Pasar Rempah, perbekalan Saunggalih.
 - **Tempa senjata** di tungku Empu Galih (batas level tempa naik tiap bab).
-- **Pelayaran:** peta laut Nusantara dengan kapal Si Camar; bisa bertemu monster laut di tengah jalan.
+- **Peta dunia terbuka:** satu peta Nusantara besar, jalan kaki dan berlayar bebas (lihat di atas).
 - **Peta jelajah pulau:** Bandar Rempah, Nusa Pura, Padang Ratri, dan Kawah Suci punya peta sendiri
   yang bisa dijelajahi jalan kaki (gambar dibuat dengan Cloudflare Workers AI).
 - **Serangan gabungan** (Uap Tirta Bara, Sumpah Kalisari, Panah Embun, Ombak Pinisi, Bayang Kembar, Tari Tirta Kujang).
@@ -203,7 +241,8 @@ Di desa nelayan kecil, Banyu menemukan cahaya biru di dasar laut.
 - **Barang** (jatuh dari monster, bisa dipakai saat bertarung atau lewat tombol Barang di peta dunia):
   Jamu (60 HP), Madu Hutan (150 HP, dari monster lereng gunung), Air Kelapa (10 Tenaga).
   Kepeng juga terkumpul untuk toko nanti.
-- **Istirahat:** di rumah Banyu (Kalisari) dan gubuk Empu Galih. HP dan Tenaga pulih penuh.
+- **Istirahat:** di rumah Banyu (Kalisari), gubuk Empu Galih, barak Pulau Sela, dan penginapan kota singgah.
+  HP dan Tenaga pulih penuh. Kalah dari monster = bangun di tempat istirahat terakhir.
 - **Kalah:** ulangi pertarungan, atau bangun di tempat istirahat terakhir.
 
 ---
