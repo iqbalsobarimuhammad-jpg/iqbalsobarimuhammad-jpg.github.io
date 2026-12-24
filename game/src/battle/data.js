@@ -214,7 +214,7 @@ export const MONSTERS = {
     skills: [{ name: 'Badai Utara', chance: 0.3, kind: 'sakti', power: 12, all: true, col: 0xbfe8ff }, { name: 'Tombak Es', chance: 0.2, kind: 'fisik', mult: 1.8 }],
   },
   mahesa: {
-    name: 'Mahapatih Mahesa', img: 'mon-mahesa', scale: 0.68, float: 6, boss: true,
+    name: 'Mahapatih Mahesa', img: 'mon-mahesa', scale: 0.66, boss: true,
     base: { hp: 600, atk: 18, def: 14, mag: 16, spd: 12 }, grow: { hp: 40, atk: 2.4, def: 1.8, mag: 2, spd: 1.1 },
     xp: 0, kepeng: 0, drops: [],
     skills: [{ name: 'Tombak Bara Murka', chance: 0.3, kind: 'fisik', mult: 1.2, all: true }, { name: 'Sumpah Bara', chance: 0.2, kind: 'sakti', power: 16, all: true, col: 0xff6a20 }],

@@ -10,7 +10,8 @@ export const BAB_NAMA = {
   5: 'Bab 5 · Bara dan Tirta',
 };
 
-// loc: { scene: 'Field', map, pos, dir } | { scene: 'World', pos, dir } | { scene: 'Laut', at } | { scene: 'Singgah', place }
+// loc: { scene: 'Field', map, pos, dir } | { scene: 'World', pos, dir } | { scene: 'Laut', at }
+// (simpanan lama { scene: 'Singgah', place } dibuka di peta jelajah pulau yang sama)
 export function saveGame(scene, loc) {
   const r = scene.registry;
   const flags = r.get('flags');
@@ -61,6 +62,6 @@ export function applySave(scene, d) {
   const L = d.loc;
   if (L.scene === 'Field') scene.scene.start('Field', { map: L.map, pos: L.pos, dir: L.dir });
   else if (L.scene === 'Laut') scene.scene.start('Laut', { at: L.at });
-  else if (L.scene === 'Singgah') scene.scene.start('Singgah', { place: L.place });
+  else if (L.scene === 'Singgah') scene.scene.start('Field', { map: L.place });
   else scene.scene.start('World', { at: L.at ?? 'kalisari', pos: L.pos, dir: L.dir, muat: true });
 }

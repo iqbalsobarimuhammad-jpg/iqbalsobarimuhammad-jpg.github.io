@@ -1,6 +1,6 @@
 // Naskah cerita akhir Bab 1 sampai Bab 5.
-// Kunci: '<tempat>.<id>' — tempat = id peta jelajah (kalisari, markas, ...), id singgah (rempah, pura,
-// padang, kawah), atau 'laut'. Naskah di sini didahulukan daripada cerita.js; kalau keadaannya bukan
+// Kunci: '<tempat>.<id>' — tempat = id peta jelajah (kalisari, markas, rempah, pura, padang, kawah)
+// atau 'laut'. Naskah di sini didahulukan daripada cerita.js; kalau keadaannya bukan
 // urusan naskah ini, ia meneruskan ke naskah lama (CERITA).
 // s = scene yang menjalankan: punya say, battle, join, picture, chapterCard, choose, goto, objective, ...
 import { CERITA } from './cerita.js';
@@ -392,7 +392,7 @@ export const CERITA2 = {
     await s.say([
       narasi('Bandar Rempah. Pelabuhan ramai yang wangi pala dan cengkih, tapi wajah para petaninya muram.'),
       lamba('Dulu tempat ini pasar paling meriah di Nusantara. Sekarang pajaknya mencekik.'),
-      sekar('Gudang besar di ujung dermaga itu dijaga prajurit Bayang. Pasti di sana besi bintangnya.'),
+      sekar('Gudang batu besar di ujung alun-alun itu dijaga prajurit Bayang. Pasti di sana besi bintangnya.'),
     ]);
     s.objective('Selidiki Gudang Syahbandar');
   },
@@ -411,6 +411,7 @@ export const CERITA2 = {
     );
   },
   'rempah.gudang': async (s) => {
+    if (s.flags.rempahSelesai) return s.say([narasi('Pintu gudang terbuka lebar. Para petani bergantian mengambil kembali karung-karung rempah mereka.')]);
     await s.say([
       narasi('Pintu gudang syahbandar dijaga ketat. Karung-karung rempah rampasan menumpuk sampai langit-langit.'),
       prajurit('Berhenti! Ini gudang milik Mahapatih!'),
@@ -435,6 +436,7 @@ export const CERITA2 = {
     await tarung(s, { zone: 'rempah', bg: 'tarung-pesisir', enemies: [{ id: 'lintangmusuh', lv: 13, pos: [300, 360] }] });
     s.flags.rempahSelesai = true;
     s.flags.tahap = 'pura';
+    s.makeNpcs?.(); // penjaga gudang pergi
     const p = getParty(s);
     p.kepeng += 300;
     await s.say([
@@ -447,7 +449,11 @@ export const CERITA2 = {
     ]);
     s.objective('Berlayar ke Nusa Pura');
   },
-  'rempah.kapal': async (s) => s.goto('laut', 'rempah'),
+  'rempah.penjaga': async (s) => s.say([prajurit('Minggir, bocah! Gudang Syahbandar ini milik Mahapatih. Yang mendekat pintu, kami tangkap!')]),
+  'rempah.lamba': async (s) => {
+    const v = await s.choose(s.flags.rempahSelesai ? 'Daeng Lamba: "Si Camar siap. Berlayar sekarang?"' : 'Daeng Lamba: "Besi bintangnya belum didapat. Tetap mau berlayar?"', ['Angkat sauh!', 'Nanti dulu']);
+    if (v === 0) return s.goto('laut', 'rempah');
+  },
 
   'pura.masuk': async (s) => {
     if (s.flags.puraMasuk) return;
@@ -459,14 +465,16 @@ export const CERITA2 = {
     ]);
     s.objective('Cari Pura Tirta di balik gerbang');
   },
-  'pura.hutan': async (s) => {
-    await s.say([narasi('Kalian menyusuri jalan setapak di hutan suci...')]);
-    const r = await s.explore('pura');
-    if (r === 'menang' && Math.random() < 0.35) {
-      const p = getParty(s);
-      p.items.madu = (p.items.madu ?? 0) + 1;
-      await s.say([narasi('Di bawah pohon tua, kalian menemukan sarang lebah: dapat 1 Madu Hutan.')]);
-    }
+  'pura.kolam': async (s) => {
+    if (!s.flags.puraSelesai) return s.say([narasi('Kolam batu berisi teratai. Airnya jernih, tapi bukan air suci yang dicari. Mata air suci ada di dalam pura.')]);
+    return s.say([narasi('Air kolam berkilau tenang. Dari sini terdengar genta dari dalam pura.')]);
+  },
+  'pura.pelinggih': async (s) => {
+    if (s.flags.puraSesaji) return s.say([narasi('Pelinggih kecil berukir. Asap dupa mengepul pelan.')]);
+    s.flags.puraSesaji = true;
+    const p = getParty(s);
+    p.items.madu = (p.items.madu ?? 0) + 2;
+    return s.say([narasi('Di sisi pelinggih ada sarang lebah hutan yang sudah ditinggalkan. Dapat 2 Madu Hutan.')]);
   },
   'pura.gerbang': async (s) => {
     await s.say([
@@ -510,7 +518,6 @@ export const CERITA2 = {
     await s.wait(400);
     await s.say([narasi('HP dan Tenaga semua anggota pulih.')]);
   },
-  'pura.kapal': async (s) => s.goto('laut', 'pura'),
 
   // =====================================================================
   // BAB 4 — Padang Ratri
@@ -557,6 +564,7 @@ export const CERITA2 = {
     ]);
     s.flags.padangSelesai = true;
     s.flags.tandai = null;
+    s.makeNpcs?.();
     await s.chapterCard(5, 'Bara dan Tirta');
     s.flags.tahap = 'armada';
     await s.say([
@@ -575,7 +583,7 @@ export const CERITA2 = {
     await s.say([narasi('HP dan Tenaga semua anggota pulih.')]);
     return s.shop('Perbekalan Saunggalih', ['jamu', 'kelapa', 'madu', 'minyak', 'ramuan']);
   },
-  'padang.pergi': async (s) => s.goto('dunia', 'padang'),
+  'padang.musuh': async (s) => CERITA2['padang.medan'](s),
 
   // =====================================================================
   // BAB 5 — Armada Utara & Kawah Suci
@@ -647,9 +655,13 @@ export const CERITA2 = {
     ]);
     s.objective('Hentikan Mahesa di puncak kawah');
   },
-  'kawah.lereng': async (s) => {
-    await s.say([narasi('Kalian mendaki lereng berasap...')]);
-    await s.explore('kawah');
+  'kawah.mandor': async (s) => s.say([{ who: 'Mandor Rodi', text: 'Kembali bekerja, kalian! ...Eh? Kalian bukan pekerja. Pe-penyusup! Mahapatih ada di puncak, kalian tidak akan bisa lewat!' }]),
+  'kawah.pondok': async (s) => {
+    if (s.flags.tamat) return s.say([narasi('Pondok para pekerja kosong. Rantai-rantai sudah dilepas.')]);
+    return s.say([
+      narasi('Di dalam pondok, para pekerja rodi beristirahat dengan kaki dirantai. Wajah mereka penuh debu belerang.'),
+      { who: 'Pekerja Rodi', text: 'Anak muda... kalau kau mau ke puncak, hati-hati. Mahapatih tidak pernah turun dari sana sejak candi itu selesai.' },
+    ]);
   },
   'kawah.puncak': async (s) => {
     const v = await s.choose('Puncak kawah. Mahesa menunggu di sana. Siap?', ['Maju!', 'Persiapan dulu']);
@@ -714,5 +726,4 @@ export const CERITA2 = {
       ['SUMPAH BARA', 'TAMAT\n\nTerima kasih sudah bermain!'],
     ]);
   },
-  'kawah.pergi': async (s) => s.goto('dunia', 'kawah'),
 };

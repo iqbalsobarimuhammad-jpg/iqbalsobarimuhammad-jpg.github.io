@@ -13,8 +13,8 @@ import { saveGame } from '../save.js';
 export const TUJUAN = {
   kalisari: { name: 'Tanah Wilwa', sub: 'Dermaga Kalisari', at: [196, 446], go: { field: 'kalisari', spawn: 'dermaga' } },
   markas: { name: 'Pulau Sela', sub: 'Benteng markas', at: [328, 356], go: { field: 'markas', spawn: 'dermaga' } },
-  rempah: { name: 'Kepulauan Rempah', sub: 'Bandar Rempah', at: [636, 318], when: (f) => (f.bab ?? 1) >= 3, go: { singgah: 'rempah' } },
-  pura: { name: 'Nusa Pura', sub: 'Pulau pura suci', at: [770, 214], when: (f) => f.rempahSelesai, go: { singgah: 'pura' } },
+  rempah: { name: 'Kepulauan Rempah', sub: 'Bandar Rempah', at: [636, 318], when: (f) => (f.bab ?? 1) >= 3, go: { field: 'rempah', spawn: 'dermaga' } },
+  pura: { name: 'Nusa Pura', sub: 'Pulau pura suci', at: [770, 214], when: (f) => f.rempahSelesai, go: { field: 'pura', spawn: 'dermaga' } },
   armada: { name: 'Armada Utara', sub: 'Kapal-kapal asing', at: [500, 196], when: (f) => f.tahap === 'armada', go: { script: 'laut.armada' }, bahaya: true },
 };
 
@@ -238,8 +238,7 @@ export class LautScene extends Phaser.Scene {
     this.leaving = true;
     this.cam.fadeOut(600, 0, 0, 0);
     this.cam.once('camerafadeoutcomplete', () => {
-      if (g.field) this.scene.start('Field', { map: g.field, spawn: g.spawn });
-      else this.scene.start('Singgah', { place: g.singgah });
+      this.scene.start('Field', { map: g.field, spawn: g.spawn });
     });
   }
 }

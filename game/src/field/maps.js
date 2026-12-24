@@ -136,6 +136,106 @@ export const MAPS = {
     triggers: [{ id: 'kapalDatang', rect: [880, 900, 340, 200], when: (f) => f.selaAman && f.istirahatSela && !f.kapal }],
     encounter: { zone: 'benteng', when: (f) => !f.selaAman },
   },
+
+  // ---- Pulau-pulau Bab 3-5 (gambar 2048x1152, koordinat piksel langsung) ----
+  rempah: {
+    name: 'Bandar Rempah',
+    image: 'peta-rempah',
+    file: 'assets/peta/rempah.webp',
+    size: [2048, 1152],
+    music: () => 'laut',
+    walk: [[[515, 395], [890, 400], [900, 350], [1110, 350], [1125, 400], [1460, 400], [1490, 470], [1490, 790], [1560, 835], [1875, 835], [1885, 950], [1110, 958], [1110, 1150], [945, 1150], [945, 958], [275, 955], [270, 855], [580, 850], [580, 520], [515, 500]]],
+    blocks: [
+      [[700, 765], [790, 765], [790, 815], [700, 815]], // semak palem
+      [[1290, 755], [1380, 755], [1380, 810], [1290, 810]],
+    ],
+    spawns: { dermaga: { at: [1027, 1080], dir: 'up' } },
+    npcs: [
+      { id: 'penjaga', name: 'Prajurit Bayang', sprite: 'npc-prajurit', at: [880, 420], when: (f) => !f.rempahSelesai },
+      { id: 'penjaga', name: 'Prajurit Bayang', sprite: 'npc-prajurit', at: [1130, 420], flip: true, when: (f) => !f.rempahSelesai },
+      { id: 'lamba', name: 'Daeng Lamba', sprite: 'npc-lamba', at: [1200, 905] },
+    ],
+    spots: [
+      { id: 'gudang', at: [1005, 330], r: 110, label: 'Masuk' },
+      { id: 'pasar', at: [500, 650], r: 110, label: 'Belanja' },
+      { id: 'kedai', at: [1560, 600], r: 110, label: 'Periksa' },
+    ],
+    exits: [{ rect: [945, 1125, 165, 30], to: 'laut' }],
+    triggers: [],
+  },
+
+  pura: {
+    name: 'Nusa Pura',
+    image: 'peta-pura',
+    file: 'assets/peta/pura.webp',
+    size: [2048, 1152],
+    music: () => 'hutan',
+    walk: [[[955, 275], [1105, 275], [1110, 440], [1290, 455], [1335, 520], [1335, 745], [1095, 765], [1095, 905], [1450, 905], [1880, 912], [1905, 960], [1700, 990], [1120, 995], [1115, 1150], [935, 1150], [930, 995], [400, 990], [120, 978], [110, 935], [480, 918], [912, 905], [912, 760], [700, 755], [440, 750], [430, 695], [640, 688], [770, 545], [760, 450], [950, 440]]],
+    blocks: [],
+    spawns: { dermaga: { at: [1025, 1090], dir: 'up' } },
+    npcs: [],
+    spots: [
+      { id: 'gerbang', at: [1030, 300], r: 110, label: 'Periksa', when: (f) => !f.puraSelesai },
+      { id: 'pura', at: [1030, 300], r: 110, label: 'Masuk', when: (f) => f.puraSelesai },
+      { id: 'kolam', at: [1450, 720], r: 130, label: 'Periksa' },
+      { id: 'pelinggih', at: [560, 600], r: 110, label: 'Periksa' },
+    ],
+    exits: [{ rect: [935, 1125, 180, 30], to: 'laut' }],
+    triggers: [],
+    encounter: { zone: 'pura' },
+  },
+
+  padang: {
+    name: 'Padang Ratri',
+    image: 'peta-padang',
+    file: 'assets/peta/padang.webp',
+    size: [2048, 1152],
+    music: (f) => (f.padangSelesai ? 'hutan' : 'perang'),
+    walk: [[[20, 300], [2030, 300], [2030, 1140], [20, 1140]]],
+    blocks: [
+      [[600, 640], [607, 533], [747, 440], [933, 395], [1133, 340], [1413, 380], [1573, 365], [1780, 435], [1780, 590], [1613, 700], [1575, 760], [1510, 820], [1333, 820], [1200, 885], [1040, 935], [907, 935], [760, 870], [640, 750]], // perkemahan berpagar
+      [[40, 520], [130, 520], [130, 570], [40, 570]], // pohon
+      [[500, 360], [560, 360], [560, 395], [500, 395]],
+      [[1890, 580], [1980, 580], [1980, 630], [1890, 630]],
+      [[0, 825], [250, 830], [345, 930], [350, 1152], [0, 1152]],
+      [[1820, 900], [2048, 880], [2048, 1010], [1830, 1000]], // batu
+      [[1560, 1040], [1665, 1040], [1665, 1105], [1560, 1105]],
+      [[1815, 1080], [1910, 1080], [1910, 1152], [1815, 1152]],
+      [[800, 1020], [945, 1020], [945, 1110], [800, 1110]], // gerobak
+    ],
+    spawns: { dariDunia: { at: [500, 1070], dir: 'up' } },
+    npcs: [
+      { id: 'musuh', name: 'Prajurit Bayang', sprite: 'npc-prajurit', at: [560, 820], when: (f) => !f.padangSelesai },
+      { id: 'musuh', name: 'Prajurit Bayang', sprite: 'npc-prajurit', at: [700, 960], flip: true, when: (f) => !f.padangSelesai },
+      { id: 'musuh', name: 'Prajurit Bayang', sprite: 'npc-prajurit', at: [1150, 980], flip: true, when: (f) => !f.padangSelesai },
+    ],
+    spots: [{ id: 'desa', at: [630, 700], r: 90, label: 'Masuk', when: (f) => f.padangSelesai }],
+    exits: [{ rect: [380, 1120, 260, 32], to: 'padang' }],
+    triggers: [{ id: 'medan', rect: [350, 600, 1000, 400], when: (f) => !f.padangSelesai }],
+    encounter: { zone: 'padang', when: (f) => f.padangSelesai },
+  },
+
+  kawah: {
+    name: 'Kawah Suci',
+    image: 'peta-kawah',
+    file: 'assets/peta/kawah.webp',
+    size: [2048, 1152],
+    music: (f) => (f.tamat ? 'desa' : 'perang'),
+    walk: [[[627, 440], [920, 427], [933, 400], [940, 275], [1075, 275], [1080, 400], [1093, 427], [1227, 440], [1387, 453], [1480, 507], [1480, 720], [1507, 773], [1440, 853], [1333, 907], [1280, 987], [1160, 1013], [1160, 1152], [867, 1152], [867, 987], [747, 933], [627, 867], [627, 827], [560, 800], [573, 640], [573, 453]]],
+    blocks: [],
+    spawns: { dariDunia: { at: [1013, 1080], dir: 'up' } },
+    npcs: [
+      { id: 'mandor', name: 'Mandor Rodi', sprite: 'npc-prajurit', at: [700, 500], when: (f) => !f.tamat },
+      { id: 'mandor', name: 'Mandor Rodi', sprite: 'npc-prajurit', at: [640, 760], flip: true, when: (f) => !f.tamat },
+    ],
+    spots: [
+      { id: 'puncak', at: [1007, 250], r: 120, label: 'Naik', when: (f) => !f.tamat },
+      { id: 'pondok', at: [520, 560], r: 110, label: 'Periksa' },
+    ],
+    exits: [{ rect: [870, 1125, 290, 27], to: 'kawah' }],
+    triggers: [],
+    encounter: { zone: 'kawah', when: (f) => !f.tamat },
+  },
 };
 
 // Peta dunia: tempat-tempat yang bisa dimasuki
@@ -148,7 +248,7 @@ export const DUNIA = {
     { id: 'bengkel', name: 'Bengkel Empu Galih', at: pt(680, 675), r: 48, map: 'bengkel', keluar: pt(620, 745) },
     { id: 'gubuk', name: 'Gubuk Ladang', at: pt(452, 515), r: 44, kunci: 'Gubuk peladang yang kosong. Pemiliknya sedang di sawah.' },
     { id: 'wilwapura', name: 'Wilwapura, Ibu Kota', at: pt(1030, 895), r: 62, kunci: 'Gerbang ibu kota dijaga ketat. Rakyat desa tidak boleh masuk tanpa surat izin.' },
-    { id: 'padang', name: 'Padang Ratri', at: [1870, 680], r: 56, singgah: 'padang', when: (f) => (f.bab ?? 1) >= 4, kunci: (f) => (f.tahap === 'padang' || f.padangSelesai ? null : 'Padang rumput luas di timur ibu kota. Belum ada alasan untuk ke sana.') },
-    { id: 'kawah', name: 'Jalur Kawah Suci', at: [1290, 640], r: 50, singgah: 'kawah', when: (f) => (f.bab ?? 1) >= 5, kunci: (f) => (f.tahap === 'kawah' ? null : 'Jalan setapak menuju kawah gunung suci. Asapnya makin tebal.') },
+    { id: 'padang', name: 'Padang Ratri', at: [1870, 680], r: 56, map: 'padang', keluar: [1792, 680], when: (f) => (f.bab ?? 1) >= 4, kunci: (f) => (f.tahap === 'padang' || f.padangSelesai ? null : 'Padang rumput luas di timur ibu kota. Belum ada alasan untuk ke sana.') },
+    { id: 'kawah', name: 'Jalur Kawah Suci', at: [1290, 640], r: 50, map: 'kawah', keluar: [1240, 690], when: (f) => (f.bab ?? 1) >= 5, kunci: (f) => (f.tahap === 'kawah' ? null : 'Jalan setapak menuju kawah gunung suci. Asapnya makin tebal.') },
   ],
 };

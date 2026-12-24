@@ -3,7 +3,7 @@
 // kamera UI terpisah (960x540) untuk joystick, dialog, dan tulisan.
 import { hdCamera, HD_BODY, HD_TITLE } from '../ui.js';
 import { Dialog } from '../dialog.js';
-import { softTextures, glintsHD, embersHD, glowHD, LINEAR } from '../fxhd.js';
+import { softTextures, glintsHD, embersHD, glowHD, smokeHD, LINEAR } from '../fxhd.js';
 import { Pad } from '../field/pad.js';
 import { MAPS, SKALA_TOKOH } from '../field/maps.js';
 import { CERITA } from '../field/cerita.js';
@@ -191,6 +191,21 @@ export class FieldScene extends Phaser.Scene {
         const tint = this.W(this.add.rectangle(1024, 576, 2048, 1152, 0xff5a2a, 0.22).setBlendMode('MULTIPLY').setDepth(1999));
         this.tweens.add({ targets: tint, fillAlpha: 0.3, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       }
+    }
+    if (this.mapId === 'rempah') this.W(glintsHD(this, 0, 990, 2048, 1150, { freq: 24, w: 0.3, h: 0.07 }));
+    if (this.mapId === 'pura') {
+      this.W(glintsHD(this, 0, 1010, 2048, 1150, { freq: 24, w: 0.3, h: 0.07 }));
+      this.W(glintsHD(this, 1400, 650, 1720, 800, { freq: 60, w: 0.12, h: 0.04 })); // kolam suci
+      // Kabut tipis yang melayang pelan
+      this.W(this.add.particles(0, 0, 'soft-dot', { x: { min: -100, max: 2100 }, y: { min: 120, max: 900 }, lifespan: 9000, speedX: { min: 6, max: 18 }, scale: { start: 3, end: 6 }, alpha: { start: 0, end: 0.1, ease: 'Sine.easeInOut' }, tint: 0xf2f4ee, frequency: 260, advance: 9000 }).setDepth(2004));
+    }
+    if (this.mapId === 'kawah' && !f.tamat) {
+      // Lahar kawah menyala, bara beterbangan, asap dari celah belerang
+      this.W(glowHD(this, 1027, 120, { scale: 9, alpha: 0.4, tint: 0xff6a20, speed: 900, flicker: 0.7, depth: 2000 }));
+      this.W(embersHD(this, { x0: 780, x1: 1280, y0: 60, y1: 200, freq: 45, speed: 2, size: 0.1, depth: 2002 }));
+      for (const [x, y] of [[1540, 290], [1667, 470]]) this.W(smokeHD(this, x, y, { tint: [0x9a9090, 0xb8b0aa, 0xd0c8c0], alpha: 0.22, freq: 120, advance: 5000, depth: 2003 }));
+      const tint = this.W(this.add.rectangle(1024, 576, 2048, 1152, 0xff7a3a, 0.1).setBlendMode('MULTIPLY').setDepth(1999));
+      this.tweens.add({ targets: tint, fillAlpha: 0.16, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
     if (this.mapId === 'bengkel') {
       this.W(glowHD(this, 1000 * K, 600 * K, { scale: 3.2, alpha: 0.55, speed: 160, flicker: 0.6, depth: 2000 }));
@@ -624,7 +639,6 @@ export class FieldScene extends Phaser.Scene {
     this.cam.once('camerafadeoutcomplete', () => {
       if (map === 'dunia') this.scene.start('World', { at: spawn });
       else if (map === 'laut') this.scene.start('Laut', { at: spawn ?? this.mapId });
-      else if (map === 'singgah') this.scene.start('Singgah', { place: spawn });
       else if (map === 'judul') this.scene.start('Title');
       else this.scene.start('Field', { map, spawn, ...extra });
     });

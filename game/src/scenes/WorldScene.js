@@ -373,7 +373,7 @@ export class WorldScene extends Phaser.Scene {
     this.pad.setEnabled(false);
     this.sfx((au, t) => au.bonang(t, 520, 0.3));
     this.cam.fadeOut(450, 0, 0, 0);
-    this.cam.once('camerafadeoutcomplete', () => (n.singgah ? this.scene.start('Singgah', { place: n.singgah }) : this.scene.start('Field', { map: n.map, spawn: n.spawn ?? 'dariDunia' })));
+    this.cam.once('camerafadeoutcomplete', () => this.scene.start('Field', { map: n.map, spawn: n.spawn ?? 'dariDunia' }));
   }
 
   sfx(fn) {

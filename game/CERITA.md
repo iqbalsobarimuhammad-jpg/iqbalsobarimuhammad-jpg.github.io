@@ -173,10 +173,10 @@ Di desa nelayan kecil, Banyu menemukan cahaya biru di dasar laut.
 - **Toko:** warung Kang Bagus di markas, Pasar Rempah, perbekalan Saunggalih.
 - **Tempa senjata** di tungku Empu Galih (batas level tempa naik tiap bab).
 - **Pelayaran:** peta laut Nusantara dengan kapal Si Camar; bisa bertemu monster laut di tengah jalan.
-- **Tempat singgah:** Kepulauan Rempah, Nusa Pura, Padang Ratri, dan Kawah Suci memakai lukisan +
-  daftar tujuan (belum punya peta jelajah sendiri).
+- **Peta jelajah pulau:** Bandar Rempah, Nusa Pura, Padang Ratri, dan Kawah Suci punya peta sendiri
+  yang bisa dijelajahi jalan kaki (gambar dibuat dengan Cloudflare Workers AI).
 - **Serangan gabungan** (Uap Tirta Bara, Sumpah Kalisari, Panah Embun, Ombak Pinisi, Bayang Kembar, Tari Tirta Kujang).
-- Sprite tarung Mahesa sementara memakai lukisan setengah badan sebagai bos raksasa.
+- Sprite tarung Mahesa versi chibi (Cloudflare Workers AI), menghadap ke kanan seperti musuh lain.
 
 ## Sistem tarung (dibuat di versi 0.5)
 
