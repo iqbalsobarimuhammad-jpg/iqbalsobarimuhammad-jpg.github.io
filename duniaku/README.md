@@ -13,7 +13,7 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 1. **Selesai:** bikin map, main, simpan, bagikan lewat kode map.
 2. **Selesai:** aturan JIKA-MAKA tanpa ngoding, template permainan, ganti tampilan karakter.
 3. **Selesai:** APK Android dan main bareng tanpa internet (Nearby Connections, cadangan WiFi/hotspot). Sudah dicoba di dua HP asli.
-4. **Jalan:** online pakai kode ruang, dengan sapaan siap pakai pengganti chat. Login Google opsional untuk menyimpan map ke server sudah ditulis dan menunggu ID klien (lihat Akun).
+4. **Jalan:** online pakai kode ruang, dengan sapaan siap pakai pengganti chat. Login Google opsional untuk menyimpan map ke server (lihat Akun).
 
 ## Isi kode
 | File | Isi |
@@ -50,7 +50,7 @@ Format map: versi 2 (versi 1 belum punya aturan). `uji/map-v1.txt` menjaga supay
 ## Akun
 - Opsional. HP tetap tempat simpan utama; server hanya salinannya. Yang disimpan: map, karakter, nama panggilan, dan sidik nomor akun Google. Email hanya ditampilkan di HP.
 - Map berubah di dua HP sekaligus: keduanya disimpan, versi HP itu diberi akhiran "(HP ini)". Aturan lengkapnya di awal `src/akun.js`.
-- Butuh dua klien OAuth di Google Cloud: **Android** (paket `id.duniaku.game`, SHA-1 dari kunci rilis) dan **Web application**. ID klien Web diisi di `KLIEN_GOOGLE` (`src/akun.js`) dan `GOOGLE_KLIEN` (`server/wrangler.jsonc`); keduanya harus sama. Selama kosong, tombol Akun tidak muncul.
+- Butuh dua klien OAuth di Google Cloud: **Android** (paket `id.duniaku.game`, SHA-1 dari kunci rilis) dan **Web application**. ID klien Web diisi di `KLIEN_GOOGLE` (`src/akun.js`) dan `GOOGLE_KLIEN` (`server/wrangler.jsonc`); keduanya harus sama. Kalau kosong, tombol Akun tidak muncul.
 
 ## Membuat APK
 Butuh JDK 17+, Gradle 8.13+, dan Android SDK 36.

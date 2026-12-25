@@ -5,7 +5,7 @@
 import { SERVER } from './awan.js';
 
 // ID klien "Web application" dari Google Cloud, sama dengan GOOGLE_KLIEN di server/wrangler.jsonc. Bukan rahasia.
-export const KLIEN_GOOGLE = '';
+export const KLIEN_GOOGLE = '447089080947-9ot90a863va5fspolufpm783f2k0dg76.apps.googleusercontent.com';
 const asli = globalThis.window?.DuniaKuAndroid;
 export const bisaAkun = !!SERVER && (!!globalThis.window?.__googleUji || !!(asli?.masukGoogle && KLIEN_GOOGLE));
 

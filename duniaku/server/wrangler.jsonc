@@ -8,5 +8,5 @@
   "observability": { "enabled": false }, // tidak ada catatan siapa main apa
   "durable_objects": { "bindings": [{ "name": "RUANG", "class_name": "RuangOnline" }, { "name": "AKUN", "class_name": "Akun" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RuangOnline"] }, { "tag": "v2", "new_sqlite_classes": ["Akun"] }],
-  "vars": { "GOOGLE_KLIEN": "" } // ID klien "Web application" dari Google Cloud, sama dengan KLIEN_GOOGLE di src/akun.js. Bukan rahasia.
+  "vars": { "GOOGLE_KLIEN": "447089080947-9ot90a863va5fspolufpm783f2k0dg76.apps.googleusercontent.com" } // ID klien "Web application" dari Google Cloud, sama dengan KLIEN_GOOGLE di src/akun.js. Bukan rahasia.
 }
