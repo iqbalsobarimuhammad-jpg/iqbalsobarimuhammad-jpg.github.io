@@ -144,8 +144,8 @@ export const CERITA = {
       galih('Tunggu, bocah! ...Ah, keras kepala. Aku ikut denganmu.'),
     ]);
     s.flags.tahap = 'serangan';
-    await s.join('Empu Galih', 'empu-galih');
     s.hideNpc('galih');
+    await s.join('galih', 3);
     s.objective('Kembali ke Desa Kalisari');
   },
   'bengkel.tungku': async (s) => s.say([narasi('Bara di tungku menyala merah. Panasnya terasa sampai ke wajah.')]),

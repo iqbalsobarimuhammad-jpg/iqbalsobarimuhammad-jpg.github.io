@@ -288,9 +288,16 @@ export function getParty(scene) {
     p = { kepeng: 0, items: { jamu: 3, madu: 0, kelapa: 1 }, members: [newMember('banyu', 1)] };
     scene.registry.set('party', p);
   }
-  // Empu Galih ikut setelah bergabung di cerita; levelnya sedikit di atas Banyu
+  // Buang anggota rusak (id tak dikenal) dari simpanan lama
+  p.members = p.members.filter((m) => HEROES[m.id]);
+  // Empu Galih ikut sejak Banyu meninggalkan bengkel (tahap 'serangan' dan sesudahnya).
+  // Simpanan lama yang terkena bug "Galih tidak bergabung" diperbaiki di sini.
   const f = scene.registry.get('flags');
-  if (f?.galih && !p.members.some((m) => m.id === 'galih')) p.members.push(newMember('galih', Math.max(3, p.members[0].lv + 1)));
+  if (f && f.tahap && f.tahap !== 'ikan') f.galih = true;
+  if (f?.galih && !p.members.some((m) => m.id === 'galih')) {
+    p.members.push(newMember('galih', Math.max(3, partyLevel(p) + 1)));
+    if (f.party && !f.party.includes('Empu Galih')) f.party.push('Empu Galih');
+  }
   for (const m of p.members) m.wl ??= 1;
   fixForm(p);
   return p;
