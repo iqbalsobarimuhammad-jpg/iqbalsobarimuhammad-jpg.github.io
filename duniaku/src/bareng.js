@@ -1,6 +1,6 @@
 // Layar "Main bareng": buat ruang, cari ruang, izin masuk, pilih map, dan hasil permainan bersama.
 import { buatJala, bisaDekat, diAplikasi } from './jala.js';
-import { JalaAwan, SERVER, rapikanKode, tampilKode } from './awan.js';
+import { JalaAwan, SERVER, diWeb, rapikanKode, tampilKode } from './awan.js';
 import { Ruang, SAPAAN, rapikanPanggilan } from './ruang.js';
 import { rapikanTokoh } from './tokoh.js';
 import { rapikanNama } from './dunia.js';
@@ -22,7 +22,7 @@ const GAGAL_ONLINE = {
   internet: 'Belum tersambung ke internet. Periksa WiFi atau kuota, lalu coba lagi.', takada: 'Kode ruang itu tidak ditemukan. Periksa lagi hurufnya.', tunggu: 'HP tuan rumah sedang tidak tersambung. Coba lagi sebentar.',
   penuh: 'Ruangnya sudah penuh.', habis: 'Ruangnya sudah ditutup.', sibuk: 'Server sedang ramai. Coba lagi sebentar.',
 };
-const bisaJauh = !!SERVER && (diAplikasi || location.hash.startsWith('#uji-online'));
+const bisaJauh = !!SERVER && (diAplikasi || diWeb || location.hash.startsWith('#uji-online'));
 const bisaBareng = bisaDekat || bisaJauh;
 
 export class Bareng {

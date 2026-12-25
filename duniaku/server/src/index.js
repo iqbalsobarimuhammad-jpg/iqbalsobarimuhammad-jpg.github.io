@@ -12,7 +12,8 @@ import { layaniAkun } from './akun.js';
 export { Akun } from './akun.js';
 
 const HURUF = 'BCDFGHJKMNPQRSTVWXYZ23456789'; // tanpa huruf hidup dan tanpa yang mirip (I L O 0 1)
-const ASAL = /^(https:\/\/duniaku\.invalid|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/;
+// Yang boleh memakai server: aplikasi Android, versi browser di GitHub Pages, dan komputer sendiri saat tes.
+const ASAL = /^(https:\/\/duniaku\.invalid|https:\/\/iqbalsobarimuhammad-jpg\.github\.io|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/;
 const MAKS_TAMU = 10, MAKS_TUAN = 700_000, MAKS_PESAN_TAMU = 8_000, MAKS_LAJU = 200;
 const TUNGGU_TUAN = 5 * 60_000, TUNGGU_TAMU = 2 * 60_000, UMUR = 12 * 3600_000, RONDA = 60_000;
 

@@ -17,6 +17,11 @@ const ruang = async (n) => { const t = hp('tuan', true); t.jala.buat(); await sa
 const putuskan = (h) => { const w = h.jala.w; w.onmessage = null; w.close(); };
 
 await Promise.all([
+  uji('versi browser dan aplikasi diterima, situs lain ditolak', async () => {
+    const minta = (asal) => fetch(`${server.replace(/^ws/, 'http')}/akun/lihat`, { method: 'OPTIONS', headers: { Origin: asal } });
+    for (const a of ['https://iqbalsobarimuhammad-jpg.github.io', 'https://duniaku.invalid', 'http://127.0.0.1:8123']) { const r = await minta(a); assert.equal(r.status, 204, a); assert.equal(r.headers.get('access-control-allow-origin'), a); }
+    for (const a of ['https://iqbalsobarimuhammad-jpg.github.io.jahat.com', 'https://iqbalsobarimuhammad-jpgXgithub.io', 'http://iqbalsobarimuhammad-jpg.github.io', 'https://lain.github.io', 'null']) assert.equal((await minta(a)).status, 403, a);
+  }),
   uji('kode ruang, masuk, main, koin, dan sapaan sampai ke semua HP', async () => {
     const [t, a, b] = await ruang(2); assert.match(t.kode, /^[B-DF-HJ-NP-TV-Z2-9]{6}$/); assert.equal(rapikanKode(` ${t.kode.slice(0, 3)}-${t.kode.slice(3).toLowerCase()} `), t.kode);
     t.mulai(); await sampai(() => a.r.g && b.r.g && a.r.g.lain.size === 2, 'main'); const c = a.r.g.koin[0]; Object.assign(a.r.g.p, { x: c.x, y: c.y - 0.45, z: c.z, vy: 0 });

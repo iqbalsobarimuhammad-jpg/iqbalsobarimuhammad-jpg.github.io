@@ -74,6 +74,14 @@ Format map: versi 4 (1: balok saja, 2: + aturan, 3: + gerbang dan peti soal, 4: 
 - Isi profil di server paling panjang 2000 huruf; `uji-kemajuan.mjs` menjaga supaya selalu muat walau topik bertambah.
 - Butuh dua klien OAuth di Google Cloud: **Android** (paket `id.duniaku.game`, SHA-1 dari kunci rilis) dan **Web application**. ID klien Web diisi di `KLIEN_GOOGLE` (`src/akun.js`) dan `GOOGLE_KLIEN` (`server/wrangler.jsonc`); keduanya harus sama. Kalau kosong, tombol Akun tidak muncul.
 
+## Versi browser
+
+Alamatnya https://iqbalsobarimuhammad-jpg.github.io/duniaku/ (GitHub Pages, isi folder ini di cabang `main`).
+
+- Main online jalan karena alamat itu ada di `ASAL` (`server/src/index.js`) dan di `diWeb` (`src/awan.js`). Kalau alamatnya pindah, ubah keduanya lalu pasang ulang server.
+- Login Google hanya ada di aplikasi Android. Di browser tombolnya tidak muncul, jadi map tersimpan di browser itu saja.
+- Main dekat tanpa internet hanya ada di aplikasi Android.
+
 ## Membuat APK
 Butuh JDK 17+, Gradle 8.13+, dan Android SDK 36.
 
