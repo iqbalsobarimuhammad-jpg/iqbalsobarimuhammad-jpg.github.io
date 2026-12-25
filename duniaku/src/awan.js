@@ -2,8 +2,8 @@
 // Bentuknya sama dengan jala.js supaya ruang.js tidak perlu tahu bedanya, ditambah:
 //   on.kode(kode)  kode ruang sudah jadi      on.lagi(id)  HP itu baru menyambung lagi sesudah sinyalnya hilang
 //   on.sinyal(ya)  sambungan HP ini ke server hilang/kembali
-const uji = /^#uji-online=(ws:\/\/127\.0\.0\.1:\d+)$/.exec(location.hash)?.[1];
-export const SERVER = uji || '';
+const uji = /^#uji-online=(ws:\/\/127\.0\.0\.1:\d+|asli)$/.exec(location.hash)?.[1];
+export const SERVER = uji && uji !== 'asli' ? uji : 'wss://duniaku.asterix13.workers.dev';
 export const HURUF_KODE = 'BCDFGHJKMNPQRSTVWXYZ23456789';
 export const rapikanKode = (s) => [...String(s).toUpperCase()].filter((h) => HURUF_KODE.includes(h)).join('').slice(0, 6);
 export const tampilKode = (k) => (k.length > 3 ? `${k.slice(0, 3)}-${k.slice(3)}` : k);

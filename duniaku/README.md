@@ -11,8 +11,8 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 ## Tahapan
 1. **Selesai:** bikin map, main, simpan, bagikan lewat kode map.
 2. **Selesai:** aturan JIKA-MAKA tanpa ngoding, template permainan, ganti tampilan karakter.
-3. **Dikerjakan:** APK Android dan main bareng tanpa internet (Nearby Connections, cadangan WiFi/hotspot). Jalur WiFi sudah diuji di emulator Android 10; Bluetooth dan HP asli belum.
-4. **Dikerjakan:** online pakai kode ruang, dengan sapaan siap pakai pengganti chat. Sesudahnya: login Google opsional untuk menyimpan map ke server.
+3. **Dikerjakan:** APK Android dan main bareng tanpa internet (Nearby Connections, cadangan WiFi/hotspot). Sudah dicoba di dua HP asli.
+4. **Jalan:** online pakai kode ruang, dengan sapaan siap pakai pengganti chat. Sesudahnya: login Google opsional untuk menyimpan map ke server.
 
 ## Isi kode
 | File | Isi |
@@ -43,7 +43,7 @@ Format map: versi 2 (versi 1 belum punya aturan). `uji/map-v1.txt` menjaga supay
 - Server hanya meneruskan pesan antar HP di ruang yang sama. Isi permainan, nama, dan map tidak disimpan.
 - Sinyal hilang: tempat tuan rumah dijaga 5 menit, tamu 2 menit, lalu keadaan disamakan lagi (`Ruang.lagi`).
 - Coba di komputer: `cd server && npx wrangler dev`, tes dengan `node uji.mjs`, lalu buka game dengan akhiran alamat `#uji-online=ws://127.0.0.1:8787`.
-- Pasang: `cd server && npx wrangler deploy`. Alamatnya ditulis di `SERVER` dalam `src/awan.js`.
+- Pasang: `cd server && npx wrangler deploy`. Alamat sekarang `duniaku.asterix13.workers.dev`, ditulis di `SERVER` dalam `src/awan.js`.
 
 ## Membuat APK
 Butuh JDK 17+, Gradle 8.13+, dan Android SDK 36.
