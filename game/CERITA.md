@@ -246,7 +246,7 @@ harga turun), dan wabah monster.
 
 ---
 
-## Fitur yang sudah dibuat (versi 0.8)
+## Fitur yang sudah dibuat (versi 0.8.1)
 
 - **Simpan otomatis** di penyimpanan browser (setiap selesai kejadian, istirahat, pindah tempat),
   plus tombol **Simpan** manual di Menu. Layar judul punya **LANJUTKAN**.
@@ -256,6 +256,9 @@ harga turun), dan wabah monster.
 - **Peta dunia terbuka:** satu peta Nusantara besar, jalan kaki dan berlayar bebas (lihat di atas).
 - **Sang Dalang:** jam siang-malam, rombongan yang berjalan sendiri, kota yang bisa diduduki/dijarah/berpesta,
   kabar angin dinamis, dan harga toko yang naik-turun (lihat di atas).
+- **Penanda tujuan di peta jelajah:** segitiga emas di atas tempat/tokoh yang harus didatangi,
+  atau panah bernama di tepi layar kalau tempatnya di luar layar (mis. "Perahu Bapak" di malam abu).
+  Kalau urusan di peta itu sudah beres, penanda menunjuk jalan keluar atau dermaga.
 - **Peta jelajah pulau:** Bandar Rempah, Nusa Pura, Padang Ratri, dan Kawah Suci punya peta sendiri
   yang bisa dijelajahi jalan kaki (gambar dibuat dengan Cloudflare Workers AI).
 - **Serangan gabungan** (Uap Tirta Bara, Sumpah Kalisari, Panah Embun, Ombak Pinisi, Bayang Kembar, Tari Tirta Kujang).
