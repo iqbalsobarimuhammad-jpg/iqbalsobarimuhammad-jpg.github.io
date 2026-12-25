@@ -20,7 +20,7 @@ Cerita, nama, model, suara, dan musiknya asli. Semua bentuk 3D dan bunyi dibuat 
 - Satu musim 30 hari, empat wilayah antariksa: Dekat Bintang, Sabuk Es, Kabut Nebula, Ruang Gelap.
 - Tanaman tumbuh hanya kalau disiram hari itu. Lupa menyiram tidak mematikan. Ganti musim melayukan yang tidak cocok.
 - Satu jam di game = 38 detik. Tidur lewat tengah malam: tenaga 75. Sampai jam 2: ambruk, tenaga 50.
-- Setoran ke Bank Pangan dibayar besok paginya. Target Tahap 1: 1.500 pangan, sekitar hari ke-30 menurut robot uji.
+- Setoran ke Bank Pangan dibayar besok paginya. Target Tahap 1: 1.500 pangan, sekitar hari ke-23 kalau rajin dan ke-30 kalau santai menurut robot uji.
 
 ## Isi kode
 | File | Isi |
@@ -50,6 +50,6 @@ Naikkan `versionCode` tiap rilis. Alamat `ASAL` di `LayarUtama.java` jangan diub
 
 ## Benih dan sintesa
 
-Tidak ada toko benih. Pemain mulai dengan 6 bayam dan 2 cabai. Benih bertambah dengan mengorbankan hasil panen di Lab Benih, dan jenis baru didapat dengan melebur dua benih berbeda semalaman (`RAMUAN` di `src/data.js`). Kedua benih habis dipakai walau gagal, tapi tiap kegagalan pada pasangan yang cocok menaikkan peluang berikutnya. Air kapal terbatas (`TANDON_PENUH`, `DAUR_AIR`), dan tanaman mati setelah dua hari kering. Kalau benih, hasil panen, dan tanaman habis semua, Nara menemukan 2 benih bayam supaya permainan tidak buntu.
+Tidak ada toko benih. Pemain mulai dengan 6 bayam dan 2 cabai. Satu benih memberi beberapa buah sekali panen (`buah` di `src/data.js`, bayam 3), dan satu buah bisa dijadikan 2 benih di Lab Benih, dan jenis baru didapat dengan melebur dua benih berbeda semalaman (`RAMUAN` di `src/data.js`). Kedua benih habis dipakai walau gagal, tapi tiap kegagalan pada pasangan yang cocok menaikkan peluang berikutnya. Air kapal terbatas (`TANDON_PENUH`, `DAUR_AIR`), dan tanaman mati setelah dua hari kering. Kalau benih, hasil panen, dan tanaman habis semua, Nara menemukan 2 benih bayam supaya permainan tidak buntu.
 
 `uji/simpan-v1.json` adalah simpanan dari APK 0.1. Jangan dihapus: dipakai untuk memastikan simpanan lama tetap terbuka.

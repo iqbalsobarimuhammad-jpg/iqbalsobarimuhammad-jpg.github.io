@@ -11,13 +11,13 @@ export const MUSIM = [
   { id: 'gelap', nama: 'Ruang Gelap', ket: 'Jauh dari bintang mana pun. Hemat tenaga.' },
 ];
 
-// hari: jumlah hari disiram sampai panen. lagi: berbuah lagi setelah sekian hari (0 = sekali panen). biji: benih yang didapat dari satu hasil panen.
+// hari: jumlah hari disiram sampai panen. lagi: berbuah lagi setelah sekian hari (0 = sekali panen). buah: hasil sekali panen dari satu benih. biji: benih dari satu buah. jual dan tenaga dihitung per buah.
 export const TANAMAN = {
-  bayam: { nama: 'Bayam', hari: 4, lagi: 0, biji: 2, jual: 25, tenaga: 12, musim: [0, 1, 2, 3], ket: 'Cepat dan tahan di mana saja.' },
-  cabai: { nama: 'Cabai', hari: 6, lagi: 3, biji: 2, jual: 15, tenaga: 4, musim: [0, 2], ket: 'Berbuah terus tiap 3 hari.' },
-  tomat: { nama: 'Tomat', hari: 8, lagi: 3, biji: 2, jual: 28, tenaga: 14, musim: [0, 2], ket: 'Lama di awal, lalu berbuah terus.' },
-  jagung: { nama: 'Jagung', hari: 10, lagi: 0, biji: 4, jual: 100, tenaga: 25, musim: [0, 1, 3], ket: 'Tahan dingin dan gelap.' },
-  semangka: { nama: 'Semangka', hari: 13, lagi: 0, biji: 4, jual: 175, tenaga: 40, musim: [0, 2], ket: 'Paling berharga, paling butuh sabar.' },
+  bayam: { nama: 'Bayam', hari: 4, lagi: 0, buah: 3, biji: 2, jual: 10, tenaga: 6, musim: [0, 1, 2, 3], ket: 'Cepat dan tahan di mana saja.' },
+  cabai: { nama: 'Cabai', hari: 6, lagi: 3, buah: 3, biji: 2, jual: 6, tenaga: 2, musim: [0, 2], ket: 'Berbuah terus tiap 3 hari.' },
+  tomat: { nama: 'Tomat', hari: 8, lagi: 3, buah: 3, biji: 2, jual: 11, tenaga: 7, musim: [0, 2], ket: 'Lama di awal, lalu berbuah terus.' },
+  jagung: { nama: 'Jagung', hari: 10, lagi: 0, buah: 4, biji: 2, jual: 28, tenaga: 10, musim: [0, 1, 3], ket: 'Tahan dingin dan gelap.' },
+  semangka: { nama: 'Semangka', hari: 13, lagi: 0, buah: 3, biji: 2, jual: 65, tenaga: 20, musim: [0, 2], ket: 'Paling berharga, paling butuh sabar.' },
 };
 export const BENIH_AWAL = { bayam: 6, cabai: 2 };
 
@@ -50,7 +50,7 @@ export const MISI = [
   { hitung: 'tanam', target: 6, judul: 'Tanam 6 benih', ket: 'Pilih Benih, lalu tekan di tanah yang sudah dicangkul.' },
   { hitung: 'siram', target: 6, judul: 'Siram 6 petak', ket: 'Air habis? Isi lagi di tangki air.' },
   { hitung: 'tidur', target: 1, judul: 'Tidur di kamar', ket: 'Kamarmu di sebelah kiri kebun. Tidur menyimpan permainan.' },
-  { hitung: 'panen', target: 3, judul: 'Panen 3 hasil kebun', ket: 'Siram tiap hari. Dua hari kering, tanaman mati.' },
+  { hitung: 'panen', target: 3, judul: 'Panen 3 tanaman', ket: 'Siram tiap hari. Dua hari kering, tanaman mati.' },
   { hitung: 'ambil', target: 1, judul: 'Ambil benih dari hasil panen', ket: 'Bawa hasil panen ke Lab Benih dekat jendela.' },
   { hitung: 'kirim', target: 3, judul: 'Setor 3 hasil ke Bank Pangan', ket: 'Kreditnya masuk besok pagi.' },
   { hitung: 'sintesa', target: 1, judul: 'Gabungkan dua benih', ket: 'Lebur dua benih berbeda di Lab Benih. Hasilnya besok pagi.' },

@@ -14,6 +14,8 @@ const buang = (n) => { if (tetap) localStorage.removeItem(AWAL + n); else memori
 const PINDAH = {
   // 2: benih tidak dijual lagi, ada Lab Benih, air kapal terbatas, tanaman bisa mati kering
   1: (d) => ({ ...d, tandon: 36, sintesa: null, misi: Math.min(d.misi || 0, 6), gen: { kenal: [...new Set(['bayam', 'cabai', ...Object.keys(d.benih || {}), ...Object.keys(d.hasil || {}), ...(d.petak || []).map((p) => p?.tanam).filter(Boolean)])], coba: {}, jadi: {} } }),
+  // 3: satu benih memberi beberapa buah. Hasil lama dikali jumlah buahnya supaya nilainya tidak turun
+  2: (d) => { const kali = (o) => Object.fromEntries(Object.entries(o || {}).filter(([id]) => TANAMAN[id]).map(([id, n]) => [id, n * TANAMAN[id].buah])); return { ...d, hasil: kali(d.hasil), setoran: kali(d.setoran) }; },
 };
 
 const angka = (v, a, b, bawaan) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : bawaan);

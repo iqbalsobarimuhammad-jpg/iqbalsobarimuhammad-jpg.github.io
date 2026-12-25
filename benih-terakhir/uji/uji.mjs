@@ -12,8 +12,8 @@ uji('bayam: cangkul, tanam, siram 4 hari, panen, setor, dibayar', () => {
   const k = kosongkan(P.baru({ benih: 1 }));
   assert.ok(pakai(k, 'benih', 0).gagal); assert.equal(pakai(k, 'cangkul', 0).aksi, 'cangkul'); assert.equal(pakai(k, 'benih', 0).aksi, 'tanam'); assert.equal(k.benih.bayam, 5);
   for (let h = 0; h < 4; h++) { assert.equal(k.petak[0].siap, false); assert.equal(pakai(k, 'penyiram', 0).aksi, 'siram'); assert.ok(pakai(k, 'penyiram', 0).gagal); P.tidur(k); }
-  assert.equal(P.tawaran(k, 0).aksi, 'panen'); assert.equal(pakai(k, 'palu', 0).dapat, 'bayam'); assert.equal(k.petak[0].tanam, null);
-  const uang = k.kredit; P.setor(k, 'bayam', 5); assert.equal(k.kredit, uang + 0); const r = P.tidur(k); assert.equal(r.kredit, 25); assert.equal(k.kredit, uang + 25); assert.equal(k.pangan, 25);
+  assert.equal(P.tawaran(k, 0).aksi, 'panen'); assert.equal(pakai(k, 'palu', 0).dapat, 'bayam'); assert.equal(k.hasil.bayam, 3); assert.equal(k.petak[0].tanam, null);
+  const uang = k.kredit; P.setor(k, 'bayam', 5); assert.equal(k.kredit, uang + 0); const r = P.tidur(k); assert.equal(r.kredit, 30); assert.equal(k.kredit, uang + 30); assert.equal(k.pangan, 30);
 });
 uji('sehari kering masih selamat, dua hari kering mati', () => {
   const k = kosongkan(P.baru({ benih: 1 })); for (const i of [3, 4]) { pakai(k, 'cangkul', i); pakai(k, 'benih', i); } let r = P.tidur(k);
@@ -48,9 +48,18 @@ uji('sintesa: benih habis dipakai, hasil besok pagi, gagal menaikkan peluang', (
   assert.equal(jadi, 'tomat'); assert.equal(k.benih.tomat, 1); assert.ok(k.gen.kenal.includes('tomat')); assert.equal(P.kabarPasangan(k, 'bayam', 'cabai').jadi, 'tomat');
   k.benih = { cabai: 1, tomat: 1 }; P.mulaiSintesa(k, 'cabai', 'tomat'); const g = P.tidur(k).sintesa; assert.equal(g.jadi, null); assert.equal(g.cocok, false); assert.deepEqual(P.kabarPasangan(k, 'tomat', 'cabai'), { buntu: true });
 });
+uji('satu bibit cukup untuk mengisi kebun', () => {
+  const k = kosongkan(P.baru({ benih: 1 })); k.benih = { bayam: 1 }; const tanaman = [];
+  for (let panen = 0; panen < 3; panen++) {
+    const n = Math.min(12, k.benih.bayam); for (const p of k.petak) Object.assign(p, { isi: null, olah: true }); for (let i = 0; i < n; i++) { assert.equal(pakai(k, 'benih', i).aksi, 'tanam'); }
+    for (let h = 0; h < 4; h++) { for (let i = 0; i < n; i++) { if (!k.air) P.isiAir(k); assert.equal(pakai(k, 'penyiram', i).aksi, 'siram'); } P.tidur(k); }
+    for (let i = 0; i < n; i++) pakai(k, 'tangan', i); tanaman.push(n); assert.equal(k.hasil.bayam, n * 3); for (let i = 0; i < n * 2; i++) P.ambilBenih(k, 'bayam'); P.setor(k, 'bayam', 99); // 2 dari 3 dijadikan benih
+  }
+  assert.deepEqual(tanaman, [1, 4, 12]);
+});
 uji('tidak pernah buntu: semua habis, dapat 2 benih bayam', () => { const k = P.baru({ benih: 1 }); k.benih = {}; const r = P.tidur(k); assert.equal(r.darurat, true); assert.deepEqual(k.benih, { bayam: 2 }); k.benih = {}; k.hasil = { cabai: 1 }; assert.equal(P.tidur(k).darurat, undefined); });
 uji('simpanan versi 1 (APK 0.1) terbuka utuh', () => {
-  const lama = JSON.parse(fs.readFileSync(new URL('simpan-v1.json', import.meta.url))), k = S.rapikan(structuredClone(lama)); assert.equal(k.versi, 2); assert.equal(k.nama, 'Lama'); assert.deepEqual(k.benih, lama.benih); assert.deepEqual(k.hasil, lama.hasil); assert.equal(k.kredit, lama.kredit); assert.equal(k.petak[1].tanam, 'jagung'); assert.deepEqual(k.gen.kenal, ['bayam', 'cabai', 'jagung']); assert.equal(k.misi, 6); P.ambilBenih(k, 'bayam'); assert.equal(k.misi, 8, 'setor sudah pernah, langsung ke sintesa'); P.tidur(k);
+  const lama = JSON.parse(fs.readFileSync(new URL('simpan-v1.json', import.meta.url))), k = S.rapikan(structuredClone(lama)); assert.equal(k.versi, 3); assert.equal(k.nama, 'Lama'); assert.deepEqual(k.benih, lama.benih); assert.equal(k.hasil.bayam, lama.hasil.bayam * 3, 'nilai hasil lama tidak turun'); assert.equal(k.kredit, lama.kredit); assert.equal(k.petak[1].tanam, 'jagung'); assert.deepEqual(k.gen.kenal, ['bayam', 'cabai', 'jagung']); assert.equal(k.misi, 6); P.ambilBenih(k, 'bayam'); assert.equal(k.misi, 8, 'setor sudah pernah, langsung ke sintesa'); P.tidur(k);
 });
 uji('tidur larut dan ambruk mengurangi tenaga', () => {
   const k = P.baru(); k.tenaga = 3; k.menit = 22 * 60; P.tidur(k); assert.equal(k.tenaga, 100); k.menit = 25 * 60; P.tidur(k); assert.equal(k.tenaga, 75); assert.equal(P.maju(k, 5000), true); assert.equal(P.tidur(k).pingsan, true); assert.equal(k.tenaga, 50); assert.equal(k.menit, 360);

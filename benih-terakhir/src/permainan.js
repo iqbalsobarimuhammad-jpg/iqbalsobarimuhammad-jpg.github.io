@@ -1,7 +1,7 @@
 // Aturan main tanpa gambar. Semua fungsi mengubah "k" (keadaan) dan mengembalikan hasil untuk ditampilkan.
 import { HARI_MUSIM, LEBAR, DALAM, MUSIM, TANAMAN, ALAT, TENAGA_PENUH, AIR_PENUH, PAGI, TENGAH_MALAM, PINGSAN, TARGET_PANGAN, MISI, BENIH_AWAL, RAMUAN, DAYA_COBA, TANDON_PENUH, DAUR_AIR } from './data.js';
 
-export const VERSI = 2;
+export const VERSI = 3;
 
 // Pengacak yang benihnya ikut disimpan, supaya muat ulang tidak mengubah nasib.
 function acak(k) {
@@ -86,7 +86,7 @@ export function kerjakan(k, i) {
   const p = k.petak[i]; k.tenaga -= t.tenaga;
   const hasil = { aksi: t.aksi };
   if (t.aksi === 'panen') {
-    hasil.dapat = p.tanam; k.hasil[p.tanam] = (k.hasil[p.tanam] || 0) + 1;
+    hasil.dapat = p.tanam; hasil.n = TANAMAN[p.tanam].buah; k.hasil[p.tanam] = (k.hasil[p.tanam] || 0) + hasil.n;
     const T = TANAMAN[p.tanam]; p.siap = false;
     if (T.lagi) p.umur = T.hari - T.lagi; else { p.tanam = null; p.umur = 0; }
     hasil.misi = catat(k, 'panen');
