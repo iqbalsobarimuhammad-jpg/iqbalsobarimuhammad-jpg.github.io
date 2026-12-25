@@ -9,6 +9,7 @@ const I = {
   putar: `<path ${G} d="M20 5v5h-5M19.500 10A8 8 0 1 0 20 14.500"/>`,
   kotak: `<path ${G} d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 9h6v6H9z"/>`,
   naik: `<path ${G} d="M12 19V5M6 11l6-6 6 6"/>`, turun: `<path ${G} d="M12 5v14M6 13l6 6 6-6"/>`,
+  bintang: '<path fill="#ffc400" d="m12 2.500 2.900 6.300 6.900.8-5.100 4.700 1.400 6.800L12 17.700l-6.100 3.400 1.400-6.800-5.100-4.700 6.900-.8z"/>',
   jeda: '<rect x="6" y="5" width="4.500" height="14" rx="1.500" fill="currentColor"/><rect x="13.500" y="5" width="4.500" height="14" rx="1.500" fill="currentColor"/>',
   atur: `<path ${G} d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500" ${G}/><circle cx="8.500" cy="17" r="2.500" ${G}/>`,
   tambah: `<path ${G} stroke-width="3.200" d="M12 5v14M5 12h14"/>`, suara: `<path ${G} d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9a4.500 4.500 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>`,

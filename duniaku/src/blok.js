@@ -12,6 +12,7 @@ export const KATEGORI = [
   { id: 'bentuk', nama: 'Bentuk' },
   { id: 'alam', nama: 'Hiasan' },
   { id: 'ajaib', nama: 'Ajaib' },
+  { id: 'belajar', nama: 'Belajar' },
 ];
 
 const PENUH = [[0, 0, 0, 1, 1, 1]];
@@ -68,6 +69,9 @@ const T = {
   50: { nama: 'Balok rapuh', kat: 'ajaib', warna: '#e3b27a', gerak: true, maks: 200 },
   51: { nama: 'Pad cepat', kat: 'ajaib', warna: '#1fc4b0', kotak: [[0.02, 0, 0.02, 0.98, 0.08, 0.98]], pilih: [0.02, 0, 0.02, 0.98, 0.2, 0.98], balik: true },
   52: { nama: 'Teman', kat: 'ajaib', warna: '#2f74f2', kotak: [[0.2, 0, 0.2, 0.8, 1.45, 0.8]], tinggi: 2, gerak: true, maks: 30 },
+
+  53: { nama: 'Gerbang', kat: 'belajar', warna: '#ff8a1f', kotak: [[0, 0, 0.3, 1, 2, 0.7]], tinggi: 2, gerak: true, maks: 60 },
+  54: { nama: 'Peti soal', kat: 'belajar', warna: '#8a55ee', kotak: [[0.08, 0, 0.12, 0.92, 0.85, 0.88]], gerak: true, maks: 40 },
 };
 
 export const TIPE = [];

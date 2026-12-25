@@ -145,6 +145,8 @@ function baji() {
 }
 
 const alas = (c, w1, w2) => c.tambah(bulat(0.92, 0.1, 0.92, 0.04), w1, 0.5, 0.05, 0.5).tambah(tabung(0.32, 0.32, 0.02, 20), w2, 0.5, 0.11, 0.5);
+// Tanda tanya timbul di dua sisi benda
+const tanya = (c, y, dz, s, warna = '#ffffff') => { for (const q of [-1, 1]) for (const [x, h, w, t] of [[0, 0.36, 0.3, 0.1], [-0.17, 0.27, 0.1, 0.14], [0.17, 0.22, 0.1, 0.22], [0.06, 0.08, 0.2, 0.1], [0, -0.03, 0.1, 0.16], [0, -0.24, 0.12, 0.12]]) c.tambah(bulat(w * s, t * s, 0.06, 0.02), warna, 0.5 + q * x * s, y + h * s, 0.5 + q * dz); return c; };
 // Semua bentuk memakai koordinat sel 0..1, menghadap +z.
 const RAKIT = {
   11: (c) => c.tambah(baji(), '*'),
@@ -207,6 +209,17 @@ const RAKIT = {
     for (const x of [0.01, 0.99]) for (const [z, y, l, r] of [[0.4, 0.4, 0.5, 0.7], [0.62, 0.66, 0.42, -0.6]]) c.tambah(kotak(0.02, 0.045, l), '*0.45', x, y, z, { rx: r });
   },
   51: (c) => { c.tambah(bulat(0.96, 0.08, 0.96, 0.03), '*', 0.5, 0.04, 0.5); for (const z of [0.3, 0.6]) for (const s of [-1, 1]) c.tambah(kotak(0.42, 0.03, 0.13), '#ffffff', 0.5 + s * 0.14, 0.085, z, { ry: s * 0.75 }); },
+  53: (c) => {
+    c.tambah(bulat(0.99, 1.97, 0.3, 0.05), '*', 0.5, 0.99, 0.5);
+    for (const y of [0.16, 1.84]) c.tambah(bulat(1, 0.18, 0.38, 0.04), '*0.72', 0.5, y, 0.5);
+    for (const q of [-1, 1]) c.tambah(tabung(0.41, 0.41, 0.04, 24), '#ffffff', 0.5, 1.02, 0.5 + q * 0.16, { rx: Math.PI / 2 });
+    tanya(c, 0.95, 0.2, 1.05, '*0.8');
+  },
+  54: (c) => {
+    c.tambah(bulat(0.84, 0.5, 0.7, 0.05), '*', 0.5, 0.25, 0.5).tambah(bulat(0.88, 0.32, 0.76, 0.12), '*1.2', 0.5, 0.66, 0.5).tambah(kotak(0.9, 0.06, 0.78), '#ffd02e', 0.5, 0.5, 0.5);
+    for (const x of [0.14, 0.86]) c.tambah(bulat(0.09, 0.84, 0.8, 0.03), '#ffd02e', x, 0.42, 0.5);
+    tanya(c, 0.4, 0.39, 0.82);
+  },
   52: (c) => {
     c.tambah(bulat(0.6, 0.52, 0.54, 0.17), '#e7a878', 0.5, 1.2, 0.5).tambah(bulat(0.66, 0.24, 0.6, 0.11), '#7a4526', 0.5, 1.42, 0.47).tambah(bulat(0.64, 0.4, 0.2, 0.09), '#7a4526', 0.5, 1.24, 0.27)
       .tambah(bulat(0.46, 0.46, 0.3, 0.1), '*', 0.5, 0.72, 0.5).tambah(kotak(0.1, 0.035, 0.03), '#8a3b30', 0.5, 1.03, 0.762).tambah(kotak(0.065, 0.035, 0.03), '#8a3b30', 0.57, 1.048, 0.761, { rz: 0.7 }).tambah(kotak(0.065, 0.035, 0.03), '#8a3b30', 0.43, 1.048, 0.761, { rz: -0.7 });

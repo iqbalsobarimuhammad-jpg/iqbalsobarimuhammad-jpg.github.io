@@ -4,7 +4,7 @@ import { rapikanAturan } from './aturan.js';
 
 export const UK = 64;  // panjang dan lebar
 export const TG = 32;  // tinggi
-export const VERSI = 2; // 1: balok saja, 2: + aturan JIKA-MAKA
+export const VERSI = 3; // 1: balok saja, 2: + aturan JIKA-MAKA, 3: + gerbang dan peti soal
 const JUMLAH = UK * UK * TG;
 export const LANGIT = ['siang', 'sore', 'malam'];
 
@@ -70,7 +70,9 @@ export class Dunia {
     }
     let s = '';
     for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.slice(i, i + 8192));
-    return { v: VERSI, nama: this.nama, langit: this.langit, uk: [UK, TG], aturan: this.aturan, sel: btoa(s) };
+    // Map tanpa soal tetap ditulis sebagai versi 2, supaya bisa dibuka aplikasi yang belum diperbarui.
+    const v = this.hitung(53) || this.hitung(54) || this.aturan.some((a) => a.jika.t === 'jawab' || a.jika.t === 'peti') ? 3 : 2;
+    return { v, nama: this.nama, langit: this.langit, uk: [UK, TG], aturan: this.aturan, sel: btoa(s) };
   }
   // Data bisa datang dari orang lain (kode map), jadi semuanya diperiksa. Gagal = lempar Error.
   static dariData(d) {

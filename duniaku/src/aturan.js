@@ -7,6 +7,8 @@ export const JIKA = {
   tombol: { nama: 'Tombol diinjak', gambar: 48, w: 48 },
   teman: { nama: 'Bertemu teman', gambar: 52, w: 52 },
   cek: { nama: 'Sampai checkpoint', gambar: 42, w: 42 },
+  jawab: { nama: 'Soal terjawab benar', gambar: 53, n: { min: 1, max: 99, awal: 1, langkah: 1, semua: true } },
+  peti: { nama: 'Peti soal dibuka', gambar: 54, w: 54 },
   musuh: { nama: 'Musuh dikalahkan', gambar: 47, n: { min: 1, max: 40, awal: 0, langkah: 1, semua: true } },
   waktu: { nama: 'Waktu berjalan', gambar: 'jam', n: { min: 5, max: 600, awal: 60, langkah: 5, satuan: 'detik' } },
   gagal: { nama: 'Pemain gagal', gambar: 44, n: { min: 1, max: 99, awal: 3, langkah: 1, satuan: 'kali' } },

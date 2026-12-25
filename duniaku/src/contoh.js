@@ -2,7 +2,7 @@
 import { Dunia, UK, buatSel as S, bangunan } from './dunia.js';
 import { aturan as A } from './aturan.js';
 
-const KOIN = 43, CEK = 42, FINISH = 41, MULAI = 40, LAVA = 44, TRAMPOLIN = 45, PINTU = 46, MUSUH = 47, TOMBOL = 48, AJAIB = 49, RAPUH = 50, CEPAT = 51, TEMAN = 52;
+const KOIN = 43, CEK = 42, FINISH = 41, MULAI = 40, LAVA = 44, TRAMPOLIN = 45, PINTU = 46, MUSUH = 47, TOMBOL = 48, AJAIB = 49, RAPUH = 50, CEPAT = 51, TEMAN = 52, GERBANG = 53, PETI = 54;
 const tempel = (d, daftar) => { for (const [x, y, z, v] of daftar) d.set(x, y, z, v); };
 
 function acak(benih) { // angka acak yang selalu sama
@@ -208,9 +208,80 @@ function kejar() {
   return d;
 }
 
+// Petualangan Angka: pulau-pulau di langit yang dihubungkan jembatan bergerbang soal.
+const ANGKA = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111'];
+function angka() {
+  const d = new Dunia(), LT = 7, r = RUTE.angka = []; // LT: tinggi berdiri
+  const pulau = (cx, cz, rx, rz, atas = S(1)) => {
+    for (const [y, k, v] of [[6, 1, atas], [5, 1, S(2)], [4, 0.82, S(2)], [3, 0.6, S(4)], [2, 0.35, S(4)]])
+      for (let x = Math.ceil(cx - rx); x <= cx + rx; x++) for (let z = Math.ceil(cz - rz); z <= cz + rz; z++) if (Math.abs((x - cx) / (rx * k)) ** 4 + Math.abs((z - cz) / (rz * k)) ** 4 <= 1.02) d.set(x, y, z, v);
+  };
+  const tulis = (n, x, z, w) => [...ANGKA[n]].forEach((q, i) => { if (+q) d.set(x + (i % 3), LT + 4 - Math.floor(i / 3), z, S(7, w)); }); // angka besar dari balok
+  // Jembatan 3 lajur dengan pagar; gerbang soal di tengahnya.
+  const jembatan = (x0, z0, x1, z1, w, lantai = S(5)) => {
+    const datar = z1 - z0 === 4, mx = (x0 + x1) >> 1, mz = (z0 + z1) >> 1;
+    d.isi(x0, 6, z0, x1, 6, z1, lantai);
+    if (datar) { d.isi(x0, LT, z0, x1, LT, z0, S(15, 1)); d.isi(x0, LT, z1, x1, LT, z1, S(15, 1)); d.isi(mx, 6, z0, mx, 9, z1, S(4)); d.isi(mx, LT, z0 + 1, mx, 8, z1 - 1, 0); d.isi(mx, LT, z0 + 1, mx, LT, z1 - 1, S(GERBANG, w, 1)); }
+    else { d.isi(x0, LT, z0, x0, LT, z1, S(15, 1, 1)); d.isi(x1, LT, z0, x1, LT, z1, S(15, 1, 1)); d.isi(x0, 6, mz, x1, 9, mz, S(4)); d.isi(x0 + 1, LT, mz, x1 - 1, 8, mz, 0); d.isi(x0 + 1, LT, mz, x1 - 1, LT, mz, S(GERBANG, w)); }
+  };
+  const hias = (l) => { for (const [x, z, t, w, q] of l) d.set(x, LT, z, S(t, w || 0, q || 0)); };
+  const cek = (x0, z0, x1, z1, w) => d.isi(x0, LT, z0, x1, LT, z1, S(CEK, w, x0 === x1 ? 1 : 0));
+  const koin = (...l) => { for (const [x, z, y] of l) d.set(x, y || LT, z, S(KOIN)); };
+
+  for (const [x, z] of [[12, 54], [32, 54], [52, 54], [52, 33], [32, 33], [12, 33], [12, 12]]) pulau(x, z, 7.5, 6.5);
+  pulau(43, 12, 17, 7);
+  [[14, 48, 4], [34, 48, 5], [47, 48, 6], [47, 27, 8], [34, 27, 9], [14, 27, 11], [7, 6, 12]].forEach(([x, z, w], i) => tulis(i + 1, x, z, w));
+
+  // 1. mulai
+  tempel(d, bangunan('rumah', 9, LT, 52, 0, 11)); d.set(9, LT, 54, S(MULAI, 0, 1)); d.set(11, LT, 57, S(TEMAN, 11, 2)); koin([13, 54], [15, 54], [17, 54]);
+  hias([[6, 57, 20], [15, 58, 24, 6], [17, 51, 24, 12], [8, 59, 23]]);
+  jembatan(20, 52, 24, 56, 5); r.push([18, 54.5], [21, 54.5], [24, 54.5]);
+  // 2. taman koin
+  cek(26, 53, 26, 55, 4); koin([29, 52], [32, 51], [35, 52], [36, 54], [35, 57], [29, 57]); d.set(32, LT, 57, S(PETI, 13, 2)); d.isi(31, 6, 53, 33, 6, 55, S(9)); d.isi(31, 5, 53, 33, 5, 55, S(3));
+  hias([[28, 59, 20], [37, 58, 21], [27, 50, 24, 6], [37, 51, 24, 1], [30, 59, 24]]); r.push([29.5, 56.5], [32.5, 55.9], [36, 56], [38.5, 54.5]);
+  jembatan(40, 52, 44, 56, 6); r.push([41, 54.5], [44, 54.5]);
+  // 3. trampolin ke peti di atas
+  cek(46, 53, 46, 55, 5); d.set(51, LT, 57, S(TRAMPOLIN)); d.isi(53, LT, 56, 56, 9, 58, S(4, 10)); d.isi(53, 10, 56, 56, 10, 58, S(1)); d.set(55, 11, 57, S(PETI, 13, 3)); koin([54, 56, 11], [54, 58, 11], [51, 57, 10], [49, 52], [51, 51]);
+  hias([[48, 58, 20], [57, 52, 21], [57, 54, 24, 12], [47, 51, 24, 6]]); r.push([49, 57.5], [51.5, 57.5], [54.2, 57.5], [54.2, 54.5], [52.5, 50]);
+  jembatan(50, 40, 54, 47, 8); r.push([52.5, 46], [52.5, 41]);
+  // 4. musuh
+  cek(51, 39, 53, 39, 6); d.set(49, LT, 35, S(MUSUH, 0, 1)); d.set(55, LT, 31, S(MUSUH, 13, 3)); koin([49, 36], [55, 36], [57, 33], [55, 30], [52, 29]); d.set(57, LT, 29, S(PETI, 5, 3));
+  hias([[57, 37, 20], [47, 37, 23], [58, 35, 24, 6], [51, 27, 24, 12]]); r.push([52.5, 37.5], [52.5, 34], [48, 33.5]);
+  jembatan(40, 31, 44, 35, 9); r.push([44.5, 33.5], [40, 33.5]);
+  // 5. peti biru memunculkan jembatan
+  cek(38, 32, 38, 34, 8); d.set(32, LT, 36, S(PETI, 11, 0)); d.set(29, LT, 36, S(TEMAN, 11, 1)); koin([35, 30], [32, 30], [29, 30], [35, 36]);
+  hias([[27, 29, 21], [37, 37, 20], [36, 28, 24, 6], [27, 37, 24], [32, 38, 26]]); r.push([34, 33.5], [32.5, 35.7], [30, 33.5], [26, 33.5]);
+  jembatan(20, 31, 24, 35, 11, S(AJAIB, 11)); d.isi(20, LT, 31, 21, LT, 35, 0); d.isi(23, LT, 31, 24, LT, 35, 0); r.push([23.5, 33.5], [20, 33.5]);
+  // 6. tangga balok
+  cek(18, 32, 18, 34, 9); for (const [x, h] of [[14, 0], [12, 1], [10, 2]]) d.isi(x - 1, LT, 35, x, LT + h, 37, S(7, [6, 5, 4][h])); koin([13, 36, 8], [11, 36, 9], [15, 31], [9, 31]); d.set(9, LT + 3, 36, S(PETI, 9, 1));
+  hias([[7, 30, 20], [17, 37, 23], [16, 29, 24, 1], [8, 38, 24, 6]]); r.push([15, 33.5], [12.5, 30], [12.5, 28]);
+  jembatan(10, 19, 14, 26, 13); r.push([12.5, 25], [12.5, 20]);
+  // 7. pad cepat
+  cek(11, 18, 13, 18, 11); koin([12, 15], [9, 13], [9, 10], [12, 9], [15, 9]); hias([[17, 8, 20], [16, 16, 21], [7, 14, 24, 12], [8, 16, 23]]);
+  for (let z = 11; z <= 13; z++) d.set(14, LT, z, S(CEPAT, 0, 1)); r.push([12.5, 15], [12.5, 12.5], [18, 12.5]);
+  jembatan(20, 10, 25, 14, 4); r.push([21, 12.5], [25, 12.5]);
+  // 8. istana
+  cek(28, 11, 28, 13, 12); d.isi(38, LT, 7, 54, 11, 17, S(4, 15)); d.isi(39, LT, 8, 53, 11, 16, 0); d.isi(39, 6, 8, 53, 6, 16, S(7, 6)); d.isi(39, 6, 11, 53, 6, 13, S(7, 4)); d.isi(38, 12, 7, 54, 12, 17, S(4, 5));
+  for (let i = 38; i <= 54; i += 2) for (const z of [7, 17]) d.set(i, 13, z, S(4, 5)); for (let z = 7; z <= 17; z += 2) for (const x of [38, 54]) d.set(x, 13, z, S(4, 5));
+  for (const [x, z] of [[37, 6], [37, 17]]) { d.isi(x, LT, z, x + 1, 14, z + 1, S(4, 1)); d.isi(x, 15, z, x + 1, 15, z + 1, S(7, 4)); }
+  d.set(38, LT, 12, S(PINTU, 6, 1)); d.set(38, 8, 12, 0); d.isi(38, 9, 9, 38, 10, 9, S(8)); d.isi(38, 9, 15, 38, 10, 15, S(8));
+  d.set(49, LT, 12, S(FINISH, 0, 1)); for (const z of [9, 15]) for (const x of [42, 46, 50]) d.set(x, LT, z, S(26)); koin([42, 12], [44, 12], [46, 12], [32, 10], [32, 14]);
+  hias([[31, 7, 20], [34, 16, 21], [35, 8, 24, 6], [31, 16, 24, 12], [57, 12, 20], [34, 14, TEMAN, 6, 3]]); r.push([34, 12.5], [37, 12.5], [41, 12.5], [49.5, 12.5]);
+  d.aturan = [
+    A('mulai', 0, 'pesan', 'Jawab soal di tiap gerbang untuk sampai ke istana!'),
+    A('teman', 11, 'pesan', 'Peti biru di pulau 5 bisa memunculkan jembatan.'),
+    A('peti', 11, 'muncul', 11), A('peti', 11, 'pesan', 'Hebat! Jembatannya muncul.'),
+    A('peti', 5, 'cepat', 8), A('peti', 9, 'tinggi', 12),
+    A('jawab', 8, 'buka', 6), A('jawab', 8, 'pesan', '8 soal benar! Pintu istana sudah terbuka.'),
+    A('teman', 6, 'pesan', 'Pintu kuning terbuka kalau sudah 8 soal benar.'),
+  ];
+  return d;
+}
+
 export const CONTOH = [
   { id: 'padang', nama: 'Padang rumput', ket: 'Kosong, siap dibangun', buat: padang },
   { id: 'pulau', nama: 'Pulau', ket: 'Pantai, gunung, rumah', buat: pulau },
+  { id: 'angka', nama: 'Petualangan Angka', ket: 'Jawab soal, buka gerbang', buat: angka },
   { id: 'parkour', nama: 'Parkour lava', ket: 'Lompat sampai istana', buat: parkour },
   { id: 'koin', nama: 'Kumpul koin', ket: 'Buka pintu istana', buat: koin },
   { id: 'balap', nama: 'Balapan', ket: 'Ngebut satu putaran', buat: balap },

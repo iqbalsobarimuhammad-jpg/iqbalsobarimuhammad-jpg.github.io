@@ -2,13 +2,14 @@
 import { TIPE, KATEGORI, BANGUNAN, WARNA, NAMA_WARNA } from './blok.js';
 import { Dunia, buatSel, bangunan, rapikanNama, LANGIT } from './dunia.js';
 import { CONTOH, buatContoh } from './contoh.js';
-import { Permainan, LANGKAH } from './permainan.js';
+import { Permainan, LANGKAH, ISI_PETI } from './permainan.js';
 import { Pandangan } from './gambar.js';
 import { Bikin } from './bikin.js';
 import { pasangSentuh, Stik, tahan } from './sentuh.js';
 import { ikon, pasangIkon } from './ikon.js';
 import { PanelAturan } from './panel-aturan.js';
 import { PanelTokoh } from './panel-tokoh.js';
+import { PanelSoal } from './panel-soal.js';
 import { Bareng } from './bareng.js';
 import { PanelAkun } from './panel-akun.js';
 import * as simpan from './simpan.js';
@@ -29,8 +30,16 @@ const kam = { yaw: 0, pitch: 0.42, jarak: 7, y: 0 };
 let jamPesan = 0;
 function pesan(s, lama = 2200) { const e = $('pesan'); e.textContent = s; e.classList.add('ada'); clearTimeout(jamPesan); jamPesan = setTimeout(() => e.classList.remove('ada'), lama); }
 
+// ---- soal ----
+const panelSoal = new PanelSoal({ data: simpan.setelan.belajar, bunyi, simpan: (d) => { simpan.setelan.belajar = d; simpan.simpanSetelan(); } });
+function tanyaSoal(s) {
+  const ini = g; if (!bareng.aktif) jeda = true; stik.lepas(); lompat = false; tombol.clear();
+  panelSoal.buka((benar) => { if (g !== ini) return; jeda = false; if (g.selesai) return; if (benar) g.jawab(s); else g.batalJawab(); isiHud(); });
+}
+
 // ---- pindah layar ----
 function ke(l) {
+  panelSoal.tutup();
   layar = l; document.body.dataset.layar = l; stik.lepas(); lompat = false; naik = 0; tombol.clear(); $('papanSapa').hidden = true; $('bSapa').hidden = !(l === 'main' && bareng.aktif); window.DuniaKuAndroid?.layarNyala(l === 'main' || l === 'bareng');
 }
 
@@ -200,6 +209,9 @@ function kabar(j, x) {
   if (j === 'koin') { v.percik(x.x, x.y, x.z, ['#ffc400', '#fff3b0'], 8, 2.4); isiHud(); }
   if (j === 'koinLain') { v.percik(x.x, x.y, x.z, ['#ffc400', '#fff3b0'], 5, 1.6); isiHud(); }
   if (j === 'hud') isiHud();
+  if (j === 'soal') tanyaSoal(x);
+  if (j === 'gerbang') for (const k of x.isi) v.percik(k.x, k.y + 1, k.z, ['#ffd02e', '#ffffff', warnaBenda(53, x.w)], 10, 3);
+  if (j === 'peti' || j === 'petiLain') { v.percik(x.isi[0].x, x.isi[0].y + 0.6, x.isi[0].z, ['#ffc400', '#fff3b0', warnaBenda(54, x.w)], 22, 3.6); isiHud(); if (j === 'peti') pesan(`Dapat ${ISI_PETI} koin!`); }
   if (j === 'cek') { v.percik(x.x, x.y + 1, x.z, ['#35b24a', '#ffffff', '#ffd02e'], 18, 3); pesan('Checkpoint!'); }
   if (j === 'injak' || j === 'injakLain') v.percik(x.x, x.y + 0.4, x.z, ['#8a55ee', '#ffffff'], 14, 3);
   if (j === 'pantul') v.percik(p.x, p.y, p.z, '#ff7ac0', 8, 2);
@@ -210,11 +222,11 @@ function kabar(j, x) {
     for (let i = 0; i < 4; i++) v.percik(p.x, p.y + 1.6, p.z, ['#ffd02e', '#f04438', '#2f74f2', '#35b24a', '#ff7ac0'], 22, 4.5);
     if (bareng.aktif) return akhiri(null);
     const rekor = dunia.id && g.waktu < g.batas && simpan.catatRekor(dunia.id, g.waktu);
-    $('hWaktu').textContent = jam(g.waktu); $('hKoin').textContent = `${g.dapat}/${g.koin.length}`; $('hJatuh').textContent = g.jatuh; $('hRekor').hidden = !rekor;
+    $('hWaktu').textContent = jam(g.waktu); $('hKoin').textContent = `${g.dapat}/${g.total}`; $('hSoal').textContent = g.bintang; $('kotakSoal').hidden = !g.soal.length; $('kotakSoal').parentElement.classList.toggle('empat', g.soal.length > 0); $('hJatuh').textContent = g.jatuh; $('hRekor').hidden = !rekor;
     akhiri('dMenang');
   }
   if (j === 'tamat' && bareng.aktif) return akhiri(null);
-  if (j === 'tamat') { $('kKoin').textContent = g.koin.length ? `Koin terkumpul ${g.dapat} dari ${g.koin.length}.` : 'Ayo coba sekali lagi.'; akhiri('dKalah'); }
+  if (j === 'tamat') { $('kKoin').textContent = g.total ? `Koin terkumpul ${g.dapat} dari ${g.total}.` : 'Ayo coba sekali lagi.'; akhiri('dKalah'); }
   if (j === 'pesan') tulisan(x);
   if (j === 'kunci') pesan('Pintu ini masih terkunci');
   if (j === 'buka') for (const k of g.pintu) if (k.w === x) v.percik(k.x, k.y + 1.2, k.z, ['#ffd02e', '#ffffff'], 14, 3);
@@ -225,12 +237,12 @@ function kabar(j, x) {
   if (j === 'kuat') { v.percik(p.x, p.y + 0.8, p.z, x === 'cepat' ? ['#1fc4b0', '#ffffff'] : ['#ff7ac0', '#ffffff'], 18, 3); pesan(x === 'cepat' ? 'Lari super cepat!' : 'Lompat super tinggi!'); }
 }
 function akhiri(dialog) {
-  const ini = g; clearTimeout(jamMenang);
+  const ini = g; clearTimeout(jamMenang); panelSoal.tutup(); jeda = false;
   jamMenang = setTimeout(() => { if (g === ini && layar === 'main') { jeda = true; if ($('dJeda').open) $('dJeda').close(); if (dialog) $(dialog).showModal(); else bareng.hasil(g); } }, 1400);
 }
 let jamTulisan = 0;
 function tulisan(s) { const e = $('tulisan'); e.textContent = s; e.classList.add('ada'); clearTimeout(jamTulisan); jamTulisan = setTimeout(() => e.classList.remove('ada'), 2600 + s.length * 45); }
-function isiHud() { $('nKoin').textContent = `${g.dapat}/${g.koin.length}`; $('hudKoin').hidden = !g.koin.length; }
+function isiHud() { $('nKoin').textContent = `${g.dapat}/${g.total}`; $('hudKoin').hidden = !g.total; $('nSoal').textContent = g.bintang; $('hudSoal').hidden = !g.soal.length; }
 function jedakan() { if (layar !== 'main' || jeda || g.selesai) return; if (bareng.aktif) { stik.lepas(); lompat = false; return bareng.jeda(); } jeda = true; stik.lepas(); lompat = false; $('dJeda').showModal(); }
 klik('bJeda', () => { bunyi('tombol'); jedakan(); });
 klik('lanjut', () => $('dJeda').close()); $('dJeda').addEventListener('close', () => { jeda = false; });
@@ -313,4 +325,4 @@ const panelAkun = new PanelAkun({ simpan, pesan, bunyi, diRumah: () => layar ===
 setInterval(() => { if (layar === 'bikin') panelAkun.jadwal(0); }, 90_000); // map yang lama dibangun ikut tersimpan sebelum selesai
 bukaRumah(); $('muat').remove(); requestAnimationFrame(bingkai);
 // Untuk penguji otomatis
-window.__uji = { v, bareng, panelAkun, buatContoh, panelTokoh, bikin, kam, simpan, get g() { return g; }, get dunia() { return dunia; }, get layar() { return layar; } };
+window.__uji = { v, panelSoal, bareng, panelAkun, buatContoh, panelTokoh, bikin, kam, simpan, get g() { return g; }, get dunia() { return dunia; }, get layar() { return layar; } };

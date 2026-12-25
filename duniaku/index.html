@@ -138,15 +138,30 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
 #kotakKode{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;background:#eaf2fd;border-radius:18px;padding:10px 12px 10px 16px;margin-bottom:16px}#kotakKode>span{font-size:15px;color:var(--redup)}#tampilKode{grid-row:2;font-size:clamp(26px,8.500vw,36px);line-height:1.1;font-weight:800;letter-spacing:.06em;white-space:nowrap;-webkit-user-select:text;user-select:text}#bagikanKode{grid-area:1/2/3/3;width:auto;background:#fff!important}
 #papanSapa{position:absolute;top:calc(60px + var(--at));left:calc(8px + var(--ki));display:grid;grid-template-columns:repeat(2,auto);gap:8px;z-index:2}#papanSapa button{min-height:48px;padding:0 16px;border-radius:14px;background:#fff;font-weight:700;box-shadow:0 3px 0 #b9cbe4}
 .kakiRuang{position:sticky;bottom:0}#macet{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);margin:0;padding:12px 20px;border-radius:16px;background:#14284bee;color:#fff;font-weight:700;pointer-events:none!important;white-space:nowrap}
+#dSoal{width:min(480px,calc(100vw - 20px));padding:16px}
+.kepala{display:flex;align-items:center;gap:10px;margin-bottom:10px;color:var(--redup);font-size:15px;line-height:1.15}#gantiKelas{min-height:44px;font-size:16px;padding:0 12px;flex:none}#gantiKelas svg{width:18px;height:18px}
+#tanyaSoal{font-size:23px;line-height:1.25;margin-bottom:8px;text-align:center}#besarSoal{font-size:46px;line-height:1.1;font-weight:800;text-align:center;margin:4px 0 12px;white-space:nowrap;letter-spacing:.01em}
+#gambarSoal,#gambarPetunjuk{display:flex;justify-content:center;margin:6px 0 12px}#gambarSoal svg,#gambarPetunjuk svg{width:100%;height:auto;max-height:180px}#gambarPetunjuk{margin:8px 0 0}#gambarPetunjuk svg{max-height:130px}.susunan{display:grid;gap:8px;justify-items:center;width:100%}
+#gambarSoal[hidden],#gambarPetunjuk[hidden]{display:none}
+#jawabSoal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}#jawabSoal button{position:relative;min-height:68px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 3px var(--biru),0 4px 0 #1b53bd;color:var(--tinta);font-size:27px;font-weight:800;padding:4px 8px;line-height:1.1}
+#jawabSoal button:active{transform:translateY(2px)}#jawabSoal button:last-child:nth-child(odd){grid-column:1/-1}#jawabSoal button:disabled{cursor:default}#jawabSoal button:disabled:not(.benar){background:#eef2f8;color:#6a7a98;box-shadow:inset 0 0 0 3px #c3cede}#jawabSoal .salah{text-decoration:line-through;text-decoration-thickness:3px}#jawabSoal .benar{background:#1d8a3a;color:#fff;box-shadow:0 4px 0 #11602a}
+.pec{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.05;margin:0 3px}.pec b{padding:0 5px;font-weight:800}.pec b:first-child{border-bottom:3px solid currentColor}
+.kosongan{display:inline-grid;place-items:center;width:1.2em;height:1.15em;border-radius:10px;background:#fff3c4;box-shadow:inset 0 0 0 3px var(--kuning2);font-style:normal;vertical-align:middle}
+#petunjukSoal{background:#fff3c4;color:#5a3c00;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:18px;line-height:1.3}#petunjukSoal b{display:block}#petunjukSoal .pec b{display:block}#isiPetunjuk{font-weight:600}#petunjukSoal.hore{background:#d8f5de;color:#11602a;text-align:center;font-size:26px}
+#isiKelas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.kelas{min-height:92px;border-radius:18px;background:#eaf2fd;box-shadow:0 4px 0 #b9cbe4;line-height:1}.kelas small{display:block;font-size:15px;font-weight:600}.kelas b{font-size:42px;font-weight:800}.kelas[aria-pressed=true]{background:var(--kuning);box-shadow:0 4px 0 var(--kuning2)}
+.nilai.empat{grid-template-columns:1fr 1fr}
+@media (max-width:400px){#main .atas{gap:4px}.hud{padding:0 8px;gap:4px;font-size:16px}.hud svg{width:20px;height:20px}#hudKuat{position:absolute;right:0;top:50px}}
+@media (max-width:360px){#besarSoal{font-size:38px}#jawabSoal button{font-size:23px}}
 @media (orientation:landscape){#panelTokoh{left:auto;top:0;width:min(400px,52vw);border-radius:24px 0 0 24px;padding-top:calc(60px + var(--at));overflow-y:auto;touch-action:pan-y}#warnaTokoh{min-height:0}}
 @media (max-height:480px){
- #palet{grid-template-columns:auto minmax(0,1fr) auto;padding-top:4px}#kategori{grid-column:auto;display:grid;grid-template-columns:1fr 1fr;gap:2px}#kategori button{min-height:32px;padding:0 8px;font-size:14px}
+ #palet{grid-template-columns:auto minmax(0,1fr) auto;padding-top:4px}#kategori{grid-column:auto;display:grid;grid-template-columns:repeat(3,auto);gap:2px}#kategori button{min-height:32px;padding:0 8px;font-size:14px}
  .item{height:66px;flex-basis:64px}.item img{width:42px;height:42px}#bWarna{height:52px}
  #alat{top:calc(58px + var(--at));grid-template-columns:1fr 1fr}#alat button{height:46px}#gayaTokoh .item{height:92px;flex-basis:76px}#gayaTokoh img{width:64px;height:64px}
  #warna{bottom:calc(84px + var(--ba));grid-template-columns:repeat(8,40px)}#warna button{height:40px}
  [data-layar=bikin] #stik{bottom:calc(88px + var(--ba))}#tegak{bottom:calc(92px + var(--ba))}
  #rumah{padding-top:calc(14px + var(--at))}#rumah>div{gap:10px}h1{font-size:50px}.ajak{display:none}.foto{height:78px}
 }
+@media (max-height:480px) and (min-width:600px){#dSoal{width:min(720px,calc(100vw - 28px))}#badanSoal{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}#jawabSoal button{min-height:62px}.nilai.empat{grid-template-columns:repeat(4,1fr)}#gambarSoal svg{max-height:150px}.kepala{margin-bottom:4px}}
 @media (max-width:355px){h1{font-size:42px}}
 @media (max-height:480px) and (min-width:600px){dialog{width:min(640px,calc(100vw - 28px));padding:14px 18px}dialog h2{margin-bottom:6px;font-size:23px}#dBaru input{margin-bottom:8px}#dasar{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}#dBaru{width:min(640px,calc(100vw - 28px))}}
 @media (max-width:379px){#bAtur svg{display:none}}
@@ -201,6 +216,7 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
   <div class="atas">
     <button class="tbl bulat" id="bJeda" aria-label="Jeda" data-ikon="jeda"></button>
     <span class="hud" id="hudKoin" data-ikon="koin"><span id="nKoin"></span></span>
+    <span class="hud" id="hudSoal" data-ikon="bintang" hidden><span id="nSoal"></span></span>
     <button class="tbl bulat" id="bSapa" aria-label="Sapa teman" aria-expanded="false" data-ikon="pesan" hidden></button>
     <span class="renggang"></span>
     <span class="hud" id="hudKuat" hidden></span>
@@ -256,7 +272,7 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
 <dialog id="dMusnah"><h2>Hapus data di server?</h2><p>Semua map dan karakter yang tersimpan di akun dihapus dan tidak bisa dikembalikan. Map di HP ini dan akun Google kamu tetap ada.</p><div class="dua"><button class="tbl" id="tidakMusnah">Jangan</button><button class="tbl bahaya" id="yaMusnah">Hapus</button></div></dialog>
 <dialog id="dPetunjuk"><h2>Cara bikin map</h2><dl class="cara"><dt>Ketuk</dt><dd>menaruh benda yang dipilih di bawah</dd><dt>Geser</dt><dd>memutar pandangan</dd><dt>Cubit</dt><dd>mendekat atau menjauh</dd><dt>Bulatan kiri</dt><dd>berpindah tempat</dd><dt>Kotak</dt><dd>ketuk dua sudut untuk mengisi banyak balok</dd><dt>Aturan</dt><dd>bikin permainan: JIKA koin terkumpul, MAKA pintu terbuka</dd></dl><button class="tbl utama" id="tutupPetunjuk" style="width:100%">Mulai bikin</button></dialog>
 <dialog id="dJeda"><h2>Jeda</h2><div class="tumpuk"><button class="tbl utama" id="lanjut">Lanjut main</button><button class="tbl" id="ulangJeda">Ulang dari awal</button><button class="tbl" id="ubahJeda">Ubah map</button><div style="display:flex;gap:10px"><button class="tbl" id="keluarJeda" style="flex:1">Ke halaman depan</button><button class="tbl bulat bBisu" style="width:50px"></button></div></div></dialog>
-<dialog id="dMenang"><h2>Hore, sampai finish!</h2><p id="hRekor">Rekor baru</p><div class="nilai"><div><b id="hWaktu"></b><span>Waktu</span></div><div><b id="hKoin"></b><span>Koin</span></div><div><b id="hJatuh"></b><span>Gagal</span></div></div><div class="tumpuk"><button class="tbl utama" id="ulangMenang">Main lagi</button><div class="dua"><button class="tbl" id="ubahMenang">Ubah map</button><button class="tbl" id="keluarMenang">Selesai</button></div></div></dialog>
+<dialog id="dMenang"><h2>Hore, sampai finish!</h2><p id="hRekor">Rekor baru</p><div class="nilai"><div><b id="hWaktu"></b><span>Waktu</span></div><div><b id="hKoin"></b><span>Koin</span></div><div id="kotakSoal"><b id="hSoal"></b><span>Soal benar</span></div><div><b id="hJatuh"></b><span>Gagal</span></div></div><div class="tumpuk"><button class="tbl utama" id="ulangMenang">Main lagi</button><div class="dua"><button class="tbl" id="ubahMenang">Ubah map</button><button class="tbl" id="keluarMenang">Selesai</button></div></div></dialog>
 
 <dialog id="dKalah"><h2>Yah, belum berhasil</h2><p id="kKoin"></p><div class="tumpuk"><button class="tbl utama" id="ulangKalah">Coba lagi</button><div class="dua"><button class="tbl" id="ubahKalah">Ubah map</button><button class="tbl" id="keluarKalah">Selesai</button></div></div></dialog>
 <dialog id="dIzin"><h2>Ada yang datang</h2><p id="tanyaIzin"></p><div class="dua"><button class="tbl" id="tolakIzin">Tolak</button><button class="tbl utama" id="bolehIzin">Izinkan</button></div></dialog>
@@ -264,6 +280,13 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
 <dialog id="dHasil"><h2 id="judulHasil"></h2><div class="nilai"><div><b id="bWaktu"></b><span>Waktu</span></div><div><b id="bKoin"></b><span>Koin bareng</span></div><div><b id="bJatuh"></b><span>Gagal kamu</span></div></div><p id="tungguHasil"></p><div class="tumpuk"><button class="tbl utama" id="lagiHasil">Main lagi</button><button class="tbl" id="ruangHasil">Pilih map lain</button><button class="tbl" id="simpanHasil">Simpan map ini</button><button class="tbl" id="keluarHasil">Keluar dari ruang</button></div></dialog>
 <dialog id="dAturan"><h2>Aturan permainan</h2><div id="isiAturan"></div><div class="dua kaki"><button class="tbl" id="tambahAturan" data-ikon="tambah">Aturan</button><button class="tbl utama" id="tutupAturan">Selesai</button></div></dialog>
 <dialog id="dPilih"><h2 id="judulPilih"></h2><div id="isiPilih"></div><button class="tbl" id="tutupPilih" style="width:100%">Batal</button></dialog>
+
+<dialog id="dSoal">
+  <div class="kepala"><button class="tbl" id="gantiKelas" aria-label="Ganti kelas"><span></span><i data-ikon="ubah"></i></button><span id="topikSoal"></span></div>
+  <div id="badanSoal"><div><h2 id="tanyaSoal"></h2><p id="besarSoal"></p><div id="gambarSoal"></div></div><div id="jawabSoal"></div></div>
+  <div id="petunjukSoal" role="status" hidden><b id="judulPetunjuk"></b><span id="isiPetunjuk"></span><div id="gambarPetunjuk"></div></div>
+  <div class="tumpuk"><button class="tbl utama" id="miripSoal" hidden>Coba yang mirip</button><button class="tbl" id="nantiSoal">Nanti saja</button></div></dialog>
+<dialog id="dKelas"><h2>Kamu kelas berapa?</h2><p>Soalnya akan disesuaikan. Bisa diganti kapan saja.</p><div id="isiKelas"></div></dialog>
 
 <div id="muat">Memuat DuniaKu...</div>
 <script>addEventListener('error',function(e){var m=document.getElementById('muat');if(m)m.textContent='Game tidak bisa dibuka di HP ini. '+(window.DuniaKuAndroid?'Perbarui "Android System WebView" di Play Store, lalu coba lagi. ':'')+'('+(e.message||'file gagal dimuat')+')'},true)</script>

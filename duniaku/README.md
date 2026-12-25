@@ -4,6 +4,7 @@ Game 3D balok untuk anak: bikin map sendiri, lalu dimainkan. Nama sementara.
 Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibuat lewat kode.
 
 - Coba di komputer: `python3 -m http.server` di folder ini, lalu buka alamatnya.
+- Tes soal pelajaran: `node uji/uji-soal.mjs` (jawaban tiap soal dihitung ulang dengan cara terpisah).
 - Tes aturan main: `node uji/uji.mjs` (termasuk robot yang menamatkan map contoh).
 - Tes main bareng: `node uji/uji-bareng.mjs`, dan `bash android/uji/jalan.sh` untuk jalur WiFi.
 - Tes akun: `WRANGLER=/lokasi/wrangler node uji/uji-akun.mjs` (beberapa HP tiruan, server menyala sendiri).
@@ -13,7 +14,14 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 1. **Selesai:** bikin map, main, simpan, bagikan lewat kode map.
 2. **Selesai:** aturan JIKA-MAKA tanpa ngoding, template permainan, ganti tampilan karakter.
 3. **Selesai:** APK Android dan main bareng tanpa internet (Nearby Connections, cadangan WiFi/hotspot). Sudah dicoba di dua HP asli.
-4. **Jalan:** online pakai kode ruang, dengan sapaan siap pakai pengganti chat. Login Google opsional untuk menyimpan map ke server (lihat Akun).
+4. **Selesai:** online pakai kode ruang, dengan sapaan siap pakai pengganti chat. Login Google opsional untuk menyimpan map ke server (lihat Akun).
+5. **Jalan:** belajar sambil main. Sudah: gerbang dan peti soal, matematika kelas 1-4, map Petualangan Angka. Berikutnya: bahasa Inggris dengan gambar dan suara, lalu halaman orang tua.
+
+## Soal pelajaran
+- Permainan hanya meminta soal lewat `kabar('soal', s)`; isi soal, pilihan kelas, dan kemajuan ada di HP masing-masing. Jadi saat main bareng tiap anak dapat soal sesuai kelasnya.
+- Gerbang terbuka hanya untuk yang menjawab, peti terbuka untuk semua. Gerbang sewarna yang menempel dihitung satu.
+- Soal dibuat ulang dari tiga angka (topik, tingkat, benih). Mengubah pembuat soal boleh, id topik jangan diganti karena tersimpan di HP.
+- Materi tiap kelas disusun sendiri; cocokkan dengan buku sekolah sebelum menambah.
 
 ## Isi kode
 | File | Isi |
@@ -22,6 +30,8 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 | `src/dunia.js` | Data map, simpan/muat, tabrakan, bangunan jadi |
 | `src/permainan.js` | Aturan main, tanpa gambar, supaya bisa dites dan dijalankan HP tuan rumah |
 | `src/aturan.js`, `src/panel-aturan.js` | Daftar JIKA dan MAKA, dan layar penyusunnya. Kunci aturan juga tersimpan di map |
+| `src/soal.js` | Pembuat soal matematika kelas 1-4, tingkat kesulitan, dan pengulangan soal yang salah |
+| `src/panel-soal.js` | Layar soal: gambar, petunjuk, pilih kelas |
 | `src/contoh.js` | Map awal dan template (`gambar/` berisi fotonya) |
 | `src/tokoh.js`, `src/panel-tokoh.js` | Bentuk karakter dan layar Karakter |
 | `src/model.js`, `src/gambar.js` | Bentuk 3D dan penggambaran |
@@ -34,7 +44,7 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 
 `lib/three.min.js` adalah three.js 0.186.1 (MIT) yang sudah dipangkas; `lib/baloo2.woff2` font Baloo 2 (OFL).
 
-Format map: versi 2 (versi 1 belum punya aturan). `uji/map-v1.txt` menjaga supaya map lama selalu bisa dibuka; tambah contoh baru tiap format berubah.
+Format map: versi 3 (1: balok saja, 2: + aturan, 3: + gerbang dan peti soal). Map tanpa soal tetap ditulis sebagai versi 2 supaya aplikasi lama bisa membukanya. `uji/map-v1.txt` dan `uji/map-v3.txt` menjaga supaya map lama selalu bisa dibuka; tambah contoh baru tiap format berubah.
 
 ## Main bareng
 - Tiap HP menggerakkan pemainnya sendiri. HP tuan rumah memegang koin, musuh, aturan, dan menang/kalah, lalu menyiarkan hasilnya 12 kali per detik.

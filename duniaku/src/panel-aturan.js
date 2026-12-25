@@ -1,5 +1,6 @@
 // Layar Aturan: menyusun kalimat JIKA ... MAKA ... dengan mengetuk, tanpa mengetik kode.
 import { JIKA, MAKA, MAKS_ATURAN, MAKS_TEKS, bagianBaru, aturan } from './aturan.js';
+import { ISI_PETI } from './permainan.js';
 import { TIPE, WARNA, NAMA_WARNA } from './blok.js';
 import { ikon } from './ikon.js';
 
@@ -33,7 +34,8 @@ export class PanelAturan {
     for (const [daftar, b] of [[JIKA, r.jika], [MAKA, r.maka]]) {
       const w = daftar[b.t].w; if (w && !d.warnaDipakai(w).includes(b.w)) h.push(`Taruh dulu ${TIPE[w].nama.toLowerCase()} warna ${kecil(b.w)} di map.`);
     }
-    if (r.jika.t === 'koin') { const n = d.hitung(43); if (!n) h.push('Taruh dulu koin di map.'); else if (r.jika.n > n) h.push(`Koin di map baru ada ${n}.`); }
+    if (r.jika.t === 'koin') { const n = d.hitung(43) + ISI_PETI * d.hitung(54); if (!n) h.push('Taruh dulu koin di map.'); else if (r.jika.n > n) h.push(`Koin di map baru ada ${n}.`); }
+    if (r.jika.t === 'jawab' && !d.hitung(53) && !d.hitung(54)) h.push('Taruh dulu gerbang atau peti soal di map.');
     if (r.jika.t === 'musuh') { const n = d.hitung(47); if (!n) h.push('Taruh dulu musuh di map.'); else if (r.jika.n > n && !d.aturan.some((a) => a.maka.t === 'kejar')) h.push(`Musuh di map baru ada ${n}.`); }
     if (r.maka.t === 'kejar' && !d.hitung(47)) h.push('Taruh dulu musuh di map.');
     if (r.maka.t === 'pesan' && !r.maka.teks.trim()) h.push('Isi dulu tulisannya.');

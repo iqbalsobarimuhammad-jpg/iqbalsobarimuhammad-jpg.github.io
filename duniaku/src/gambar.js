@@ -204,6 +204,7 @@ export class Pandangan {
       const a = k.r * Math.PI / 2; m.position.x -= Math.cos(a) * 0.5; m.position.z += Math.sin(a) * 0.5; k.mesh = m;
       if (g.kunci.has(k.w)) { k.gembok = new THREE.Mesh(this.geoGembok, this.mat.padat); k.gembok.position.set(0.5, 1, 0); m.add(k.gembok); }
     }
+    for (const s of g.soal) for (const k of s.isi) k.mesh = buat(k);
     // Benda yang jumlahnya bisa banyak digambar sekaligus per warna.
     this.kawanan = [];
     for (const [daftar, t] of [[g.koin, 43], [g.ajaib, 49], [g.rapuh, 50]]) for (const w of new Set(daftar.map((k) => k.w))) {
@@ -248,6 +249,10 @@ export class Pandangan {
       const a = m.arah - m.mesh.rotation.y; m.mesh.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, 10 * dt);
     }
     for (const k of g.pintu) { k.mesh.rotation.y = k.r * Math.PI / 2 - k.a * 1.6; if (k.gembok) k.gembok.visible = !k.tetap; }
+    for (const s of g.soal) for (const k of s.isi) { // gerbang tenggelam ke lantai, peti mengecil sampai hilang
+      k.mesh.visible = s.a < 0.97; if (!s.peti) k.mesh.position.y = k.y - s.a * 2.05;
+      else { const h = Math.max(0, Math.sin(t * 2.5 + k.x)) * (s.buka ? 0 : 0.08); k.mesh.position.y = k.y + h; k.mesh.scale.setScalar(Math.max(0.01, 1 - s.a)); }
+    }
     for (const c of g.cek) { const s = c.mesh.scale.y + ((c.aktif ? 1.25 : 1) - c.mesh.scale.y) * Math.min(1, 8 * dt); c.mesh.scale.set(1, s, 1); c.mesh.rotation.y = c.r * Math.PI / 2 + (c.aktif ? Math.sin(t * 3) * 0.12 : 0); }
 
     this.gambarLain(t, dt);

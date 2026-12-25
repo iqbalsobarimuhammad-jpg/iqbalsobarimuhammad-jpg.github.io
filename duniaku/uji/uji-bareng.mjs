@@ -1,6 +1,6 @@
 // Tes main bareng tanpa Android: satu tuan rumah dan beberapa tamu lewat jaringan pura-pura yang ada jedanya.
 import assert from 'node:assert/strict';
-import { Ruang, MAKS_PEMAIN } from '../src/ruang.js';
+import { Ruang, MAKS_PEMAIN, VERSI_JALA } from '../src/ruang.js';
 import { Permainan, LANGKAH } from '../src/permainan.js';
 import { buatContoh, RUTE } from '../src/contoh.js';
 import { Dunia, buatSel as S } from '../src/dunia.js';
@@ -42,6 +42,18 @@ uji('koin dihitung bersama, tidak pernah dobel walau diambil bersamaan', () => {
   for (const r of [s.h, ...s.t]) { assert.equal(r.g.dapat, 1); assert.ok(r.g.kunci.has(5)); }
   s.lari(1.5, { tamu2: ke(18.5, 10.5) }); s.lari(1); for (const r of [s.h, ...s.t]) { assert.equal(r.g.dapat, 2); assert.ok(!r.g.kunci.has(5) && r.g.pintu[0].tetap); }
 });
+uji('soal saat main bareng: gerbang untuk sendiri, peti untuk semua', () => {
+  const s = siapkan(datar([A('jawab', 0, 'buka', 5), A('peti', 0, 'cepat', 9)], (d) => { d.set(18, 3, 14, S(53, 0, 1)); d.set(18, 3, 20, S(54)); d.set(30, 3, 30, S(46, 5)); }), 2), [a, b] = s.t, gb = (r) => r.g.soal.find((q) => !q.peti), pt = (r) => r.g.soal.find((q) => q.peti);
+  s.lari(2.5, { tamu1: ke(17.3, 14.5), tamu2: ke(17.3, 20.5) }); assert.ok(a.g.menjawab && b.g.menjawab && !s.h.g.menjawab);
+  s.lari(3); assert.ok(a.g.menjawab, 'permainan jalan terus, soal menunggu');
+  a.g.jawab(a.g.menjawab); s.lari(0.5); assert.ok(gb(a).buka && !gb(b).buka && !gb(s.h).buka); assert.equal(s.h.g.terjawab.size, 1); assert.ok(s.h.g.kunci.has(5));
+  b.g.jawab(b.g.menjawab); s.lari(0.5); for (const r of [s.h, a, b]) { assert.ok(pt(r).buka); assert.equal(r.g.dapat, 5); assert.ok(r.g.pintu[0].tetap); } assert.ok(b.g.p.cepat > 0 && !a.g.p.cepat); assert.deepEqual([s.h.g.bintang, a.g.bintang, b.g.bintang], [0, 1, 1]);
+  const t = s.masuk('telat'); s.lari(0.6); assert.ok(pt(t).buka && !gb(t).buka); assert.equal(t.g.dapat, 5); // yang baru datang tetap menjawab gerbangnya sendiri
+  s.h.pesan('tamu1', JSON.stringify({ t: 'e', ke: s.h.mainKe, e: ['j', 'ngawur'] })); assert.equal(s.h.g.terjawab.size, 2);
+});
+uji('dua anak menjawab peti yang sama: koin tidak dobel', () => {
+  const s = siapkan(datar([], (d) => d.set(18, 3, 20, S(54))), 2, { jeda: 0.3 }); s.lari(2.5, { tamu1: ke(17.3, 20.5), tamu2: ke(19.8, 20.5) }); const [a, b] = s.t; a.g.jawab(a.g.menjawab); b.g.jawab(b.g.menjawab); s.lari(1.2); for (const r of [s.h, a, b]) assert.equal(r.g.dapat, 5);
+});
 uji('tombol tamu memunculkan balok di semua HP; tulisan teman hanya untuk yang bertemu', () => {
   const s = siapkan(datar([A('tombol', 5, 'muncul', 9), A('teman', 3, 'pesan', 'Halo!')], (d) => { d.set(14, 3, 10, S(48, 5)); d.set(25, 3, 25, S(49, 9)); d.set(10, 3, 16, S(52, 3)); }), 2);
   assert.ok(s.t.every((r) => !r.g.ajaib[0].ada)); s.lari(1.5, { tamu1: ke(14.5, 10.5), tamu2: ke(10.5, 16.4) }); s.lari(0.5);
@@ -82,7 +94,7 @@ uji('pesan rusak dari HP lain tidak menjatuhkan permainan', () => {
   for (const x of ['{"t":"main"}', '{"t":"main","map":{"v":1}}', '{"t":"s"}', '{"t":"s","p":[[0,null]],"m":[[1]]}', '{"t":"e"}', '{"t":"pemain"}']) s.t[0].pesan('tuan', x);
   s.lari(1, { tamu1: ke(14.5, 10.5) }); s.lari(0.5); assert.equal(s.h.g.dapat, 1); assert.ok(Number.isFinite(s.h.g.lain.get(1).x)); assert.ok(Number.isFinite(s.t[0].g.musuh.length));
 });
-uji('nama kembar dibedakan', () => { const s = siapkan(null, 0); for (const id of ['a', 'b', 'c']) { const kirim = s.net.hp.tuan; kirim.tersambung(id); kirim.pesan(id, '{"t":"halo","v":1,"nama":"  Budi  "}'); }
+uji('nama kembar dibedakan', () => { const s = siapkan(null, 0); for (const id of ['a', 'b', 'c']) { const kirim = s.net.hp.tuan; kirim.tersambung(id); kirim.pesan(id, JSON.stringify({ t: 'halo', v: VERSI_JALA, nama: '  Budi  ' })); }
   assert.deepEqual(s.h.daftar().map((p) => p.nama), ['tuan', 'Budi', 'Budi 2', 'Budi 3']); });
 uji('sambungan lambat: data tidak menumpuk', () => {
   const s = siapkan(buatContoh('kejar'), 1, { jeda: 2.5 }); s.lari(6); const b = s.net.bita; s.lari(4); console.log(`    jeda 2,5 dtk: ${((s.net.bita - b) / 4096).toFixed(1)} KB/dtk, antrean ${s.net.antre.length}`); assert.ok(s.net.antre.length < 60);

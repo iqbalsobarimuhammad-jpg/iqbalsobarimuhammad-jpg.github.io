@@ -227,7 +227,7 @@ export class Bareng {
   hasil(g) {
     const siapa = g.pemenang === null ? null : this.ruang.pemain.get(g.pemenang)?.nama, aku = g.pemenang === this.ruang.aku;
     $('judulHasil').textContent = !g.menang ? 'Yah, belum berhasil' : siapa === null ? 'Hore, kalian menang!' : aku ? 'Hore, kamu sampai duluan!' : `${siapa || 'Temanmu'} sampai duluan!`;
-    $('bWaktu').textContent = this.jam(g.waktu); $('bKoin').textContent = `${g.dapat}/${g.koin.length}`; $('bJatuh').textContent = g.jatuh;
+    $('bWaktu').textContent = this.jam(g.waktu); $('bKoin').textContent = `${g.dapat}/${g.total}`; $('bJatuh').textContent = g.jatuh;
     this.tombolTuan(''); $('tungguHasil').hidden = this.tuan; $('tungguHasil').textContent = `Menunggu ${this.namaTuan()} memilih permainan berikutnya...`; $('simpanHasil').hidden = this.tuan;
     for (const id of ['simpanB', 'simpanHasil']) $(id).textContent = 'Simpan map ini';
     if ($('dJedaB').open) $('dJedaB').close(); $('dHasil').showModal();
