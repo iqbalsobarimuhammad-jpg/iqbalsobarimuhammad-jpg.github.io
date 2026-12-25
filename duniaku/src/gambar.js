@@ -2,6 +2,7 @@
 import * as THREE from '../lib/three.min.js';
 import { TIPE } from './blok.js';
 import { UK, TG, tipeSel, warnaSel, rotSel, sinar } from './dunia.js';
+import { rapikanTokoh } from './tokoh.js';
 import { MODEL, siapkanModel, buatAtlas, uvUbin, rgb, warnaBenda, bulat, Cetakan, gembok } from './model.js';
 import { buatTokoh } from './tokoh.js';
 
@@ -20,6 +21,16 @@ const LANGIT = {
   sore: { atas: '#5a5fc8', bawah: '#ffc38a', laut: '#3f7fc4', surya: '#ffb46b', kuat: 2.4, langit: '#ffd9c2', tanah: '#8a6f8f', rata: 1.7 },
   malam: { atas: '#0b1338', bawah: '#33437e', laut: '#17306b', surya: '#a9bcff', kuat: 1.7, langit: '#93a5ea', tanah: '#4a5285', rata: 2.1 },
 };
+
+// Nama di atas kepala pemain lain
+function papanNama(nama) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), huruf = '700 44px "Baloo 2",sans-serif'; g.font = huruf;
+  const w = c.width = Math.ceil(g.measureText(nama).width) + 44; c.height = 64; g.font = huruf;
+  g.fillStyle = '#14284bd9'; g.beginPath(); if (g.roundRect) g.roundRect(0, 0, w, 64, 24); else g.rect(0, 0, w, 64); g.fill();
+  g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nama, w / 2, 35);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w / 64 * 0.34, 0.34), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, fog: false })); m.renderOrder = 5; return m;
+}
 
 export class Pandangan {
   constructor(kanvas) {
@@ -46,6 +57,7 @@ export class Pandangan {
     this.buatLatar();
     this.buatPercikan();
     this.buatPenanda();
+    this.lain = new Map(); this.infoLain = () => null; // pemain di HP lain
     this.gantiTokoh(null);
     this.bayangan = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#0a1330', transparent: true, opacity: 0.32, depthWrite: false }));
     this.bayangan.visible = false; this.s.add(this.bayangan);
@@ -202,10 +214,11 @@ export class Pandangan {
   }
   lepasPermainan() {
     for (const m of [...this.grupHidup.children]) { this.grupHidup.remove(m); m.geometry.dispose(); if (m.dispose) m.dispose(); }
+    for (const id of [...this.lain.keys()]) this.lepasLain(id);
     this.geoGembok?.dispose(); this.kawanan = []; this.g = null; this.tokoh.visible = this.bayangan.visible = false;
   }
   gambarPermainan(t, dt, pos) {
-    const g = this.g, p = g.p, b = this.tokoh.userData, o = this.o || (this.o = new THREE.Object3D());
+    const g = this.g, p = g.p, o = this.o || (this.o = new THREE.Object3D());
     for (const q of this.kawanan) {
       let ubah = q.t === 43 || !q.siap;
       q.isi.forEach((k, i) => {
@@ -236,20 +249,44 @@ export class Pandangan {
     for (const k of g.pintu) { k.mesh.rotation.y = k.r * Math.PI / 2 - k.a * 1.6; if (k.gembok) k.gembok.visible = !k.tetap; }
     for (const c of g.cek) { const s = c.mesh.scale.y + ((c.aktif ? 1.25 : 1) - c.mesh.scale.y) * Math.min(1, 8 * dt); c.mesh.scale.set(1, s, 1); c.mesh.rotation.y = c.r * Math.PI / 2 + (c.aktif ? Math.sin(t * 3) * 0.12 : 0); }
 
-    const laju = Math.hypot(p.vx, p.vz), T = this.tokoh;
-    this.kayuh = (this.kayuh || 0) + laju * dt * 2.1;
-    const ay = Math.sin(this.kayuh) * Math.min(1, laju / 5) * 0.95, udara = !p.diTanah && !p.diAir;
-    T.position.set(pos.x, pos.y, pos.z); T.rotation.y = p.arah;
+    this.gambarLain(t, dt);
+    const T = this.tokoh; this.gerakkan(T, p, pos, t, dt, g.selesai && g.menang && (g.pemenang === null || !g.bareng || g.pemenang === (this.nomorku?.() ?? 0)));
     const skala = p.mati > 0 ? Math.max(0.01, (p.mati - 0.45) / 0.35) : 1; T.scale.setScalar(Math.min(1, skala));
     this.kedip = p.kebal > 0 && Math.sin(t * 28) > 0.2;
-    if (g.selesai && g.menang) { T.position.y += Math.abs(Math.sin(t * 7)) * 0.35; b.tanganKi.rotation.set(0, 0, 2.7); b.tanganKa.rotation.set(0, 0, -2.7); b.kakiKi.rotation.x = b.kakiKa.rotation.x = 0; }
+    const ds = g.dasar();
+    this.bayangan.visible = ds !== null && p.mati <= 0;
+    if (ds !== null) { this.bayangan.position.set(pos.x, ds + 0.025, pos.z); this.bayangan.scale.setScalar(Math.max(0.45, 1 - (p.y - ds) * 0.07)); }
+  }
+  // Ayunan tangan dan kaki, sama untuk pemain sendiri dan pemain di HP lain.
+  gerakkan(T, p, pos, t, dt, sorak) {
+    const b = T.userData, laju = Math.hypot(p.vx, p.vz); b.kayuh = (b.kayuh || 0) + laju * dt * 2.1;
+    const ay = Math.sin(b.kayuh) * Math.min(1, laju / 5) * 0.95, udara = !p.diTanah && !p.diAir;
+    T.position.set(pos.x, pos.y, pos.z); T.rotation.y = p.arah;
+    if (sorak) { T.position.y += Math.abs(Math.sin(t * 7)) * 0.35; b.tanganKi.rotation.set(0, 0, 2.7); b.tanganKa.rotation.set(0, 0, -2.7); b.kakiKi.rotation.x = b.kakiKa.rotation.x = 0; }
     else if (udara) { b.tanganKi.rotation.set(-0.3, 0, 1.9); b.tanganKa.rotation.set(-0.3, 0, -1.9); b.kakiKi.rotation.x = -0.6; b.kakiKa.rotation.x = 0.45; }
     else { b.tanganKi.rotation.set(-ay, 0, 0.12); b.tanganKa.rotation.set(ay, 0, -0.12); b.kakiKi.rotation.x = ay; b.kakiKa.rotation.x = -ay; }
     b.tubuh.scale.y = 1 + (laju < 0.5 ? Math.sin(t * 3) * 0.015 : 0);
     b.kepala.position.y = 0.93 + (laju < 0.5 ? Math.sin(t * 3) * 0.012 : Math.abs(ay) * 0.03);
-    const ds = g.dasar();
-    this.bayangan.visible = ds !== null && p.mati <= 0;
-    if (ds !== null) { this.bayangan.position.set(pos.x, ds + 0.025, pos.z); this.bayangan.scale.setScalar(Math.max(0.45, 1 - (p.y - ds) * 0.07)); }
+  }
+  gambarLain(t, dt) {
+    const g = this.g; for (const id of this.lain.keys()) if (!g.lain.has(id)) this.lepasLain(id);
+    for (const [id, o] of g.lain) {
+      let q = this.lain.get(id); const info = this.infoLain(id) || { nama: '', tokoh: null };
+      if (!q || q.nama !== info.nama) {
+        if (q) this.lepasLain(id);
+        const T = buatTokoh(rapikanTokoh(info.tokoh), this.mat.padat), nama = papanNama(info.nama), bayang = new THREE.Mesh(this.bayangan.geometry, this.bayangan.material);
+        q = { T, nama: info.nama, papan: nama, bayang, u: 1 }; this.s.add(T, nama, bayang); this.lain.set(id, q);
+      }
+      this.gerakkan(q.T, o, o, t, dt, g.selesai && g.menang && (g.pemenang === null || g.pemenang === id));
+      q.u += ((o.mati ? 0 : 1) - q.u) * Math.min(1, 10 * dt); q.T.scale.setScalar(Math.max(0.01, q.u)); q.T.visible = q.u > 0.03 && !(o.kebal && Math.sin(t * 28) > 0.2);
+      const j = this.kamera.position.distanceTo(q.T.position), s = Math.min(3, Math.max(0.75, j / 9));
+      q.papan.visible = q.u > 0.5; q.papan.position.set(o.x, o.y + 1.85 + s * 0.14, o.z); q.papan.quaternion.copy(this.kamera.quaternion); q.papan.scale.setScalar(s);
+      const ds = g.dasar({ x: o.x, y: o.y + 0.05, z: o.z }); q.bayang.visible = ds !== null && q.u > 0.5; if (ds !== null) { q.bayang.position.set(o.x, ds + 0.025, o.z); q.bayang.scale.setScalar(Math.max(0.45, 1 - (o.y - ds) * 0.07)); }
+    }
+  }
+  lepasLain(id) {
+    const q = this.lain.get(id); if (!q) return; this.lain.delete(id); this.s.remove(q.T, q.papan, q.bayang);
+    q.T.traverse((o) => o.geometry?.dispose()); q.papan.geometry.dispose(); q.papan.material.map.dispose(); q.papan.material.dispose();
   }
 
   // ---- percikan ----

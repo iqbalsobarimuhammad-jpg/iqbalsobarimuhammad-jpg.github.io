@@ -1,0 +1,8 @@
+<resources>
+    <color name="langit">#7CC4FF</color>
+    <style name="Layar" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/langit</item>
+        <item name="android:statusBarColor">@color/langit</item>
+        <item name="android:navigationBarColor">@color/langit</item>
+    </style>
+</resources>

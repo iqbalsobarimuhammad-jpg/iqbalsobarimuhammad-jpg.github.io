@@ -1,5 +1,9 @@
 // Aturan main: gerak pemain, koin, checkpoint, musuh, menang. Tanpa gambar dan suara,
-// supaya bisa dites otomatis dan nanti dijalankan oleh HP tuan rumah saat main bareng.
+// supaya bisa dites otomatis dan dijalankan oleh HP tuan rumah saat main bareng.
+//
+// Main bareng: tiap HP menggerakkan pemainnya sendiri (jadi tetap responsif), sedangkan koin, musuh,
+// aturan, dan menang/kalah dipegang HP tuan rumah. Tamu melapor lewat lapor(), tuan rumah memutuskan
+// di tangani(), lalu hasilnya disiarkan dan dipasang tamu di terima().
 import { tabrak, posisi, rotSel, tipeSel, warnaSel } from './dunia.js';
 
 export const LANGKAH = 1 / 60;
@@ -7,9 +11,14 @@ const GRAVITASI = 28, LARI = 6, LOMPAT = 9.8, LOMPAT_TINGGI = 14, PANTUL = 17, N
 const DEPAN = [[0, 1], [1, 0], [0, -1], [-1, 0]];
 
 export class Permainan {
-  constructor(dunia, kabar = () => {}) {
+  // opsi (hanya saat main bareng): peran 'tuan'/'tamu', nomor (tempat berdiri), kirim(untuk, kejadian).
+  // untuk: null = semua tamu, angka = satu pemain; dari tamu selalu ke tuan rumah.
+  constructor(dunia, kabar = () => {}, opsi = {}) {
     this.d = dunia;
     this.kabar = kabar;
+    this.tamu = opsi.peran === 'tamu'; this.bareng = !!opsi.peran; this.nomor = opsi.nomor || 0; this.kirim = opsi.kirim || (() => {});
+    this.lain = new Map(); // pemain di HP lain
+    this.jatuhTim = 0; this.pemenang = null;
     this.koin = []; this.musuh = []; this.pintu = []; this.cek = []; this.tombol = []; this.ajaib = []; this.rapuh = []; this.teman = [];
     dunia.sel.forEach((v, i) => {
       const t = tipeSel(v);
@@ -44,9 +53,16 @@ export class Permainan {
     this.kejar = false; this.injak = 0; this.menang = false;
     this.waktu = 0; this.dapat = 0; this.jatuh = 0; this.selesai = false;
     const m = dunia.mulai();
-    this.muncul = { x: m.x, y: m.y, z: m.z };
+    this.muncul = this.tempatMulai(m);
     this.p = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, hw: 0.3, t: 1.5, arah: m.rot * Math.PI / 2, diTanah: false, diAir: false, lantai: 0, mati: 0, kojot: 0, antre: 0, lantaiI: -1, kebal: 0, cepat: 0, tinggi: 0, dorong: 0, dx: 0, dz: 0 };
     this.hidupkan();
+  }
+  // Pemain main bareng berdiri berjajar di sekitar Mulai, asal di situ ada lantai yang aman.
+  tempatMulai(m) {
+    const geser = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1]][this.nomor % 8], x = m.x + geser[0], z = m.z + geser[1], o = { lewati: this.terbuka };
+    const lantai = tabrak(this.d, x, m.y - 0.4, z, 0.3, 0.3, o);
+    const aman = lantai.length && lantai.every((k) => k.tipe !== 44) && !tabrak(this.d, x, m.y + 0.02, z, 0.3, 1.5, { ...o, semua: true }).length;
+    return aman ? { x, y: m.y, z } : { x: m.x, y: m.y, z: m.z };
   }
   hidupkan() {
     const p = this.p;
@@ -87,15 +103,16 @@ export class Permainan {
   // inp: { x, z } arah lari di dunia (panjang 0..1), lompat: tombol sedang ditekan
   langkah(inp) {
     const dt = LANGKAH, p = this.p;
+    this.gerakLain(dt);
     this.gerakPintu(dt);
     this.gerakMusuh(dt);
     if (!this.selesai) this.waktu += dt;
-    this.periksaAturan();
+    if (!this.tamu) this.periksaAturan();
     if (p.mati > 0) {
       p.mati -= dt;
       if (p.mati <= 0) {
         this.hidupkan(); p.kebal = 2; // sebentar tidak bisa kena musuh
-        if (this.kejar) for (const m of this.musuh) Object.assign(m, m.awal, { vy: 0 }); // musuh mulai lagi dari tempatnya
+        if (this.kejar && !this.lain.size && !this.tamu) for (const m of this.musuh) Object.assign(m, m.awal, { vy: 0 }); // musuh mulai lagi dari tempatnya
         this.kabar('muncul');
       }
       return;
@@ -144,7 +161,7 @@ export class Permainan {
     for (const k of tabrak(this.d, p.x, p.y - 0.06, p.z, p.hw + 0.05, p.t + 0.06, { semua: true })) {
       if (k.tipe === 43) {
         const c = this.koinIdx.get(k.i);
-        if (c.ada) { c.ada = false; this.dapat++; this.kabar('koin', c); }
+        if (c.ada) { if (this.tamu) { c.ada = false; this.kabar('koin', c); } this.lapor('k', k.i); }
       } else if (k.tipe === 44) {
         // Dari samping: langsung kena. Dari atas: aman selama masih ada pijakan lain di bawah badan.
         if (k.y1 > p.y + 0.2 || !tabrak(this.d, p.x, p.y - 0.06, p.z, 0.2, 0.1, { lewati: this.terbuka }).some((q) => q.tipe !== 44)) return this.kalah('lava');
@@ -153,28 +170,104 @@ export class Permainan {
         if (!c.aktif) {
           for (const o of this.cek) o.aktif = false;
           c.aktif = true; this.muncul = { x: c.x, y: c.y + 0.12, z: c.z }; this.kabar('cek', c);
-          this.picu('cek', c.w);
+          this.lapor('c', k.i);
         }
-      } else if (k.tipe === 41) this.akhiri(true);
+      } else if (k.tipe === 41) { if (!this.sampai && !this.selesai) { this.sampai = true; this.lapor('f', 0); } }
       else if (k.tipe === 48) {
         const b = this.tombolIdx.get(k.i), baru = b.tekan <= 0; b.tekan = 0.25;
-        if (baru) { this.kabar('tombol', b); this.picu('tombol', b.w); }
+        if (baru) { this.kabar('tombol', b); this.lapor('b', k.i); }
       } else if (k.tipe === 51) {
         const [ax, az] = DEPAN[rotSel(this.d.sel[k.i])];
         if (p.dorong < 0.3) this.kabar('dorong');
         p.dorong = 0.55; p.dx = ax; p.dz = az;
       } else if (k.tipe === 52) {
         const b = this.temanIdx.get(k.i);
-        if (!b.dekat) { b.dekat = true; this.kabar('teman', b); this.picu('teman', b.w); }
+        if (!b.dekat) { b.dekat = true; this.kabar('teman', b); this.lapor('t', k.i); }
       }
     }
     for (const b of this.tombol) if (b.tekan > 0) b.tekan -= LANGKAH;
     for (const b of this.teman) if (b.dekat && Math.hypot(b.x - p.x, b.z - p.z) > 2.2) b.dekat = false;
-    if (p.diTanah && p.lantai === 50) { const b = this.rapuhIdx.get(p.lantaiI); if (b && b.ada && !b.jam) { b.jam = 0.55; this.kabar('retak', b); } }
+    if (p.diTanah && p.lantai === 50) { const b = this.rapuhIdx.get(p.lantaiI); if (b && b.ada && !b.jam) { b.jam = 0.55; this.kabar('retak', b); this.lapor('r', b.i); } }
+  }
+
+  // ---- main bareng ----
+  lapor(j, i) { if (this.tamu) this.kirim(0, [j, i]); else this.tangani(j, i, 0); }
+  siar(kejadian, kecuali) { if (!this.bareng) return; for (const id of this.lain.keys()) if (id !== kecuali) this.kirim(id, kejadian); }
+  // Hanya di tuan rumah. siapa: 0 = tuan rumah sendiri, selain itu nomor pemain tamu.
+  tangani(j, i, siapa) {
+    if (siapa && this.selesai) return;
+    if (j === 'k') {
+      const c = this.koinIdx.get(i); if (!c || !c.ada) return;
+      c.ada = false; this.dapat++; this.kabar(siapa ? 'koinLain' : 'koin', c); this.siar(['k', i, this.dapat]);
+    } else if (j === 'b') {
+      const b = this.tombolIdx.get(i); if (!b) return;
+      if (siapa) { b.tekan = 0.25; this.kabar('tombolLain', b); }
+      this.siar(['b', i], siapa); this.picu('tombol', b.w, siapa);
+    } else if (j === 't') { const b = this.temanIdx.get(i); if (b) this.picu('teman', b.w, siapa); }
+    else if (j === 'c') { const c = this.cekIdx.get(i); if (c) this.picu('cek', c.w, siapa); }
+    else if (j === 'r') { if (siapa) this.retakkan(i); this.siar(['r', i], siapa); }
+    else if (j === 's') {
+      const m = this.musuh[i]; if (!m || (siapa && !m.hidup)) return;
+      m.hidup = false; m.lahir = 5; this.injak++; if (siapa) this.kabar('injakLain', m); this.siar(['s', i], siapa);
+    } else if (j === 'm') this.jatuhTim++;
+    else if (j === 'f') this.akhiri(true, siapa);
+  }
+  // Hanya di tamu: keputusan tuan rumah.
+  terima([j, a, b, c]) {
+    if (j === 'k') { const k = this.koinIdx.get(a); if (!k) return; const baru = k.ada; k.ada = false; this.dapat = b; this.kabar(baru ? 'koinLain' : 'hud', k); }
+    else if (j === 'b') { const k = this.tombolIdx.get(a); if (k) { k.tekan = 0.25; this.kabar('tombolLain', k); } }
+    else if (j === 'r') this.retakkan(a);
+    else if (j === 's') { const m = this.musuh[a]; if (m && m.hidup) { m.hidup = false; m.tahan = 0.7; this.kabar('injakLain', m); } }
+    else if (j === 'L') this.terapkan(a);
+    else if (j === 'z') { this.waktu = c; this.pemenang = b; this.akhiri(!!a, b); }
+  }
+  retakkan(i) { const b = this.rapuhIdx.get(i); if (b && b.ada && !b.jam) { b.jam = 0.55; this.kabar('retak', b); } }
+  // Keadaan sekarang, untuk tamu yang baru masuk.
+  potret() {
+    return { waktu: this.waktu, dapat: this.dapat, kejar: this.kejar, koin: this.koin.filter((k) => !k.ada).map((k) => k.i),
+      buka: [...new Set(this.pintu.filter((k) => k.tetap).map((k) => k.w))], ajaib: [...new Map(this.ajaib.map((k) => [k.w, k.ada]))] };
+  }
+  pasangPotret(s) {
+    if (!s) return;
+    this.waktu = s.waktu; this.dapat = s.dapat; this.kejar = !!s.kejar;
+    for (const i of s.koin) { const k = this.koinIdx.get(i); if (k) k.ada = false; }
+    for (const w of s.buka) this.bukaPintu(w);
+    for (const [w, ada] of s.ajaib) this.aturAjaib(w, ada);
+  }
+  // Paket kecil yang dikirim belasan kali per detik. Angka dibulatkan supaya pendek.
+  paketAku() {
+    const p = this.p, b = (v, k) => Math.round(v * k);
+    return [b(p.x, 100), b(p.y, 100), b(p.z, 100), b(p.vx, 10), b(p.vy, 10), b(p.vz, 10), b(Math.atan2(Math.sin(p.arah), Math.cos(p.arah)), 100), (p.diTanah ? 1 : 0) | (p.diAir ? 2 : 0) | (p.mati > 0 ? 4 : 0) | (p.kebal > 0 ? 8 : 0) | (p.cepat > 0 ? 16 : 0)];
+  }
+  pasangLain(id, a, info) {
+    if (!Array.isArray(a) || a.length !== 8 || !a.every(Number.isFinite)) return;
+    let o = this.lain.get(id); const f = a[7], x = a[0] / 100, y = a[1] / 100, z = a[2] / 100;
+    if (!o) { o = { id, x, y, z, arah: a[6] / 100, mati: 0 }; this.lain.set(id, o); }
+    if (info) Object.assign(o, info);
+    if (Math.hypot(x - o.x, y - o.y, z - o.z) > 4) Object.assign(o, { x, y, z }); // pindah tempat, jangan meluncur
+    Object.assign(o, { tx: x, ty: y, tz: z, vx: a[3] / 10, vy: a[4] / 10, vz: a[5] / 10, mauArah: a[6] / 100, umur: 0, paket: a, diTanah: !!(f & 1), diAir: !!(f & 2), mati: f & 4 ? 1 : 0, kebal: f & 8 ? 1 : 0, cepat: f & 16 ? 1 : 0 });
+  }
+  gerakLain(dt) {
+    for (const o of this.lain.values()) {
+      if (o.tx === undefined) continue;
+      o.umur += dt; const maju = Math.min(o.umur, 0.2), h = Math.min(1, 14 * dt); // tebak sedikit ke depan supaya mulus
+      o.x += (o.tx + o.vx * maju - o.x) * h; o.z += (o.tz + o.vz * maju - o.z) * h; o.y += (o.ty + (o.diTanah ? 0 : o.vy * maju * 0.6) - o.y) * h;
+      const a = o.mauArah - o.arah; o.arah += Math.atan2(Math.sin(a), Math.cos(a)) * h;
+    }
+  }
+  paketMusuh() { return this.musuh.map((m) => (m.hidup ? [Math.round(m.x * 100), Math.round(m.y * 100), Math.round(m.z * 100), Math.round(Math.atan2(Math.sin(m.arah), Math.cos(m.arah)) * 100)] : 0)); }
+  pasangMusuh(l) {
+    l.forEach((a, n) => {
+      const m = this.musuh[n]; if (!m || m.tahan > 0) return;
+      if (!a) { m.hidup = false; return; }
+      const [x, y, z] = [a[0] / 100, a[1] / 100, a[2] / 100];
+      if (!m.hidup || Math.hypot(x - m.x, z - m.z) > 4) Object.assign(m, { x, y, z });
+      Object.assign(m, { hidup: true, tx: x, ty: y, tz: z, arah: a[3] / 100 });
+    });
   }
 
   // ---- aturan JIKA -> MAKA ----
-  picu(t, w) { for (const a of this.aturan) if (a.jika.t === t && a.jika.w === w) this.lakukan(a.maka); }
+  picu(t, w, siapa = 0) { for (const a of this.aturan) if (a.jika.t === t && a.jika.w === w) this.lakukan(a.maka, siapa); }
   periksaAturan() { // syarat berupa angka: jalan sekali saja per permainan
     if (this.selesai) return;
     for (const a of this.aturan) {
@@ -183,22 +276,34 @@ export class Permainan {
       const kena = t === 'mulai' ? true
         : t === 'koin' ? this.koin.length > 0 && this.dapat >= (n || this.koin.length)
           : t === 'musuh' ? this.musuh.length > 0 && this.injak >= (n || this.musuh.length)
-            : t === 'waktu' ? this.waktu >= n : t === 'gagal' ? this.jatuh >= n : false;
+            : t === 'waktu' ? this.waktu >= n : t === 'gagal' ? this.jatuhTim >= n * (1 + this.lain.size) : false;
       if (kena) { a.sudah = true; this.lakukan(a.maka); }
     }
   }
-  lakukan({ t, w, n, teks }) {
+  // siapa: pemain yang memicu. Tanpa siapa (koin, waktu, mulai) berarti berlaku untuk semua pemain.
+  lakukan(maka, siapa) {
     if (this.selesai) return;
+    if (maka.t === 'menang' || maka.t === 'kalah') return this.akhiri(maka.t === 'menang', siapa);
+    const pribadi = ['pesan', 'pindah', 'cepat', 'tinggi'].includes(maka.t);
+    if (!pribadi || siapa === undefined) { this.terapkan(maka); this.siar(['L', maka]); }
+    else if (siapa === 0) this.terapkan(maka);
+    else this.kirim(siapa, ['L', maka]);
+  }
+  bukaPintu(w) {
+    if (!this.kunci.delete(w)) return false;
+    for (const k of this.pintu) if (k.w === w) { k.buka = k.tetap = true; this.terbuka.add(k.i); }
+    return true;
+  }
+  aturAjaib(w, ada) {
+    let ubah = false;
+    for (const b of this.ajaib) if (b.w === w && b.ada !== ada) { b.ada = ada; ubah = true; if (ada) this.terbuka.delete(b.i); else this.terbuka.add(b.i); }
+    return ubah;
+  }
+  terapkan({ t, w, n, teks }) {
     const p = this.p;
-    if (t === 'buka') {
-      if (!this.kunci.delete(w)) return;
-      for (const k of this.pintu) if (k.w === w) { k.buka = k.tetap = true; this.terbuka.add(k.i); }
-      this.kabar('buka', w);
-    } else if (t === 'muncul' || t === 'hilang') {
-      let ubah = false;
-      for (const b of this.ajaib) if (b.w === w && b.ada !== (t === 'muncul')) { b.ada = !b.ada; ubah = true; if (b.ada) this.terbuka.delete(b.i); else this.terbuka.add(b.i); }
-      if (ubah) this.kabar('ajaib', w);
-    } else if (t === 'pesan') { if (teks) this.kabar('pesan', teks); }
+    if (t === 'buka') { if (this.bukaPintu(w)) this.kabar('buka', w); }
+    else if (t === 'muncul' || t === 'hilang') { if (this.aturAjaib(w, t === 'muncul')) this.kabar('ajaib', w); }
+    else if (t === 'pesan') { if (teks) this.kabar('pesan', teks); }
     else if (t === 'pindah') {
       const c = this.cek.find((k) => k.w === w); if (!c || p.mati > 0 || this.waktu < (this.jedaPindah || 0)) return;
       this.jedaPindah = this.waktu + 0.6; // dua aturan yang saling memindahkan tidak bikin pusing
@@ -206,11 +311,10 @@ export class Permainan {
     } else if (t === 'cepat') { p.cepat = n; this.kabar('kuat', 'cepat'); }
     else if (t === 'tinggi') { p.tinggi = n; this.kabar('kuat', 'tinggi'); }
     else if (t === 'kejar') this.kejar = true;
-    else if (t === 'menang') this.akhiri(true);
-    else if (t === 'kalah') this.akhiri(false);
   }
-  akhiri(menang) {
+  akhiri(menang, siapa) {
     if (this.selesai) return;
+    this.pemenang = siapa ?? null; if (!this.tamu) this.siar(['z', menang ? 1 : 0, siapa ?? null, this.waktu]);
     this.selesai = true; this.menang = menang; this.kabar(menang ? 'menang' : 'tamat');
   }
   gerakRapuh(dt) {
@@ -227,13 +331,14 @@ export class Permainan {
   }
   kalah(sebab) {
     if (this.p.mati > 0 || this.selesai) { if (this.selesai && sebab === 'jatuh') this.hidupkan(); return; }
-    this.p.mati = 0.8; this.jatuh++;
+    this.p.mati = 0.8; this.jatuh++; this.lapor('m', 0);
     this.kabar('kalah', sebab);
   }
   gerakPintu(dt) {
     const p = this.p;
     for (const k of this.pintu) {
-      const j = Math.hypot(k.x - p.x, k.z - p.z), dekat = Math.abs(k.y - p.y) < 2.2 && j < (k.buka ? 2.1 : 1.6);
+      const di = (q) => Math.abs(k.y - q.y) < 2.2 && Math.hypot(k.x - q.x, k.z - q.z) < (k.buka ? 2.1 : 1.6); let dekat = di(p);
+      if (!dekat && !this.kunci.has(k.w)) for (const q of this.lain.values()) if (di(q)) { dekat = true; break; }
       if (k.tetap) { /* sudah dibuka oleh aturan */ }
       else if (this.kunci.has(k.w)) { if (dekat && !k.dekat) this.kabar('kunci', k); k.dekat = dekat; }
       else if (dekat !== k.buka) {
@@ -246,6 +351,16 @@ export class Permainan {
   }
   gerakMusuh(dt) {
     const p = this.p, HW = 0.36, T = 0.8, o = { lewati: this.terbuka };
+    if (this.tamu) { // posisi musuh dari tuan rumah, sentuhan diperiksa di sini
+      for (const m of this.musuh) {
+        m.tahan = Math.max(0, (m.tahan || 0) - dt); if (!m.hidup) continue;
+        if (m.tx !== undefined) { const h = Math.min(1, 9 * dt); m.x += (m.tx - m.x) * h; m.y += (m.ty - m.y) * h; m.z += (m.tz - m.z) * h; }
+        this.sentuhMusuh(m, HW, T);
+      }
+      return;
+    }
+    // yang dikejar: pemain terdekat, di HP mana pun
+    const incaran = (m) => { let q = p.mati <= 0 ? p : null, j = q ? Math.hypot(p.x - m.x, p.z - m.z) : Infinity; for (const l of this.lain.values()) { const b = Math.hypot(l.x - m.x, l.z - m.z); if (!l.mati && b < j) { q = l; j = b; } } return q; };
     for (const m of this.musuh) {
       if (!m.hidup) { // saat mengejar, musuh yang diinjak kembali lagi
         if (this.kejar && !this.selesai && (m.lahir -= dt) <= 0) Object.assign(m, m.awal, { hidup: true, vy: 0 });
@@ -263,8 +378,9 @@ export class Permainan {
         return l.length > 0 && l.reduce((q, k) => (k.y1 > q.y1 ? k : q)).tipe !== 44;
       };
       const mentok = (nx, nz) => tabrak(this.d, nx, m.y + 0.15, nz, HW, T - 0.2, o).length > 0;
-      if (this.kejar && p.mati <= 0 && !this.selesai) {
-        const jx = p.x - m.x, jz = p.z - m.z, j = Math.hypot(jx, jz) || 1, s = (2.6 + (m.i % 3) * 0.4) * dt; // kecepatan beda-beda supaya tidak menumpuk
+      const q = this.kejar && !this.selesai ? incaran(m) : null;
+      if (q) {
+        const jx = q.x - m.x, jz = q.z - m.z, j = Math.hypot(jx, jz) || 1, s = (2.6 + (m.i % 3) * 0.4) * dt; // kecepatan beda-beda supaya tidak menumpuk
         if (j > 0.3) m.arah = Math.atan2(jx, jz);
         let halang = false;
         for (const [ax, az] of [[jx / j, 0], [0, jz / j]]) {
@@ -278,16 +394,19 @@ export class Permainan {
         if (mentok(nx, nz) || !bebas(nx, nz, ax, az, 0.3)) m.r = (m.r + 2) & 3; else { m.x = nx; m.z = nz; }
         m.arah = m.r * Math.PI / 2;
       }
-      if (p.mati > 0 || this.selesai) continue;
-      if (Math.abs(m.x - p.x) < HW + p.hw && Math.abs(m.z - p.z) < HW + p.hw && p.y < m.y + T && p.y + p.t > m.y) {
-        if (p.vy < 0 && p.y > m.y + 0.35) { m.hidup = false; m.lahir = 5; this.injak++; p.vy = 9; p.diTanah = false; this.kabar('injak', m); }
-        else if (p.kebal <= 0) this.kalah('musuh');
-      }
+      this.sentuhMusuh(m, HW, T);
+    }
+  }
+  sentuhMusuh(m, HW, T) {
+    const p = this.p; if (p.mati > 0 || this.selesai) return;
+    if (Math.abs(m.x - p.x) < HW + p.hw && Math.abs(m.z - p.z) < HW + p.hw && p.y < m.y + T && p.y + p.t > m.y) {
+      if (p.vy < 0 && p.y > m.y + 0.35) { p.vy = 9; p.diTanah = false; if (this.tamu) { m.hidup = false; m.tahan = 0.7; } this.lapor('s', this.musuh.indexOf(m)); this.kabar('injak', m); }
+      else if (p.kebal <= 0) this.kalah('musuh');
     }
   }
   // Tinggi permukaan di bawah pemain, untuk bayangan.
-  dasar() {
-    const p = this.p, k = tabrak(this.d, p.x, p.y - 12, p.z, 0.05, 12.3, { lewati: this.terbuka });
+  dasar(p = this.p) {
+    const k = tabrak(this.d, p.x, p.y - 12, p.z, 0.05, 12.3, { lewati: this.terbuka });
     return k.length ? Math.max(...k.map((q) => q.y1)) : null;
   }
 }
