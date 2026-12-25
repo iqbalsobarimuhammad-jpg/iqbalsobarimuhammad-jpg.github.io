@@ -146,9 +146,10 @@ export const CERITA2 = {
         galih('Pasukan Bayang akan kembali besok pagi untuk memeriksa sisa desa. Kita harus pergi malam ini juga.'),
         sekar('Ke mana? Jalan selatan dijaga prajurit.'),
         galih('Lewat laut. Ada benteng tua di Pulau Sela, di ujung karang utara. Tak ada yang berani ke sana karena kabarnya dihuni siluman.'),
-        bs('...Perahu Bapak. Perahu Bapak masih ada di pantai timur.'),
+        bs('...Perahu Bapak! Perahu Bapak masih tersembunyi di balik karang, di pantai timur desa.'),
+        sekar('Pantai timur... ujung kanan desa, lewat belakang rumah-rumah. Ayo, sebelum fajar!'),
       ]);
-      s.objective('Naik perahu Bapak di pantai timur');
+      s.objective('Naik perahu Bapak di pantai timur (ujung kanan desa)');
       return;
     }
     if (bab(s) >= 2 && !s.flags.lihatSepi) {
@@ -161,7 +162,13 @@ export const CERITA2 = {
   },
 
   'kalisari.gerbangTutup': async (s) =>
-    s.say([narasi('Di balik gerbang, obor-obor prajurit Bayang masih terlihat berjaga di jalan selatan.'), sekar('Jangan ke sana, Banyu. Kita lewat laut saja.')]),
+    s.say([narasi('Di balik gerbang, obor-obor prajurit Bayang masih terlihat berjaga di jalan selatan.'), sekar('Jangan ke sana, Banyu. Kita lewat laut saja, pakai perahu Bapakmu di pantai timur. Ikuti segitiga emas itu.')]),
+
+  // Ujung dermaga saat malam abu: bukan tempat berangkat
+  'kalisari.ujung': async (s) => {
+    if (s.flags.tahap === 'abu') return s.say([narasi('Laut utara gelap. Lampu kapal hitam Pasukan Bayang masih terlihat di kejauhan.'), sekar('Jangan dari dermaga, Banyu, mereka bisa melihat kita. Perahu Bapakmu kan disembunyikan di pantai timur, di balik karang ujung kanan desa.')]);
+    return lama('kalisari.ujung')(s);
+  },
 
   'kalisari.perahu': async (s) => {
     if (s.flags.tahap === 'abu') {

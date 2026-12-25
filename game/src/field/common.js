@@ -59,6 +59,27 @@ export class Objective {
   }
 }
 
+// Segitiga emas penanda tujuan (dipakai peta dunia & peta jelajah)
+export function teksturTanda(scene) {
+  if (scene.textures.exists('tanda')) return 'tanda';
+  const c = document.createElement('canvas');
+  c.width = 40;
+  c.height = 36;
+  const g = c.getContext('2d');
+  g.beginPath();
+  g.moveTo(4, 4);
+  g.lineTo(36, 4);
+  g.lineTo(20, 32);
+  g.closePath();
+  g.fillStyle = '#ffd36a';
+  g.fill();
+  g.lineWidth = 3;
+  g.strokeStyle = '#5a3a10';
+  g.stroke();
+  scene.textures.addCanvas('tanda', c).setFilter(Phaser.Textures.FilterMode.LINEAR);
+  return 'tanda';
+}
+
 // Nama tempat muncul sebentar di atas layar
 export function placeBanner(scene, add, name) {
   const t = add(

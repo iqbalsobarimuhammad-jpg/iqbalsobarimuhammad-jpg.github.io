@@ -8,7 +8,8 @@ import { Pad } from '../field/pad.js';
 import { MAPS, SKALA_TOKOH } from '../field/maps.js';
 import { CERITA } from '../field/cerita.js';
 import { CERITA2 } from '../field/cerita2.js';
-import { getFlags, loadFieldSprites, loadingText, Objective, placeBanner } from '../field/common.js';
+import { getFlags, loadFieldSprites, loadingText, Objective, placeBanner, teksturTanda } from '../field/common.js';
+import { sasaranPeta } from '../field/arah.js';
 import { getParty, restParty, joinParty, rollEncounter, HEROES } from '../battle/data.js';
 import { PartyMenu, Shop, Forge, Choice } from '../field/panels.js';
 import { saveGame } from '../save.js';
@@ -97,6 +98,7 @@ export class FieldScene extends Phaser.Scene {
     placeBanner(this, this.U, this.def.name);
     this.tutorial();
     this.makeMenuButton();
+    this.makeArah();
     this.enc = 500 + Math.random() * 500;
 
     // Setelah pertarungan cerita / pertemuan monster: kamera & musik kembali
@@ -321,6 +323,69 @@ export class FieldScene extends Phaser.Scene {
     this.tweens.add({ targets: t, alpha: 0, duration: 600, delay: 8000, onComplete: () => t.destroy() });
   }
 
+  // Penanda tujuan cerita: segitiga emas di atas sasaran, atau panah di tepi layar
+  makeArah() {
+    teksturTanda(this);
+    this.tanda = this.U(this.add.image(0, 0, 'tanda').setScale(0.55).setDepth(140).setVisible(false));
+    this.panah = this.U(this.add.image(0, 0, 'tanda').setScale(0.6).setDepth(140).setVisible(false).setAlpha(0.92));
+    this.panahT = this.U(
+      this.add
+        .text(0, 0, '', { fontFamily: HD_BODY, fontSize: '13px', fontStyle: '800', color: '#ffe7a8', align: 'center' })
+        .setOrigin(0.5)
+        .setResolution(2)
+        .setShadow(0, 2, 'rgba(0,0,0,0.9)', 3, false, true)
+        .setDepth(140)
+        .setVisible(false),
+    );
+  }
+
+  // Titik sasaran di peta (koordinat dunia) + namanya, atau null
+  arah() {
+    const sg = sasaranPeta(this.mapId, this.flags);
+    if (!sg) return null;
+    const ok = (o) => !o.when || o.when(this.flags);
+    let at = null;
+    if (sg.spot) {
+      const s = this.def.spots.find((x) => x.id === sg.spot && ok(x));
+      if (s) at = [s.at[0], Math.max(40, s.at[1] - 60)];
+    } else if (sg.npc) {
+      const n = this.npcs.find((x) => x.id === sg.npc && x.img.visible && x.img.alpha > 0.5);
+      if (n) at = [n.x, n.img.y - n.img.displayHeight - 10];
+    } else if (sg.zona) {
+      const t = this.def.triggers.find((x) => x.id === sg.zona);
+      if (t && !this.fired.has(t.id) && ok(t)) at = [t.rect[0] + t.rect[2] / 2, t.rect[1] + t.rect[3] / 2];
+    } else if (sg.keluar) {
+      const e = this.def.exits.find(ok);
+      if (e) at = [e.rect[0] + e.rect[2] / 2, e.rect[1] - 20];
+    }
+    return at ? { at, nama: sg.nama } : null;
+  }
+
+  updateArah(time) {
+    const tj = this.busy || this.leaving || this.panel ? null : this.arah();
+    if (!tj) {
+      this.tanda.setVisible(false);
+      this.panah.setVisible(false);
+      this.panahT.setVisible(false);
+      return;
+    }
+    const v = this.cam.worldView;
+    const ux = ((tj.at[0] - v.x) * ZOOM) / 2;
+    const uy = ((tj.at[1] - v.y) * ZOOM) / 2 - 14 - Math.abs(Math.sin(time / 260)) * 7;
+    const onScreen = ux > 24 && ux < 936 && uy > 24 && uy < 516;
+    this.tanda.setVisible(onScreen).setPosition(ux, uy);
+    this.panah.setVisible(!onScreen);
+    this.panahT.setVisible(!onScreen);
+    if (onScreen) return;
+    const cx = 480;
+    const cy = 280;
+    const a = Math.atan2(uy - cy, ux - cx);
+    const px = cx + Math.cos(a) * 400;
+    const py = cy + Math.sin(a) * 205;
+    this.panah.setPosition(px, py).setRotation(a - Math.PI / 2);
+    this.panahT.setPosition(px - Math.cos(a) * 46, py - Math.sin(a) * 30).setText(tj.nama);
+  }
+
   // ---------------- tabrakan ----------------
   inside(polys, x, y) {
     for (const p of polys) if (Phaser.Geom.Polygon.Contains(p, x, y)) return true;
@@ -344,6 +409,7 @@ export class FieldScene extends Phaser.Scene {
   update(time, dt) {
     dt = Math.min(dt, 50);
     this.updateNpcs(dt);
+    this.updateArah(time);
     if (this.busy || this.leaving) {
       this.animate(false, false);
       return;
@@ -472,7 +538,7 @@ export class FieldScene extends Phaser.Scene {
       }
     }
     this.target = best;
-    this.pad.setLabel(best ? (best.img ? 'Bicara' : best.label ?? 'Periksa') : '');
+    this.pad.setLabel(best ? (best.img ? 'Bicara' : (typeof best.label === 'function' ? best.label(this.flags) : best.label) ?? 'Periksa') : '');
   }
 
   checkZones() {

@@ -6,7 +6,7 @@ import { hdCamera, HD_BODY, HD_TITLE } from '../ui.js';
 import { Dialog } from '../dialog.js';
 import { softTextures } from '../fxhd.js';
 import { Pad } from '../field/pad.js';
-import { getFlags, loadFieldSprites, loadingText, Objective, placeBanner } from '../field/common.js';
+import { getFlags, loadFieldSprites, loadingText, Objective, placeBanner, teksturTanda } from '../field/common.js';
 import { getParty, statsOf, rollEncounter, restParty, partyLevel, ZONES, MONSTERS, HEROES, ITEMS } from '../battle/data.js';
 import { saveGame } from '../save.js';
 import { FieldScene } from './FieldScene.js';
@@ -468,23 +468,7 @@ export class WorldScene extends Phaser.Scene {
 
   // Penanda tujuan: segitiga emas di atas tempat, atau panah di tepi layar kalau tempatnya jauh
   makeMarker() {
-    if (!this.textures.exists('tanda')) {
-      const c = document.createElement('canvas');
-      c.width = 40;
-      c.height = 36;
-      const g = c.getContext('2d');
-      g.beginPath();
-      g.moveTo(4, 4);
-      g.lineTo(36, 4);
-      g.lineTo(20, 32);
-      g.closePath();
-      g.fillStyle = '#ffd36a';
-      g.fill();
-      g.lineWidth = 3;
-      g.strokeStyle = '#5a3a10';
-      g.stroke();
-      this.textures.addCanvas('tanda', c).setFilter(Phaser.Textures.FilterMode.LINEAR);
-    }
+    teksturTanda(this);
     this.tanda = this.U(this.add.image(0, 0, 'tanda').setScale(0.55).setDepth(45).setVisible(false));
     this.panah = this.U(this.add.image(0, 0, 'tanda').setScale(0.6).setDepth(45).setVisible(false).setAlpha(0.9));
     this.panahT = this.U(
