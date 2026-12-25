@@ -12,7 +12,7 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 1. **Selesai:** bikin map, main, simpan, bagikan lewat kode map.
 2. **Selesai:** aturan JIKA-MAKA tanpa ngoding, template permainan, ganti tampilan karakter.
 3. **Dikerjakan:** APK Android dan main bareng tanpa internet (Nearby Connections, cadangan WiFi/hotspot). Jalur WiFi sudah diuji di emulator Android 10; Bluetooth dan HP asli belum.
-4. Online pakai kode room (tanpa chat bebas).
+4. **Dikerjakan:** online pakai kode ruang, dengan sapaan siap pakai pengganti chat. Sesudahnya: login Google opsional untuk menyimpan map ke server.
 
 ## Isi kode
 | File | Isi |
@@ -26,6 +26,7 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 | `src/model.js`, `src/gambar.js` | Bentuk 3D dan penggambaran |
 | `src/bikin.js`, `src/main.js`, `src/sentuh.js` | Mode bikin, alur layar, sentuhan |
 | `src/ruang.js`, `src/jala.js`, `src/bareng.js` | Main bareng: aturan ruang dan pesan, sambungan antar HP, layarnya |
+| `src/awan.js`, `server/` | Main online: sambungan HP ke server, dan servernya (Cloudflare Workers + Durable Objects) |
 | `android/` | Aplikasi Android: WebView berisi game, `JalaNearby` (Bluetooth), `JalaWifi` (WiFi/hotspot) |
 | `src/simpan.js`, `src/suara.js`, `src/ikon.js` | Penyimpanan, suara, ikon |
 
@@ -37,6 +38,12 @@ Format map: versi 2 (versi 1 belum punya aturan). `uji/map-v1.txt` menjaga supay
 - Tiap HP menggerakkan pemainnya sendiri. HP tuan rumah memegang koin, musuh, aturan, dan menang/kalah, lalu menyiarkan hasilnya 12 kali per detik.
 - Tamu harus diizinkan tuan rumah sebelum menerima apa pun. Tidak ada chat.
 - Isi pesan berubah? Naikkan `VERSI_JALA` di `src/ruang.js`, supaya HP beda versi ditolak dengan pesan yang jelas.
+
+## Server online
+- Server hanya meneruskan pesan antar HP di ruang yang sama. Isi permainan, nama, dan map tidak disimpan.
+- Sinyal hilang: tempat tuan rumah dijaga 5 menit, tamu 2 menit, lalu keadaan disamakan lagi (`Ruang.lagi`).
+- Coba di komputer: `cd server && npx wrangler dev`, tes dengan `node uji.mjs`, lalu buka game dengan akhiran alamat `#uji-online=ws://127.0.0.1:8787`.
+- Pasang: `cd server && npx wrangler deploy`. Alamatnya ditulis di `SERVER` dalam `src/awan.js`.
 
 ## Membuat APK
 Butuh JDK 17+, Gradle 8.13+, dan Android SDK 36.
