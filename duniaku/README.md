@@ -11,7 +11,7 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 ## Tahapan
 1. **Selesai:** bikin map, main, simpan, bagikan lewat kode map.
 2. **Selesai:** aturan JIKA-MAKA tanpa ngoding, template permainan, ganti tampilan karakter.
-3. **Dikerjakan:** APK Android dan main bareng tanpa internet (Nearby Connections, cadangan WiFi/hotspot). Belum diuji di HP asli.
+3. **Dikerjakan:** APK Android dan main bareng tanpa internet (Nearby Connections, cadangan WiFi/hotspot). Jalur WiFi sudah diuji di emulator Android 10; Bluetooth dan HP asli belum.
 4. Online pakai kode room (tanpa chat bebas).
 
 ## Isi kode
@@ -47,3 +47,4 @@ cd android && DUNIAKU_KUNCI=/lokasi/kunci.properties gradle assembleRelease
 
 `kunci.properties` (`berkas`, `sandi`, `alias`) dan file `.jks` di sebelahnya **tidak boleh masuk repo**. Kunci harus selalu sama: kalau hilang, versi baru tidak bisa dipasang menimpa yang lama.
 Naikkan `versionCode` di `android/app/build.gradle` tiap rilis. Alamat `ASAL` di `LayarUtama.java` jangan diubah, karena map pemain tersimpan di situ.
+Butuh Android System WebView 94 ke atas; di bawah itu muncul pesan untuk memperbaruinya. Di Android 17, Nearby bisa gagal karena izin (google/nearby #4732); jalur WiFi/hotspot tetap jalan.
