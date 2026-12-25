@@ -63,6 +63,7 @@ img{display:block;pointer-events:none}svg{display:block;width:24px;height:24px}
 .rinci img,.rinci svg{display:inline-block;width:30px;height:30px;vertical-align:middle;margin-right:8px}.rinci svg{width:22px;height:22px;margin:0 12px 0 4px}.cukup{color:#1f7f7a}.kurang{color:#b8401f}.baris small{font-weight:600;color:var(--redup)}.baris.gelap{grid-template-columns:52px 1fr}.baris.gelap img{filter:brightness(0) opacity(.3)}.baris .tbl{max-width:150px;line-height:1.15}
 #obrol img{width:74px;height:74px;border-radius:50%;background:#cfe6ea;object-fit:cover}#obrol [hidden]{display:none}.orang{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center}.orang img{width:84px;height:84px;border-radius:18px;background:#cfe6ea}.orang p{margin:2px 0 0}.hati{display:flex;gap:3px;margin:3px 0}.hati svg{width:22px;height:22px}
 .apung .seru{font-size:44px;color:#ffd34d;-webkit-text-stroke:2px #7a2c08}
+[data-mode=sabuk] #main{display:block}[data-mode=sabuk] #main>:not(#daerah):not(#stik){display:none}#terbang{position:fixed;left:50%;top:var(--at);transform:translateX(-50%);width:min(300px,60vw);pointer-events:none;text-align:center;display:none}[data-mode=sabuk] #terbang{display:block}#terbang b{color:#ffd34d;font-size:16px;min-height:20px;display:block}.perisai{display:flex;gap:6px;justify-content:center;margin-top:3px}.perisai i{width:34px;height:14px;border-radius:7px;background:#7fe0ea}.perisai i.habis{background:#ffffff2b}
 /* obrolan */
 #obrol{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0 var(--ka) var(--ba) var(--ki)}#obrol .kotak{width:min(680px,100%);background:var(--kertas);border-radius:22px;padding:12px 18px 14px;display:grid;grid-template-columns:74px 1fr;gap:16px;align-items:center;min-height:104px;box-shadow:0 6px 0 #0003;text-align:left}#obrol b{color:var(--teal);font-size:15px}#obrol p{margin:0;font-size:18px;line-height:1.3}#obrol .lanjut{position:absolute;right:16px;bottom:8px;font-size:13px;color:var(--redup)}#obrol .kotak{position:relative;padding-bottom:26px}
 .nara{width:74px;height:64px;border-radius:20px;background:#1d5c6e;border:4px solid #cfc2a8;display:flex;align-items:center;justify-content:center;gap:14px}.nara i{width:9px;height:18px;border-radius:5px;background:#8ff0e0;animation:kedip 3.6s infinite}@keyframes kedip{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
@@ -106,6 +107,7 @@ img{display:block;pointer-events:none}svg{display:block;width:24px;height:24px}
 </section>
 <section id="judul"><h1>Benih<br><em>Terakhir</em></h1><p>Bumi sudah tertinggal jauh. Kebun kecil ini ikut denganmu ke planet baru.</p><div id="slot"></div><button class="tbl" id="tonton" hidden>Tonton pembuka</button></section>
 <section id="pembuka"><div id="tirai"></div><i></i><p id="narasi" aria-live="polite"></p><button class="tbl" id="lewati" hidden>Lewati</button></section>
+<div id="terbang"></div>
 <div id="kelopak" aria-hidden="true"><i></i><i></i></div>
 <div id="gelap"></div>
 <div id="lapisan"></div>

@@ -82,6 +82,20 @@ Simpanan contoh `uji/simpan-v7.json` dibuat dengan aturan 0.5.0.
 
 Simpanan contoh `uji/simpan-v8.json` dibuat dengan aturan 0.6.0.
 
+## Anjungan dan perjalanan
+
+Jarak ke planet, laju, dan bahan bakar ada di `src/data.js` (`JARAK`, `LAJU`, `PAKAN` dipakai juga sebagai nilai bakar). Kapal maju saat pemain tidur (`malamJalan`), dan berhenti di `SABUK` sampai sabuk asteroid dilewati. Menurut robot uji, yang rajin memperbaiki anjungan sekitar hari 35 sampai 47 dan mendarat sekitar hari 56 sampai 67.
+
+| File | Isi |
+|---|---|
+| `src/kisah.js` | Cerita utama di radio, terbuka menurut sisa jarak. Hanya boleh ditambah di akhir, karena urutannya tersimpan |
+| `src/terbang.js`, `src/sabuk.js` | Aturan dan gambar terbang di sabuk asteroid. Gagal berarti mundur dan boleh diulang, dan memutar selalu bisa dipilih |
+| `src/tamat.js` | Film pendaratan. Memakai kelas `Film` di `src/pembuka.js`, sama dengan scene pembuka |
+
+Setelah mendarat (`k.mendarat` berisi harinya) game berlanjut: nama wilayah berganti jadi musim (`namaMusim`), udara dari luar masuk tiap malam, dan benih yang ditebar menaikkan `k.hijau` sampai `HIJAU_PENUH`. Nama planet diketik pemain, jadi selalu lewat `aman()` sebelum masuk HTML.
+
+Simpanan contoh `uji/simpan-v9.json` dibuat dengan aturan 0.7.0.
+
 ## Benih dan sintesa
 
 Tidak ada toko benih. Pemain mulai dengan 6 bayam dan 2 cabai. Satu benih memberi beberapa buah sekali panen (`buah` di `src/data.js`, bayam 3), dan satu buah bisa dijadikan 2 benih di Lab Benih, dan jenis baru didapat dengan melebur dua benih berbeda semalaman (`RAMUAN` di `src/data.js`). Kedua benih habis dipakai walau gagal, tapi tiap kegagalan pada pasangan yang cocok menaikkan peluang berikutnya. Air kapal terbatas (`TANDON_PENUH`, `DAUR_AIR`), dan tanaman mati setelah dua hari kering. Kalau benih, hasil panen, dan tanaman habis semua, Nara menemukan 2 benih bayam supaya permainan tidak buntu.

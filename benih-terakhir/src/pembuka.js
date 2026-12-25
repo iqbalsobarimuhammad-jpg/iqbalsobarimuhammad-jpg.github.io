@@ -1,18 +1,18 @@
 // Pembuka: Bumi yang mati, kapal terakhir, tidur beku, lalu terbangun sendirian. Lima adegan 3D dengan teks.
 import * as T from '../lib/three.min.js';
-import { Rakit, kotak, tabung, bola, batu, kerucut, cincin, pengacak, buatAstronot } from './model.js';
+import { Rakit, kotak, tabung, bola, batu, kerucut, cincin, pengacak, buatAstronot, geoSemak, geoPohon, geoPerintis } from './model.js';
 import { bunyi, mainkanLagu, posisiLagu } from './suara.js';
 
-const PI = Math.PI, lerp = (a, b, t) => a + (b - a) * t, halus = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+const PI = Math.PI; export const lerp = (a, b, t) => a + (b - a) * t, halus = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const tenang = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const kanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
+export const kanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
 const titik = () => kanvas(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.3, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
-const cahayaBulat = (warna, u, kuat = 1) => new T.Mesh(new T.PlaneGeometry(u, u), new T.MeshBasicMaterial({ map: titik(), color: warna, transparent: true, opacity: kuat, depthWrite: false, blending: T.AdditiveBlending, fog: false }));
-const langit = (warna) => { const m = new T.Mesh(new T.SphereGeometry(260, 24, 16), new T.MeshBasicMaterial({ side: T.BackSide, depthWrite: false, fog: false, map: kanvas(8, 256, (g, w, h) => { const d = g.createLinearGradient(0, 0, 0, h); warna.forEach(([p, c]) => d.addColorStop(p, c)); g.fillStyle = d; g.fillRect(0, 0, w, h); }) })); m.renderOrder = -10; return m; };
-function serbuk(n, ruang, u, warna, a) { const p = new Float32Array(n * 3); for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) p[i * 3 + j] = lerp(ruang[j][0], ruang[j][1], a()); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); const m = new T.Points(g, new T.PointsMaterial({ size: u, map: titik(), color: warna, transparent: true, depthWrite: false, fog: false })); m.frustumCulled = false; return m; }
+export const cahayaBulat = (warna, u, kuat = 1) => new T.Mesh(new T.PlaneGeometry(u, u), new T.MeshBasicMaterial({ map: titik(), color: warna, transparent: true, opacity: kuat, depthWrite: false, blending: T.AdditiveBlending, fog: false }));
+export const langit = (warna) => { const m = new T.Mesh(new T.SphereGeometry(260, 24, 16), new T.MeshBasicMaterial({ side: T.BackSide, depthWrite: false, fog: false, map: kanvas(8, 256, (g, w, h) => { const d = g.createLinearGradient(0, 0, 0, h); warna.forEach(([p, c]) => d.addColorStop(p, c)); g.fillStyle = d; g.fillRect(0, 0, w, h); }) })); m.renderOrder = -10; return m; };
+export function serbuk(n, ruang, u, warna, a) { const p = new Float32Array(n * 3); for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) p[i * 3 + j] = lerp(ruang[j][0], ruang[j][1], a()); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); const m = new T.Points(g, new T.PointsMaterial({ size: u, map: titik(), color: warna, transparent: true, depthWrite: false, fog: false })); m.frustumCulled = false; return m; }
 
 // Kapal dari luar, hidung menghadap +y. Kubah kebun ada di sisi +z.
-function buatKapal(mat) {
+export function buatKapal(mat) {
   const r = new Rakit(), n = new Rakit(), h = new Rakit(), g = new T.Group(), a = pengacak(8), krem = '#f4efe6', teal = '#2f8f8a', oranye = '#ee8840', gelap = '#4b566b';
   r.t(tabung(1.5, 1.7, 7, 26), krem, 0, 0, 0).t(bola(1.5, 26), krem, 0, 3.5, 0, { s: [1, 1.5, 1] }).t(tabung(1.56, 1.6, 0.35, 26), teal, 0, 2.7, 0).t(tabung(1.68, 1.74, 0.5, 26), oranye, 0, -2.4, 0).t(tabung(1.7, 1.3, 0.8, 26), gelap, 0, -3.8, 0);
   for (let i = 0; i < 3; i++) { const s = i * 2.094 + 0.5; r.t(tabung(0.38, 0.62, 0.9, 16), gelap, Math.cos(s) * 0.8, -4.5, Math.sin(s) * 0.8); }
@@ -96,17 +96,30 @@ const ADEGAN = [
 ];
 const AWAL = ADEGAN.map((_, i) => ADEGAN.slice(0, i).reduce((a, b) => a + b.lama, 0)); // harus sama dengan pembuka() di alat/lagu.py
 
-export class Pembuka {
-  constructor(pandang, rupa, layar) { Object.assign(this, { pandang, layar, i: -1, t: 0, w: 0, habis: false, selesai: null }); this.kam = new T.PerspectiveCamera(38, 1, 0.1, 500); const m = pandang.mat; this.bumi = dunia(m, rupa); this.angkasa = angkasa(m); this.beku = beku(m, rupa); this.maju(); }
+// Film pendek: urutan adegan dengan teks. Turunannya mengisi lukis() yang mengatur kamera dan mengembalikan { s, guncang }.
+export class Film {
+  constructor(pandang, layar, adegan) { Object.assign(this, { pandang, layar, adegan, i: -1, t: 0, w: 0, habis: false, selesai: null, isi: [] }); this.kam = new T.PerspectiveCamera(38, 1, 0.1, 500); }
   putar() { return new Promise((r) => { this.selesai = r; }); }
+  selaras() {}
+  maju() { this.i++; this.t = 0; if (this.i < this.adegan.length) this.selaras(); this.bunyi = new Set(); if (this.i >= this.adegan.length) this.tamat(); }
+  tamat() { if (this.habis) return; this.habis = true; this.layar.teks.textContent = ''; this.layar.tirai.style.opacity = 1; const biasa = new Set(Object.values(this.pandang.mat)), bersama = new Set([geoSemak(1), geoPohon(), geoPerintis()]); for (const d of this.isi) d.s.traverse((o) => { if (!bersama.has(o.geometry)) o.geometry?.dispose(); if (o.material && !biasa.has(o.material)) { o.material.map?.dispose(); o.material.dispose(); } }); this.selesai?.(); }
+  sekali(n, t) { if (this.t >= t && !this.bunyi.has(n + t)) { this.bunyi.add(n + t); bunyi(n); } }
+  gambar(dt) {
+    if (this.habis) return; this.t += dt; this.w += dt; if (this.t >= this.adegan[this.i].lama) { this.maju(); if (this.habis) return; } const t = this.t, a = this.adegan[this.i], k = this.kam, { s, guncang } = this.lukis(t, t / a.lama, this.w, k, dt);
+    if (guncang && !tenang) { k.position.x += (Math.random() - 0.5) * guncang; k.position.y += (Math.random() - 0.5) * guncang; }
+    k.aspect = innerWidth / innerHeight; if (k.aspect < 1.3) k.fov *= 1.3; // gambar dipaskan ke bidang di antara bilah atas (8%) dan bilah teks (19%)
+    k.fov = 2 * Math.atan(Math.tan(k.fov * PI / 360) / 0.78) * 180 / PI; k.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.055, innerWidth, innerHeight); k.updateProjectionMatrix(); s.traverse((o) => { if (o.material?.blending === T.AdditiveBlending && o.geometry.type === 'PlaneGeometry') { o.quaternion.copy(k.quaternion); if (o.parent !== s) { o.parent.getWorldQuaternion(this._q ||= new T.Quaternion()); o.quaternion.premultiply(this._q.invert()); } } });
+    const akhir = a.lama - t, lanjutan = this.i === this.adegan.length - 1; this.layar.tirai.style.opacity = Math.max(1 - t / 0.7, 1 - akhir / (lanjutan ? 0.5 : 0.7), 0); const b = a.teks.find(([x, y]) => t >= x && t < y); if (this.layar.teks.textContent !== (b?.[2] || '')) this.layar.teks.textContent = b?.[2] || ''; this.layar.teks.style.opacity = b ? Math.min(1, (t - b[0]) / 0.5, (b[1] - t) / 0.4) : 0;
+    this.pandang.r.render(s, k);
+  }
+}
+export class Pembuka extends Film {
+  constructor(pandang, rupa, layar) { super(pandang, layar, ADEGAN); const m = pandang.mat; this.bumi = dunia(m, rupa); this.angkasa = angkasa(m); this.beku = beku(m, rupa); this.isi = [this.bumi, this.angkasa, this.beku]; this.maju(); }
   detik() { return AWAL[this.i] + this.t; }
   // Lagu mengikuti gambar: kalau meleset (HP tersendat), lagunya dilompatkan saat ganti adegan
   selaras() { const p = posisiLagu(); if (this.i < ADEGAN.length && (p === null || Math.abs(p - this.detik()) > 0.25)) mainkanLagu('pembuka', () => (this.habis ? 99 : this.detik()), 0.3); }
-  maju() { this.i++; this.t = 0; if (this.i < ADEGAN.length) this.selaras(); this.bunyi = new Set(); if (this.i >= ADEGAN.length) this.tamat(); }
-  tamat() { if (this.habis) return; this.habis = true; this.layar.teks.textContent = ''; this.layar.tirai.style.opacity = 1; const biasa = new Set(Object.values(this.pandang.mat)); for (const d of [this.bumi, this.angkasa, this.beku]) d.s.traverse((o) => { o.geometry?.dispose(); if (o.material && !biasa.has(o.material)) { o.material.map?.dispose(); o.material.dispose(); } }); this.selesai?.(); }
-  sekali(n, t) { if (this.t >= t && !this.bunyi.has(n + t)) { this.bunyi.add(n + t); bunyi(n); } }
-  gambar(dt) {
-    if (this.habis) return; this.t += dt; this.w += dt; const A = ADEGAN[this.i]; if (this.t >= A.lama) { this.maju(); if (this.habis) return; } const t = this.t, a = ADEGAN[this.i], w = this.w, f = t / a.lama, k = this.kam; let s, guncang = 0;
+  lukis(t, f, w, k, dt) {
+    let s, guncang = 0;
     if (this.i < 3) { const d = this.bumi; s = d.s; d.tiap(w, dt); d.o.g.visible = this.i < 2;
       if (this.i === 0) { this.sekali('angin', 0); this.sekali('angin', 4.6); d.luncur(-9, w); k.fov = 40; k.position.set(lerp(-4.5, 1.8, halus(f)), lerp(4.6, 2.3, halus(f)), lerp(15, 10.5, halus(f))); k.lookAt(0.5, lerp(5.4, 3, halus(f)), -20); }
       if (this.i === 1) { this.sekali('angin', 0); d.luncur(-9, w); k.fov = 30; k.position.set(lerp(2.7, 1.8, halus(f)), lerp(1.5, 1.35, f), lerp(5.8, 5, halus(f))); k.lookAt(0.12, 1.02, 1.9); d.o.kepala.rotation.x = 0.28 + Math.sin(w * 0.9) * 0.03; }
@@ -115,10 +128,6 @@ export class Pembuka {
     else { const d = this.beku; s = d.s; const hantam = this.i === 4 ? t - 5.7 : 5 + t, alarm = hantam > 0 ? (Math.sin(w * 5.2) * 0.5 + 0.5) : 0; d.rata.intensity = hantam > 0 ? (hantam < 0.5 ? 0.15 + Math.random() * 0.6 : 0.5) : 0.95; d.merah.intensity = alarm * 42; d.merah.position.z = this.i === 4 ? -5 : -14; d.kamu.lampu.material.color.set(hantam > 0 ? (alarm > 0.5 ? '#ff4a36' : '#5a1a16') : '#7df0ff');
       if (this.i === 4) { this.sekali('hantam', 5.7); this.sekali('alarm', 6.5); this.sekali('alarm', 8.4); k.fov = 46; k.position.set(Math.sin(f * 2) * 0.35, 1.75, lerp(5.2, -3.6, halus(f))); k.lookAt(0, 1.45, -20); guncang = hantam > 0 ? 0.32 * Math.exp(-hantam * 1.5) : 0; }
       else { this.sekali('alarm', 0.1); this.sekali('buang', 1.3); this.sekali('sadar', 4.2); const b = halus((t - 1.4) / 1.5); d.kamu.p.position.y = 1.35 + b * 2; d.kamu.p.material.opacity = 0.32 * (1 - b); const m = t > 4.1; d.kamu.o.g.visible = !m; d.bangun.g.visible = m; d.bangun.kepala.rotation.x = lerp(0.14, -0.05, halus((t - 4.1) / 0.8)); d.bangun.kepala.rotation.y = Math.sin(Math.max(0, t - 5) * 1.5) * 0.35; k.fov = 34; k.position.set(lerp(0.5, 0, halus(f)), lerp(1.7, 1.52, halus(f)), lerp(-13.2, -15.2, halus(f))); k.lookAt(0, 1.4, -18.6); for (const u of d.uap) { const e = Math.max(0, (t - 1.3) * 0.42 - u.userData.f * 0.5), o = e > 0 && e < 1 ? Math.sin(e * PI) * 0.13 : 0; u.material.opacity = o; u.scale.setScalar(0.7 + e * 1.7); u.position.y += dt * 0.12 * (e > 0 ? 1 : 0); } } }
-    if (guncang && !tenang) { k.position.x += (Math.random() - 0.5) * guncang; k.position.y += (Math.random() - 0.5) * guncang; }
-    k.aspect = innerWidth / innerHeight; if (k.aspect < 1.3) k.fov *= 1.3; // gambar dipaskan ke bidang di antara bilah atas (8%) dan bilah teks (19%)
-    k.fov = 2 * Math.atan(Math.tan(k.fov * PI / 360) / 0.78) * 180 / PI; k.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.055, innerWidth, innerHeight); k.updateProjectionMatrix(); s.traverse((o) => { if (o.material?.blending === T.AdditiveBlending && o.geometry.type === 'PlaneGeometry') { o.quaternion.copy(k.quaternion); if (o.parent !== s) { o.parent.getWorldQuaternion(this._q ||= new T.Quaternion()); o.quaternion.premultiply(this._q.invert()); } } });
-    const akhir = a.lama - t, lanjutan = this.i === 5; this.layar.tirai.style.opacity = Math.max(1 - t / 0.7, 1 - akhir / (lanjutan ? 0.5 : 0.7), 0); const b = a.teks.find(([x, y]) => t >= x && t < y); if (this.layar.teks.textContent !== (b?.[2] || '')) this.layar.teks.textContent = b?.[2] || ''; this.layar.teks.style.opacity = b ? Math.min(1, (t - b[0]) / 0.5, (b[1] - t) / 0.4) : 0;
-    this.pandang.r.render(s, k);
+    return { s, guncang };
   }
 }

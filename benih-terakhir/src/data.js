@@ -49,7 +49,7 @@ export const KENYANG_PENUH = 100, LAPAR_HARIAN = 60, LAPAR = 20, ALGA_KENYANG = 
 
 // Ruangan yang bisa diperbaiki. Logam didapat dari puing yang dihancurkan palu.
 export const LOGAM_PUING = 2;
-export const RUANGAN = { dapur: { nama: 'Dapur', logam: 10, kredit: 120 }, bengkel: { nama: 'Bengkel', logam: 10, kredit: 250 }, oksigen: { nama: 'Ruang oksigen', logam: 14, kredit: 250, syarat: 'bengkel' }, beku: { nama: 'Ruang tidur beku', logam: 20, kredit: 350, syarat: 'oksigen' }, kandang: { nama: 'Kandang', logam: 14, kredit: 300, syarat: 'bengkel' }, kolam: { nama: 'Kolam ikan', logam: 14, kredit: 300, syarat: 'bengkel' } }; // syarat: tanpa drone, logam dari puing tidak cukup untuk ketiganya
+export const RUANGAN = { dapur: { nama: 'Dapur', logam: 10, kredit: 120 }, bengkel: { nama: 'Bengkel', logam: 10, kredit: 250 }, oksigen: { nama: 'Ruang oksigen', logam: 14, kredit: 250, syarat: 'bengkel' }, beku: { nama: 'Ruang tidur beku', logam: 20, kredit: 350, syarat: 'oksigen' }, kandang: { nama: 'Kandang', logam: 14, kredit: 300, syarat: 'bengkel' }, kolam: { nama: 'Kolam ikan', logam: 14, kredit: 300, syarat: 'bengkel' }, anjungan: { nama: 'Anjungan', logam: 30, kredit: 600, syarat: 'beku' } }; // syarat: tanpa drone, logam dari puing tidak cukup untuk ketiganya
 
 // Udara kapal, 0 sampai 100. Tiap malam berkurang NAPAS dan bertambah dari tanaman yang hidup. Mesin udara melipatgandakan
 // hasil tanaman dan menyuling air dari sisa napas, sebanyak kebersihan saringannya.
@@ -107,6 +107,12 @@ export const HEWAN = {
 export const SAYANG = 60, ELUS = 5; // hati ternak di atas SAYANG: hasilnya dua
 export const IKAN = { nila: { kredit: 40, isi: 4 }, lele: { kredit: 90, isi: 3 }, gurame: { kredit: 220, isi: 2 } }, IKAN_PENUH = 15, IKAN_AWAL = 5, TENAGA_PANCING = 3, LAMA_PANCING = 10;
 
+// Perjalanan ke planet. Jarak dalam juta km, bahan bakar memakai nilai PAKAN, dibakar tiap malam.
+export const JARAK = 120, SABUK = 60, MEMUTAR = 20, BAKAR_PENUH = 80;
+export const LAJU = [{ nama: 'Mati', bakar: 0, jarak: 0 }, { nama: 'Pelan', bakar: 4, jarak: 3 }, { nama: 'Sedang', bakar: 10, jarak: 5 }, { nama: 'Cepat', bakar: 20, jarak: 8 }];
+export const DARAT = { logam: 30, benih: 20, orang: 1 }, UDARA_LUAR = 40, HIJAU_PENUH = 300; // hijau: benih yang ditebar di planet
+export const MUSIM_PLANET = [{ nama: 'Musim Hangat', ket: 'Hangat dan terang. Semua tanaman suka.' }, { nama: 'Musim Dingin', ket: 'Dingin. Pilih tanaman yang tahan banting.' }, { nama: 'Musim Hujan', ket: 'Lembap. Enak buat tanaman buah.' }, { nama: 'Musim Kabut', ket: 'Matahari jarang kelihatan. Hemat tenaga.' }];
+
 export const MISI = [
   { hitung: 'makan', target: 1, judul: 'Sarapan dulu', ket: 'Ambil alga di tabung hijau sebelah kasur.' },
   { hitung: 'bersih', target: 3, judul: 'Bersihkan 3 petak', ket: 'Semak pakai Sabit, puing pakai Palu.' },
@@ -131,4 +137,9 @@ export const MISI = [
   { hitung: 'tetas', target: 1, judul: 'Tetaskan seekor ternak', ket: 'Pilih embrio di inkubator, dan isi tempat pakan.', nanti: true },
   { hitung: 'kolam', target: 1, judul: 'Perbaiki kolam ikan', ket: 'Pintunya di kanan depan kebun, dekat tepi kapal.', nanti: true },
   { hitung: 'pancing', target: 1, judul: 'Tangkap seekor ikan', ket: 'Tekan Tarik tepat saat pelampungnya tenggelam.', nanti: true },
+  { hitung: 'anjungan', target: 1, judul: 'Perbaiki anjungan', ket: 'Pintunya di ujung ruang tidur beku. Butuh 30 logam dan 600 kredit.', nanti: true },
+  { hitung: 'radio', target: 1, judul: 'Dengarkan radio', ket: 'Radionya di sudut kiri anjungan.', nanti: true },
+  { hitung: 'mesin', target: 1, judul: 'Nyalakan mesin utama', ket: 'Isi reaktor dengan hasil kebun, lalu pilih kecepatan di kemudi.', nanti: true },
+  { hitung: 'sabuk', target: 1, judul: 'Lewati sabuk asteroid', ket: 'Pegang kemudi di anjungan.', nanti: true },
+  { hitung: 'mendarat', target: 1, judul: 'Daratkan kapal', ket: 'Siapkan pendaratan di kemudi anjungan.', nanti: true },
 ];

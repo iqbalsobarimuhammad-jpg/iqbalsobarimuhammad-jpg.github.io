@@ -1,0 +1,50 @@
+// Film penutup: orbit, mendarat, menanam tunas pertama, lalu planetnya menghijau.
+import * as T from '../lib/three.min.js';
+import { Rakit, tabung, batu, pengacak, buatAstronot, geoSemak, geoPohon, geoPerintis } from './model.js';
+import { Film, buatKapal, langit, serbuk, cahayaBulat, kanvas, halus, lerp } from './pembuka.js';
+const PI = Math.PI;
+export const kulitPlanet = (a, hijau = 0) => kanvas(1024, 512, (g, W, H) => { // laut, daratan tanpa kehidupan, awan
+  g.fillStyle = '#2f86a8'; g.fillRect(0, 0, W, H); for (let i = 0; i < 26; i++) { let x = a() * W, y = 70 + a() * (H - 140); const n = 50 + a() * 170; for (let j = 0; j < n; j++) { x += (a() - 0.5) * 28; y += (a() - 0.5) * 18; g.fillStyle = a() < hijau ? '#6fae4a' : ['#d9a86c', '#cf9a5c', '#e2b77e', '#b9824c'][Math.floor(a() * 4)]; g.globalAlpha = 0.85; for (const o of [0, -W, W]) { g.beginPath(); g.ellipse(x + o, y, 4 + a() * 14, 3 + a() * 9, a() * 3, 0, 7); g.fill(); } } }
+  g.fillStyle = '#ffffff'; g.globalAlpha = 0.9; g.fillRect(0, 0, W, 22); g.fillRect(0, H - 22, W, 22); for (let i = 0; i < 120; i++) { g.globalAlpha = 0.2; g.beginPath(); g.ellipse(a() * W, a() * H, 30 + a() * 90, 3 + a() * 9, (a() - 0.5) * 0.4, 0, 7); g.fill(); } });
+function orbit(mat) {
+  const s = new T.Scene(), a = pengacak(15); s.add(langit([[0, '#070512'], [0.5, '#14122e'], [1, '#070512']]), new T.HemisphereLight('#a9c4ec', '#2a2440', 0.9)); const l = new T.DirectionalLight('#fff0d8', 2.9); l.position.set(-18, 10, 14); s.add(l, serbuk(600, [[-150, 150], [-90, 90], [-190, -110]], 1.1, '#ffffff', a));
+  const planet = new T.Mesh(new T.SphereGeometry(16, 56, 40), new T.MeshLambertMaterial({ map: kulitPlanet(a), emissive: '#0a1c26' })), kabut = cahayaBulat('#8fdcff', 49, 0.6); planet.position.set(12, -8, -36); kabut.position.set(12, -8, -41); s.add(planet, kabut); const kapal = buatKapal(mat); kapal.g.scale.setScalar(0.55); s.add(kapal.g); return { s, planet, kapal };
+}
+function daratan(mat, rupa, teman) {
+  const s = new T.Scene(), a = pengacak(88); s.fog = new T.Fog('#f3c9a0', 30, 170); s.add(langit([[0, '#2f7fb8'], [0.3, '#7fc4e0'], [0.45, '#ffdcae'], [0.5, '#ffc48a'], [0.56, '#e0b080'], [1, '#b98a5a']]), new T.HemisphereLight('#dff2ff', '#a5784a', 1.5)); const l = new T.DirectionalLight('#ffe0b0', 2.5); l.position.set(-16, 14, 10); s.add(l); const surya = cahayaBulat('#fff0c0', 60, 0.9); surya.position.set(-46, 18, -130); s.add(surya);
+  const t = new T.PlaneGeometry(260, 200, 80, 60).rotateX(-PI / 2), p = t.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), j = Math.max(0, Math.min(1, (Math.hypot(x * 0.7, z + 6) - 22) / 30)); p.setY(i, (Math.sin(x * 0.09 + z * 0.04) * 2 + Math.sin(z * 0.13 - x * 0.05) * 1.6 + Math.max(0, -z - 50) * 0.09) * j + (a() - 0.5) * 0.1); } t.computeVertexNormals(); const tanah = new T.Mesh(t, new T.MeshLambertMaterial({ color: '#c08a58', flatShading: true })); s.add(tanah);
+  const r = new Rakit(); for (let i = 0; i < 46; i++) { const x = (a() - 0.5) * 90, z = 6 - a() * 60; if (Math.abs(x) < 13 && z > -26) continue; r.t(batu(0.3 + a() * 1.3), ['#a5764c', '#8f6440', '#b98a5e'][i % 3], x, 0.1, z, { r: [a() * 3, a() * 3, 0], s: [1.2, 0.8, 1] }); } s.add(new T.Mesh(r.jadi(), mat.kaku));
+  const kapal = buatKapal(mat); kapal.g.scale.setScalar(1.15); kapal.g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0, 0, 1), new T.Vector3(1, 0, 0), new T.Vector3(0, 1, 0))); kapal.g.position.set(0, 2, -17); s.add(kapal.g); const kakiR = new Rakit(); for (const x of [-3, 3]) for (const z of [-1, 1]) kakiR.t(tabung(0.12, 0.16, 1.5, 8), '#4b566b', x, -1.1, z * 1.3, { r: [z * 0.35, 0, 0] }).t(tabung(0.45, 0.5, 0.14, 12), '#ee8840', x, -1.78, z * 1.55); const kaki = new T.Mesh(kakiR.jadi(), mat.halus); s.add(kaki);
+  const debu = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial({ color: '#e2bd92', emissive: '#4a2f1a', transparent: true, opacity: 0.8 }), 90); debu.frustumCulled = false; s.add(debu); const da = Array.from({ length: 90 }, () => ({ s: a() * 6.3, v: 0.5 + a(), u: 0.5 + a() * 1.1, m: a() * 2.6 })), M = new T.Matrix4();
+  const rover = new T.Mesh(geoPerintis(), mat.halus); rover.position.set(-5.4, 0, -4); rover.rotation.y = 2.5; rover.scale.setScalar(1.5); s.add(rover);
+  // pemain dan teman-temannya, tanpa helm: udaranya bisa dihirup
+  const o = buatAstronot(rupa, mat); o.kepala.children.at(-1).visible = false; o.g.position.set(0, 0, 2); o.g.rotation.y = 0.25; o.tangan[0].rotation.set(-1.15, 0, 0.35); o.tangan[1].rotation.set(-1.15, 0, -0.35); const orang = [o, ...teman.map((id, i) => { const q = buatAstronot(id, mat); q.g.position.set([-1.35, 1.35, -2.4][i], 0, [1.2, 1.1, 0.4][i]); q.g.rotation.y = [0.6, -0.5, 0.8][i]; return q; })]; for (const q of orang) s.add(q.g);
+  const tunas = new Rakit().t(tabung(0.24, 0.3, 0.12, 16), '#6b4226', 0, 0.05, 0).t(tabung(0.018, 0.025, 0.3, 6), '#6fcf4a', 0, 0.24, 0); for (const q of [-1, 1]) tunas.t(batu(0.13, 1), '#9be85e', q * 0.11, 0.42, 0, { s: [1.2, 0.4, 0.7], r: [0, 0, q * 0.5] }); const mt = new T.Mesh(tunas.jadi(), mat.halus); mt.position.set(0.25, 0, 2.85); s.add(mt); const sinar = cahayaBulat('#c8ff90', 1.8, 0); sinar.position.set(0.25, 0.45, 2.95); s.add(sinar);
+  // kehidupan menyebar dari titik tunas
+  const titik = Array.from({ length: 900 }, () => { const j = 3.5 + Math.sqrt(a()) * 58, q = a() * 6.3; return { x: Math.cos(q) * j, z: 2 - Math.abs(Math.sin(q)) * j * 0.95 + a() * 4, u: 0.8 + a() * 1.4, s: a() * 6, pohon: a() < 0.22 }; }).filter((q) => !(Math.abs(q.x) < 9 && q.z < -11 && q.z > -23)).map((q) => ({ ...q, j: Math.hypot(q.x, q.z - 2) })).sort((x, y) => x.j - y.j);
+  const jenis = [titik.filter((q) => !q.pohon), titik.filter((q) => q.pohon)], hidup = [geoSemak(1), geoPohon()].map((g, i) => { const m = new T.InstancedMesh(g, mat.kaku, jenis[i].length); m.frustumCulled = false; s.add(m); return m; }), tinggi = (x, z) => { const j = Math.max(0, Math.min(1, (Math.hypot(x * 0.7, z + 6) - 22) / 30)); return (Math.sin(x * 0.09 + z * 0.04) * 2 + Math.sin(z * 0.13 - x * 0.05) * 1.6 + Math.max(0, -z - 50) * 0.09) * j; };
+  const Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), S = new T.Vector3(), coklat = new T.Color('#c08a58'), hijau = new T.Color('#86b356');
+  return { s, kapal, kaki, rover, orang, mt, sinar, tanah,
+    turun(y, api, w, t) { kapal.g.position.y = 2 + y; kaki.position.set(0, 1.85 + y, -17); kapal.api.visible = y > 0.05; kapal.api.scale.set(0.5, 0.2 + Math.sin(w * 40) * 0.03, 0.5); kapal.sorot.material.opacity = 0; da.forEach((q, i) => { const e = Math.max(0, t - q.m), j = 3 + Math.sqrt(e) * 5 * q.v, u = e <= 0 ? 0 : q.u * Math.min(1, e) * Math.max(0, 1 - e / 5.5) * 1.5 * api; M.makeScale(u * 1.4, u * 0.8, u).setPosition(Math.cos(q.s) * j * 1.5, 0.2 + u * 0.4, -17 + Math.sin(q.s) * j); debu.setMatrixAt(i, M); }); debu.instanceMatrix.needsUpdate = true; },
+    tumbuh(jauh) { hidup.forEach((m, k) => { jenis[k].forEach((q, i) => { const u = Math.min(1, Math.max(0, (jauh - q.j) / 5)) * q.u; M.compose(V.set(q.x, tinggi(q.x, q.z), q.z), Q.setFromEuler(E.set(0, q.s, 0)), S.set(u, u, u)); m.setMatrixAt(i, M); }); m.instanceMatrix.needsUpdate = true; }); tanah.material.color.copy(coklat).lerp(hijau, halus(jauh / 70)); } };
+}
+export class Tamat extends Film {
+  constructor(pandang, k, layar) {
+    const teman = Object.keys(k.penumpang), hari = k.mendarat; super(pandang, layar, [
+      { lama: 9.5, teks: [[0.7, 4.5, 'Enam puluh satu tahun berlayar.'], [4.9, 9, `${hari} hari sejak kamu terbangun.`]] },
+      { lama: 10, teks: [[0.8, 4.6, 'Tidak ada yang menyambut.'], [5.2, 9.4, 'Hanya satu robot tua, yang tidak pernah berhenti menunggu.']] },
+      { lama: 10, teks: [[0.7, 4.6, 'Tunas yang kamu bawa dari Bumi'], [5, 9.4, 'akhirnya punya tanah.']] },
+      { lama: 12, teks: [[0.8, 5, `Kamu menamainya ${k.planet}.`], [5.6, 11.4, 'Dan kali ini, kita akan menjaganya.']] },
+      { lama: 9, teks: [[0.8, 8, `Benih terakhir dari Bumi. Benih pertama di ${k.planet}.`]] } ]);
+    this.orbit = orbit(pandang.mat); this.darat = daratan(pandang.mat, k.rupa, teman); this.isi = [this.orbit, this.darat]; this.darat.tumbuh(0); this.maju();
+  }
+  lukis(t, f, w, k) {
+    if (this.i === 0) { const d = this.orbit; d.planet.rotation.y = w * 0.03; d.kapal.g.position.set(lerp(-9, 2.5, halus(f)), lerp(2.6, -0.6, f), lerp(-6, -13, f)); d.kapal.g.rotation.set(0.3, 0.5, lerp(-1.35, -1.75, f)); d.kapal.api.scale.set(0.8, lerp(0.45, 0.1, f), 0.8); d.kapal.sorot.material.opacity = 0.7 * (1 - f); k.fov = 40; k.position.set(0, 0.6, 7); k.lookAt(lerp(-0.5, 2.5, f), -0.8, -20); return { s: d.s, guncang: 0 }; }
+    const d = this.darat; let guncang = 0; d.rover.rotation.y = 2.5 + Math.sin(w * 0.7) * 0.12; for (const [i, q] of d.orang.entries()) { q.kepala.position.y = 0.86 + Math.sin(w * 1.8 + i) * 0.008; q.kepala.rotation.x = this.i === 2 ? 0.25 : -0.05; } const ada = this.i >= 2; for (const q of d.orang) q.g.visible = ada; d.mt.visible = ada;
+    if (this.i === 1) { this.sekali('gemuruh', 0.2); this.sekali('gemuruh', 3); const y = 15 * (1 - halus(t / 6.2)); d.turun(y, 1, w, t - 2.2); guncang = t < 6.3 ? 0.05 + 0.08 * (t / 6.2) : 0; k.fov = 44; k.position.set(lerp(-8.5, -7.2, f), 1.7, lerp(3.4, 2.4, f)); k.lookAt(-0.6, lerp(6.4, 2.2, halus(t / 6.4)), -17); d.rover.rotation.y = 2.5; }
+    else d.turun(0, 0, w, 0);
+    if (this.i === 2) { this.sekali('angin', 0); this.sekali('sadar', 4.9); d.sinar.material.opacity = 0.45 * halus((t - 4.6) / 1.5) * (0.8 + Math.sin(w * 2.4) * 0.2); d.orang[0].badan.rotation.x = 0.12; k.fov = 32; k.position.set(lerp(1.9, 0.9, halus(f)), lerp(1.2, 1.5, f), lerp(6.4, 7.4, halus(f))); k.lookAt(0, lerp(0.7, 0.95, f), 1.8); }
+    if (this.i >= 3) { d.sinar.material.opacity = 0; if (this.i === 3) d.tumbuh(halus((t - 0.8) / 10) * 72); k.fov = 44; const g = this.i === 3 ? halus(f) : 1, n = this.i === 4 ? f : 0; k.position.set(lerp(2, -5, g) - n, lerp(2.2, 6.2, g) + n * 1.2, lerp(9, 13.5, g) + n * 1.5); k.lookAt(0, lerp(1.2, 2, g), -10); }
+    return { s: d.s, guncang };
+  }
+}

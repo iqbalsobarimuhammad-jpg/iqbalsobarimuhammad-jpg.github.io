@@ -126,6 +126,12 @@ export const geoDrone = () => simpanan('drone', (r) => {
   for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) r.t(tabung(0.028, 0.028, 0.34, 6), '#4b566b', x * 0.3, 0.06, z * 0.3, { r: [PI / 2 * z, 0, -PI / 2 * x * 0.5] }).t(cincin(0.17, 0.025, 18), '#2f8f8a', x * 0.42, 0.12, z * 0.42, { r: [PI / 2, 0, 0] }).t(kotak(0.3, 0.015, 0.045, 0.005), '#cfd6dd', x * 0.42, 0.13, z * 0.42, { r: [0, x * z, 0] }).t(tabung(0.035, 0.035, 0.08, 8), '#4b566b', x * 0.42, 0.11, z * 0.42);
   for (const q of [-1, 1]) r.t(tabung(0.022, 0.022, 0.2, 6), '#8a95a2', q * 0.09, -0.27, 0, { r: [0, 0, q * 0.45] }).t(tabung(0.02, 0.012, 0.13, 6), '#8a95a2', q * 0.1, -0.39, 0, { r: [0, 0, -q * 0.6] });
 });
+// Robot penjelajah yang sudah lebih dulu sampai (menghadap +z)
+export const geoPerintis = () => simpanan('perintis', (r) => {
+  r.t(kotak(0.62, 0.26, 0.8, 0.08), '#e9dcc4', 0, 0.42, 0, { gelap: 0.25 }).t(kotak(0.86, 0.04, 0.6, 0.02), '#2b4a86', 0, 0.6, -0.12, { r: [-0.12, 0, 0] }).t(kotak(0.64, 0.07, 0.82, 0.03), '#ee8840', 0, 0.36, 0).t(tabung(0.035, 0.045, 0.5, 8), '#8a95a2', 0.16, 0.78, 0.26).t(kotak(0.3, 0.17, 0.18, 0.06), '#f4efe6', 0.16, 1.08, 0.28).t(tabung(0.012, 0.012, 0.5, 5), '#8a95a2', -0.22, 0.85, -0.3).t(bola(0.035, 8), '#ff5a4d', -0.22, 1.12, -0.3);
+  for (const s of [-1, 1]) { r.t(bola(0.055, 10), '#1f2b3d', 0.16 + s * 0.075, 1.08, 0.36).t(bola(0.022, 6), '#8ff0e0', 0.17 + s * 0.075, 1.095, 0.405); for (const z of [-0.32, 0, 0.32]) r.t(tabung(0.16, 0.16, 0.12, 14), '#3c4453', s * 0.4, 0.17, z, { r: [0, 0, PI / 2] }).t(tabung(0.07, 0.07, 0.13, 10), '#cfd6dd', s * 0.4, 0.17, z, { r: [0, 0, PI / 2] }); }
+});
+export const geoPohon = () => simpanan('pohon', (r) => r.t(tabung(0.07, 0.11, 0.9, 7), '#8a5a34', 0, 0.45, 0).t(batu(0.5, 1), '#5fae3c', 0, 1.15, 0, { gelap: 0.3 }).t(batu(0.34, 1), '#8ad152', 0.22, 1.42, 0.1));
 export const geoLogam = () => simpanan('logam', (r) => {
   r.t(kotak(0.5, 0.07, 0.34, 0.02), '#aab4bf', 0, 0.05, 0, { r: [0, 0.3, 0] }).t(kotak(0.42, 0.07, 0.3, 0.02), '#8a95a2', 0.03, 0.13, 0.02, { r: [0.08, -0.35, 0] }).t(cincin(0.13, 0.05, 14), '#ee8840', -0.05, 0.24, 0.02, { r: [PI / 2 - 0.2, 0, 0] }); for (let i = 0; i < 8; i++) r.t(kotak(0.06, 0.08, 0.06, 0.01), '#ee8840', -0.05 + Math.cos(i * PI / 4) * 0.19, 0.24, 0.02 + Math.sin(i * PI / 4) * 0.19, { r: [0, -i * PI / 4, 0] }); r.t(tabung(0.035, 0.035, 0.34, 8), '#cfd6dd', 0.2, 0.22, -0.02, { r: [0.4, 0, 1.2] });
 });
@@ -174,6 +180,7 @@ export function buatHewan(jenis, mat, ke = 0, muda = false) {
 const RUPA = [{ kulit: '#e2a878', rambut: '#33241f', aksen: '#f0803a' }, { kulit: '#edb98f', rambut: '#4a2a22', aksen: '#35a99c' }];
 Object.assign(RUPA, { // penumpang: baju kerja biasa, tanpa ransel dan helm
   sari: { kulit: '#d99a6c', rambut: '#2b1d1a', aksen: '#ffd34d', baju: '#5a9a52', dalam: '#f4efe6' }, bima: { kulit: '#b9794f', rambut: '#1f1a1c', aksen: '#ee8840', baju: '#3f5f8a', dalam: '#d9d3c8' }, laras: { kulit: '#e6b48c', rambut: '#2f8f8a', aksen: '#2f8f8a', baju: '#fbfaf5', dalam: '#7cc4bd' },
+  kapten: { kulit: '#c98f66', rambut: '#e9e6e0', aksen: '#ffd34d', baju: '#2b3f63', dalam: '#f4efe6' }, // hanya potret di radio
 });
 export function buatAstronot(rupa, mat, raut = '') { // raut: '' senyum, 'sedih', atau 'tidur'
   const tidur = raut === 'tidur';
@@ -202,7 +209,8 @@ export function buatAstronot(rupa, mat, raut = '') { // raut: '' senyum, 'sedih'
     r.t(bola(0.305, 18), c.rambut, 0, 0.32, -0.045, { s: [1.02, 0.92, 0.96] });
     if (rupa === 'sari') { r.t(cincin(0.075, 0.03, 12), c.aksen, 0, 0.42, -0.31, { r: [0.5, 0, 0] }).t(kapsul(0.09, 0.3), c.rambut, 0, 0.2, -0.4, { r: [-0.18, 0, 0] }).t(kerucut(0.08, 0.16, 8), c.rambut, 0, -0.03, -0.44, { r: [PI, 0, 0] }).t(batu(0.045, 1), '#ff8fb0', 0.2, 0.47, 0.1).t(batu(0.022, 1), c.aksen, 0.215, 0.48, 0.14); for (const s of [-1, 1]) r.t(kapsul(0.05, 0.14), c.rambut, s * 0.265, 0.24, 0.08, { r: [0, 0, s * 0.1] }); }
     if (rupa === 'bima') { for (let i = 0; i < 16; i++) { const s = i * 2.4, j = 0.08 + (i / 16) * 0.2; r.t(batu(0.085, 1), c.rambut, Math.cos(s) * j, 0.6 - j * j * 2.6, Math.sin(s) * j - 0.04); } r.t(kapsul(0.03, 0.1), c.rambut, 0, 0.225, 0.268, { r: [0, 0, PI / 2] }).t(tabung(0.115, 0.115, 0.02, 14), '#4b566b', -0.1, 0.47, 0.2, { r: [PI / 2 - 0.5, 0, 0] }).t(tabung(0.115, 0.115, 0.02, 14), '#4b566b', 0.1, 0.47, 0.2, { r: [PI / 2 - 0.5, 0, 0] }).t(tabung(0.085, 0.085, 0.03, 14), '#8fd0ee', -0.1, 0.474, 0.206, { r: [PI / 2 - 0.5, 0, 0] }).t(tabung(0.085, 0.085, 0.03, 14), '#8fd0ee', 0.1, 0.474, 0.206, { r: [PI / 2 - 0.5, 0, 0] }); }
-    for (let i = -2; i <= 2; i++) r.t(batu(0.1, 1), c.rambut, i * 0.095, 0.47 - Math.abs(i) * 0.03, 0.17 - Math.abs(i) * 0.025, { s: [1, 0.6, 0.8] });
+    if (rupa === 'kapten') r.t(tabung(0.32, 0.29, 0.13, 22), '#2b3f63', 0, 0.55, -0.04).t(tabung(0.29, 0.31, 0.05, 22), '#1d2a44', 0, 0.47, -0.02).t(kotak(0.36, 0.03, 0.16, 0.015), '#1d2a44', 0, 0.45, 0.27, { r: [0.25, 0, 0] }).t(bola(0.035, 8), '#ffd34d', 0, 0.54, 0.27).t(kapsul(0.035, 0.13), c.rambut, 0, 0.205, 0.27, { r: [0, 0, PI / 2] });
+    else for (let i = -2; i <= 2; i++) r.t(batu(0.1, 1), c.rambut, i * 0.095, 0.47 - Math.abs(i) * 0.03, 0.17 - Math.abs(i) * 0.025, { s: [1, 0.6, 0.8] });
     if (rupa === 1) { for (const s of [-1, 1]) r.t(kapsul(0.075, 0.2), c.rambut, s * 0.27, 0.16, -0.04, { r: [0, 0, s * 0.12] }); r.t(bola(0.12, 10), c.rambut, 0, 0.47, -0.26).t(cincin(0.07, 0.025, 12), c.aksen, 0, 0.43, -0.2, { r: [0.7, 0, 0] }); }
     else if (!c.baju) r.t(batu(0.1, 1), c.rambut, 0.05, 0.6, -0.02, { s: [1.2, 0.7, 1] });
     if (!c.baju) for (const s of [-1, 1]) r.t(tabung(0.07, 0.07, 0.06, 12), c.aksen, s * 0.3, 0.27, 0, { r: [0, 0, PI / 2] });
