@@ -70,6 +70,12 @@ Simpanan contoh `uji/simpan-v5.json` dibuat dengan aturan 0.3.0.
 
 Simpanan contoh `uji/simpan-v6.json` dibuat dengan aturan 0.4.0.
 
+## Penumpang
+
+`ORANG` di `src/data.js` berisi bantuan dan kesukaan, `src/penumpang.js` berisi jadwal, jalan antar ruangan, dan semua obrolan. Membangunkan satu orang butuh pangan (`PANGAN_BANGUN`) dan udara (`UDARA_BANGUN`). Yang sudah bangun makan `MAKAN_ORANG` pangan semalam dan ikut bernapas. Kalau Bank Pangan kosong mereka berhenti membantu, tapi tidak pernah mati. Hati naik dari obrolan dan hadiah sekali sehari, dan dua cerita terbuka saat jadi teman dan akrab. Posisi mereka tidak disimpan, selalu dihitung dari jam. Kalau menambah tempat di `TEMPAT`, tes jadwal memeriksa rutenya tidak menembus perabot.
+
+Simpanan contoh `uji/simpan-v7.json` dibuat dengan aturan 0.5.0.
+
 ## Benih dan sintesa
 
 Tidak ada toko benih. Pemain mulai dengan 6 bayam dan 2 cabai. Satu benih memberi beberapa buah sekali panen (`buah` di `src/data.js`, bayam 3), dan satu buah bisa dijadikan 2 benih di Lab Benih, dan jenis baru didapat dengan melebur dua benih berbeda semalaman (`RAMUAN` di `src/data.js`). Kedua benih habis dipakai walau gagal, tapi tiap kegagalan pada pasangan yang cocok menaikkan peluang berikutnya. Air kapal terbatas (`TANDON_PENUH`, `DAUR_AIR`), dan tanaman mati setelah dua hari kering. Kalau benih, hasil panen, dan tanaman habis semua, Nara menemukan 2 benih bayam supaya permainan tidak buntu.

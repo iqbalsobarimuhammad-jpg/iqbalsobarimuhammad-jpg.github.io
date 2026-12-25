@@ -1,12 +1,12 @@
 // Denah pesawat: ukuran ruangan, tabrakan, dan benda yang bisa dipakai. Tanpa gambar.
 import { LEBAR, DALAM } from './data.js';
 export const PETAK = 1.2;
-export const KEBUN = { x0: -8.4, x1: 8.4, z0: -6.4, z1: 6.6 }, KAMAR = { x0: -17.2, x1: -8.8, z0: -6.4, z1: 1.8 }, DAPUR = { x0: 8.8, x1: 17.2, z0: -6.4, z1: 1.8 }, BENGKEL = { x0: -17.2, x1: -8.8, z0: 2.6, z1: 7.6 }, OKSIGEN = { x0: 8.8, x1: 17.2, z0: 2.6, z1: 7.6 };
+export const KEBUN = { x0: -8.4, x1: 8.4, z0: -6.4, z1: 6.6 }, KAMAR = { x0: -17.2, x1: -8.8, z0: -6.4, z1: 1.8 }, DAPUR = { x0: 8.8, x1: 17.2, z0: -6.4, z1: 1.8 }, BENGKEL = { x0: -17.2, x1: -8.8, z0: 2.6, z1: 7.6 }, OKSIGEN = { x0: 8.8, x1: 17.2, z0: 2.6, z1: 7.6 }, BEKU = { x0: 17.6, x1: 26, z0: -6.4, z1: 1.8 };
 export const LADANG = { x0: -LEBAR * PETAK / 2, z0: -3.1, x1: LEBAR * PETAK / 2, z1: -3.1 + DALAM * PETAK };
 export const PINTU = { z0: -5, z1: -3.2 }, PINTU_DEPAN = { z0: 3.4, z1: 5.2 }; // pintu bengkel dan ruang oksigen
-const LEWAT = [{ x0: -9.6, x1: -7.6, ...PINTU }, { x0: 7.6, x1: 9.6, ...PINTU }, { x0: -9.6, x1: -7.6, ...PINTU_DEPAN }, { x0: 7.6, x1: 9.6, ...PINTU_DEPAN }];
+const LEWAT = [{ x0: -9.6, x1: -7.6, ...PINTU }, { x0: 7.6, x1: 9.6, ...PINTU }, { x0: -9.6, x1: -7.6, ...PINTU_DEPAN }, { x0: 7.6, x1: 9.6, ...PINTU_DEPAN }, { x0: 16.4, x1: 18.4, ...PINTU }];
 let AREA = [KEBUN, KAMAR, LEWAT[0]], buka = {};
-export function aturDenah(ruang) { buka = ruang || {}; AREA = [KEBUN, KAMAR, LEWAT[0], ...(buka.dapur ? [DAPUR, LEWAT[1]] : []), ...(buka.bengkel ? [BENGKEL, LEWAT[2]] : []), ...(buka.oksigen ? [OKSIGEN, LEWAT[3]] : [])]; }
+export function aturDenah(ruang) { buka = ruang || {}; AREA = [KEBUN, KAMAR, LEWAT[0], ...(buka.dapur ? [DAPUR, LEWAT[1]] : []), ...(buka.bengkel ? [BENGKEL, LEWAT[2]] : []), ...(buka.oksigen ? [OKSIGEN, LEWAT[3]] : []), ...(buka.beku ? [BEKU, LEWAT[4]] : [])]; }
 // Kotak padat [x0, z0, x1, z1]
 const PADAT = [
   [-6.3, -6.4, -4.7, -5.1], [-1.1, -6.4, 1.1, -5.35], [4.3, -6.4, 6.1, -5.2], // tangki, lab benih, bank pangan
@@ -15,11 +15,12 @@ const PADAT = [
   [9.2, -6.4, 10.4, -5.3], [10.6, -6.4, 16.2, -5.3], [12.1, -2.1, 14.1, -0.7], [15.9, 0.5, 17.2, 1.8], // dapur: kulkas, meja masak, meja makan, pot
   [-14.5, 2.6, -11.5, 3.7], [-16.8, 2.7, -15.2, 4.3], [-10.8, 2.6, -9.6, 3.4], [-17.2, 6.2, -15.6, 7.6], [-10.9, 6.6, -9.3, 7.6], // bengkel: meja tempa, landasan drone, peti, tong, gerobak alat
   [11.3, 2.6, 14.7, 3.7], [15.8, 2.6, 17.2, 6], [8.8, 6.6, 10.2, 7.6], [15.6, 6.6, 17.2, 7.6], // oksigen: mesin udara, tabung, dua bak pakis
+  [19.3, -6.4, 20.7, -5.1], [21.3, -6.4, 22.7, -5.1], [23.3, -6.4, 24.7, -5.1], [25, -3, 26, -0.8], [19.6, 0.6, 24.4, 1.8], // beku: tiga kapsul, meja pantau, kapsul rebah
   // kasur, bioreaktor alga, meja, peti, pot
 ];
 export const BENDA = [
   { id: 'air', x: -5.5, z: -4.9, teks: 'Isi air' }, { id: 'lab', x: 0, z: -5.1, teks: 'Lab benih' }, { id: 'bank', x: 5.2, z: -4.9, teks: 'Setor hasil' },
-  { id: 'dapur', x: 8.3, z: -4.1, teks: 'Periksa', saat: (r) => !r.dapur }, { id: 'kompor', x: 12.6, z: -5, teks: 'Masak', saat: (r) => r.dapur }, { id: 'makan', x: 13.1, z: -1.4, teks: 'Makan', saat: (r) => r.dapur }, { id: 'lorong', x: 17.1, z: -4.1, teks: 'Periksa', saat: (r) => r.dapur }, { id: 'bengkel', x: -8.3, z: 4.3, teks: 'Periksa', saat: (r) => !r.bengkel }, { id: 'tempa', x: -13, z: 3.45, teks: 'Meja tempa', saat: (r) => r.bengkel }, { id: 'drone', x: -16, z: 4, teks: 'Drone', saat: (r) => r.bengkel }, { id: 'oksigen', x: 8.3, z: 4.3, teks: 'Periksa', saat: (r) => !r.oksigen }, { id: 'mesin', x: 13, z: 3.45, teks: 'Mesin udara', saat: (r) => r.oksigen }, { id: 'kasur', x: -14.7, z: -4.3, teks: 'Tidur' }, { id: 'alga', x: -14.05, z: -5, teks: 'Makan alga' }, { id: 'meja', x: -11.9, z: -5, teks: 'Catatan' },
+  { id: 'dapur', x: 8.3, z: -4.1, teks: 'Periksa', saat: (r) => !r.dapur }, { id: 'kompor', x: 12.6, z: -5, teks: 'Masak', saat: (r) => r.dapur }, { id: 'makan', x: 13.1, z: -1.4, teks: 'Makan', saat: (r) => r.dapur }, { id: 'beku', x: 17.1, z: -4.1, teks: 'Periksa', saat: (r) => r.dapur && !r.beku }, ...['sari', 'bima', 'laras'].map((o, i) => ({ id: 'kapsul_' + o, x: 20 + i * 2, z: -5, teks: 'Kapsul', saat: (r) => r.beku })), { id: 'bengkel', x: -8.3, z: 4.3, teks: 'Periksa', saat: (r) => !r.bengkel }, { id: 'tempa', x: -13, z: 3.45, teks: 'Meja tempa', saat: (r) => r.bengkel }, { id: 'drone', x: -16, z: 4, teks: 'Drone', saat: (r) => r.bengkel }, { id: 'oksigen', x: 8.3, z: 4.3, teks: 'Periksa', saat: (r) => !r.oksigen }, { id: 'mesin', x: 13, z: 3.45, teks: 'Mesin udara', saat: (r) => r.oksigen }, { id: 'kasur', x: -14.7, z: -4.3, teks: 'Tidur' }, { id: 'alga', x: -14.05, z: -5, teks: 'Makan alga' }, { id: 'meja', x: -11.9, z: -5, teks: 'Catatan' },
 ];
 export const bendaAktif = () => BENDA.filter((b) => !b.saat || b.saat(buka));
 export const BANGUN = { x: -14.1, z: -3.6, arah: 0.6 };

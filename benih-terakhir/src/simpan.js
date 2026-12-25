@@ -1,6 +1,6 @@
 // Tiga slot simpan di HP ini. Simpanan lama selalu disisihkan dulu sebagai cadangan.
 import { VERSI, baru } from './permainan.js';
-import { TANAMAN, ALAT, TENAGA_PENUH, AIR_TINGKAT, ALAT_TEMPA, TINGKAT_MAKS, RUTE, UDARA_PENUH, SARING_AWAL, TANDON_PENUH, KENYANG_PENUH, ALGA_PENUH, MASAKAN, RUANGAN, PAGI, PINGSAN, MISI } from './data.js';
+import { TANAMAN, ALAT, TENAGA_PENUH, AIR_TINGKAT, ALAT_TEMPA, TINGKAT_MAKS, RUTE, UDARA_PENUH, SARING_AWAL, ORANG, HATI, TANDON_PENUH, KENYANG_PENUH, ALGA_PENUH, MASAKAN, RUANGAN, PAGI, PINGSAN, MISI } from './data.js';
 
 const AWAL = 'benih.', memori = new Map();
 export const SLOT = [1, 2, 3];
@@ -24,6 +24,8 @@ const PINDAH = {
   5: (d) => ({ ...d, ruang: { ...d.ruang, bengkel: false }, tingkat: {}, drone: null }),
   // 7: udara kapal dan ruang oksigen. Udaranya dibuat cukup supaya pemain lama tidak langsung sesak
   6: (d) => ({ ...d, ruang: { ...d.ruang, oksigen: false }, udara: 85, saring: SARING_AWAL }),
+  // 8: ruang tidur beku dan penumpang
+  7: (d) => ({ ...d, ruang: { ...d.ruang, beku: false }, penumpang: {} }),
 };
 
 const angka = (v, a, b, bawaan) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : bawaan);
@@ -36,7 +38,8 @@ export function rapikan(d) {
   if (!Array.isArray(d.petak) || d.petak.length !== b.petak.length) throw new Error('rusak');
   const tingkat = Object.fromEntries(ALAT_TEMPA.map((a) => [a, Math.floor(angka(d.tingkat?.[a], 1, TINGKAT_MAKS, 1))])), muatAir = AIR_TINGKAT[tingkat.penyiram];
   return {
-    ...b, ...d, tingkat, udara: angka(d.udara, 0, UDARA_PENUH, 85), saring: angka(d.saring, 0, 100, SARING_AWAL), drone: Object.hasOwn(RUTE, d.drone) ? d.drone : null, nama: String(d.nama || b.nama).slice(0, 14), rupa: d.rupa === 1 ? 1 : 0,
+    ...b, ...d, tingkat, udara: angka(d.udara, 0, UDARA_PENUH, 85), saring: angka(d.saring, 0, 100, SARING_AWAL),
+    penumpang: Object.fromEntries(Object.keys(ORANG).filter((id) => d.penumpang?.[id] && typeof d.penumpang[id] === 'object').map((id) => { const o = d.penumpang[id]; return [id, { hati: angka(o.hati, 0, HATI.penuh, 0), bicara: angka(o.bicara, 0, 1e6, 0), hadiah: angka(o.hadiah, 0, 1e6, 0), cerita: Math.floor(angka(o.cerita, 0, 2, 0)) }]; })), drone: Object.hasOwn(RUTE, d.drone) ? d.drone : null, nama: String(d.nama || b.nama).slice(0, 14), rupa: d.rupa === 1 ? 1 : 0,
     hari: Math.floor(angka(d.hari, 1, 1e6, 1)), menit: angka(d.menit, PAGI, PINGSAN - 1, PAGI), tenaga: angka(d.tenaga, 0, TENAGA_PENUH, TENAGA_PENUH),
     kredit: angka(d.kredit, 0, 1e9, 0), pangan: angka(d.pangan, 0, 1e9, 0), air: Math.floor(angka(d.air, 0, muatAir, muatAir)), tandon: angka(d.tandon, 0, TANDON_PENUH, 36), kenyang: angka(d.kenyang, 0, KENYANG_PENUH, 70), alga: Math.floor(angka(d.alga, 0, ALGA_PENUH, 1)), misi: Math.floor(angka(d.misi, 0, MISI.length, 0)),
     sintesa: TANAMAN[d.sintesa?.a] && TANAMAN[d.sintesa?.b] ? { a: d.sintesa.a, b: d.sintesa.b } : null,

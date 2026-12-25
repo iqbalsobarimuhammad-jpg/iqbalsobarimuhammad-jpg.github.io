@@ -49,7 +49,7 @@ export const KENYANG_PENUH = 100, LAPAR_HARIAN = 60, LAPAR = 20, ALGA_KENYANG = 
 
 // Ruangan yang bisa diperbaiki. Logam didapat dari puing yang dihancurkan palu.
 export const LOGAM_PUING = 2;
-export const RUANGAN = { dapur: { nama: 'Dapur', logam: 10, kredit: 120 }, bengkel: { nama: 'Bengkel', logam: 10, kredit: 250 }, oksigen: { nama: 'Ruang oksigen', logam: 14, kredit: 250, syarat: 'bengkel' } }; // syarat: tanpa drone, logam dari puing tidak cukup untuk ketiganya
+export const RUANGAN = { dapur: { nama: 'Dapur', logam: 10, kredit: 120 }, bengkel: { nama: 'Bengkel', logam: 10, kredit: 250 }, oksigen: { nama: 'Ruang oksigen', logam: 14, kredit: 250, syarat: 'bengkel' }, beku: { nama: 'Ruang tidur beku', logam: 20, kredit: 350, syarat: 'oksigen' } }; // syarat: tanpa drone, logam dari puing tidak cukup untuk ketiganya
 
 // Udara kapal, 0 sampai 100. Tiap malam berkurang NAPAS dan bertambah dari tanaman yang hidup. Mesin udara melipatgandakan
 // hasil tanaman dan menyuling air dari sisa napas, sebanyak kebersihan saringannya.
@@ -79,6 +79,15 @@ export const MASAKAN = {
   es_semangka: { nama: 'Es Semangka', bahan: { semangka: 1 }, kenyang: 60, tenaga: 60 },
 };
 
+// Penumpang. Yang bangun makan dari Bank Pangan dan ikut bernapas, lalu membantu sesuai keakraban (indeks 0 sampai 2).
+export const ORANG = {
+  sari: { nama: 'Sari', kerja: 'Ahli tanaman', x: 20, suka: ['tomat', 'semangka', 'sup_tomat', 'sayur_kebun', 'es_semangka'], siram: [6, 10, 16] },
+  bima: { nama: 'Bima', kerja: 'Teknisi mesin', x: 22, suka: ['cabai', 'jagung', 'tumis_pedas', 'jagung_bakar', 'mi_alga'], kotor: [5, 3, 0], logam: [2, 3, 5] },
+  laras: { nama: 'Laras', kerja: 'Dokter kapal', x: 24, suka: ['bayam', 'semangka', 'sup_bayam', 'sayur_kebun', 'es_semangka'], sarapan: [20, 30, 40] },
+};
+export const PANGAN_BANGUN = [TARGET_PANGAN, 2000, 3000], UDARA_BANGUN = 50, MAKAN_ORANG = 30;
+export const HATI = { penuh: 100, teman: 30, akrab: 70, bicara: 3, suka: 8, biasa: 4, lapar: -4 };
+
 export const MISI = [
   { hitung: 'makan', target: 1, judul: 'Sarapan dulu', ket: 'Ambil alga di tabung hijau sebelah kasur.' },
   { hitung: 'bersih', target: 3, judul: 'Bersihkan 3 petak', ket: 'Semak pakai Sabit, puing pakai Palu.' },
@@ -97,4 +106,5 @@ export const MISI = [
   { hitung: 'tempa', target: 1, judul: 'Tingkatkan satu alat', ket: 'Bawa logam ke meja tempa di bengkel.' },
   { hitung: 'oksigen', target: 1, judul: 'Perbaiki ruang oksigen', ket: 'Pintunya di kanan depan kebun. Logamnya dari drone.' },
   { hitung: 'saring', target: 1, judul: 'Rawat saringan udara', ket: 'Cuci atau ganti saringan di mesin udara.' },
+  { hitung: 'beku', target: 1, judul: 'Perbaiki ruang tidur beku', ket: 'Pintunya di ujung dapur. Penumpang lain ada di baliknya.' },
 ];
