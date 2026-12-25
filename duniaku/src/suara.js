@@ -15,6 +15,10 @@ const BUNYI = {
   cek: () => [523, 659, 784].forEach((f, i) => nada(f, f, 0.16, 'triangle', 0.18, i * 0.08)),
   kalah: () => nada(420, 80, 0.4, 'sawtooth', 0.09), injak: () => nada(180, 520, 0.12, 'square', 0.09),
   pintu: () => nada(170, 230, 0.12, 'triangle', 0.14), cebur: () => nada(700, 180, 0.2, 'sine', 0.16),
+  kunci: () => { nada(220, 200, 0.07, 'square', 0.07); nada(180, 160, 0.09, 'square', 0.07, 0.09); }, buka: () => [392, 523, 784].forEach((f, i) => nada(f, f, 0.18, 'triangle', 0.18, i * 0.09)),
+  ajaib: () => [660, 880, 1175, 1568].forEach((f, i) => nada(f, f, 0.12, 'sine', 0.12, i * 0.05)), dorong: () => nada(240, 1100, 0.22, 'sawtooth', 0.06), kuat: () => nada(330, 1320, 0.35, 'triangle', 0.18),
+  retak: () => nada(240, 160, 0.07, 'square', 0.06), runtuh: () => nada(200, 60, 0.22, 'triangle', 0.2), pindah: () => nada(1200, 300, 0.25, 'sine', 0.16), teman: () => { nada(500, 640, 0.08, 'triangle', 0.16); nada(640, 540, 0.1, 'triangle', 0.16, 0.09); },
+  tamat: () => [440, 392, 349, 262].forEach((f, i) => nada(f, f * 0.97, 0.26, 'triangle', 0.18, i * 0.17)),
   menang: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => nada(f, f, 0.24, 'triangle', 0.2, i * 0.12)),
 };
 export function bangunkanSuara() {

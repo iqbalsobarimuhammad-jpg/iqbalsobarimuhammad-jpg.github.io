@@ -24,6 +24,7 @@ for (let i = 0; i < 8; i++) miring.push([0, 0, i / 8, 1, 1 - (i + 0.5) / 8, (i +
 // tembus : pemain bisa lewat
 // tinggi : berapa sel ke atas yang ditempati kotaknya
 // gerak  : saat dimainkan digambar terpisah karena bisa berubah
+// balik  : saat ditaruh menghadap menjauhi kamera (arah lari)
 // maks   : batas jumlah per map supaya HP tetap lancar
 const T = {
   1: { nama: 'Rumput', kat: 'balok', ubin: 'rumput', warna: '#62c443', sisi: '#a8703f' },
@@ -54,7 +55,7 @@ const T = {
   28: { nama: 'Bangku', kat: 'alam', warna: '#cf9250', kotak: [[0, 0, 0.2, 1, 0.45, 0.8]], pilih: [0, 0, 0.1, 1, 0.9, 0.8] },
   29: { nama: 'Peti', kat: 'alam', warna: '#c98642', kotak: [[0.08, 0, 0.15, 0.92, 0.75, 0.85]] },
 
-  40: { nama: 'Mulai', kat: 'ajaib', warna: '#2f74f2', kotak: [[0.05, 0, 0.05, 0.95, 0.1, 0.95]], pilih: [0.05, 0, 0.05, 0.95, 0.4, 0.95], tunggal: true },
+  40: { nama: 'Mulai', kat: 'ajaib', warna: '#2f74f2', kotak: [[0.05, 0, 0.05, 0.95, 0.1, 0.95]], pilih: [0.05, 0, 0.05, 0.95, 0.4, 0.95], tunggal: true, balik: true },
   41: { nama: 'Finish', kat: 'ajaib', warna: '#ffd02e', kotak: [[0.05, 0, 0.05, 0.95, 0.1, 0.95]], tinggi: 2, pilih: [0.05, 0, 0.05, 0.95, 1.6, 0.95] },
   42: { nama: 'Checkpoint', kat: 'ajaib', warna: '#35b24a', kotak: [[0.05, 0, 0.05, 0.95, 0.1, 0.95]], tinggi: 2, pilih: [0.05, 0, 0.05, 0.95, 1.5, 0.95], gerak: true },
   43: { nama: 'Koin', kat: 'ajaib', warna: '#ffc400', kotak: [[0.1, 0.05, 0.1, 0.9, 1, 0.9]], tembus: true, gerak: true, maks: 300 },
@@ -62,6 +63,11 @@ const T = {
   45: { nama: 'Trampolin', kat: 'ajaib', warna: '#ff5fb0', kotak: [[0.03, 0, 0.03, 0.97, 0.45, 0.97]] },
   46: { nama: 'Pintu', kat: 'ajaib', warna: '#b56a35', kotak: [[0, 0, 0.38, 1, 2, 0.62]], tinggi: 2, gerak: true, maks: 60 },
   47: { nama: 'Musuh', kat: 'ajaib', warna: '#8a55ee', kotak: [[0.12, 0, 0.12, 0.88, 0.85, 0.88]], tembus: true, gerak: true, maks: 40 },
+  48: { nama: 'Tombol', kat: 'ajaib', warna: '#f04438', kotak: [[0.1, 0, 0.1, 0.9, 0.14, 0.9]], pilih: [0.1, 0, 0.1, 0.9, 0.35, 0.9], gerak: true, maks: 40 },
+  49: { nama: 'Balok ajaib', kat: 'ajaib', warna: '#8a55ee', gerak: true, maks: 400 },
+  50: { nama: 'Balok rapuh', kat: 'ajaib', warna: '#e3b27a', gerak: true, maks: 200 },
+  51: { nama: 'Pad cepat', kat: 'ajaib', warna: '#1fc4b0', kotak: [[0.02, 0, 0.02, 0.98, 0.08, 0.98]], pilih: [0.02, 0, 0.02, 0.98, 0.2, 0.98], balik: true },
+  52: { nama: 'Teman', kat: 'ajaib', warna: '#2f74f2', kotak: [[0.2, 0, 0.2, 0.8, 1.45, 0.8]], tinggi: 2, gerak: true, maks: 30 },
 };
 
 export const TIPE = [];

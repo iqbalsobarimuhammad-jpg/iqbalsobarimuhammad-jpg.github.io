@@ -7,7 +7,10 @@ import { Pandangan } from './gambar.js';
 import { Bikin } from './bikin.js';
 import { pasangSentuh, Stik, tahan } from './sentuh.js';
 import { ikon, pasangIkon } from './ikon.js';
+import { PanelAturan } from './panel-aturan.js';
+import { PanelTokoh } from './panel-tokoh.js';
 import * as simpan from './simpan.js';
+import { warnaBenda } from './model.js';
 import { bunyi, bangunkanSuara, gantiBisu } from './suara.js';
 
 const $ = (id) => document.getElementById(id);
@@ -32,7 +35,7 @@ function ke(l) {
 // ---- rumah ----
 let duniaRumah = null;
 function bukaRumah() {
-  g = null; v.lepasPermainan(); dunia = null; bikin.d = null; bikin.tutup();
+  g = null; v.lepasPermainan(); v.geserLayar(0, 0); dunia = null; bikin.d = null; bikin.tutup();
   duniaRumah ||= buatContoh('parkour'); v.pasang(duniaRumah, false);
   ke('rumah'); isiDaftar();
 }
@@ -58,12 +61,12 @@ const jam = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')
 let pilihan = CONTOH[0].id;
 const namaOtomatis = () => { const ada = new Set(simpan.daftarMap().map((m) => m.nama)); let n = 1; while (ada.has(`Map ${n}`)) n++; return `Map ${n}`; };
 klik('bBaru', () => {
-  bunyi('tombol'); $('nama').value = namaOtomatis(); const w = $('dasar'); w.replaceChildren();
+  bunyi('tombol'); $('nama').value = namaOtomatis(); const w = $('dasar'); w.replaceChildren(); w.scrollTop = 0;
   for (const c of CONTOH) {
-    const b = el('button', 'pilih'); b.type = 'button'; b.append(el('b', '', c.nama), el('span', '', c.ket)); b.setAttribute('aria-pressed', c.id === pilihan);
+    const b = el('button', 'pilih'); b.type = 'button'; const i = el('img'); i.src = `gambar/${c.id}.jpg`; i.alt = ''; b.append(i, el('b', '', c.nama), el('span', '', c.ket)); b.setAttribute('aria-pressed', c.id === pilihan);
     b.addEventListener('click', () => { pilihan = c.id; bunyi('tombol'); w.querySelectorAll('button').forEach((q) => q.setAttribute('aria-pressed', q === b)); }); w.append(b);
   }
-  $('dBaru').showModal(); $('bBuat').focus();
+  $('dBaru').showModal(); $('bBuat').focus({ preventScroll: true }); $('dBaru').scrollTop = 0;
 });
 $('fBaru').addEventListener('submit', (e) => {
   e.preventDefault(); $('dBaru').close(); bunyi('cek');
@@ -82,7 +85,7 @@ $('fKode').addEventListener('submit', (e) => {
 const bikin = new Bikin(v, { pesan, bunyi, berubah: () => { kotor = true; jamSimpan = 1.5; duniaBerubah = true; segarkanAlat(); } });
 let duniaBerubah = false;
 function mulaiBikin(d) {
-  dunia = d; duniaBerubah = false; kotor = false; bikin.buka(d); ke('bikin'); $('namaMap').textContent = d.nama; segarkanAlat();
+  dunia = d; duniaBerubah = false; kotor = false; bikin.buka(d); ke('bikin'); $('namaMap').textContent = d.nama; segarkanAlat(); hitungAturan();
   if (!simpan.tetap) pesan('Penyimpanan diblokir: map hilang kalau halaman ditutup', 5000);
   else if (!simpan.setelan.petunjuk) { $('dPetunjuk').showModal(); simpan.setelan.petunjuk = 1; simpan.simpanSetelan(); }
 }
@@ -137,6 +140,23 @@ WARNA.forEach((w, i) => {
 });
 klik('bWarna', () => { bunyi('tombol'); bukaWarna($('warna').hidden); });
 
+// ---- aturan ----
+const panelAturan = new PanelAturan({ gambar: (id) => gambarBenda[id], bunyi, berubah: () => { bikin.berubah(); hitungAturan(); } });
+function hitungAturan() { const n = dunia?.aturan.length || 0; $('nAturan').textContent = n; $('nAturan').hidden = !n; }
+klik('bAturan', () => { bunyi('tombol'); bikin.batalSudut(); bukaWarna(false); panelAturan.buka(dunia); });
+klik('tutupAturan', () => $('dAturan').close());
+
+// ---- karakter ----
+const panelTokoh = new PanelTokoh(v, { bunyi, simpan: (d) => { simpan.setelan.tokoh = d; simpan.simpanSetelan(); } });
+panelTokoh.muat(simpan.setelan.tokoh);
+let putarTokoh = 0.35;
+klik('bTokoh', () => { bunyi('tombol'); putarTokoh = 0.35; ke('tokoh'); panelTokoh.buka(); aturGeser(); });
+klik('selesaiTokoh', () => { bunyi('cek'); bukaRumah(); });
+function aturGeser() {
+  if (layar !== 'tokoh') return; const k = $('panelTokoh').getBoundingClientRect();
+  if (innerWidth > innerHeight) v.geserLayar(k.width / 2, 0); else v.geserLayar(0, k.height / 2);
+}
+
 // ---- pengaturan map ----
 let diatur = null;
 function bukaPengaturan(d) {
@@ -165,8 +185,8 @@ let sisa = 0, lalu = { x: 0, y: 0, z: 0 }, jeda = false, jamMenang = 0;
 function mulaiMain(d, dari = 'rumah') {
   bikin.tutup(); dunia = d; asal = dari; jeda = false; clearTimeout(jamMenang); v.lepasPermainan(); v.pasang(d, true);
   g = new Permainan(d, kabar); v.pasangPermainan(g); sisa = 0; lalu = { x: g.p.x, y: g.p.y, z: g.p.z };
-  Object.assign(kam, { yaw: g.p.arah + Math.PI, pitch: 0.42, y: g.p.y }); ke('main'); isiHud(); bunyi('cek');
-  if (!g.adaFinish) pesan('Jelajah bebas: map ini belum punya Finish', 3000);
+  Object.assign(kam, { yaw: g.p.arah + Math.PI, pitch: 0.42, y: g.p.y }); $('tulisan').classList.remove('ada'); ke('main'); isiHud(); bunyi('cek');
+  if (!g.adaTujuan) pesan('Jelajah bebas: map ini belum punya Finish', 3000);
 }
 function kabar(j, x) {
   const p = g.p; bunyi(j);
@@ -179,11 +199,26 @@ function kabar(j, x) {
   if (j === 'muncul') { lalu = { x: p.x, y: p.y, z: p.z }; kam.y = p.y; }
   if (j === 'menang') {
     for (let i = 0; i < 4; i++) v.percik(p.x, p.y + 1.6, p.z, ['#ffd02e', '#f04438', '#2f74f2', '#35b24a', '#ff7ac0'], 22, 4.5);
-    const rekor = dunia.id && simpan.catatRekor(dunia.id, g.waktu), ini = g;
+    const rekor = dunia.id && g.waktu < g.batas && simpan.catatRekor(dunia.id, g.waktu);
     $('hWaktu').textContent = jam(g.waktu); $('hKoin').textContent = `${g.dapat}/${g.koin.length}`; $('hJatuh').textContent = g.jatuh; $('hRekor').hidden = !rekor;
-    jamMenang = setTimeout(() => { if (g === ini && layar === 'main') { jeda = true; if ($('dJeda').open) $('dJeda').close(); $('dMenang').showModal(); } }, 1400);
+    akhiri('dMenang');
   }
+  if (j === 'tamat') { $('kKoin').textContent = g.koin.length ? `Koin terkumpul ${g.dapat} dari ${g.koin.length}.` : 'Ayo coba sekali lagi.'; akhiri('dKalah'); }
+  if (j === 'pesan') tulisan(x);
+  if (j === 'kunci') pesan('Pintu ini masih terkunci');
+  if (j === 'buka') for (const k of g.pintu) if (k.w === x) v.percik(k.x, k.y + 1.2, k.z, ['#ffd02e', '#ffffff'], 14, 3);
+  if (j === 'ajaib') g.ajaib.filter((k) => k.w === x).slice(0, 14).forEach((k) => v.percik(k.x, k.y + 0.8, k.z, ['#ffffff', warnaBenda(49, x)], 5, 2.4));
+  if (j === 'tombol') v.percik(x.x, x.y + 0.3, x.z, warnaBenda(48, x.w), 6, 1.8);
+  if (j === 'runtuh') v.percik(x.x, x.y + 0.5, x.z, warnaBenda(50, x.w), 8, 1.8);
+  if (j === 'pindah') { lalu = { x: p.x, y: p.y, z: p.z }; kam.y = p.y; v.percik(p.x, p.y + 0.8, p.z, ['#ffffff', '#62c8ff'], 18, 3); }
+  if (j === 'kuat') { v.percik(p.x, p.y + 0.8, p.z, x === 'cepat' ? ['#1fc4b0', '#ffffff'] : ['#ff7ac0', '#ffffff'], 18, 3); pesan(x === 'cepat' ? 'Lari super cepat!' : 'Lompat super tinggi!'); }
 }
+function akhiri(dialog) {
+  const ini = g; clearTimeout(jamMenang);
+  jamMenang = setTimeout(() => { if (g === ini && layar === 'main') { jeda = true; if ($('dJeda').open) $('dJeda').close(); $(dialog).showModal(); } }, 1400);
+}
+let jamTulisan = 0;
+function tulisan(s) { const e = $('tulisan'); e.textContent = s; e.classList.add('ada'); clearTimeout(jamTulisan); jamTulisan = setTimeout(() => e.classList.remove('ada'), 2600 + s.length * 45); }
 function isiHud() { $('nKoin').textContent = `${g.dapat}/${g.koin.length}`; $('hudKoin').hidden = !g.koin.length; }
 function jedakan() { if (layar !== 'main' || jeda || g.selesai) return; jeda = true; stik.lepas(); lompat = false; $('dJeda').showModal(); }
 klik('bJeda', () => { bunyi('tombol'); jedakan(); });
@@ -191,17 +226,17 @@ klik('lanjut', () => $('dJeda').close()); $('dJeda').addEventListener('close', (
 const ulangiMain = () => mulaiMain(dunia, asal);
 const keluarMain = () => { clearTimeout(jamMenang); if (asal === 'bikin') { g = null; v.lepasPermainan(); v.pasang(dunia, false); bikin.tampil(); ke('bikin'); } else bukaRumah(); };
 const ubahMain = () => { g = null; v.lepasPermainan(); if (asal === 'bikin') keluarMain(); else mulaiBikin(dunia); };
-for (const [a, d] of [['ulangJeda', 'dJeda'], ['ulangMenang', 'dMenang']]) klik(a, () => { $(d).close(); ulangiMain(); });
-for (const [a, d] of [['keluarJeda', 'dJeda'], ['keluarMenang', 'dMenang']]) klik(a, () => { $(d).close(); bunyi('tombol'); if (asal === 'bikin') { bukaRumah(); } else keluarMain(); });
-for (const [a, d] of [['ubahJeda', 'dJeda'], ['ubahMenang', 'dMenang']]) klik(a, () => { $(d).close(); bunyi('tombol'); ubahMain(); });
-$('dMenang').addEventListener('cancel', (e) => e.preventDefault());
+for (const [a, d] of [['ulangJeda', 'dJeda'], ['ulangMenang', 'dMenang'], ['ulangKalah', 'dKalah']]) klik(a, () => { $(d).close(); ulangiMain(); });
+for (const [a, d] of [['keluarJeda', 'dJeda'], ['keluarMenang', 'dMenang'], ['keluarKalah', 'dKalah']]) klik(a, () => { $(d).close(); bunyi('tombol'); if (asal === 'bikin') { bukaRumah(); } else keluarMain(); });
+for (const [a, d] of [['ubahJeda', 'dJeda'], ['ubahMenang', 'dMenang'], ['ubahKalah', 'dKalah']]) klik(a, () => { $(d).close(); bunyi('tombol'); ubahMain(); });
+for (const d of ['dMenang', 'dKalah']) $(d).addEventListener('cancel', (e) => e.preventDefault());
 
 const segarkanBisu = () => document.querySelectorAll('.bBisu').forEach((b) => { b.innerHTML = ikon(simpan.setelan.bisu ? 'bisu' : 'suara'); b.setAttribute('aria-label', simpan.setelan.bisu ? 'Nyalakan suara' : 'Matikan suara'); });
 document.querySelectorAll('.bBisu').forEach((b) => b.addEventListener('click', () => { gantiBisu(); segarkanBisu(); bunyi('tombol'); })); segarkanBisu();
 
 // ---- kendali ----
 pasangSentuh($('kanvas'), {
-  geser(dx, dy) { if (layar === 'bikin') bikin.geser(dx, dy); else if (layar === 'main') { kam.yaw -= dx * 0.007; kam.pitch = Math.max(-0.25, Math.min(1.35, kam.pitch + dy * 0.005)); } },
+  geser(dx, dy) { if (layar === 'bikin') bikin.geser(dx, dy); else if (layar === 'tokoh') putarTokoh += dx * 0.012; else if (layar === 'main') { kam.yaw -= dx * 0.007; kam.pitch = Math.max(-0.25, Math.min(1.35, kam.pitch + dy * 0.005)); } },
   cubit(f) { if (layar === 'bikin') bikin.cubit(f); else if (layar === 'main') kam.jarak = Math.max(3, Math.min(14, kam.jarak * f)); },
   geser2(dx, dy) { if (layar === 'bikin') bikin.geser2(dx, dy); },
   ketuk(x, y, j) { if (layar === 'bikin') { if (!$('warna').hidden) return bukaWarna(false); bikin.ketuk(x, y, j); } },
@@ -213,7 +248,7 @@ addEventListener('keydown', (e) => {
   if (e.target.closest?.('input,textarea') || document.querySelector('dialog[open]')) return;
   if ((e.ctrlKey || e.metaKey) && layar === 'bikin') { const k = e.key.toLowerCase(); if (k === 'z' || k === 'y') { e.preventDefault(); if (k === 'y' || e.shiftKey) bikin.ulangi(); else bikin.urungkan(); } return; }
   if (e.key === 'Escape' && layar === 'main') return jedakan();
-  if (layar !== 'rumah' && (e.code.startsWith('Arrow') || e.code === 'Space')) e.preventDefault();
+  if ((layar === 'bikin' || layar === 'main') && (e.code.startsWith('Arrow') || e.code === 'Space')) e.preventDefault();
   tombol.add(e.code);
 });
 addEventListener('keyup', (e) => tombol.delete(e.code)); addEventListener('blur', () => tombol.clear());
@@ -222,7 +257,7 @@ function arahInput() {
   let x = stik.x + a('KeyD', 'ArrowRight') - a('KeyA', 'ArrowLeft'), y = stik.y + a('KeyW', 'ArrowUp') - a('KeyS', 'ArrowDown');
   const j = Math.hypot(x, y); if (j > 1) { x /= j; y /= j; } return { x, y, naik: naik + a('KeyE', 'Space') - a('KeyQ', 'ShiftLeft') };
 }
-addEventListener('resize', () => v.ukuran());
+addEventListener('resize', () => { v.ukuran(); aturGeser(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (layar === 'bikin') simpanSekarang(); jedakan(); } });
 addEventListener('pagehide', () => { if (layar === 'bikin') simpanSekarang(); });
 
@@ -233,6 +268,7 @@ function bingkai(kini) {
   const dt = Math.min(0.1, (kini - akhir) / 1000); akhir = kini; t += dt;
   const inp = arahInput();
   if (layar === 'rumah') v.arahkan(29, 5, 30, t * 0.06 + 0.5, 0.42, innerWidth < innerHeight ? 58 : 44);
+  else if (layar === 'tokoh') { v.arahkan(13.5, 3.95, 54.5, 0, 0.12, innerWidth > innerHeight ? 3.7 : 4.3); v.pose(t, 13.5, 3.1, 54.5, putarTokoh); }
   else if (layar === 'bikin') { bikin.gambar(dt, inp, inp.naik); if (kotor && (jamSimpan -= dt) <= 0) simpanSekarang(); }
   else if (layar === 'main') {
     const p = g.p, s = Math.sin(kam.yaw), c = Math.cos(kam.yaw);
@@ -244,11 +280,13 @@ function bingkai(kini) {
     const a = sisa / LANGKAH, pos = { x: lalu.x + (p.x - lalu.x) * a, y: lalu.y + (p.y - lalu.y) * a, z: lalu.z + (p.z - lalu.z) * a };
     const b = pos.y - kam.y; kam.y = p.diTanah && Math.abs(b) < 1 ? kam.y + b * Math.min(1, 16 * dt) : pos.y; pos.y = kam.y;
     v.gambarPermainan(t, jeda ? 0 : dt, pos);
-    const jr = v.arahkan(pos.x, pos.y + 1.7, pos.z, kam.yaw, kam.pitch, kam.jarak, true); v.tokoh.visible = jr > 1.1;
-    $('nWaktu').textContent = jam(g.waktu);
+    const jr = v.arahkan(pos.x, pos.y + 1.7, pos.z, kam.yaw, kam.pitch, kam.jarak, true); v.tokoh.visible = jr > 1.1 && !v.kedip;
+    const sisaWaktu = g.batas - g.waktu, w = $('nWaktu'); w.textContent = Number.isFinite(sisaWaktu) ? `Sisa ${Math.max(0, Math.ceil(sisaWaktu))}` : jam(g.waktu); w.classList.toggle('mepet', sisaWaktu < 10);
+    const k = p.cepat > 0 ? `Cepat ${Math.ceil(p.cepat)}` : p.tinggi > 0 ? `Tinggi ${Math.ceil(p.tinggi)}` : ''; $('hudKuat').hidden = !k; if (k) $('hudKuat').textContent = k;
+    if (!jeda && (p.cepat > 0 || p.dorong > 0) && Math.random() < dt * 40) v.percik(pos.x, pos.y + 0.3, pos.z, ['#1fc4b0', '#ffffff'], 1, 0.6);
   }
   v.gambar(t, dt);
 }
 bukaRumah(); $('muat').remove(); requestAnimationFrame(bingkai);
 // Untuk penguji otomatis
-window.__uji = { v, bikin, kam, simpan, get g() { return g; }, get dunia() { return dunia; }, get layar() { return layar; } };
+window.__uji = { v, buatContoh, panelTokoh, bikin, kam, simpan, get g() { return g; }, get dunia() { return dunia; }, get layar() { return layar; } };

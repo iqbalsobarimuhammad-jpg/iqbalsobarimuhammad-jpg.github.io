@@ -1,11 +1,14 @@
 // Jalankan: node duniaku/uji/uji.mjs
 import assert from 'node:assert/strict';
 import { Dunia, buatSel as S, sinar, bangunan, UK } from '../src/dunia.js';
-import { CONTOH, buatContoh, RUTE_PARKOUR } from '../src/contoh.js';
+import { readFileSync } from 'node:fs';
+import { CONTOH, buatContoh, RUTE_PARKOUR, RUTE } from '../src/contoh.js';
+import { aturan as A, rapikanAturan, MAKS_ATURAN } from '../src/aturan.js';
 import { Permainan } from '../src/permainan.js';
 
 const DIAM = { x: 0, z: 0, lompat: false };
-const uji = (nama, f) => { f(); console.log('ok  ' + nama); };
+let gagal = 0;
+const uji = (nama, f) => { try { f(); console.log('ok  ' + nama); } catch (e) { gagal++; console.log('GAGAL ' + nama + ': ' + e.message.split('\n').slice(0, 6).join(' ') + (e.stack.match(/uji.mjs:\d+/) || '')); } };
 const datar = () => { const d = new Dunia(); d.isi(0, 0, 0, UK - 1, 2, UK - 1, S(1)); d.set(10, 3, 10, S(40)); return d; };
 const main = (d) => { const k = []; const g = new Permainan(d, (j, x) => k.push([j, x])); for (let i = 0; i < 20; i++) g.langkah(DIAM); return [g, k]; };
 const lari = (g, n, inp) => { for (let i = 0; i < n; i++) g.langkah({ ...DIAM, ...inp }); };
@@ -14,7 +17,7 @@ uji('simpan lalu muat menghasilkan map yang sama', () => {
   for (const c of CONTOH) {
     const d = c.buat(); d.nama = 'Peta Ñ 😀'; d.langit = 'sore';
     const e = Dunia.dariKode(d.keKode());
-    assert.deepEqual(e.sel, d.sel); assert.equal(e.nama, d.nama); assert.equal(e.langit, 'sore');
+    assert.deepEqual(e.sel, d.sel); assert.deepEqual(e.aturan, d.aturan); assert.equal(e.nama, d.nama); assert.equal(e.langit, 'sore');
     console.log(`    ${c.id}: kode ${(d.keKode().length / 1024).toFixed(1)} KB`);
   }
 });
@@ -97,22 +100,106 @@ uji('menara bisa dipanjat sampai atap', () => {
     for (let i = 0; i < 70; i++) { const ax = x + 0.5 - g.p.x, az = z + 0.5 - g.p.z, j = Math.hypot(ax, az); g.langkah({ x: ax * Math.min(1, 3 * j) / (j || 1), z: az * Math.min(1, 3 * j) / (j || 1), lompat: i > 5 && i < 12 }); }
   assert.ok(g.p.y > 9.4, 'y=' + g.p.y);
 });
-uji('contoh parkour bisa ditamatkan robot', () => {
-  const d = buatContoh('parkour');
-  const k = []; const g = new Permainan(d, (j, x) => k.push([j, x]));
-  let n = 0, w = 0, tahan = 0;
-  while (!g.selesai && w < 60 * 120) {
-    w++;
-    const t = RUTE_PARKOUR[n]; if (!t) break;
+// ---- aturan JIKA -> MAKA ----
+const denganAturan = (aturan, isi = () => {}) => { const d = datar(); isi(d); d.aturan = aturan; return main(d); };
+const ada = (k, j) => k.filter((e) => e[0] === j).length;
+uji('map versi 1 tetap bisa dibuka', () => {
+  const d = Dunia.dariKode(readFileSync(new URL('map-v1.txt', import.meta.url), 'utf8'));
+  assert.equal(d.nama, 'Map lama'); assert.equal(d.langit, 'sore'); assert.deepEqual(d.aturan, []); assert.equal(d.hitung(43), 19);
+});
+uji('aturan kiriman yang aneh dibuang atau dirapikan', () => {
+  assert.deepEqual(rapikanAturan('x'), []); assert.deepEqual(rapikanAturan([null, {}, { jika: { t: '__proto__' }, maka: { t: 'menang' } }]), []);
+  const [r] = rapikanAturan([{ jika: { t: 'koin', n: 1e9, x: 1 }, maka: { t: 'buka', w: 99 } }]); assert.deepEqual(r, { jika: { t: 'koin', n: 300 }, maka: { t: 'buka', w: 0 } });
+  assert.equal(rapikanAturan([{ jika: { t: 'mulai' }, maka: { t: 'pesan', teks: 'a'.repeat(500) } }])[0].maka.teks.length, 60);
+  assert.equal(rapikanAturan(Array(99).fill(A('mulai', 0, 'menang'))).length, MAKS_ATURAN);
+});
+uji('pintu terkunci sampai koin cukup, pintu warna lain tetap biasa', () => {
+  const [g, k] = denganAturan([A('koin', 0, 'buka', 4)], (d) => { d.isi(13, 3, 0, 13, 8, 63, S(4)); d.set(13, 3, 10, S(46, 4, 1)); d.set(13, 4, 10, 0); d.set(10, 3, 13, S(43)); d.set(13, 3, 20, S(46, 11, 1)); });
+  lari(g, 90, { x: 1 }); assert.ok(g.p.x < 13.1); assert.equal(ada(k, 'kunci'), 1);
+  lari(g, 60, { x: -1 }); lari(g, 1, {}); Object.assign(g.p, { x: 10.5, z: 13.2 }); lari(g, 5, {}); assert.equal(ada(k, 'buka'), 1);
+  Object.assign(g.p, { x: 11.5, z: 10.5, vx: 0, vz: 0 }); lari(g, 60, { x: 1 }); assert.ok(g.p.x > 14);
+  const q = g.pintu.find((x) => x.w === 11); Object.assign(g.p, { x: 12, z: 20.5 }); lari(g, 5, {}); assert.ok(q.buka);
+});
+uji('tombol memunculkan balok ajaib dengan warna yang sama saja', () => {
+  const [g] = denganAturan([A('tombol', 4, 'muncul', 6)], (d) => { d.set(12, 3, 10, S(48, 4)); d.set(16, 3, 10, S(49, 6)); d.set(16, 3, 12, S(49, 7)); });
+  assert.deepEqual(g.ajaib.map((b) => b.ada), [false, true]); lari(g, 25, { x: 1 }); assert.deepEqual(g.ajaib.map((b) => b.ada), [true, true]);
+  lari(g, 90, { x: 1 }); assert.ok(g.p.x < 15.75, 'balok muncul harus menghalangi');
+});
+uji('menang dan kalah lewat aturan, hanya sekali', () => {
+  const [g, k] = denganAturan([A('waktu', 5, 'menang'), A('waktu', 5, 'kalah')]); assert.equal(g.batas, 5); lari(g, 400, {}); assert.equal(ada(k, 'menang'), 1); assert.equal(ada(k, 'tamat'), 0); assert.ok(g.menang);
+  const [h, l] = denganAturan([A('gagal', 2, 'kalah')], (d) => d.isi(12, 2, 8, 13, 2, 12, S(44))); for (let i = 0; i < 4; i++) { lari(h, 60, { x: 1 }); lari(h, 60, {}); } assert.equal(ada(l, 'tamat'), 1); assert.equal(h.menang, false);
+});
+uji('teman bicara lagi hanya kalau didatangi lagi', () => {
+  const [g, k] = denganAturan([A('teman', 3, 'pesan', 'Halo')], (d) => d.set(12, 3, 10, S(52, 3)));
+  lari(g, 60, { x: 1 }); assert.equal(ada(k, 'pesan'), 1); lari(g, 60, { x: -1 }); lari(g, 90, { x: 1 }); assert.equal(ada(k, 'pesan'), 2);
+});
+uji('pindah, saling memindahkan tidak macet', () => {
+  const [g, k] = denganAturan([A('cek', 1, 'pindah', 2), A('cek', 2, 'pindah', 1)], (d) => { d.set(12, 3, 10, S(42, 1)); d.set(30, 3, 30, S(42, 2)); });
+  lari(g, 30, { x: 1 }); lari(g, 300, {}); assert.ok(ada(k, 'pindah') >= 1 && ada(k, 'pindah') < 12, String(ada(k, 'pindah')));
+});
+uji('lari cepat, lompat tinggi, dan pad cepat terasa', () => {
+  const jauh = (at, isi) => { const [g] = denganAturan(at, isi); lari(g, 60, { x: 1 }); return g.p.x; };
+  const biasa = jauh([]); assert.ok(jauh([A('mulai', 0, 'cepat', 5)]) > biasa + 2); assert.ok(jauh([], (d) => d.set(12, 3, 10, S(51, 0, 1))) > biasa + 2);
+  const [g] = denganAturan([A('mulai', 0, 'tinggi', 5)]); let t = 0; for (let i = 0; i < 60; i++) { g.langkah({ ...DIAM, lompat: i < 5 }); t = Math.max(t, g.p.y); } assert.ok(t > 6.2, 't=' + t);
+});
+uji('balok rapuh runtuh lalu kembali', () => {
+  const [g, k] = denganAturan([], (d) => { d.isi(9, 2, 9, 11, 2, 11, S(50)); d.set(10, 3, 10, S(40)); d.isi(9, 0, 9, 11, 1, 11, 0); d.set(10, 3, 10, 0); d.set(20, 3, 20, S(40)); });
+  Object.assign(g.p, { x: 10.5, y: 3.01, z: 10.5, vy: 0 }); lari(g, 25, {}); assert.ok(g.p.y > 2.9); lari(g, 30, {}); assert.ok(g.p.y < 2.9, 'y=' + g.p.y); assert.ok(ada(k, 'runtuh') >= 1);
+  lari(g, 400, {}); assert.ok(g.rapuh.every((b) => b.ada));
+});
+uji('musuh mengejar memutari dan memanjat satu balok', () => {
+  const [g, k] = denganAturan([A('mulai', 0, 'kejar')], (d) => { d.set(10, 3, 20, S(47)); d.isi(6, 3, 15, 14, 3, 16, S(4)); }); lari(g, 360, {}); assert.ok(k.some((e) => e[1] === 'musuh'));
+});
+
+// ---- robot menamatkan template ----
+function ikuti(id, rute, maksDetik = 120) {
+  const d = buatContoh(id), k = [], g = new Permainan(d, (j, x) => k.push([j, x])); let n = 0, w = 0, tahan = 0; const jatuh = [];
+  while (!g.selesai && w++ < 60 * maksDetik) {
+    const t = rute()[n]; if (!t) break;
     const ax = t[0] - g.p.x, az = t[1] - g.p.z, j = Math.hypot(ax, az);
-    if (g.p.mati > 0) { g.langkah(DIAM); continue; }
-    if (j < 0.5 && (g.p.diTanah || g.p.vy > 12)) { n++; continue; }
-    // lompat tepat di pinggir pijakan
+    if (g.p.mati > 0) { if (jatuh.at(-1) !== n) jatuh.push(n); g.langkah(DIAM); continue; }
+    if (j < 0.6 && (g.p.diTanah || g.p.vy > 12)) { n++; continue; }
     const ux = ax / j, uz = az / j, depan = g.tabrakan(g.p.x + ux * 0.35, g.p.y - 0.4, g.p.z + uz * 0.35).some((q) => q.tipe !== 44);
     if (t[2] && g.p.diTanah && !depan) tahan = 3;
     const q = Math.min(1, j * 1.5); g.langkah({ x: ux * q, z: uz * q, lompat: tahan-- > 0 });
   }
-  console.log(`    selesai=${g.selesai} titik=${n}/${RUTE_PARKOUR.length} waktu=${g.waktu.toFixed(1)}s koin=${g.dapat}/${g.koin.length} jatuh=${g.jatuh} posisi=${[g.p.x, g.p.y, g.p.z].map((v) => v.toFixed(1))}`, k.filter((e) => e[0] === 'kalah').slice(0, 5));
-  assert.ok(g.selesai);
+  console.log(`    ${id}: menang=${g.menang} titik=${n}/${rute().length} waktu=${g.waktu.toFixed(1)}s koin=${g.dapat}/${g.koin.length} gagal=${g.jatuh} di titik ${jatuh} posisi=${[g.p.x, g.p.y, g.p.z].map((v) => v.toFixed(1))}`);
+  assert.ok(g.menang); return [g, k];
+}
+uji('parkour bisa ditamatkan robot', () => ikuti('parkour', () => RUTE_PARKOUR));
+uji('balapan bisa ditamatkan robot', () => ikuti('balap', () => RUTE.balap));
+uji('kumpul koin: semua koin bisa dicapai jalan kaki, pintu lalu terbuka', () => {
+  const d = buatContoh('koin'), g = new Permainan(d); g.musuh = []; // jalurnya yang dites, bukan musuhnya
+  const bebas = (x, z) => { const l = g.tabrakan(x + 0.5, 2.5, z + 0.5).filter((q) => q.y1 <= 3.2 && q.tipe !== 44); return l.length && !g.tabrakan(x + 0.5, 3.2, z + 0.5).length; };
+  const jalan = (tx, tz) => { // cari jalan per petak, lalu ikuti
+    const asal = [Math.floor(g.p.x), Math.floor(g.p.z)], dari = new Map([[asal.join(), null]]), antre = [asal];
+    while (antre.length) { const c = antre.shift(); if (c[0] === tx && c[1] === tz) break; for (const [ax, az] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = [c[0] + ax, c[1] + az]; if (!dari.has(n.join()) && ((n[0] === tx && n[1] === tz) || bebas(...n))) { dari.set(n.join(), c); antre.push(n); } } }
+    if (!dari.has([tx, tz].join())) return false;
+    const jalur = []; for (let c = [tx, tz]; c; c = dari.get(c.join())) jalur.unshift(c);
+    for (const [x, z] of jalur) for (let i = 0; i < 120; i++) { const ax = x + 0.5 - g.p.x, az = z + 0.5 - g.p.z, j = Math.hypot(ax, az); if (j < 0.15) break; g.langkah({ x: ax / j * Math.min(1, j * 4), z: az / j * Math.min(1, j * 4), lompat: false }); }
+    return Math.hypot(tx + 0.5 - g.p.x, tz + 0.5 - g.p.z) < 1;
+  };
+  const jembatan = RUTE.koin.find(([x, z]) => x === 46 && z === 27); assert.ok(!jalan(...jembatan), 'pulau harus tertutup sebelum tombol'); assert.ok(!jalan(32, 14), 'istana harus terkunci');
+  assert.ok(jalan(52, 34), 'tombol'); for (const [x, z] of RUTE.koin) assert.ok(jalan(x, z), `koin ${x},${z}`);
+  assert.equal(g.dapat, g.koin.length); assert.ok(jalan(32, 19)); jalan(32, 14); assert.ok(g.menang); assert.equal(g.jatuh, 0);
 });
-console.log('Semua lolos.');
+uji('kejar-kejaran: diam pasti kalah, menghindar bisa menang', () => {
+  const g = new Permainan(buatContoh('kejar')); lari(g, 3700, {}); assert.ok(g.selesai && !g.menang, 'diam harus kalah');
+  const h = new Permainan(buatContoh('kejar')); let u = [0, 0]; // robot memilih arah yang paling jauh dari musuh
+  for (let i = 0; i < 3700 && !h.selesai; i++) {
+    if (i % 6 === 0) {
+      let baik = -1e9;
+      for (let q = 0; q < 16; q++) {
+        const ux = Math.cos(q * Math.PI / 8), uz = Math.sin(q * Math.PI / 8); let nilai = 1e9, x = h.p.x, z = h.p.z;
+        for (let l = 0; l < 8; l++) {
+          if (!h.tabrakan(x + ux, h.p.y + 0.3, z + uz).length) { x += ux; z += uz; } else nilai -= 0.4;
+          nilai = Math.min(nilai, ...h.musuh.filter((m) => m.hidup).map((m) => Math.hypot(m.x - x, m.z - z) + l * 0.6));
+        }
+        nilai -= Math.hypot(x - 32, z - 32) * 0.12; if (nilai > baik) { baik = nilai; u = [ux, uz]; }
+      }
+    }
+    h.langkah({ x: u[0], z: u[1], lompat: false });
+  }
+  console.log(`    kejar: menang=${h.menang} gagal=${h.jatuh} waktu=${h.waktu.toFixed(1)} posisi=${h.p.x.toFixed(1)},${h.p.y.toFixed(1)},${h.p.z.toFixed(1)}`); assert.ok(h.menang);
+});
+console.log(gagal ? `${gagal} tes gagal.` : 'Semua lolos.'); process.exitCode = gagal ? 1 : 0;

@@ -16,6 +16,9 @@ const I = {
   ubah: `<path ${G} d="m4 20 1-4.500L16 4.500a2 2 0 0 1 2.800 0l.700.700a2 2 0 0 1 0 2.800L8.500 19z"/>`,
   lain: '<circle cx="5.500" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="18.500" cy="12" r="2" fill="currentColor"/>',
   kode: `<path ${G} d="M9 4h9a2 2 0 0 1 2 2v9M4 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>`,
+  jam: `<circle cx="12" cy="13" r="8" ${G}/><path ${G} d="M12 9v4l3 2M9.500 2.500h5"/>`, pesan: `<path ${G} d="M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 9h8M8 12h5"/>`,
+  aturan: `<path ${G} d="M13 3 5 14h6l-1 7 8-11h-6z"/>`, acak: `<path ${G} d="M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.500 0 2.600-.9 3.500-2.200M21 7h-3.500c-1.500 0-2.600.9-3.500 2.200M18.500 4.500 21 7l-2.500 2.500M18.500 14.500 21 17l-2.500 2.500"/>`,
+  orang: `<circle cx="12" cy="7.500" r="4" ${G}/><path ${G} d="M4.500 20.500c.500-4.500 3.500-6.500 7.500-6.500s7 2 7.500 6.500"/>`, kurang: `<path ${G} stroke-width="3.200" d="M5 12h14"/>`, cek: `<path ${G} stroke-width="3.200" d="m5 12.500 4.500 4.500L19 7.500"/>`,
   koin: '<circle cx="12" cy="12" r="9" fill="#ffc400"/><circle cx="12" cy="12" r="6.200" fill="#ffe27a"/><rect x="10.800" y="8.500" width="2.400" height="7" rx="1" fill="#d99a00"/>',
   lompat: `<path ${G} stroke-width="3.200" d="m5 13 7-7 7 7M5 19l7-7 7 7"/>`,
 };

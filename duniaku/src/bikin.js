@@ -72,11 +72,11 @@ export class Bikin {
   // ---- mengubah ----
   kerjakan(a, b) {
     const lo = a.map((v, i) => Math.min(v, b[i])), hi = a.map((v, i) => Math.max(v, b[i])), d = this.d, ubah = [];
-    const rot = ((Math.round(this.kam.yaw / (Math.PI / 2)) % 4) + 4) % 4;
+    const rot = ((Math.round(this.kam.yaw / (Math.PI / 2)) % 4) + 4) % 4, rotBenda = TIPE[this.benda]?.balik ? (rot + 2) & 3 : rot;
     if (this.alat === 'taruh' && BANGUNAN[this.benda]) ubah.push(...bangunan(this.benda, ...a, rot, this.warna));
     else for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) for (let x = lo[0]; x <= hi[0]; x++) {
       const v = d.get(x, y, z);
-      if (this.alat === 'taruh') { if (!v) ubah.push([x, y, z, buatSel(this.benda, this.warna, rot)]); }
+      if (this.alat === 'taruh') { if (!v) ubah.push([x, y, z, buatSel(this.benda, this.warna, rotBenda)]); }
       else if (!v) continue;
       else if (this.alat === 'hapus') ubah.push([x, y, z, 0]);
       else if (this.alat === 'warna') ubah.push([x, y, z, buatSel(tipeSel(v), this.warna, rotSel(v))]);

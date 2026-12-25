@@ -1,9 +1,10 @@
 // Data satu map: petak 64 x 32 x 64. Tidak bergantung ke gambar, jadi bisa dites dan nanti dikirim ke HP lain.
 import { TIPE, KOTAK, PILIH, putarTitik } from './blok.js';
+import { rapikanAturan } from './aturan.js';
 
 export const UK = 64;  // panjang dan lebar
 export const TG = 32;  // tinggi
-export const VERSI = 1;
+export const VERSI = 2; // 1: balok saja, 2: + aturan JIKA-MAKA
 const JUMLAH = UK * UK * TG;
 export const LANGIT = ['siang', 'sore', 'malam'];
 
@@ -22,6 +23,7 @@ export class Dunia {
     this.id = null;
     this.nama = nama;
     this.langit = 'siang';
+    this.aturan = [];
     this.sel = new Uint16Array(JUMLAH);
   }
   get(x, y, z) { return diDalam(x, y, z) ? this.sel[idx(x, y, z)] : 0; }
@@ -37,6 +39,12 @@ export class Dunia {
   cari(tipe) {
     for (let i = 0; i < JUMLAH; i++) if ((this.sel[i] & 127) === tipe) return i;
     return -1;
+  }
+  // Warna apa saja yang dipakai benda ini di map (untuk pilihan di aturan).
+  warnaDipakai(tipe) {
+    const w = new Set();
+    for (let i = 0; i < JUMLAH; i++) if ((this.sel[i] & 127) === tipe) w.add(warnaSel(this.sel[i]));
+    return [...w].sort((a, b) => a - b);
   }
   // Tempat muncul: benda "Mulai", atau permukaan di tengah map.
   mulai() {
@@ -62,7 +70,7 @@ export class Dunia {
     }
     let s = '';
     for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.slice(i, i + 8192));
-    return { v: VERSI, nama: this.nama, langit: this.langit, uk: [UK, TG], sel: btoa(s) };
+    return { v: VERSI, nama: this.nama, langit: this.langit, uk: [UK, TG], aturan: this.aturan, sel: btoa(s) };
   }
   // Data bisa datang dari orang lain (kode map), jadi semuanya diperiksa. Gagal = lempar Error.
   static dariData(d) {
@@ -72,6 +80,7 @@ export class Dunia {
     if (!Array.isArray(d.uk) || d.uk[0] !== UK || d.uk[1] !== TG || typeof d.sel !== 'string') throw new Error('Data map rusak');
     const w = new Dunia(rapikanNama(d.nama));
     w.langit = LANGIT.includes(d.langit) ? d.langit : 'siang';
+    w.aturan = rapikanAturan(d.aturan); // map versi 1 belum punya aturan
     let s;
     try { s = atob(d.sel); } catch { throw new Error('Data map rusak'); }
     let p = 0;

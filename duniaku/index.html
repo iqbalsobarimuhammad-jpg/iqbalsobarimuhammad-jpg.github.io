@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>DuniaKu</title>
-<meta name="claude:search" content="Game 3D balok berbahasa Indonesia untuk anak: bikin map sendiri lalu langsung dimainkan. Pemain menaruh, mewarnai, dan memutar balok, memasang lava, trampolin, koin, checkpoint, pintu, musuh, dan finish, lalu berlari dan melompat di map itu. Mirip game sandbox dan obby seperti Roblox atau Minecraft.">
+<meta name="claude:search" content="Game 3D balok berbahasa Indonesia untuk anak: bikin map sendiri lalu langsung dimainkan. Pemain menaruh, mewarnai, dan memutar balok, memasang lava, trampolin, koin, pintu, dan musuh, menyusun aturan JIKA-MAKA tanpa ngoding, mengganti tampilan karakter, lalu berlari dan melompat di map itu. Mirip game sandbox dan obby seperti Roblox atau Minecraft.">
 <meta name="description" content="Bikin map 3D sendiri, lalu main di dalamnya.">
 <meta name="theme-color" content="#2f8ff0">
 <style>
@@ -27,7 +27,7 @@ svg{width:24px;height:24px;flex:none;display:block}
 .bulat{padding:0;width:44px;flex:none}
 .lapis{position:fixed;inset:0;pointer-events:none;display:none}
 .lapis>*{pointer-events:auto}
-[data-layar=rumah] #rumah,[data-layar=bikin] #bikin,[data-layar=main] #main,[data-layar=bikin] #gerak,[data-layar=main] #gerak{display:block}
+[data-layar=rumah] #rumah,[data-layar=bikin] #bikin,[data-layar=main] #main,[data-layar=bikin] #gerak,[data-layar=main] #gerak,[data-layar=tokoh] #tokoh{display:block}
 
 #rumah{pointer-events:auto;overflow-y:auto;touch-action:pan-y;padding:calc(28px + var(--at)) calc(20px + var(--ka)) calc(20px + var(--ba)) calc(20px + var(--ki));background:linear-gradient(#0a3d8f8c,#0a3d8f00 46%)}
 #bisuRumah{position:absolute;top:0;right:0}
@@ -90,23 +90,53 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
 .pilih{padding:10px 14px;border-radius:14px;background:#f1f6fd;text-align:left;box-shadow:inset 0 0 0 2px var(--garis);min-height:48px}.tiga .pilih{text-align:center;padding:8px}
 .pilih b{display:block;font-size:17px}.pilih span{font-weight:500;color:var(--redup);font-size:15px}
 .pilih[aria-pressed=true]{background:#fff3c4;box-shadow:inset 0 0 0 3px var(--kuning)}
-#dasar{display:grid;gap:8px;margin-bottom:16px}
+#dasar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
 #salahKode{color:var(--merah);min-height:1.35em;margin:-8px 0 8px}
 .cara{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 18px}.cara dt{font-weight:800}.cara dd{margin:0;font-weight:500}
 .nilai{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;text-align:center}.nilai div{background:#eaf2fd;border-radius:16px;padding:10px 4px}.nilai b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}.nilai span{font-size:14px;font-weight:500}
 #hRekor{background:var(--kuning);border-radius:12px;padding:6px 12px;text-align:center;font-weight:800}
 #muat{position:fixed;inset:0;display:grid;place-items:center;background:#7cc4ff;color:#fff;font-size:22px;z-index:9;text-align:center;padding:20px}
+#bAturan{position:relative;color:#8a5a00;background:#fff3c4!important}
+#nAturan{position:absolute;top:2px;right:4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--merah);color:#fff;font:700 13px/20px "Baloo 2",sans-serif;text-align:center}
+#tulisan{position:absolute;left:50%;top:calc(64px + var(--at));transform:translate(-50%,-8px) scale(.96);width:max-content;max-width:min(440px,calc(100vw - 32px));margin:0;padding:12px 20px;border-radius:20px;background:#fff;color:var(--tinta);font-size:19px;line-height:1.25;font-weight:700;text-align:center;overflow-wrap:anywhere;box-shadow:0 5px 0 #b9cbe4;opacity:0;transition:.2s;pointer-events:none!important}
+#tulisan.ada{opacity:1;transform:translate(-50%,0)}
+[data-layar=main] #pesan{top:calc(150px + var(--at))}
+#hudKuat{background:#0d8577}.mepet{background:var(--merah)}
+#tokoh .atas{z-index:1}
+#panelTokoh{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:10px calc(10px + var(--ka)) calc(14px + var(--ba)) calc(10px + var(--ki));box-shadow:0 -6px 24px #0a2a6430}
+.tab{display:flex;gap:4px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}.tab button{flex:1 0 auto;min-height:44px;padding:0 13px;border-radius:12px;background:none;color:var(--redup);font-weight:700}.tab button[aria-selected=true]{background:#dcebff;color:#174fb8}
+#gayaTokoh{display:flex;gap:4px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;margin:8px 0}#gayaTokoh .item{flex:0 0 88px;height:104px;font-size:14px}#gayaTokoh img{width:76px;height:76px}
+#warnaTokoh{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;min-height:96px;align-content:start}#warnaTokoh button{height:44px;border-radius:13px;box-shadow:inset 0 0 0 2px #14284b26}#warnaTokoh button[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--biru)}
+#dBaru{width:min(560px,calc(100vw - 28px))}
+#dasar .pilih{padding:0 0 10px;overflow:hidden}#dasar img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:6px;pointer-events:none}#dasar b,#dasar span{padding:0 12px;line-height:1.2}#dasar span{display:block;font-size:14px;margin-top:2px}#dasar .pilih[aria-pressed=true]{box-shadow:0 0 0 4px var(--kuning)}
+#dAturan{width:min(620px,calc(100vw - 20px));padding:18px 14px 0}
+#isiAturan{display:grid;gap:12px}
+.aturan{position:relative;border-radius:18px;background:#eef4fc;padding:10px 10px 12px;display:grid;gap:8px}
+.ruas{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:start}.ruas>b{font-size:16px;line-height:48px;font-weight:800;text-align:center;border-radius:12px;color:#fff;background:var(--biru)}.maka>b{background:#0d8577}
+.jika .rinci{padding-right:42px}.rinci{display:flex;flex-wrap:wrap;gap:6px}
+.apa,.warnai,.angka{min-height:48px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 2px var(--garis);display:inline-flex;align-items:center;gap:6px;padding:2px 12px 2px 6px;text-align:left;line-height:1.15;font-weight:700}
+.apa img,.jenis img{width:38px;height:38px;flex:none}.ik{display:grid;place-items:center;width:38px;height:38px;color:var(--biru)}
+.warnai{padding-left:10px}.warnai i,.jenis i{width:28px;height:28px;border-radius:9px;box-shadow:inset 0 0 0 2px #14284b26;flex:none}
+.angka{padding:2px;gap:2px}.angka button{width:44px;height:44px;border-radius:10px;background:#dcebff;display:grid;place-items:center;touch-action:none}.angka output{min-width:62px;text-align:center;padding:0 4px;font-variant-numeric:tabular-nums}
+.rinci input{margin:0;background:#fff}
+.awas{margin:0 0 0 60px;color:#a24a00;font-size:15px;font-weight:600}.awas:empty{display:none}
+.buang{position:absolute;top:10px;right:8px;width:44px;height:48px;display:grid;place-items:center;background:none;color:var(--redup)}
+.ide{display:grid;gap:8px}.ide p{margin:0 0 4px}
+.kaki{position:sticky;bottom:0;background:linear-gradient(#fff0,#fff 14px);padding:20px 0 calc(16px + var(--ba));margin-top:2px}
+#isiPilih{display:grid;grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:8px;margin-bottom:14px}.jenis{min-height:58px;border-radius:14px;background:#eef4fc;display:flex;align-items:center;gap:8px;padding:6px 10px;text-align:left;font-weight:700;line-height:1.15;flex-wrap:wrap}.jenis span:not(.ik){flex:1}.jenis small{flex-basis:100%;font-size:13px;font-weight:600;color:#0d6b60}
+@media (orientation:landscape){#panelTokoh{left:auto;top:0;width:min(400px,52vw);border-radius:24px 0 0 24px;padding-top:calc(60px + var(--at));overflow-y:auto;touch-action:pan-y}#warnaTokoh{min-height:0}}
 @media (max-height:480px){
  #palet{grid-template-columns:auto minmax(0,1fr) auto;padding-top:4px}#kategori{grid-column:auto;display:grid;grid-template-columns:1fr 1fr;gap:2px}#kategori button{min-height:32px;padding:0 8px;font-size:14px}
  .item{height:66px;flex-basis:64px}.item img{width:42px;height:42px}#bWarna{height:52px}
- #alat{top:calc(58px + var(--at));grid-template-columns:1fr 1fr}#alat button{height:46px}#alat button:last-child{grid-column:1/-1;width:auto}
+ #alat{top:calc(58px + var(--at));grid-template-columns:1fr 1fr}#alat button{height:46px}#gayaTokoh .item{height:92px;flex-basis:76px}#gayaTokoh img{width:64px;height:64px}
  #warna{bottom:calc(84px + var(--ba));grid-template-columns:repeat(8,40px)}#warna button{height:40px}
  [data-layar=bikin] #stik{bottom:calc(88px + var(--ba))}#tegak{bottom:calc(92px + var(--ba))}
  #rumah{padding-top:calc(14px + var(--at))}#rumah>div{gap:10px}h1{font-size:50px}.ajak{display:none}.foto{height:78px}
 }
-@media (max-height:480px) and (min-width:600px){dialog{width:min(640px,calc(100vw - 28px));padding:14px 18px}dialog h2{margin-bottom:6px;font-size:23px}#dBaru input{margin-bottom:8px}#dasar{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}}
+@media (max-height:480px) and (min-width:600px){dialog{width:min(640px,calc(100vw - 28px));padding:14px 18px}dialog h2{margin-bottom:6px;font-size:23px}#dBaru input{margin-bottom:8px}#dasar{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}#dBaru{width:min(640px,calc(100vw - 28px))}}
 @media (max-width:379px){#bAtur svg{display:none}}
-@media (prefers-reduced-motion:reduce){#pesan{transition:none}}
+@media (min-width:600px){#dasar{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){#pesan,#tulisan{transition:none}}
 </style>
 </head>
 <body data-layar="rumah">
@@ -118,9 +148,10 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
   <p class="ajak">Bikin map sendiri, lalu lari dan lompat di dalamnya.</p>
   <div class="baris">
     <button class="tbl utama" id="bBaru" data-ikon="tambah">Bikin map</button>
+    <button class="tbl" id="bTokoh" data-ikon="orang">Karakter</button>
     <button class="tbl" id="bKode" data-ikon="kode">Pakai kode</button>
   </div>
-  <div class="bawah"><h2>Map kamu</h2><p id="kosong">Belum ada map. Tekan <b>Bikin map</b>, lalu pilih <b>Parkour lava</b> kalau mau lihat contoh.</p><div id="daftar"></div></div>
+  <div class="bawah"><h2>Map kamu</h2><p id="kosong">Belum ada map. Tekan <b>Bikin map</b>, lalu pilih salah satu permainan untuk dimainkan atau diubah.</p><div id="daftar"></div></div>
 </div></section>
 
 <section class="lapis" id="gerak">
@@ -143,6 +174,7 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
     <button data-alat="warna" data-ikon="warna">Cat</button>
     <button data-alat="putar" data-ikon="putar">Putar</button>
     <button id="bKotak" data-ikon="kotak">Kotak</button>
+    <button id="bAturan" data-ikon="aturan">Aturan<em id="nAturan" hidden></em></button>
   </div>
   <div id="warna" hidden></div>
   <div id="palet"><div id="kategori" role="tablist"></div><div id="benda"></div><button id="bWarna" aria-label="Pilih warna" aria-expanded="false"></button></div>
@@ -153,11 +185,17 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
     <button class="tbl bulat" id="bJeda" aria-label="Jeda" data-ikon="jeda"></button>
     <span class="hud" id="hudKoin" data-ikon="koin"><span id="nKoin"></span></span>
     <span class="renggang"></span>
+    <span class="hud" id="hudKuat" hidden></span>
     <span class="hud" id="nWaktu"></span>
   </div>
+  <p id="tulisan" role="status"></p>
   <button id="bLompat" aria-label="Lompat" data-ikon="lompat"></button>
 </section>
 
+<section class="lapis" id="tokoh">
+  <div class="atas"><button class="tbl" id="acakTokoh" data-ikon="acak">Acak</button><span class="renggang"></span><button class="tbl utama" id="selesaiTokoh" data-ikon="cek">Selesai</button></div>
+  <div id="panelTokoh"><div id="tabTokoh" class="tab" role="tablist"></div><div id="gayaTokoh"></div><div id="warnaTokoh"></div></div>
+</section>
 <div id="pesan" role="status"></div>
 
 <dialog id="dBaru"><form id="fBaru"><h2>Map baru</h2>
@@ -174,9 +212,13 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
   <div class="dua"><button type="button" class="tbl" id="gandakan">Gandakan</button><button type="button" class="tbl" id="lihatPetunjuk">Petunjuk</button></div>
   <div class="dua"><button type="button" class="tbl bahaya" id="hapusMap">Hapus map</button><button class="tbl utama">Selesai</button></div></div></form></dialog>
 <dialog id="dHapus"><h2>Hapus map?</h2><p id="tanyaHapus"></p><div class="dua"><button class="tbl" id="tidakHapus">Jangan</button><button class="tbl bahaya" id="yaHapus">Hapus</button></div></dialog>
-<dialog id="dPetunjuk"><h2>Cara bikin map</h2><dl class="cara"><dt>Ketuk</dt><dd>menaruh benda yang dipilih di bawah</dd><dt>Geser</dt><dd>memutar pandangan</dd><dt>Cubit</dt><dd>mendekat atau menjauh</dd><dt>Bulatan kiri</dt><dd>berpindah tempat</dd><dt>Kotak</dt><dd>ketuk dua sudut untuk mengisi banyak balok</dd></dl><button class="tbl utama" id="tutupPetunjuk" style="width:100%">Mulai bikin</button></dialog>
+<dialog id="dPetunjuk"><h2>Cara bikin map</h2><dl class="cara"><dt>Ketuk</dt><dd>menaruh benda yang dipilih di bawah</dd><dt>Geser</dt><dd>memutar pandangan</dd><dt>Cubit</dt><dd>mendekat atau menjauh</dd><dt>Bulatan kiri</dt><dd>berpindah tempat</dd><dt>Kotak</dt><dd>ketuk dua sudut untuk mengisi banyak balok</dd><dt>Aturan</dt><dd>bikin permainan: JIKA koin terkumpul, MAKA pintu terbuka</dd></dl><button class="tbl utama" id="tutupPetunjuk" style="width:100%">Mulai bikin</button></dialog>
 <dialog id="dJeda"><h2>Jeda</h2><div class="tumpuk"><button class="tbl utama" id="lanjut">Lanjut main</button><button class="tbl" id="ulangJeda">Ulang dari awal</button><button class="tbl" id="ubahJeda">Ubah map</button><div style="display:flex;gap:10px"><button class="tbl" id="keluarJeda" style="flex:1">Ke halaman depan</button><button class="tbl bulat bBisu" style="width:50px"></button></div></div></dialog>
 <dialog id="dMenang"><h2>Hore, sampai finish!</h2><p id="hRekor">Rekor baru</p><div class="nilai"><div><b id="hWaktu"></b><span>Waktu</span></div><div><b id="hKoin"></b><span>Koin</span></div><div><b id="hJatuh"></b><span>Gagal</span></div></div><div class="tumpuk"><button class="tbl utama" id="ulangMenang">Main lagi</button><div class="dua"><button class="tbl" id="ubahMenang">Ubah map</button><button class="tbl" id="keluarMenang">Selesai</button></div></div></dialog>
+
+<dialog id="dKalah"><h2>Yah, belum berhasil</h2><p id="kKoin"></p><div class="tumpuk"><button class="tbl utama" id="ulangKalah">Coba lagi</button><div class="dua"><button class="tbl" id="ubahKalah">Ubah map</button><button class="tbl" id="keluarKalah">Selesai</button></div></div></dialog>
+<dialog id="dAturan"><h2>Aturan permainan</h2><div id="isiAturan"></div><div class="dua kaki"><button class="tbl" id="tambahAturan" data-ikon="tambah">Aturan</button><button class="tbl utama" id="tutupAturan">Selesai</button></div></dialog>
+<dialog id="dPilih"><h2 id="judulPilih"></h2><div id="isiPilih"></div><button class="tbl" id="tutupPilih" style="width:100%">Batal</button></dialog>
 
 <div id="muat">Memuat DuniaKu...</div>
 <script>addEventListener('error',function(e){var m=document.getElementById('muat');if(m)m.textContent='Game tidak bisa dibuka di HP ini ('+(e.message||'file gagal dimuat')+')'},true)</script>

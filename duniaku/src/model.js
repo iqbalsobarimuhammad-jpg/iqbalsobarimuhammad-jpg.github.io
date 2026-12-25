@@ -117,16 +117,16 @@ export class Cetakan {
 }
 
 export const kotak = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-export function bulat(w, h, d, r) { // kotak bersudut tumpul, gaya mainan
+export function bulat(w, h, d, r, ry = r) { // kotak bersudut tumpul, gaya mainan (ry: tumpul tegak)
   const g = new THREE.BoxGeometry(1, 1, 1, 3, 3, 3), p = g.attributes.position, n = g.attributes.normal;
   const S = [w / 2, h / 2, d / 2], v = [0, 0, 0], a = [0, 0, 0];
   for (let i = 0; i < p.count; i++) {
     for (let k = 0; k < 3; k++) {
-      const c = p.getComponent(i, k), s = Math.sign(c), dalam = S[k] - r;
+      const c = p.getComponent(i, k), s = Math.sign(c), dalam = S[k] - (k === 1 ? ry : r);
       a[k] = s * dalam; v[k] = Math.abs(c) > 0.4 ? s : 0;
     }
     const L = Math.hypot(...v) || 1;
-    p.setXYZ(i, a[0] + v[0] / L * r, a[1] + v[1] / L * r, a[2] + v[2] / L * r);
+    p.setXYZ(i, a[0] + v[0] / L * r, a[1] + v[1] / L * ry, a[2] + v[2] / L * r);
     n.setXYZ(i, v[0] / L, v[1] / L, v[2] / L);
   }
   return g;
@@ -192,23 +192,31 @@ const RAKIT = {
     }
     c.tambah(kotak(0.07, 0.09, 0.03), '#ffffff', 0.43, 0.27, 0.86).tambah(kotak(0.07, 0.09, 0.03), '#ffffff', 0.57, 0.27, 0.86);
   },
+  48: (c) => c.tambah(bulat(0.84, 0.08, 0.84, 0.03), '#4a5468', 0.5, 0.04, 0.5).tambah(tabung(0.29, 0.31, 0.2, 18), '*', 0.5, 0.14, 0.5).tambah(tabung(0.22, 0.22, 0.02, 18), '*1.3', 0.5, 0.25, 0.5),
+  49: (c) => {
+    c.tambah(bulat(1, 1, 1, 0.1), '*', 0.5, 0.5, 0.5);
+    for (const [x, y, z, w, h, d] of [[0.5, 0.5, 1, 1, 1, 0], [0.5, 0.5, 0, 1, 1, 0], [0.5, 1, 0.5, 1, 0, 1], [1, 0.5, 0.5, 0, 1, 1], [0, 0.5, 0.5, 0, 1, 1]]) {
+      const u = (s) => new THREE.BoxGeometry(w ? s : 0.03, h ? s : 0.03, d ? s : 0.03), o = w && h ? { rz: Math.PI / 4 } : w ? { ry: Math.PI / 4 } : { rx: Math.PI / 4 };
+      c.tambah(u(0.42), '#ffffff', x, y, z).tambah(u(0.42), '#ffffff', x, y, z, o);
+    }
+  },
+  50: (c) => {
+    c.tambah(bulat(0.98, 0.98, 0.98, 0.06), '*', 0.5, 0.5, 0.5);
+    for (const [x, z, l, r] of [[0.36, 0.4, 0.5, 0.6], [0.62, 0.34, 0.36, -0.7], [0.6, 0.64, 0.48, 0.9], [0.3, 0.74, 0.3, -0.4]]) c.tambah(kotak(l, 0.02, 0.045), '*0.4', x, 0.985, z, { ry: r });
+    for (const z of [0.01, 0.99]) for (const [x, y, l, r] of [[0.4, 0.62, 0.5, 0.7], [0.62, 0.36, 0.42, -0.6]]) c.tambah(kotak(l, 0.045, 0.02), '*0.45', x, y, z, { rz: r });
+    for (const x of [0.01, 0.99]) for (const [z, y, l, r] of [[0.4, 0.4, 0.5, 0.7], [0.62, 0.66, 0.42, -0.6]]) c.tambah(kotak(0.02, 0.045, l), '*0.45', x, y, z, { rx: r });
+  },
+  51: (c) => { c.tambah(bulat(0.96, 0.08, 0.96, 0.03), '*', 0.5, 0.04, 0.5); for (const z of [0.3, 0.6]) for (const s of [-1, 1]) c.tambah(kotak(0.42, 0.03, 0.13), '#ffffff', 0.5 + s * 0.14, 0.085, z, { ry: s * 0.75 }); },
+  52: (c) => {
+    c.tambah(bulat(0.6, 0.52, 0.54, 0.17), '#e7a878', 0.5, 1.2, 0.5).tambah(bulat(0.66, 0.24, 0.6, 0.11), '#7a4526', 0.5, 1.42, 0.47).tambah(bulat(0.64, 0.4, 0.2, 0.09), '#7a4526', 0.5, 1.24, 0.27)
+      .tambah(bulat(0.46, 0.46, 0.3, 0.1), '*', 0.5, 0.72, 0.5).tambah(kotak(0.1, 0.035, 0.03), '#8a3b30', 0.5, 1.03, 0.762).tambah(kotak(0.065, 0.035, 0.03), '#8a3b30', 0.57, 1.048, 0.761, { rz: 0.7 }).tambah(kotak(0.065, 0.035, 0.03), '#8a3b30', 0.43, 1.048, 0.761, { rz: -0.7 });
+    for (const s of [-1, 1]) c.tambah(bulat(0.09, 0.13, 0.04, 0.015), '#1b2340', 0.5 + s * 0.14, 1.19, 0.77).tambah(bulat(0.15, 0.4, 0.16, 0.06), '*0.85', 0.5 + s * 0.3, 0.74, 0.5, { rz: s * 0.18 }).tambah(bulat(0.2, 0.46, 0.22, 0.06), '#3d4a6b', 0.5 + s * 0.12, 0.28, 0.5).tambah(bulat(0.21, 0.13, 0.29, 0.05), '#ffffff', 0.5 + s * 0.12, 0.065, 0.54);
+  },
 };
+export function gembok() { // tanda di pintu yang masih terkunci
+  const c = new Cetakan();
+  for (const s of [-1, 1]) c.tambah(bulat(0.34, 0.28, 0.08, 0.03), '#ffc92e', 0, 0, s * 0.16).tambah(kotak(0.06, 0.12, 0.1), '#7a5200', 0, 0, s * 0.17).tambah(kotak(0.05, 0.18, 0.05), '#dfe6ee', -0.1, 0.2, s * 0.16).tambah(kotak(0.05, 0.18, 0.05), '#dfe6ee', 0.1, 0.2, s * 0.16).tambah(kotak(0.25, 0.05, 0.05), '#dfe6ee', 0, 0.3, s * 0.16);
+  return c.geometri('#ffffff');
+}
 export const MODEL = [];
 export function siapkanModel() { for (const id of Object.keys(RAKIT)) { const c = new Cetakan(); RAKIT[id](c); MODEL[id] = c; } }
-
-// ---- tokoh pemain ----
-export function buatTokoh(material) {
-  const badan = new THREE.Group(), bagian = {};
-  const buat = (nama, c, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); g.add(new THREE.Mesh(c.geometri('#ffffff'), material)); badan.add(g); bagian[nama] = g; };
-  const KULIT = '#f2b98a', BAJU = '#ff5a4f', CELANA = '#2b4d9e', RAMBUT = '#3a2a22', SEPATU = '#ffffff';
-  const kepala = new Cetakan().tambah(bulat(0.62, 0.54, 0.56, 0.18), KULIT, 0, 0.27, 0)
-    .tambah(bulat(0.68, 0.26, 0.62, 0.12), RAMBUT, 0, 0.48, -0.03).tambah(bulat(0.66, 0.36, 0.2, 0.09), RAMBUT, 0, 0.34, -0.24).tambah(bulat(0.3, 0.14, 0.14, 0.06), RAMBUT, 0.12, 0.45, 0.25, { rz: -0.25 });
-  for (const s of [-1, 1]) kepala.tambah(bulat(0.09, 0.14, 0.04, 0.015), '#1b2340', s * 0.14, 0.25, 0.275).tambah(kotak(0.03, 0.04, 0.02), '#ffffff', s * 0.14 + 0.015, 0.285, 0.295).tambah(bulat(0.1, 0.05, 0.03, 0.012), '#f08a78', s * 0.22, 0.15, 0.262);
-  kepala.tambah(bulat(0.14, 0.045, 0.03, 0.012), '#8a3b30', 0, 0.13, 0.28);
-  buat('kepala', kepala, 0, 0.93, 0);
-  buat('tubuh', new Cetakan().tambah(bulat(0.46, 0.46, 0.3, 0.1), BAJU, 0, 0.22, 0).tambah(bulat(0.47, 0.1, 0.31, 0.03), '#ffd02e', 0, 0.24, 0).tambah(bulat(0.34, 0.34, 0.14, 0.05), '#1fc4b0', 0, 0.25, -0.2), 0, 0.5, 0);
-  for (const [n, s] of [['tanganKi', 1], ['tanganKa', -1]]) buat(n, new Cetakan().tambah(bulat(0.15, 0.24, 0.17, 0.06), BAJU, s * 0.02, -0.08, 0).tambah(bulat(0.14, 0.24, 0.15, 0.06), KULIT, s * 0.02, -0.27, 0), s * 0.3, 0.9, 0);
-  for (const [n, s] of [['kakiKi', 1], ['kakiKa', -1]]) buat(n, new Cetakan().tambah(bulat(0.2, 0.42, 0.22, 0.06), CELANA, 0, -0.2, 0).tambah(bulat(0.21, 0.14, 0.3, 0.05), SEPATU, 0, -0.45, 0.04), s * 0.12, 0.52, 0);
-  badan.userData = bagian;
-  return badan;
-}
