@@ -49,7 +49,7 @@ export const KENYANG_PENUH = 100, LAPAR_HARIAN = 60, LAPAR = 20, ALGA_KENYANG = 
 
 // Ruangan yang bisa diperbaiki. Logam didapat dari puing yang dihancurkan palu.
 export const LOGAM_PUING = 2;
-export const RUANGAN = { dapur: { nama: 'Dapur', logam: 10, kredit: 120 }, bengkel: { nama: 'Bengkel', logam: 10, kredit: 250 }, oksigen: { nama: 'Ruang oksigen', logam: 14, kredit: 250, syarat: 'bengkel' }, beku: { nama: 'Ruang tidur beku', logam: 20, kredit: 350, syarat: 'oksigen' }, kandang: { nama: 'Kandang', logam: 14, kredit: 300, syarat: 'bengkel' }, kolam: { nama: 'Kolam ikan', logam: 14, kredit: 300, syarat: 'bengkel' }, anjungan: { nama: 'Anjungan', logam: 30, kredit: 600, syarat: 'beku' } }; // syarat: tanpa drone, logam dari puing tidak cukup untuk ketiganya
+export const RUANGAN = { dapur: { nama: 'Dapur', logam: 10, kredit: 120 }, bengkel: { nama: 'Bengkel', logam: 10, kredit: 250 }, oksigen: { nama: 'Ruang oksigen', logam: 14, kredit: 250, syarat: 'bengkel' }, beku: { nama: 'Ruang tidur beku', logam: 20, kredit: 350, syarat: 'oksigen' }, kandang: { nama: 'Kandang', logam: 14, kredit: 300, syarat: 'bengkel' }, kolam: { nama: 'Kolam ikan', logam: 14, kredit: 300, syarat: 'bengkel' }, anjungan: { nama: 'Anjungan', logam: 30, kredit: 600, syarat: 'beku' }, teras: { nama: 'Teras', logam: 40, kredit: 500, syarat: 'oksigen' } }; // syarat: tanpa drone, logam dari puing tidak cukup untuk ketiganya
 
 // Udara kapal, 0 sampai 100. Tiap malam berkurang NAPAS dan bertambah dari tanaman yang hidup. Mesin udara melipatgandakan
 // hasil tanaman dan menyuling air dari sisa napas, sebanyak kebersihan saringannya.
@@ -97,6 +97,7 @@ export const HATI = { penuh: 100, teman: 30, akrab: 70, bicara: 3, suka: 8, bias
 export const HEWANI = {
   telur: { nama: 'Telur', jual: 20, tenaga: 8, kenyang: 18 }, susu: { nama: 'Susu', jual: 45, tenaga: 15, kenyang: 28 },
   nila: { nama: 'Nila', jual: 22, tenaga: 8, kenyang: 20, muncul: 3 }, lele: { nama: 'Lele', jual: 28, tenaga: 10, kenyang: 24, muncul: 3 }, gurame: { nama: 'Gurame', jual: 55, tenaga: 16, kenyang: 32, muncul: 1 },
+  jeruk: { nama: 'Jeruk', jual: 60, tenaga: 15, kenyang: 20 }, // dari pohon kapten, bukan tanaman ladang
 };
 export const BARANG = { ...TANAMAN, ...HEWANI }; // semua yang bisa ada di k.hasil
 export const PAKAN = { bayam: 1, cabai: 1, tomat: 2, jagung: 4, semangka: 8 }, PAKAN_PENUH = 40;
@@ -112,6 +113,10 @@ export const JARAK = 120, SABUK = 60, MEMUTAR = 20, BAKAR_PENUH = 80;
 export const LAJU = [{ nama: 'Mati', bakar: 0, jarak: 0 }, { nama: 'Pelan', bakar: 4, jarak: 3 }, { nama: 'Sedang', bakar: 10, jarak: 5 }, { nama: 'Cepat', bakar: 20, jarak: 8 }];
 export const DARAT = { logam: 30, benih: 20, orang: 1 }, UDARA_LUAR = 40, HIJAU_PENUH = 300; // hijau: benih yang ditebar di planet
 export const MUSIM_PLANET = [{ nama: 'Musim Hangat', ket: 'Hangat dan terang. Semua tanaman suka.' }, { nama: 'Musim Dingin', ket: 'Dingin. Pilih tanaman yang tahan banting.' }, { nama: 'Musim Hujan', ket: 'Lembap. Enak buat tanaman buah.' }, { nama: 'Musim Kabut', ket: 'Matahari jarang kelihatan. Hemat tenaga.' }];
+
+// Di luar kapal, setelah mendarat. Kebun luar 3 baris, disambung di belakang petak kebun dalam.
+export const BARIS_LUAR = 3, BIJIH = [[13, 25], [17.5, 27.6], [24, 26], [29.5, 27.4], [33.4, 22.6], [4, 27], [-2.6, 25.4], [33.6, 12.6]], TUMBUH_BIJIH = 6, TENAGA_BIJIH = 5;
+export const JERUK = { tumbuh: 6, jeda: 3, buah: 2 }, WAHANA_LOGAM = 20, DUDUK_TENAGA = 20, JARAK_TEBAR = 0.8, PELUANG_HUJAN = [0.12, 0.06, 0.5, 0.18];
 
 export const MISI = [
   { hitung: 'makan', target: 1, judul: 'Sarapan dulu', ket: 'Ambil alga di tabung hijau sebelah kasur.' },
@@ -142,4 +147,9 @@ export const MISI = [
   { hitung: 'mesin', target: 1, judul: 'Nyalakan mesin utama', ket: 'Isi reaktor dengan hasil kebun, lalu pilih kecepatan di kemudi.', nanti: true },
   { hitung: 'sabuk', target: 1, judul: 'Lewati sabuk asteroid', ket: 'Pegang kemudi di anjungan.', nanti: true },
   { hitung: 'mendarat', target: 1, judul: 'Daratkan kapal', ket: 'Siapkan pendaratan di kemudi anjungan.', nanti: true },
+  { hitung: 'luar', target: 1, judul: 'Keluar dari kapal', ket: 'Pintunya di ruang oksigen, sebelah kanan kebun.', nanti: true },
+  { hitung: 'sapa', target: 1, judul: 'Temui Perintis', ket: 'Robot kecil itu ada di dekat tanjakan kapal.', nanti: true },
+  { hitung: 'tanamluar', target: 6, judul: 'Tanam di tanah asli', ket: 'Kebunnya di sebelah kiri tanjakan. Cangkul dulu, lalu tanam.', nanti: true },
+  { hitung: 'jeruk', target: 1, judul: 'Tanam jeruk kapten', ket: 'Ada gundukan kecil di ujung kanan, di belakang teras.', nanti: true },
+  { hitung: 'teras', target: 1, judul: 'Bangun teras', ket: 'Butuh 40 logam dan 500 kredit. Batu bijih di luar berisi logam.', nanti: true },
 ];

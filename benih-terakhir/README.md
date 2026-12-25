@@ -96,6 +96,14 @@ Setelah mendarat (`k.mendarat` berisi harinya) game berlanjut: nama wilayah berg
 
 Simpanan contoh `uji/simpan-v9.json` dibuat dengan aturan 0.7.0.
 
+## Di luar kapal
+
+Terbuka setelah mendarat, lewat tanjakan di ruang oksigen (`TANJAKAN` di `src/ruang.js`). Tanahnya `TANAH` lebih rendah dari lantai kapal, jadi apa pun yang digambar di luar memakai `tinggi(x, z)` atau `y` dari `pusatPetak`. Kebun luar adalah petak ke-70 dan seterusnya di `k.petak` (`PETAK_DALAM`, `BARIS_LUAR`), baru ditambahkan saat mendarat. Panen di sana lebih satu buah, dan hujan (`hujan(k)`, ditentukan oleh harinya) menyiram semuanya.
+
+`k.luar` menyimpan batu bijih, pohon jeruk kapten, benih yang ditebar satu per satu, dan kapan terakhir menyapa Perintis. `src/luar.js` berisi gerak Perintis dan semua kata-kata di luar. Penumpang ikut keluar menurut `DI_LUAR` di `src/penumpang.js`, kecuali hari hujan. Menambah benda di luar? Tambahkan kotaknya ke `PADAT`; tes denah memeriksa semuanya bisa dicapai. Tumbuhan liar hanya digambar di sekitar kamera (`saringLuar`), karena semuanya sekaligus terlalu berat untuk HP.
+
+Simpanan contoh `uji/simpan-v10.json` dibuat dengan aturan 0.8.0, sudah mendarat.
+
 ## Benih dan sintesa
 
 Tidak ada toko benih. Pemain mulai dengan 6 bayam dan 2 cabai. Satu benih memberi beberapa buah sekali panen (`buah` di `src/data.js`, bayam 3), dan satu buah bisa dijadikan 2 benih di Lab Benih, dan jenis baru didapat dengan melebur dua benih berbeda semalaman (`RAMUAN` di `src/data.js`). Kedua benih habis dipakai walau gagal, tapi tiap kegagalan pada pasangan yang cocok menaikkan peluang berikutnya. Air kapal terbatas (`TANDON_PENUH`, `DAUR_AIR`), dan tanaman mati setelah dua hari kering. Kalau benih, hasil panen, dan tanaman habis semua, Nara menemukan 2 benih bayam supaya permainan tidak buntu.
