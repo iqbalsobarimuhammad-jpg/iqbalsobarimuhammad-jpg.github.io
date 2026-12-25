@@ -138,7 +138,7 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
 .judul{display:flex;align-items:center;gap:12px}.judul h2{margin:0;color:#fff;font-size:30px;line-height:1.1;font-weight:800;text-shadow:0 2px 0 #14407f}
 #bareng>div{position:relative;max-width:620px;margin:auto;display:flex;flex-direction:column;gap:14px}
 .papan{background:#fff;border-radius:24px;padding:18px;box-shadow:0 8px 24px #0a2a6440}.papan p{margin:0;font-weight:500}.papan h3{margin:0 0 8px;font-size:19px}
-.papan .tbl{min-height:56px;font-size:19px;width:100%}.papan .tbl:not(.utama){background:#eaf2fd}.papan .kecil{color:var(--redup);font-size:15px;margin-top:14px}
+.papan .tbl{min-height:56px;font-size:19px;width:100%}.papan .tbl:not(.utama){background:#eaf2fd}.papan .kecil{color:var(--redup);font-size:15px;margin-top:14px}.privasi{overflow-wrap:anywhere}.privasi a{color:#1f5fd6;display:inline-block;padding:8px 0}.privasi a:focus-visible{outline:3px solid var(--biru);border-radius:4px}#fOrtu .privasi{margin:10px 0 0;text-align:center}
 #catatanBareng{margin:0;background:#fff3c4;color:#6b4700;border-radius:16px;padding:12px 16px}
 #daftarRuang{display:grid;gap:10px}#daftarRuang:not(:empty){margin-top:12px}.ruangan{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 14px;border-radius:16px;background:#eaf2fd;text-align:left;color:var(--tinta)}.ruangan span{flex:1}.ruangan b,.ruangan small{display:block;line-height:1.2}.ruangan b{font-size:18px}.ruangan small{font-size:14px;color:var(--redup);font-weight:600}.ruangan em{font-style:normal;font-weight:800;color:#174fb8}
 #tipsCari{margin-top:14px;padding-top:14px;border-top:2px solid var(--garis)}#tipsCari ol{margin:6px 0 0;padding-left:22px;font-weight:500}
@@ -263,7 +263,7 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
     <label for="panggilan">Nama panggilan kamu</label><input id="panggilan" maxlength="12" autocomplete="off" placeholder="Misalnya: Budi">
     <div class="dua" id="pilihJalur" role="group" aria-label="Temanmu di mana?"><button class="pilih" id="jalurDekat"><b>Dekat</b><span>Tanpa internet</span></button><button class="pilih" id="jalurJauh"><b>Jauh</b><span>Pakai internet</span></button></div>
     <div class="tumpuk"><button class="tbl utama" id="buatRuang" data-ikon="tambah">Buat ruang</button><button class="tbl" id="cariRuang" data-ikon="bareng"><span></span></button></div>
-    <p class="kecil" id="ketJalur"></p>
+    <p class="kecil" id="ketJalur"></p><p class="kecil privasi"><a href="privasi.html" target="_blank" rel="noopener">Kebijakan privasi</a></p>
   </div>
   <form class="papan" id="bagKode" hidden><label for="kodeRuang">Kode dari temanmu</label><input id="kodeRuang" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="BCD-234"><button class="tbl utama" id="masukKode">Masuk</button></form>
   <div class="papan" id="bagCari" hidden><p id="mencari" role="status"></p><div id="daftarRuang"></div>
@@ -294,7 +294,7 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
   <p id="gagalAkun" role="alert"></p><button class="tbl" id="tutupAkun">Tutup</button></dialog>
 <dialog id="dMusnah"><h2>Hapus data di server?</h2><p>Semua map, karakter, dan catatan belajar yang tersimpan di akun dihapus dan tidak bisa dikembalikan. Yang ada di HP ini dan akun Google kamu tetap ada.</p><div class="dua"><button class="tbl" id="tidakMusnah">Jangan</button><button class="tbl bahaya" id="yaMusnah">Hapus</button></div></dialog>
 <dialog id="dOrtu"><h2>Halaman orang tua</h2>
-  <form id="fOrtu"><p>Bagian ini untuk orang dewasa. Jawab dulu:</p><label id="tanyaOrtu" for="jawabOrtu"></label><input id="jawabOrtu" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><p id="salahOrtu" role="alert"></p><div class="dua"><button type="button" class="tbl" id="batalOrtu">Kembali</button><button class="tbl utama">Buka</button></div></form>
+  <form id="fOrtu"><p>Bagian ini untuk orang dewasa. Jawab dulu:</p><label id="tanyaOrtu" for="jawabOrtu"></label><input id="jawabOrtu" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><p id="salahOrtu" role="alert"></p><div class="dua"><button type="button" class="tbl" id="batalOrtu">Kembali</button><button class="tbl utama">Buka</button></div><p class="kecil privasi"><a href="privasi.html" target="_blank" rel="noopener">Kebijakan privasi</a></p></form>
   <div id="isiOrtu" hidden>
     <h3>7 hari terakhir</h3><p id="ringkasOrtu"></p><ol id="grafikOrtu"></ol>
     <div class="tab" id="mapelOrtu" role="tablist"><button type="button" role="tab" data-m="mat">Matematika</button><button type="button" role="tab" data-m="ing">Bahasa Inggris</button></div>
