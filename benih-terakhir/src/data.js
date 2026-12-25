@@ -49,7 +49,13 @@ export const KENYANG_PENUH = 100, LAPAR_HARIAN = 60, LAPAR = 20, ALGA_KENYANG = 
 
 // Ruangan yang bisa diperbaiki. Logam didapat dari puing yang dihancurkan palu.
 export const LOGAM_PUING = 2;
-export const RUANGAN = { dapur: { nama: 'Dapur', logam: 10, kredit: 120 }, bengkel: { nama: 'Bengkel', logam: 10, kredit: 250 } };
+export const RUANGAN = { dapur: { nama: 'Dapur', logam: 10, kredit: 120 }, bengkel: { nama: 'Bengkel', logam: 10, kredit: 250 }, oksigen: { nama: 'Ruang oksigen', logam: 14, kredit: 250, syarat: 'bengkel' } }; // syarat: tanpa drone, logam dari puing tidak cukup untuk ketiganya
+
+// Udara kapal, 0 sampai 100. Tiap malam berkurang NAPAS dan bertambah dari tanaman yang hidup. Mesin udara melipatgandakan
+// hasil tanaman dan menyuling air dari sisa napas, sebanyak kebersihan saringannya.
+export const UDARA_PENUH = 100, NAPAS = 8, UDARA_TANAMAN = 0.5, UDARA_MESIN = 3, AIR_MESIN = 16, TIPIS = 40, SESAK = 15;
+export const SARING_AWAL = 40, SARING_KOTOR = 8;
+export const RAWAT = { cuci: { nama: 'Cuci saringan', air: 10, tambah: 40 }, ganti: { nama: 'Ganti saringan', logam: 4, tambah: 100 } };
 
 // Bengkel. Indeks = tingkat alat. Tenaga sekali pakai tetap sama walau petaknya lebih banyak.
 export const ALAT_TEMPA = ['penyiram', 'cangkul', 'sabit'], TINGKAT_MAKS = 3, LAMA_TEMPA = 60;
@@ -89,4 +95,6 @@ export const MISI = [
   { hitung: 'bengkel', target: 1, judul: 'Perbaiki bengkel', ket: 'Pintunya di kiri depan kebun. Butuh logam dan kredit.' },
   { hitung: 'drone', target: 1, judul: 'Kirim drone pemulung', ket: 'Drone di bengkel mencari logam di luar kapal.' },
   { hitung: 'tempa', target: 1, judul: 'Tingkatkan satu alat', ket: 'Bawa logam ke meja tempa di bengkel.' },
+  { hitung: 'oksigen', target: 1, judul: 'Perbaiki ruang oksigen', ket: 'Pintunya di kanan depan kebun. Logamnya dari drone.' },
+  { hitung: 'saring', target: 1, judul: 'Rawat saringan udara', ket: 'Cuci atau ganti saringan di mesin udara.' },
 ];

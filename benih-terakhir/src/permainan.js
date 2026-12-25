@@ -1,7 +1,7 @@
 // Aturan main tanpa gambar. Semua fungsi mengubah "k" (keadaan) dan mengembalikan hasil untuk ditampilkan.
-import { HARI_MUSIM, LEBAR, DALAM, MUSIM, TANAMAN, ALAT, TENAGA_PENUH, AIR_PENUH, PAGI, TENGAH_MALAM, PINGSAN, TARGET_PANGAN, MISI, BENIH_AWAL, RAMUAN, DAYA_COBA, TANDON_PENUH, DAUR_AIR, KENYANG_PENUH, LAPAR_HARIAN, LAPAR, ALGA_KENYANG, ALGA_PENUH, RUANGAN, LOGAM_PUING, MASAKAN, AIR_MASAK, LAMA_MASAK, ALAT_TEMPA, TINGKAT_MAKS, LAMA_TEMPA, TEMPA, PETAK_TINGKAT, AIR_TINGKAT, RUTE } from './data.js';
+import { HARI_MUSIM, LEBAR, DALAM, MUSIM, TANAMAN, ALAT, TENAGA_PENUH, AIR_PENUH, PAGI, TENGAH_MALAM, PINGSAN, TARGET_PANGAN, MISI, BENIH_AWAL, RAMUAN, DAYA_COBA, TANDON_PENUH, DAUR_AIR, KENYANG_PENUH, LAPAR_HARIAN, LAPAR, ALGA_KENYANG, ALGA_PENUH, RUANGAN, LOGAM_PUING, MASAKAN, AIR_MASAK, LAMA_MASAK, ALAT_TEMPA, TINGKAT_MAKS, LAMA_TEMPA, TEMPA, PETAK_TINGKAT, AIR_TINGKAT, RUTE, UDARA_PENUH, NAPAS, UDARA_TANAMAN, UDARA_MESIN, AIR_MESIN, TIPIS, SESAK, SARING_AWAL, SARING_KOTOR, RAWAT } from './data.js';
 
-export const VERSI = 6;
+export const VERSI = 7;
 
 // Pengacak yang benihnya ikut disimpan, supaya muat ulang tidak mengubah nasib.
 function acak(k) {
@@ -15,7 +15,7 @@ export function baru({ nama = 'Astronot', rupa = 0, benih = Date.now() } = {}) {
   const k = {
     versi: VERSI, nama, rupa, acak: benih >>> 0,
     hari: 1, menit: PAGI, tenaga: TENAGA_PENUH, kredit: 60, pangan: 0, air: AIR_PENUH, tandon: 36, kenyang: 35, alga: ALGA_PENUH,
-    alat: 'tangan', benihPilih: 'bayam', benih: { ...BENIH_AWAL }, hasil: {}, setoran: {}, masakan: {}, logam: 0, ruang: { dapur: false, bengkel: false }, tingkat: { penyiram: 1, cangkul: 1, sabit: 1 }, drone: null,
+    alat: 'tangan', benihPilih: 'bayam', benih: { ...BENIH_AWAL }, hasil: {}, setoran: {}, masakan: {}, logam: 0, ruang: { dapur: false, bengkel: false, oksigen: false }, udara: UDARA_PENUH, saring: SARING_AWAL, tingkat: { penyiram: 1, cangkul: 1, sabit: 1 }, drone: null,
     petak: Array.from({ length: LEBAR * DALAM }, petakKosong),
     sintesa: null, gen: { kenal: Object.keys(BENIH_AWAL), coba: {}, jadi: {} }, // coba: gagal per pasangan, jadi: berhasil per pasangan
     hitung: {}, misi: 0, tamat1: false, tempat: null,
@@ -172,7 +172,7 @@ export function makanAlga(k) {
 }
 // ---- Ruangan dan dapur ----
 export function perbaiki(k, id) {
-  const r = RUANGAN[id]; if (k.ruang[id]) return { gagal: 'Sudah diperbaiki.' };
+  const r = RUANGAN[id]; if (k.ruang[id]) return { gagal: 'Sudah diperbaiki.' }; if (r.syarat && !k.ruang[r.syarat]) return { gagal: `Butuh alat dari ${RUANGAN[r.syarat].nama.toLowerCase()} dulu.` };
   if (k.logam < r.logam) return { gagal: `Logam kurang ${r.logam - k.logam}. Hancurkan puing pakai Palu.` };
   if (k.kredit < r.kredit) return { gagal: `Kredit kurang ${r.kredit - k.kredit}. Setor hasil panen dulu.` };
   k.logam -= r.logam; k.kredit -= r.kredit; k.ruang[id] = true; return { misi: catat(k, id === 'dapur' ? 'perbaiki' : id) };
@@ -208,6 +208,20 @@ function dronePulang(k) {
   const id = k.drone, r = RUTE[id], [a, b] = r.logam; k.drone = null;
   const logam = acak(k) < r.hilang ? 0 : a + Math.floor(acak(k) * (b - a + 1)); k.logam += logam; return { rute: id, logam };
 }
+// ---- Udara ----
+// Hitungan malam ini. Layar mesin udara dan tidur() memakai angka yang sama.
+export function hitungUdara(k) {
+  const tanaman = k.petak.filter((p) => p.tanam && !p.layu).length, m = k.ruang.oksigen ? k.saring / 100 : 0, dariTanaman = tanaman * UDARA_TANAMAN * (1 + m), mesin = UDARA_MESIN * m;
+  return { tanaman, dariTanaman, mesin, napas: NAPAS, besok: Math.min(UDARA_PENUH, Math.max(0, k.udara + dariTanaman + mesin - NAPAS)), air: Math.round(AIR_MESIN * m) };
+}
+export const tingkatUdara = (u) => (u < SESAK ? 2 : u < TIPIS ? 1 : 0);
+export function halanganRawat(k, cara) {
+  const c = RAWAT[cara]; if (k.saring >= 100) return 'Masih bersih'; if (k.tandon < (c.air || 0)) return `Butuh ${c.air} air`; if (k.logam < (c.logam || 0)) return `Butuh ${c.logam} logam`; return null;
+}
+export function rawat(k, cara) {
+  if (!k.ruang.oksigen || !Object.hasOwn(RAWAT, cara)) return { gagal: 'Belum bisa.' }; const h = halanganRawat(k, cara), c = RAWAT[cara]; if (h) return { gagal: h + '.' };
+  k.tandon -= c.air || 0; k.logam -= c.logam || 0; k.saring = Math.min(100, k.saring + c.tambah); return { misi: catat(k, 'saring') };
+}
 export const kenyangBesok = (k) => Math.max(0, k.kenyang - (1440 + PAGI - k.menit) * LAPAR_HARIAN / 1440);
 const lapar = (k, menit) => { k.kenyang = Math.max(0, k.kenyang - menit * LAPAR_HARIAN / 1440); };
 // true kalau sudah terlalu larut dan pemain ambruk
@@ -220,6 +234,7 @@ export function tidur(k) {
   for (const [id, n] of Object.entries(k.setoran)) { const nilai = TANAMAN[id].jual * n; r.setoran.push({ id, n, nilai }); r.kredit += nilai; }
   k.kredit += r.kredit; k.pangan += r.kredit; k.setoran = {};
   lapar(k, 1440 + PAGI - k.menit); // tidur cepat tidak menghemat makanan
+  const u = hitungUdara(k); r.udara = { dari: k.udara, jadi: u.besok, air: 0 }; k.udara = u.besok; if (k.ruang.oksigen) k.saring = Math.max(0, k.saring - SARING_KOTOR);
   k.hari++; k.menit = PAGI; k.alga = Math.min(ALGA_PENUH, k.alga + 1);
   for (const p of k.petak) {
     if (p.tanam && !p.layu) {
@@ -234,8 +249,8 @@ export function tidur(k) {
   }
   // Perut kosong membuat tidur tidak memulihkan tenaga. Tidak pernah mematikan, supaya selalu bisa bangkit.
   r.larut = larut; r.lapar = k.kenyang <= 0 ? 2 : k.kenyang < LAPAR ? 1 : 0;
-  k.tenaga = Math.round(TENAGA_PENUH * Math.max(0.35, (r.pingsan ? 0.5 : larut ? 0.75 : 1) * [1, 0.75, 0.5][r.lapar]));
-  k.tandon = Math.min(TANDON_PENUH, k.tandon + DAUR_AIR); k.tempat = null;
+  k.tenaga = Math.round(TENAGA_PENUH * Math.max(0.35, (r.pingsan ? 0.5 : larut ? 0.75 : 1) * [1, 0.75, 0.5][r.lapar] * [1, 0.85, 0.65][tingkatUdara(k.udara)]));
+  { const daur = Math.min(TANDON_PENUH, k.tandon + DAUR_AIR); k.tandon = Math.min(TANDON_PENUH, daur + u.air); r.udara.air = k.tandon - daur; } k.tempat = null;
   if (k.sintesa) r.sintesa = hasilSintesa(k); if (k.drone) r.drone = dronePulang(k);
   // Jangan sampai buntu: benih, hasil, dan tanaman habis semua
   if (!jumlah(k.benih) && !jumlah(k.hasil) && !k.petak.some((p) => p.tanam && !p.layu)) { k.benih = { bayam: 2 }; k.benihPilih = 'bayam'; r.darurat = true; }

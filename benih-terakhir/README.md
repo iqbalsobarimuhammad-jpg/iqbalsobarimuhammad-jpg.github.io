@@ -64,6 +64,12 @@ Diperbaiki dengan logam dan kredit juga. Setiap permainan baru punya puing yang 
 
 Simpanan contoh `uji/simpan-v5.json` dibuat dengan aturan 0.3.0.
 
+## Udara
+
+`k.udara` (0 sampai 100) turun `NAPAS` tiap malam dan naik dari tanaman yang hidup. Di bawah `TIPIS` dan `SESAK` tenaga pulih lebih sedikit, tapi tidak pernah mematikan. Ruang oksigen melipatgandakan hasil tanaman dan menyuling air tambahan, sebanding dengan kebersihan saringan (`RAWAT`). Ruangan ini mensyaratkan bengkel, karena logam dari puing saja hanya cukup untuk dapur dan bengkel. `hitungUdara` dipakai layar mesin dan `tidur`, jadi angkanya selalu cocok.
+
+Simpanan contoh `uji/simpan-v6.json` dibuat dengan aturan 0.4.0.
+
 ## Benih dan sintesa
 
 Tidak ada toko benih. Pemain mulai dengan 6 bayam dan 2 cabai. Satu benih memberi beberapa buah sekali panen (`buah` di `src/data.js`, bayam 3), dan satu buah bisa dijadikan 2 benih di Lab Benih, dan jenis baru didapat dengan melebur dua benih berbeda semalaman (`RAMUAN` di `src/data.js`). Kedua benih habis dipakai walau gagal, tapi tiap kegagalan pada pasangan yang cocok menaikkan peluang berikutnya. Air kapal terbatas (`TANDON_PENUH`, `DAUR_AIR`), dan tanaman mati setelah dua hari kering. Kalau benih, hasil panen, dan tanaman habis semua, Nara menemukan 2 benih bayam supaya permainan tidak buntu.

@@ -51,7 +51,7 @@ uji('sintesa: benih habis dipakai, hasil besok pagi, gagal menaikkan peluang', (
 uji('lapar: turun 60 sehari kapan pun tidur, perut kosong mengurangi tenaga, tidak pernah mati', () => {
   const k = P.baru({ benih: 1 }); assert.equal(k.alga, 4); assert.equal(P.makanAlga(k).kenyang, 40); assert.equal(k.kenyang, 75); assert.equal(P.kenyangBesok(k), 15); let r = P.tidur(k); assert.equal(Math.round(k.kenyang), 15); assert.equal(r.lapar, 1); assert.equal(k.tenaga, 75); assert.equal(k.alga, 4);
   k.kenyang = 90; P.maju(k, 900); r = P.tidur(k); assert.equal(Math.round(k.kenyang), 30); assert.equal(r.lapar, 0); assert.equal(k.tenaga, 100); k.kenyang = 95; assert.ok(P.makanAlga(k).gagal); k.alga = 0; k.kenyang = 0; assert.ok(P.makanAlga(k).gagal);
-  for (let i = 0; i < 9; i++) r = P.tidur(k); assert.equal(r.lapar, 2); assert.equal(k.tenaga, 50); assert.equal(k.kenyang, 0); assert.equal(k.alga, 4); k.hasil.bayam = 1; P.makan(k, 'bayam'); assert.equal(k.kenyang, 12);
+  for (let i = 0; i < 9; i++) { k.udara = 100; r = P.tidur(k); } /* hanya lapar yang diuji */ assert.equal(r.lapar, 2); assert.equal(k.tenaga, 50); assert.equal(k.kenyang, 0); assert.equal(k.alga, 4); k.hasil.bayam = 1; P.makan(k, 'bayam'); assert.equal(k.kenyang, 12);
 });
 uji('dapur: logam dari puing, perbaiki, masak, makan', () => {
   for (let b = 1; b < 200; b++) assert.ok(P.baru({ benih: b }).petak.filter((p) => p.isi === 'puing').length * D.LOGAM_PUING >= D.RUANGAN.dapur.logam, 'logam cukup di setiap permainan');
@@ -61,10 +61,10 @@ uji('dapur: logam dari puing, perbaiki, masak, makan', () => {
   k.hasil = { cabai: 1 }; k.alga = 1; P.masak(k, 'mi_alga'); assert.equal(k.alga, 0); k.menit = 1550; k.hasil = { bayam: 2 }; assert.ok(P.masak(k, 'sup_bayam').gagal);
   for (const m of Object.values(D.MASAKAN)) assert.ok(m.kenyang > (m.alga || 0) * D.ALGA_KENYANG + Object.entries(m.bahan).reduce((a, [b, n]) => a + D.TANAMAN[b].kenyang * n, 0) * 1.3 - (m.alga ? 2 : 0), m.nama + ' lebih mengenyangkan dari bahannya');
 });
-uji('simpanan versi 4 (APK 0.2.2) dapat logam dari puing yang sudah dihancurkan', () => { const k = S.rapikan(JSON.parse(fs.readFileSync(new URL('simpan-v4.json', import.meta.url)))), sisa = k.petak.filter((p) => p.isi === 'puing').length; assert.equal(k.versi, P.VERSI); assert.equal(k.logam, 2 * Math.max(0, 12 - sisa)); assert.equal(k.ruang.dapur, false); assert.deepEqual(k.hasil, { bayam: 5 }); assert.equal(P.misiKini(k).judul, 'Perbaiki dapur'); const j = S.rapikan({ ...k, ruang: { dapur: 'ya', x: true }, masakan: { batu: 3, sup_bayam: 2, toString: 1 } }); assert.deepEqual(j.ruang, { dapur: false, bengkel: false }); assert.deepEqual(j.masakan, { sup_bayam: 2 }); });
+uji('simpanan versi 4 (APK 0.2.2) dapat logam dari puing yang sudah dihancurkan', () => { const k = S.rapikan(JSON.parse(fs.readFileSync(new URL('simpan-v4.json', import.meta.url)))), sisa = k.petak.filter((p) => p.isi === 'puing').length; assert.equal(k.versi, P.VERSI); assert.equal(k.logam, 2 * Math.max(0, 12 - sisa)); assert.equal(k.ruang.dapur, false); assert.deepEqual(k.hasil, { bayam: 5 }); assert.equal(P.misiKini(k).judul, 'Perbaiki dapur'); const j = S.rapikan({ ...k, ruang: { dapur: 'ya', x: true }, masakan: { batu: 3, sup_bayam: 2, toString: 1 } }); assert.deepEqual(j.ruang, { dapur: false, bengkel: false, oksigen: false }); assert.deepEqual(j.masakan, { sup_bayam: 2 }); });
 uji('simpanan versi 5 (APK 0.3.0) terbuka utuh, lalu misi bengkel', () => {
   const lama = JSON.parse(fs.readFileSync(new URL('simpan-v5.json', import.meta.url))), k = S.rapikan(structuredClone(lama)); assert.equal(k.versi, P.VERSI); for (const x of ['logam', 'kredit', 'hasil', 'masakan', 'benih', 'petak', 'misi', 'air', 'gen']) assert.deepEqual(k[x], lama[x], x);
-  assert.deepEqual(k.ruang, { dapur: true, bengkel: false }); assert.deepEqual(k.tingkat, { penyiram: 1, cangkul: 1, sabit: 1 }); assert.equal(k.drone, null); assert.equal(P.misiKini(k).judul, 'Perbaiki bengkel');
+  assert.deepEqual(k.ruang, { dapur: true, bengkel: false, oksigen: false }); assert.deepEqual(k.tingkat, { penyiram: 1, cangkul: 1, sabit: 1 }); assert.equal(k.drone, null); assert.equal(P.misiKini(k).judul, 'Perbaiki bengkel');
   const j = S.rapikan({ ...k, tingkat: { penyiram: 9, cangkul: 'x', palu: 3 }, drone: 'toString', air: 999 }); assert.deepEqual(j.tingkat, { penyiram: 3, cangkul: 1, sabit: 1 }); assert.equal(j.drone, null); assert.equal(j.air, 60);
 });
 uji('bengkel: logam selalu cukup tanpa drone, tempa butuh logam dan kredit', () => {
@@ -80,6 +80,20 @@ uji('alat bertingkat: 3 petak sejajar badan, lalu 9, tenaga sama', () => {
 uji('drone pulang besok pagi, rute jauh kadang kosong', () => {
   const k = P.baru({ benih: 4 }); k.ruang.bengkel = true; let kosong = 0, total = 0; for (let i = 0; i < 400; i++) { k.kredit = 50; const jauh = i % 2, a = k.logam; assert.ok(!P.kirimDrone(k, jauh ? 'jauh' : 'dekat').gagal); assert.ok(P.kirimDrone(k, 'dekat').gagal); const r = P.tidur(k).drone; assert.equal(k.logam - a, r.logam); assert.equal(k.drone, null); if (jauh) { total += r.logam; kosong += !r.logam; } else assert.ok(r.logam === 3 || r.logam === 4); }
   assert.ok(kosong > 30 && kosong < 75, 'kosong ' + kosong); assert.ok(total / 200 > 6.5 && total / 200 < 8.5); k.kredit = 5; assert.ok(P.kirimDrone(k, 'dekat').gagal); assert.equal(P.tidur(k).drone, undefined);
+});
+uji('simpanan versi 6 (APK 0.4.0) terbuka utuh, lalu misi oksigen', () => {
+  const lama = JSON.parse(fs.readFileSync(new URL('simpan-v6.json', import.meta.url))), k = S.rapikan(structuredClone(lama)); assert.equal(k.versi, P.VERSI); for (const x of ['logam', 'kredit', 'hasil', 'masakan', 'benih', 'petak', 'misi', 'air', 'gen', 'tingkat', 'drone']) assert.deepEqual(k[x], lama[x], x);
+  assert.deepEqual(k.ruang, { dapur: true, bengkel: true, oksigen: false }); assert.equal(k.udara, 85); assert.equal(P.misiKini(k).judul, 'Perbaiki ruang oksigen'); const j = S.rapikan({ ...k, udara: 'x', saring: 900 }); assert.equal(j.udara, 85); assert.equal(j.saring, 100);
+});
+uji('udara: turun tanpa tanaman, naik dengan kebun, tidak pernah mematikan', () => {
+  const k = kosongkan(P.baru({ benih: 1 })); for (let i = 0; i < 30; i++) { const b = P.hitungUdara(k).besok; k.kenyang = 100; const r = P.tidur(k); assert.equal(k.udara, b, 'layar mesin menunjukkan angka yang benar'); assert.equal(r.udara.air, 0); } assert.equal(k.udara, 0); assert.equal(k.tenaga, 65); k.kenyang = 0; P.tidur(k); assert.ok(k.tenaga >= 35);
+  for (let i = 0; i < 24; i++) Object.assign(k.petak[i], { tanam: 'cabai', olah: true, basah: true }); P.tidur(k); assert.equal(k.udara, 4); k.udara = 30; k.kenyang = 100; for (const p of k.petak) p.basah = true; P.tidur(k); assert.equal(k.tenaga, 85);
+});
+uji('ruang oksigen: butuh bengkel dulu, melipatgandakan udara, menyuling air, saringan kotor', () => {
+  const k = kosongkan(P.baru({ benih: 1 })); k.logam = 40; k.kredit = 900; assert.ok(P.perbaiki(k, 'oksigen').gagal, 'supaya logam puing tidak habis di sini'); assert.equal(k.logam, 40); assert.ok(P.rawat(k, 'cuci').gagal); P.perbaiki(k, 'bengkel'); assert.ok(!P.perbaiki(k, 'oksigen').gagal); assert.equal(k.logam, 16);
+  k.tandon = 20; P.rawat(k, 'cuci'); assert.equal(k.tandon, 10); assert.equal(k.saring, 80); k.saring = 40; k.tandon = 5; assert.ok(P.rawat(k, 'cuci').gagal); P.rawat(k, 'ganti'); assert.equal(k.saring, 100); assert.equal(k.logam, 12); assert.ok(P.rawat(k, 'ganti').gagal); assert.ok(P.rawat(k, 'toString').gagal);
+  for (let i = 0; i < 10; i++) Object.assign(k.petak[i], { tanam: 'cabai', olah: true, basah: true }); k.udara = 50; k.tandon = 0; k.kenyang = 100; const r = P.tidur(k); assert.equal(k.udara, 55); assert.equal(k.tandon, D.DAUR_AIR + 16); assert.equal(r.udara.air, 16); assert.equal(k.saring, 92); k.tandon = 55; assert.equal(P.tidur(k).udara.air, 0, 'yang dilaporkan hanya air yang benar-benar tertampung');
+  k.saring = 0; assert.equal(P.hitungUdara(k).air, 0);
 });
 uji('satu bibit cukup untuk mengisi kebun', () => {
   const k = kosongkan(P.baru({ benih: 1 })); k.benih = { bayam: 1 }; const tanaman = [];
@@ -113,12 +127,12 @@ uji('simpanan aneh dirapikan', () => { const k = P.baru(); k.tenaga = 9999; k.be
 
 // Robot pemain: hemat benih dulu, lalu setor. Seberapa cepat target tercapai dan kapan tiap tanaman ditemukan?
 function robot(maksPetak, sintesa, benihAcak) {
-  const k = P.baru({ benih: benihAcak }), temu = {}; let target = null, lapar = 0, awal = 0;
+  const k = P.baru({ benih: benihAcak }), temu = {}; let target = null, lapar = 0, awal = 0, udara = 100;
   for (let h = 0; h < 120 && !target; h++) {
     const kerja = (alat, i) => { k.alat = alat; if (alat === 'penyiram' && !k.air) P.isiAir(k); return P.kerjakan(k, i); }, hidup = () => k.petak.filter((q) => q.tanam && !q.layu).length;
     k.petak.forEach((p, i) => { if (p.siap) P.kerjakan(k, i); }); k.petak.forEach((p, i) => { if (p.tanam && !p.layu && !p.basah) kerja('penyiram', i); });
     for (const id of Object.keys(k.hasil)) while (k.hasil[id] && P.cocok(id, k.hari + 3) && (k.benih[id] || 0) < (id === 'bayam' ? 8 : 5) && hidup() + P.jumlah(k.benih) < maksPetak + 6) P.ambilBenih(k, id);
-    while (k.alga && k.kenyang <= 80) P.makanAlga(k); if (!k.ruang.dapur) { P.perbaiki(k, 'dapur'); if (k.ruang.dapur) temu.dapur = k.hari; } else if (!k.ruang.bengkel) { P.perbaiki(k, 'bengkel'); if (k.ruang.bengkel) temu.bengkel = k.hari; } else { for (const a of D.ALAT_TEMPA) if (!P.tempa(k, a).gagal && k.tingkat[a] === 2) temu.tempa ??= k.hari; P.kirimDrone(k, k.kredit > 100 ? 'jauh' : 'dekat'); } while (P.kenyangBesok(k) < 40 && k.ruang.dapur) { const m = ['es_semangka', 'jagung_bakar', 'tumis_pedas', 'sup_bayam'].find((x) => !P.masak(k, x).gagal); if (!m) break; P.makanMasakan(k, m); }
+    while (k.alga && k.kenyang <= 80) P.makanAlga(k); if (!k.ruang.dapur) { P.perbaiki(k, 'dapur'); if (k.ruang.dapur) temu.dapur = k.hari; } else if (!k.ruang.bengkel) { P.perbaiki(k, 'bengkel'); if (k.ruang.bengkel) temu.bengkel = k.hari; } else { if (!k.ruang.oksigen) { if (temu.tempa && !P.perbaiki(k, 'oksigen').gagal) temu.oksigen = k.hari; } else if (k.saring < 50 && P.rawat(k, 'ganti').gagal) P.rawat(k, 'cuci'); if (!temu.tempa || k.ruang.oksigen) for (const a of D.ALAT_TEMPA) if ((!temu.tempa || k.ruang.oksigen) && !P.tempa(k, a).gagal && k.tingkat[a] === 2) temu.tempa ??= k.hari; P.kirimDrone(k, k.kredit > 100 ? 'jauh' : 'dekat'); } while (P.kenyangBesok(k) < 40 && k.ruang.dapur) { const m = ['es_semangka', 'jagung_bakar', 'tumis_pedas', 'sup_bayam'].find((x) => !P.masak(k, x).gagal); if (!m) break; P.makanMasakan(k, m); }
     while (P.kenyangBesok(k) < D.LAPAR && P.jumlah(k.hasil)) P.makan(k, Object.keys(k.hasil).sort((x, y) => D.TANAMAN[x].jual / D.TANAMAN[x].kenyang - D.TANAMAN[y].jual / D.TANAMAN[y].kenyang)[0]);
     if (P.kenyangBesok(k) < D.LAPAR) { lapar++; if (h < 5) awal++; } let bekal = 6; for (const id of Object.keys(k.hasil).sort((x, y) => D.TANAMAN[x].jual - D.TANAMAN[y].jual)) { const simpan = Math.min(bekal, k.hasil[id]); bekal -= simpan; P.setor(k, id, k.hasil[id] - simpan); }
     if (sintesa) { const r = [...D.RAMUAN].reverse().find((q) => k.benih[q.a] && k.benih[q.b] && !k.gen.kenal.includes(q.jadi)); if (r) P.mulaiSintesa(k, r.a, r.b); }
@@ -127,13 +141,13 @@ function robot(maksPetak, sintesa, benihAcak) {
       if (p.isi || p.layu) kerja(p.isi === 'puing' ? 'palu' : 'sabit', i); if (!p.olah) kerja('cangkul', i); k.benihPilih = b; kerja('benih', i); kerja('penyiram', i);
     }
     for (let i = 0; i < 70 && !k.ruang.bengkel && k.logam < 10 && k.tenaga >= 5; i++) if (k.petak[i].isi === 'puing') kerja('palu', i);
-    const r = P.tidur(k); for (const id of k.gen.kenal) temu[id] ??= k.hari; if (r.target) target = k.hari;
+    const r = P.tidur(k); udara = Math.min(udara, k.udara); for (const id of k.gen.kenal) temu[id] ??= k.hari; if (r.target) target = k.hari;
   }
-  return { hari: target, temu, misi: k.misi, lapar, awal, tingkat: P.jumlah(k.tingkat) };
+  return { hari: target, temu, misi: k.misi, lapar, awal, tingkat: P.jumlah(k.tingkat), udara };
 }
 uji('keseimbangan: target terasa berat tapi tercapai', () => {
   const t = []; for (let b = 1; b <= 30; b++) t.push(robot(24, true, b)); const h = t.map((x) => x.hari).sort((a, b) => a - b), tom = t.map((x) => x.temu.tomat ?? 999).sort((a, b) => a - b), jg = t.map((x) => x.temu.jagung ?? 999).sort((a, b) => a - b), sm = t.map((x) => x.temu.semangka ?? 999).sort((a, b) => a - b), santai = robot(10, false, 3);
-  console.log(`    rajin: target hari ${h[0]}/${h[15]}/${h[29]}, dapur ${t.map((x) => x.temu.dapur).sort((a, b) => a - b).filter((_, i) => i % 14 === 0).join('/')}, bengkel ${t.map((x) => x.temu.bengkel).sort((a, b) => a - b).filter((_, i) => i % 14 === 0).join('/')}, alat pertama ${t.map((x) => x.temu.tempa).sort((a, b) => a - b).filter((_, i) => i % 14 === 0).join('/')}, jumlah tingkat di akhir ${t.map((x) => x.tingkat).sort((a, b) => a - b).filter((_, i) => i % 14 === 0).join('/')}, tomat ${tom[0]}/${tom[15]}/${tom[29]}, jagung ${jg[0]}/${jg[15]}/${jg[29]}, semangka ${sm[0]}/${sm[15]}/${sm[29]} (cepat/tengah/lambat)\n    santai, bayam saja: hari ${santai.hari}, malam kelaparan ${santai.lapar} (rajin paling banyak ${Math.max(...t.map((x) => x.lapar))})`);
+  console.log(`    rajin: target hari ${h[0]}/${h[15]}/${h[29]}, dapur ${t.map((x) => x.temu.dapur).sort((a, b) => a - b).filter((_, i) => i % 14 === 0).join('/')}, bengkel ${t.map((x) => x.temu.bengkel).sort((a, b) => a - b).filter((_, i) => i % 14 === 0).join('/')}, alat pertama ${t.map((x) => x.temu.tempa).sort((a, b) => a - b).filter((_, i) => i % 14 === 0).join('/')}, oksigen ${t.map((x) => x.temu.oksigen).sort((a, b) => a - b).filter((_, i) => i % 14 === 0).join('/')}, udara terendah ${Math.round(Math.min(...t.map((x) => x.udara)))}, jumlah tingkat di akhir ${t.map((x) => x.tingkat).sort((a, b) => a - b).filter((_, i) => i % 14 === 0).join('/')}, tomat ${tom[0]}/${tom[15]}/${tom[29]}, jagung ${jg[0]}/${jg[15]}/${jg[29]}, semangka ${sm[0]}/${sm[15]}/${sm[29]} (cepat/tengah/lambat)\n    santai, bayam saja: hari ${santai.hari}, udara terendah ${Math.round(santai.udara)}, oksigen hari ${santai.temu.oksigen}, malam kelaparan ${santai.lapar} (rajin paling banyak ${Math.max(...t.map((x) => x.lapar))})`);
   assert.ok(h[0] >= 18 && h[29] <= 60 && santai.hari <= 110); for (const x of t) { assert.equal(x.misi, D.MISI.length); assert.equal(x.awal, 0, 'tidak kelaparan sebelum panen pertama'); }
 });
 console.log(`\n${n} uji lolos`);
