@@ -22,7 +22,7 @@ export class Akun {
   async panggil(aksi, isi = {}) {
     const p = new AbortController(), jam = setTimeout(() => p.abort(), 20000); let r;
     try { r = await fetch(`${this.server}/akun/${aksi}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(this.data ? { Authorization: `Bearer ${this.data.token}` } : {}) }, body: JSON.stringify(isi), signal: p.signal }); const j = await r.json(); if (r.ok) return j; const g = new Galat(j.galat || 'bentrok', r.status); g.isi = j; throw g; }
-    catch (e) { if (e instanceof Galat) throw e; throw new Galat('internet', 0); } finally { clearTimeout(jam); }
+    catch (e) { if (e instanceof Galat) throw e; throw new Galat(navigator.onLine === false ? 'internet' : 'server', 0); } finally { clearTimeout(jam); }
   }
 
   async masuk(ambilToken) {

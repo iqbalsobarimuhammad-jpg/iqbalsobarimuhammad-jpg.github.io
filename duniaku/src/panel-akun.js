@@ -8,7 +8,7 @@ const KABAR = {
   penuh: 'Akun penuh (paling banyak 100 map). Hapus map yang tidak dipakai.', memori: 'Memori HP penuh, jadi sebagian map belum diunduh.',
 };
 const GAGAL = {
-  internet: 'Belum tersambung ke internet. Periksa WiFi atau kuota, lalu coba lagi.', takada: 'Belum ada akun Google di HP ini. Tambahkan dulu lewat Setelan HP.',
+  server: 'Server DuniaKu belum bisa dihubungi. Coba lagi sebentar.', internet: 'Belum tersambung ke internet. Periksa WiFi atau kuota, lalu coba lagi.', takada: 'Belum ada akun Google di HP ini. Tambahkan dulu lewat Setelan HP.',
   layanan: 'Google Play Services di HP ini tidak ada atau perlu diperbarui.', google: 'Google belum bisa memastikan akun ini. Coba lagi sebentar.',
 };
 export class PanelAkun {

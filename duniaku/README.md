@@ -45,7 +45,7 @@ Format map: versi 2 (versi 1 belum punya aturan). `uji/map-v1.txt` menjaga supay
 - Server hanya meneruskan pesan antar HP di ruang yang sama. Isi permainan, nama, dan map tidak disimpan.
 - Sinyal hilang: tempat tuan rumah dijaga 5 menit, tamu 2 menit, lalu keadaan disamakan lagi (`Ruang.lagi`).
 - Coba di komputer: `cd server && npx wrangler dev`, tes dengan `node uji.mjs`, lalu buka game dengan akhiran alamat `#uji-online=ws://127.0.0.1:8787`.
-- Pasang: `cd server && npx wrangler deploy`. Alamat sekarang `duniaku.asterix13.workers.dev`, ditulis di `SERVER` dalam `src/awan.js`.
+- Pasang: `cd server && npx wrangler deploy`. Alamat sekarang `duniaku.asterix13.workers.dev`, ditulis di `SERVER` dalam `src/awan.js` **dan** `LayarUtama.java` (aplikasi memblokir alamat lain).
 
 ## Akun
 - Opsional. HP tetap tempat simpan utama; server hanya salinannya. Yang disimpan: map, karakter, nama panggilan, dan sidik nomor akun Google. Email hanya ditampilkan di HP.

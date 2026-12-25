@@ -24,10 +24,12 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Satu layar berisi game. Semua berkasnya ada di dalam APK; tidak ada yang diambil dari internet. */
+/** Satu layar berisi game. Semua berkasnya ada di dalam APK; satu-satunya alamat internet yang boleh dihubungi adalah server DuniaKu. */
 public final class LayarUtama extends Activity {
     // Jangan diubah: map pemain tersimpan di localStorage untuk alamat ini.
     private static final String ASAL = "https://duniaku.invalid/";
+    // Sama dengan SERVER di src/awan.js. Permintaan HTTP (akun) ke sini diteruskan ke internet, yang lain ditolak.
+    private static final String SERVER = "https://duniaku.asterix13.workers.dev/";
     private static final Map<String, String> JENIS = new HashMap<>();
     static {
         JENIS.put("html", "text/html"); JENIS.put("js", "text/javascript"); JENIS.put("jpg", "image/jpeg"); JENIS.put("woff2", "font/woff2");
@@ -87,7 +89,9 @@ public final class LayarUtama extends Activity {
         setContentView(t);
     }
 
+    /** null berarti biarkan WebView mengambilnya dari internet. */
     private WebResourceResponse berkas(String url) {
+        if (url.startsWith(SERVER)) return null;
         String jalur = url.startsWith(ASAL) ? url.substring(ASAL.length()).replaceAll("[?#].*", "") : "";
         try {
             String jenis = JENIS.get(jalur.substring(jalur.lastIndexOf('.') + 1));
