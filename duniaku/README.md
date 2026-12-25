@@ -6,6 +6,7 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 - Coba di komputer: `python3 -m http.server` di folder ini, lalu buka alamatnya.
 - Tes soal pelajaran: `node uji/uji-soal.mjs` dan `node uji/uji-inggris.mjs` (jawaban tiap soal dihitung ulang dengan cara terpisah).
 - Tes aturan main: `node uji/uji.mjs` (termasuk robot yang menamatkan map contoh).
+- Tes kemajuan belajar: `node uji/uji-kemajuan.mjs` (status topik, catatan harian, gabungan dua HP).
 - Tes main bareng: `node uji/uji-bareng.mjs`, dan `bash android/uji/jalan.sh` untuk jalur WiFi.
 - Tes akun: `WRANGLER=/lokasi/wrangler node uji/uji-akun.mjs` (beberapa HP tiruan, server menyala sendiri).
 - Coba main bareng di satu komputer: buka dua tab dengan akhiran alamat `#uji-bareng`.
@@ -15,7 +16,7 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 2. **Selesai:** aturan JIKA-MAKA tanpa ngoding, template permainan, ganti tampilan karakter.
 3. **Selesai:** APK Android dan main bareng tanpa internet (Nearby Connections, cadangan WiFi/hotspot). Sudah dicoba di dua HP asli.
 4. **Selesai:** online pakai kode ruang, dengan sapaan siap pakai pengganti chat. Login Google opsional untuk menyimpan map ke server (lihat Akun).
-5. **Jalan:** belajar sambil main. Sudah: gerbang dan peti soal, matematika kelas 1-4, map Petualangan Angka. Bahasa Inggris kelas 1-4 dengan gambar 3D dan suara, map English Island. Berikutnya: halaman orang tua.
+5. **Jalan:** belajar sambil main. Sudah: gerbang dan peti soal, matematika kelas 1-4, map Petualangan Angka. Bahasa Inggris kelas 1-4 dengan gambar 3D dan suara, map English Island, halaman orang tua, dan catatan belajar di akun.
 
 ## Soal pelajaran
 - Permainan hanya meminta soal lewat `kabar('soal', s)`; isi soal, pilihan kelas, dan kemajuan ada di HP masing-masing. Jadi saat main bareng tiap anak dapat soal sesuai kelasnya.
@@ -23,6 +24,8 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 - Soal dibuat ulang dari tiga angka (topik, tingkat, benih). Mengubah pembuat soal boleh, id topik jangan diganti karena tersimpan di HP.
 - Gerbang dan peti punya mapel: 123 (matematika) atau ABC (bahasa Inggris). Kelas bahasa Inggris boleh beda dari kelas matematika.
 - Kalau suara Inggris belum ada di HP, soal mendengar berubah jadi soal membaca dan game menawarkan memasang suaranya.
+- Status topik: "Perlu latihan" kalau kurang dari separuh dari 8 soal terakhir langsung benar (minimal 3 soal); "Lancar" kalau sudah di tingkat tersulit dan paling sedikit 3 dari 4 langsung benar (minimal 5 soal).
+- Pertanyaan perkalian di depan halaman orang tua hanya pagar supaya anak kecil tidak masuk tanpa sengaja, bukan pengaman.
 - Materi tiap kelas disusun sendiri; cocokkan dengan buku sekolah sebelum menambah.
 
 ## Isi kode
@@ -38,6 +41,7 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 | `src/model-kata.js` | Gambar 3D untuk kata bahasa Inggris, dan hewan yang bisa ditaruh di map |
 | `src/bicara.js` | Suara bahasa Inggris: mesin suara HP lewat `Suara.java`, atau suara browser |
 | `src/panel-soal.js` | Layar soal: gambar, kenalan kata, dengar, petunjuk, pilih kelas |
+| `src/kemajuan.js`, `src/panel-ortu.js` | Status tiap topik, gabungan catatan belajar dari beberapa HP, dan halaman orang tua |
 | `src/contoh.js` | Map awal dan template (`gambar/` berisi fotonya) |
 | `src/tokoh.js`, `src/panel-tokoh.js` | Bentuk karakter dan layar Karakter |
 | `src/model.js`, `src/gambar.js` | Bentuk 3D dan penggambaran |
@@ -64,8 +68,10 @@ Format map: versi 4 (1: balok saja, 2: + aturan, 3: + gerbang dan peti soal, 4: 
 - Pasang: `cd server && npx wrangler deploy`. Alamat sekarang `duniaku.asterix13.workers.dev`, ditulis di `SERVER` dalam `src/awan.js` **dan** `LayarUtama.java` (aplikasi memblokir alamat lain).
 
 ## Akun
-- Opsional. HP tetap tempat simpan utama; server hanya salinannya. Yang disimpan: map, karakter, nama panggilan, dan sidik nomor akun Google. Email hanya ditampilkan di HP.
+- Opsional. HP tetap tempat simpan utama; server hanya salinannya. Yang disimpan: map, karakter, nama panggilan, kelas, hasil soal, dan sidik nomor akun Google. Email hanya ditampilkan di HP.
 - Map berubah di dua HP sekaligus: keduanya disimpan, versi HP itu diberi akhiran "(HP ini)". Aturan lengkapnya di awal `src/akun.js`.
+- Catatan belajar dari dua HP dijumlahkan, tidak saling menimpa (`gabungBelajar`). Akun lain masuk di HP yang sama: catatan anak sebelumnya disisihkan, tidak tercampur.
+- Isi profil di server paling panjang 2000 huruf; `uji-kemajuan.mjs` menjaga supaya selalu muat walau topik bertambah.
 - Butuh dua klien OAuth di Google Cloud: **Android** (paket `id.duniaku.game`, SHA-1 dari kunci rilis) dan **Web application**. ID klien Web diisi di `KLIEN_GOOGLE` (`src/akun.js`) dan `GOOGLE_KLIEN` (`server/wrangler.jsonc`); keduanya harus sama. Kalau kosong, tombol Akun tidak muncul.
 
 ## Membuat APK

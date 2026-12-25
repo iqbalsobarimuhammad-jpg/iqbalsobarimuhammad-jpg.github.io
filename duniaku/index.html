@@ -37,7 +37,17 @@ h1{margin:0;font-size:clamp(52px,14vw,92px);line-height:.9;font-weight:800;color
 .baris{display:flex;flex-wrap:wrap;gap:12px}
 .baris .tbl{min-height:56px;font-size:19px;padding:0 22px}
 .bawah{margin-top:auto}
-.bawah h2{margin:0 0 8px;color:#fff;font-size:22px;text-shadow:0 1px 8px #0a2a64,0 0 2px #0a2a64}
+.bawah h2{margin:0;color:#fff;font-size:22px;text-shadow:0 1px 8px #0a2a64,0 0 2px #0a2a64}
+.kepalaMap{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.kepalaMap h2{margin:0}
+#dOrtu{width:min(560px,calc(100vw - 24px))}#dOrtu h3{margin:0 0 2px;font-size:19px;line-height:1.2}#dOrtu .kecil{font-size:15px;color:var(--redup)}#tanyaOrtu{font-size:34px;font-weight:800;line-height:1.2;text-align:center}#jawabOrtu{font-size:26px;font-weight:700;text-align:center}#salahOrtu{color:var(--merah);min-height:1.35em;margin:-8px 0 8px}
+#ringkasOrtu{margin-bottom:10px}#ringkasOrtu b{font-size:26px;font-weight:800;line-height:1}ol#grafikOrtu,.topikOrtu{list-style:none;margin:0;padding:0}
+#grafikOrtu{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:18px!important}#grafikOrtu li{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:118px;font-size:14px;line-height:1.2}#grafikOrtu i{width:24px;background:var(--biru);border-radius:4px 4px 0 0}#grafikOrtu b{font-weight:700;font-variant-numeric:tabular-nums}#grafikOrtu span{align-self:stretch;text-align:center;border-top:2px solid var(--garis);padding-top:4px;color:var(--redup);white-space:nowrap}#grafikOrtu .kini span{color:var(--tinta);font-weight:800}
+#mapelOrtu{background:#eef4fc;border-radius:16px;padding:4px;margin-bottom:10px}#mapelOrtu button{flex:1}#mapelOrtu button[aria-selected=true]{background:#fff;box-shadow:0 1px 4px #0a2a6430}
+#kelasOrtu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#kelasOrtu button{min-height:48px;border-radius:14px;background:#eaf2fd;font-weight:700}#kelasOrtu button[aria-pressed=true]{background:var(--kuning)}
+#barisKunci{display:flex;align-items:center;gap:12px;min-height:56px;margin:6px 0 12px;line-height:1.2}#barisKunci span{flex:1}#barisKunci small{display:block;font-size:14px;font-weight:500;color:var(--redup)}#kunciKelas{appearance:none;-webkit-appearance:none;flex:none;width:58px;height:34px;min-height:0;margin:0;padding:0;border:0;border-radius:17px;background:radial-gradient(circle at 17px 17px,#fff 12.500px,#fff0 13.500px) #7f90ae}#kunciKelas:checked{background:radial-gradient(circle at 41px 17px,#fff 12.500px,#fff0 13.500px) var(--biru)}#kunciKelas:disabled{opacity:.45}
+.topikOrtu{margin-bottom:14px!important}.topikOrtu li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--garis);line-height:1.2}.topikOrtu li:last-child{border:0}.topikOrtu li>div{flex:1}.topikOrtu b{display:block;font-size:17px}.topikOrtu small{font-size:14px;font-weight:500;color:var(--redup)}
+.cap{flex:none;display:inline-flex;align-items:center;gap:4px;padding:4px 10px 4px 7px;border-radius:10px;font-size:14px;font-weight:700;background:#edf1f7;color:#4a5a7a}.cap svg{width:16px;height:16px}.latihan .cap{background:#ffe9c7;color:#7a4300}.belajar .cap{background:#dcebff;color:#174aa8}.lancar .cap{background:#d8f5de;color:#11602a}
+#gantiKelas:disabled{opacity:1;box-shadow:none}#gantiKelas:disabled svg{display:none}
 #kosong{margin:0;padding:16px 18px;background:#fff;border-radius:18px;max-width:420px}
 #daftar{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-right:-20px;padding-right:20px;touch-action:pan-x pan-y}
 .kartu{flex:0 0 min(272px,82vw);scroll-snap-align:start;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 8px 24px #0a2a6440}
@@ -196,7 +206,7 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
     <button class="tbl" id="bTokoh" data-ikon="orang">Karakter</button>
     <button class="tbl" id="bKode" data-ikon="kode">Pakai kode</button>
   </div>
-  <div class="bawah"><h2>Map kamu</h2><p id="kosong">Belum ada map. Tekan <b>Bikin map</b>, lalu pilih salah satu permainan untuk dimainkan atau diubah.</p><div id="daftar"></div></div>
+  <div class="bawah"><div class="kepalaMap"><h2>Map kamu</h2><button class="tbl" id="bOrtu">Orang tua</button></div><p id="kosong">Belum ada map. Tekan <b>Bikin map</b>, lalu pilih salah satu permainan untuk dimainkan atau diubah.</p><div id="daftar"></div></div>
 </div></section>
 
 <section class="lapis" id="gerak">
@@ -278,11 +288,26 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
   <div class="dua"><button type="button" class="tbl bahaya" id="hapusMap">Hapus map</button><button class="tbl utama">Selesai</button></div></div></form></dialog>
 <dialog id="dHapus"><h2>Hapus map?</h2><p id="tanyaHapus"></p><div class="dua"><button class="tbl" id="tidakHapus">Jangan</button><button class="tbl bahaya" id="yaHapus">Hapus</button></div></dialog>
 <dialog id="dAkun"><h2>Akun</h2>
-  <div id="akunKeluar"><p>Masuk pakai Google supaya map dan karakter tetap ada saat ganti HP. Tanpa akun pun semua permainan tetap bisa dimainkan.</p><p class="kecil">Yang disimpan di server hanya map, karakter, dan nama panggilan. Email dan nama asli tidak disimpan. Kalau kamu masih kecil, minta tolong orang tua dulu.</p>
+  <div id="akunKeluar"><p>Masuk pakai Google supaya map, karakter, dan catatan belajar tetap ada saat ganti HP. Tanpa akun pun semua permainan tetap bisa dimainkan.</p><p class="kecil">Yang disimpan di server hanya map, karakter, nama panggilan, kelas, dan hasil soal. Email dan nama asli tidak disimpan. Kalau kamu masih kecil, minta tolong orang tua dulu.</p>
   <div class="tumpuk"><button class="tbl utama" id="masukAkun">Masuk pakai Google</button></div></div>
   <div id="akunMasuk" hidden><p><b id="namaAkun"></b></p><p id="kabarAkun" role="status"></p><div class="tumpuk"><button class="tbl utama" id="samakanAkun">Samakan sekarang</button><div class="dua"><button class="tbl" id="keluarAkun">Keluar</button><button class="tbl bahaya" id="musnahAkun">Hapus data</button></div></div></div>
   <p id="gagalAkun" role="alert"></p><button class="tbl" id="tutupAkun">Tutup</button></dialog>
-<dialog id="dMusnah"><h2>Hapus data di server?</h2><p>Semua map dan karakter yang tersimpan di akun dihapus dan tidak bisa dikembalikan. Map di HP ini dan akun Google kamu tetap ada.</p><div class="dua"><button class="tbl" id="tidakMusnah">Jangan</button><button class="tbl bahaya" id="yaMusnah">Hapus</button></div></dialog>
+<dialog id="dMusnah"><h2>Hapus data di server?</h2><p>Semua map, karakter, dan catatan belajar yang tersimpan di akun dihapus dan tidak bisa dikembalikan. Yang ada di HP ini dan akun Google kamu tetap ada.</p><div class="dua"><button class="tbl" id="tidakMusnah">Jangan</button><button class="tbl bahaya" id="yaMusnah">Hapus</button></div></dialog>
+<dialog id="dOrtu"><h2>Halaman orang tua</h2>
+  <form id="fOrtu"><p>Bagian ini untuk orang dewasa. Jawab dulu:</p><label id="tanyaOrtu" for="jawabOrtu"></label><input id="jawabOrtu" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><p id="salahOrtu" role="alert"></p><div class="dua"><button type="button" class="tbl" id="batalOrtu">Kembali</button><button class="tbl utama">Buka</button></div></form>
+  <div id="isiOrtu" hidden>
+    <h3>7 hari terakhir</h3><p id="ringkasOrtu"></p><ol id="grafikOrtu"></ol>
+    <div class="tab" id="mapelOrtu" role="tablist"><button type="button" role="tab" data-m="mat">Matematika</button><button type="button" role="tab" data-m="ing">Bahasa Inggris</button></div>
+    <div id="kelasOrtu"></div>
+    <label id="barisKunci"><span>Kunci kelas<small>Anak tidak bisa menggantinya sendiri</small></span><input type="checkbox" role="switch" id="kunciKelas"></label>
+    <p id="tanpaKelas">Pilih kelasnya dulu supaya soalnya sesuai.</p>
+    <ul class="topikOrtu" id="topikOrtu"></ul>
+    <p id="ulangiOrtu" class="kecil">Topik yang perlu latihan otomatis lebih sering keluar.</p>
+    <div id="lainOrtu"><h3>Dari kelas lain</h3><ul class="topikOrtu" id="isiLain"></ul></div>
+    <p id="simpanOrtu" class="kecil"></p>
+    <div class="tumpuk"><button class="tbl" id="akunOrtu">Simpan juga di akun Google</button><button class="tbl utama" id="tutupOrtu">Selesai</button><button class="tbl bahaya" id="ulangOrtu">Hapus catatan belajar</button></div>
+  </div></dialog>
+<dialog id="dUlangOrtu"><h2>Hapus catatan belajar?</h2><p>Semua hasil soal dihapus dan tingkat kesulitan mulai lagi dari yang termudah. Pilihan kelas tetap. Ini tidak bisa dikembalikan.</p><div class="dua"><button class="tbl" id="tidakUlangOrtu">Jangan</button><button class="tbl bahaya" id="yaUlangOrtu">Hapus</button></div></dialog>
 <dialog id="dPetunjuk"><h2>Cara bikin map</h2><dl class="cara"><dt>Ketuk</dt><dd>menaruh benda yang dipilih di bawah</dd><dt>Geser</dt><dd>memutar pandangan</dd><dt>Cubit</dt><dd>mendekat atau menjauh</dd><dt>Bulatan kiri</dt><dd>berpindah tempat</dd><dt>Kotak</dt><dd>ketuk dua sudut untuk mengisi banyak balok</dd><dt>Aturan</dt><dd>bikin permainan: JIKA koin terkumpul, MAKA pintu terbuka</dd></dl><button class="tbl utama" id="tutupPetunjuk" style="width:100%">Mulai bikin</button></dialog>
 <dialog id="dJeda"><h2>Jeda</h2><div class="tumpuk"><button class="tbl utama" id="lanjut">Lanjut main</button><button class="tbl" id="ulangJeda">Ulang dari awal</button><button class="tbl" id="ubahJeda">Ubah map</button><div style="display:flex;gap:10px"><button class="tbl" id="keluarJeda" style="flex:1">Ke halaman depan</button><button class="tbl bulat bBisu" style="width:50px"></button></div></div></dialog>
 <dialog id="dMenang"><h2>Hore, sampai finish!</h2><p id="hRekor">Rekor baru</p><div class="nilai"><div><b id="hWaktu"></b><span>Waktu</span></div><div><b id="hKoin"></b><span>Koin</span></div><div id="kotakSoal"><b id="hSoal"></b><span>Soal benar</span></div><div><b id="hJatuh"></b><span>Gagal</span></div></div><div class="tumpuk"><button class="tbl utama" id="ulangMenang">Main lagi</button><div class="dua"><button class="tbl" id="ubahMenang">Ubah map</button><button class="tbl" id="keluarMenang">Selesai</button></div></div></dialog>

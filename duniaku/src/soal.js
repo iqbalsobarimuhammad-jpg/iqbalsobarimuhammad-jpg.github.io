@@ -133,6 +133,10 @@ TOPIK.push(...TOPIK_INGGRIS);
 const PETA = new Map(TOPIK.map((t) => [t.id, t]));
 export const KELAS = [1, 2, 3, 4];
 export const topik = (id) => PETA.get(id);
+export const HARI_DISIMPAN = 7;
+export const hariIni = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 60_000) / 86_400_000); // nomor hari menurut jam HP
+// Data sebelum 0.8.0 belum mengingat jawaban terakhir: diperkirakan dari jumlah benar, yang salah dianggap lebih dulu.
+const perkiraan = (benar, n) => { const k = Math.min(8, n), b = n ? Math.min(k, Math.round((benar / n) * k)) : 0; return 2 ** k + 2 ** b - 1; };
 
 export function buatSoal(id, lv, benih) {
   const r = acak(benih), s = PETA.get(id).buat(r, lv), benar = String(s.benar), pilih = [benar];
@@ -146,12 +150,13 @@ export function buatSoal(id, lv, benih) {
 export class Pelajaran {
   constructor(data) { this.data = Pelajaran.rapikan(data); this.lalu = null; this.ulang = false; }
   static rapikan(d) {
-    const h = { kelas: KELAS.includes(d?.kelas) ? d.kelas : null, ...(KELAS.includes(d?.ing) ? { ing: d.ing } : {}), t: {}, u: [] };
-    for (const { id } of TOPIK) { const a = d?.t?.[id]; if (Array.isArray(a) && a.length === 4 && a.every(Number.isFinite)) h.t[id] = [Math.max(1, Math.min(3, Math.round(a[0]))), a[1], Math.max(0, a[2]), Math.max(0, a[3])]; }
+    const h = { kelas: KELAS.includes(d?.kelas) ? d.kelas : null, ...(KELAS.includes(d?.ing) ? { ing: d.ing } : {}), ...(d?.kunci && KELAS.includes(d?.kelas) ? { kunci: 1 } : {}), t: {}, h: {}, u: [] };
+    for (const { id } of TOPIK) { const a = d?.t?.[id]; if (Array.isArray(a) && (a.length === 4 || a.length === 6) && a.every(Number.isFinite)) { const n = Math.max(0, a[3]), b = Math.max(0, a[2]); h.t[id] = [Math.max(1, Math.min(3, Math.round(a[0]))), a[1], b, n, a[4] >= 1 && a[4] < 512 ? Math.floor(a[4]) : perkiraan(b, n), Math.max(0, a[5] || 0)]; } }
+    for (const [k, a] of Object.entries(d?.h || {}).slice(-HARI_DISIMPAN - 1)) if (/^\d{1,6}$/.test(k) && Array.isArray(a) && a.length === 2 && a.every((n) => Number.isFinite(n) && n >= 0)) h.h[k] = [Math.min(a[0], a[1]), a[1]];
     if (Array.isArray(d?.u)) h.u = d.u.filter((q) => Array.isArray(q) && PETA.has(q[0]) && [1, 2, 3].includes(q[1]) && Number.isFinite(q[2]) && Number.isFinite(q[3])).slice(-12);
     return h;
   }
-  keadaan(id) { return this.data.t[id] || [1, 0, 0, 0]; }
+  keadaan(id) { return this.data.t[id] || [1, 0, 0, 0, 1, 0]; }
   // Kelas bahasa Inggris boleh berbeda dari kelas matematika; awalnya sama.
   kelas(mapel = 'mat') { return (mapel === 'ing' && this.data.ing) || this.data.kelas; }
   aturKelas(n, mapel = 'mat') { if (mapel === 'ing' && this.data.kelas) this.data.ing = n; else { if (mapel === 'mat' && this.data.kelas && !this.data.ing) this.data.ing = this.data.kelas; this.data.kelas = n; } }
@@ -168,9 +173,12 @@ export class Pelajaran {
     const id = calon[k].id; this.lalu = id; return buatSoal(id, this.keadaan(id)[0], Math.floor(r() * 2 ** 32));
   }
   serupa(s, r = Math.random) { return buatSoal(s.id, Math.max(1, s.lv - 1), Math.floor(r() * 2 ** 32)); }
+  mulaiLagi() { Object.assign(this.data, { t: {}, h: {}, u: [] }); this.lalu = null; this.ulang = false; } // kelas tetap
   // salah: berapa kali salah sebelum benar (0 = langsung benar)
-  catat(s, salah) {
-    const a = this.data.t[s.id] = [...this.keadaan(s.id)]; a[3]++;
+  catat(s, salah, hari = hariIni()) {
+    const a = this.data.t[s.id] = [...this.keadaan(s.id)], h = this.data.h; a[3]++; a[4] = a[4] * 2 + (salah ? 0 : 1); if (a[4] > 511) a[4] = (a[4] & 255) + 256; a[5] = hari;
+    for (const k of Object.keys(h)) if (k <= hari - HARI_DISIMPAN || k > hari + 1) delete h[k];
+    const [b, n] = h[hari] || [0, 0]; h[hari] = [b + (salah ? 0 : 1), n + 1];
     if (!salah) { a[2]++; a[1] = Math.max(0, a[1]) + 1; if (a[1] >= 2 && a[0] < 3 && s.lv >= a[0]) { a[0]++; a[1] = 0; } }
     else { a[1] = Math.min(0, a[1]) - 1; if (a[1] <= -2 && a[0] > 1) { a[0]--; a[1] = 0; } this.data.u = [...this.data.u, [s.id, s.lv, s.benih, s.ulang ? 6 : 3]].slice(-12); }
   }

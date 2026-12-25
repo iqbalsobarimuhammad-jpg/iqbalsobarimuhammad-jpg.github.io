@@ -40,6 +40,15 @@ await uji('map dan karakter pindah ke HP baru, lengkap dengan foto dan rekor', a
   c.simpan.catatRekor(id, 9); await c.ubah(id, 9); await c.akun.selaras(); await a.akun.selaras(); assert.ok(a.ada(id, 9)); c.profil = { tokoh: null, panggilan: 'Budi 2' }; await c.akun.selaras(); await a.akun.selaras(); assert.equal(a.profil.panggilan, 'Budi 2');
   const isi = [...c.isi].sort().toString(); await c.akun.selaras(); assert.equal([...c.isi].sort().toString(), isi, 'tidak berubah kalau sudah sama');
 });
+await uji('kemajuan belajar dari dua HP digabung di akun', async () => {
+  const { Pelajaran } = await import('../src/soal.js'), { ringkas } = await import('../src/kemajuan.js'), a = await hp(), c = await hp(), kosong = { tokoh: null, panggilan: '' }, isi = (h) => h.profil.belajar?.t.uang?.[3];
+  const kerja = (h, n, salah = 0) => { const p = new Pelajaran(h.profil.belajar || { kelas: 3 }); for (let i = 0; i < n; i++) p.catat({ id: 'uang', lv: 1, benih: 1 }, salah); h.profil = { ...h.profil, belajar: ringkas(p.data) }; };
+  a.profil = c.profil = { ...kosong, belajar: null }; kerja(a, 3); await a.masuk('belajar'); await c.masuk('belajar'); assert.equal(isi(c), 3);
+  kerja(a, 2); kerja(c, 4, 1); await a.akun.selaras(); await c.akun.selaras(); await a.akun.selaras(); assert.deepEqual([isi(a), isi(c)], [9, 9]); assert.deepEqual(a.profil, c.profil); assert.equal(a.akun.keadaan, 'sama');
+  c.profil = { ...c.profil, belajar: { ...c.profil.belajar, kelas: 4 } }; kerja(a, 1); await c.akun.selaras(); await a.akun.selaras(); await c.akun.selaras(); assert.deepEqual([a.profil.belajar.kelas, isi(a), isi(c)], [4, 10, 10]);
+  const lama = await hp(); lama.profil = kosong; await lama.masuk('belajar'); lama.profil = { ...kosong, panggilan: 'Versi lama' }; await lama.akun.selaras(); await a.akun.selaras(); assert.deepEqual([a.profil.panggilan, isi(a)], ['Versi lama', 10]);
+  const rev = a.akun.data.profil.rev; await a.akun.selaras(); await c.akun.selaras(); await a.akun.selaras(); assert.ok(a.akun.data.profil.rev <= rev + 1, 'tidak saling mengirim terus'); kerja(c, 1); c.boleh = false; await c.akun.selaras(); await a.akun.selaras(); c.boleh = true; await c.akun.selaras(); await a.akun.selaras(); assert.deepEqual([isi(a), isi(c)], [11, 11]);
+});
 await uji('diubah di dua HP: keduanya disimpan; dihapus di satu HP: hilang di yang lain', async () => {
   const a = await hp(), c = await hp(), id = a.map('Kota'); await a.masuk('dua'); await c.masuk('dua'); await a.ubah(id, 7); await c.ubah(id, 8); await a.akun.selaras(); await c.akun.selaras(); assert.deepEqual(c.nama(), ['Kota', 'Kota (HP ini)']); assert.ok(c.ada(id, 7) && !c.ada(id, 8)); assert.equal(c.pesan.length, 1);
   await a.akun.selaras(); assert.deepEqual(a.nama(), c.nama()); const s = a.simpan.daftarMap().find((m) => m.nama !== 'Kota').id; assert.ok(a.ada(s, 8));

@@ -14,6 +14,8 @@ import { SEBUT } from './soal-inggris.js';
 import { suara } from './bicara.js';
 import { Bareng } from './bareng.js';
 import { PanelAkun } from './panel-akun.js';
+import { PanelOrtu } from './panel-ortu.js';
+import { bisaAkun } from './akun.js';
 import * as simpan from './simpan.js';
 import { warnaBenda } from './model.js';
 import { bunyi, bangunkanSuara, gantiBisu } from './suara.js';
@@ -324,8 +326,10 @@ window.__kembali = () => {
   if (layar === 'main') jedakan(); else if (layar === 'bikin') $('bKeluar').click(); else if (layar === 'tokoh') $('selesaiTokoh').click(); else if (layar === 'bareng') bareng.mundur(); else return false;
   return true;
 };
-const panelAkun = new PanelAkun({ simpan, pesan, bunyi, diRumah: () => layar === 'rumah', segarkan: () => { if (layar === 'rumah' && kartuLama !== isiKartu()) isiDaftar(); },
-  pakaiProfil: (p) => { if (p?.tokoh) { panelTokoh.muat(p.tokoh); simpan.setelan.tokoh = panelTokoh.data; } if (typeof p?.panggilan === 'string') simpan.setelan.panggilan = p.panggilan.slice(0, 12); simpan.simpanSetelan(); } });
+function pakaiBelajar(d) { panelSoal.muat(d); simpan.setelan.belajar = panelSoal.pel.data; simpan.simpanSetelan(); }
+const panelAkun = new PanelAkun({ pakaiBelajar, simpan, pesan, bunyi, diRumah: () => layar === 'rumah', segarkan: () => { if (layar === 'rumah' && kartuLama !== isiKartu()) isiDaftar(); },
+  pakaiProfil: (p) => { if (p?.tokoh) { panelTokoh.muat(p.tokoh); simpan.setelan.tokoh = panelTokoh.data; } if (typeof p?.panggilan === 'string') simpan.setelan.panggilan = p.panggilan.slice(0, 12); if (p?.belajar) pakaiBelajar({ ...p.belajar, u: panelSoal.pel.data.u }); else simpan.simpanSetelan(); } });
+new PanelOrtu({ bunyi, pel: () => panelSoal.pel, simpan: () => panelSoal.simpan(panelSoal.pel.data), akun: () => ({ bisa: bisaAkun, masuk: panelAkun.akun.masukkah }), bukaAkun: () => $('bAkun').click(), tutup: () => panelAkun.jadwal() });
 setInterval(() => { if (layar === 'bikin') panelAkun.jadwal(0); }, 90_000); // map yang lama dibangun ikut tersimpan sebelum selesai
 bukaRumah(); $('muat').remove(); requestAnimationFrame(bingkai);
 // Untuk penguji otomatis

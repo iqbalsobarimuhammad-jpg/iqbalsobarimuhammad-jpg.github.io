@@ -3,6 +3,7 @@
 // terakhir yang sudah sama dengan server di "awan" { a: akun, rev, t, b }. Kalau sebuah map berubah di HP ini dan
 // di HP lain sekaligus, keduanya disimpan: versi HP ini menjadi salinan. Tidak ada map yang ditimpa diam-diam.
 import { SERVER } from './awan.js';
+import { gabungProfil } from './kemajuan.js';
 
 // ID klien "Web application" dari Google Cloud, sama dengan GOOGLE_KLIEN di server/wrangler.jsonc. Bukan rahasia.
 export const KLIEN_GOOGLE = '447089080947-9ot90a863va5fspolufpm783f2k0dg76.apps.googleusercontent.com';
@@ -12,7 +13,7 @@ export const bisaAkun = !!SERVER && (!!globalThis.window?.__googleUji || !!(asli
 class Galat extends Error { constructor(kode, status) { super(kode); this.kode = kode; this.status = status; } }
 
 export class Akun {
-  // alat: { simpan, boleh() boleh mengganti isi HP sekarang?, profil(), pasangProfil(isi), berubah(keadaan), pesan(teks), periksa(data) melempar kalau map rusak }
+  // alat: { simpan, boleh() boleh mengganti isi HP sekarang?, profil(), pasangProfil(isi), ganti?(akun) sebelum masuk ke akun itu, berubah(keadaan), pesan(teks), periksa(data) melempar kalau map rusak }
   constructor(alat, server = SERVER) {
     Object.assign(this, alat); this.server = server.replace(/^ws/, 'http'); this.data = this.simpan.bacaAkun(); this.keadaan = this.data ? 'belum' : 'keluar'; this.jalan = null; this.lagi = false;
   }
@@ -28,7 +29,7 @@ export class Akun {
   async masuk(ambilToken) {
     const nonce = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');
     const { token, email } = await ambilToken(nonce), j = await this.panggil('masuk', { idToken: token, nonce });
-    this.data = { token: j.token, akun: j.akun, email: String(email || ''), profil: null }; this.catat(); this.set('belum'); return this.selaras();
+    this.data = { token: j.token, akun: j.akun, email: String(email || ''), profil: null }; this.catat(); this.ganti?.(j.akun); this.set('belum'); return this.selaras();
   }
   keluar() { const s = this.data ? this.panggil('keluar').catch(() => {}) : null; this.lupakan(); return s; }
   lupakan() { this.data = null; this.catat(); this.set('keluar'); }
@@ -94,9 +95,12 @@ export class Akun {
     this.ubahHp(() => { if (!this.simpan.salinMap(m.id, `${m.nama.slice(0, 13)} (HP ini)`)) throw new Galat('memori', 0); this.pasang(d); this.lagi = true; this.pesan(`"${m.nama}" berubah di dua HP, jadi keduanya disimpan`); });
   }
   async samakanProfil(j) {
-    const kini = JSON.stringify(this.profil()), p = this.data?.profil; if (!this.data) return;
-    if (j && (!p || (p.rev !== j.rev && p.isi === kini))) { this.ubahHp(() => { this.pasangProfil(j.isi); this.data.profil = { rev: j.rev, isi: JSON.stringify(this.profil()) }; this.catat(); }); return; }
-    if (p && p.isi === kini && j) return;
+    if (!this.data) return; let p = this.data.profil;
+    if (j && p?.rev !== j.rev) { // baru masuk, atau berubah di HP lain: digabung dengan yang ada di HP ini
+      const ok = this.ubahHp(() => { const sini = this.profil(), hasil = gabungProfil(p && JSON.parse(p.isi), sini, j.isi || {}); if (JSON.stringify(hasil) !== JSON.stringify(sini)) this.pasangProfil(hasil); this.data.profil = p = { rev: j.rev, isi: JSON.stringify(j.isi || {}) }; this.catat(); });
+      if (!ok) return;
+    }
+    const kini = JSON.stringify(this.profil()); if (p && p.isi === kini && j) return;
     try { const { rev } = await this.panggil('profil', { dasar: j?.rev || 0, isi: JSON.parse(kini) }); if (this.data) { this.data.profil = { rev, isi: kini }; this.catat(); } } catch (e) { if (e.status !== 409) throw e; this.lagi = true; }
   }
 }

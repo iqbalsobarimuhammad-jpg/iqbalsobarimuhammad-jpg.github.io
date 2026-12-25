@@ -73,7 +73,7 @@ export class PanelSoal {
   // simpan(data) dipanggil tiap kemajuan berubah
   constructor({ data, simpan, bunyi, foto }) {
     fotoKata = foto; this.mapel = 'mat'; this.kenal = new Set();
-    this.pel = new Pelajaran(data); this.simpan = simpan; this.bunyi = bunyi; this.selesai = null;
+    this.muat(data); this.simpan = simpan; this.bunyi = bunyi; this.selesai = null;
     this.d = $('dSoal'); this.k = $('dKelas');
     for (const n of KELAS) { const b = document.createElement('button'); b.type = 'button'; b.className = 'kelas'; b.innerHTML = `<small>Kelas</small><b>${n}</b>`; b.addEventListener('click', () => { this.pel.aturKelas(n, this.mapel); this.simpan(this.pel.data); this.bunyi('cek'); this.k.close(); }); $('isiKelas').append(b); }
     this.k.addEventListener('close', () => { if (!this.selesai) return; if (!this.pel.kelas(this.mapel)) this.akhir(false); else if (this.soal?.kelas !== this.pel.kelas(this.mapel)) this.baru(); });
@@ -85,6 +85,7 @@ export class PanelSoal {
     $('pasangSuara').addEventListener('click', () => suara.pasang());
     suara.saatBerubah(() => { if (this.soal && this.d.open) this.cekSuara(); });
   }
+  muat(data) { this.pel = new Pelajaran(data); }
   // Tanpa suara Inggris, soal dengar menjadi soal baca.
   cekSuara() {
     const s = this.soal, ing = this.mapel === 'ing', bisu = !!s.dengar && suara.bisa;
@@ -114,7 +115,7 @@ export class PanelSoal {
   lukis(e, g) { e.innerHTML = g ? LUKIS[g.j](g) : ''; e.hidden = !g; }
   pasang(s, mirip) {
     this.soal = { ...s, kelas: this.pel.kelas(this.mapel) }; this.salah = 0; this.mirip = mirip; this.beres = false;
-    $('gantiKelas').firstChild.textContent = `Kelas ${this.pel.kelas(this.mapel)}`; $('topikSoal').textContent = topik(s.id).nama;
+    $('gantiKelas').firstChild.textContent = `Kelas ${this.pel.kelas(this.mapel)}`; $('gantiKelas').disabled = !!this.pel.data.kunci; $('topikSoal').textContent = topik(s.id).nama;
     tulis($('tanyaSoal'), s.tanya); tulis($('besarSoal'), s.besar || ''); $('besarSoal').className = (s.besar || '').length > 14 ? 'kalimat' : s.besar?.length > 10 && /[a-z]{6}/.test(s.besar) ? 'sedang' : ''; this.lukis($('gambarSoal'), s.gambar);
     $('petunjukSoal').hidden = $('miripSoal').hidden = true; $('petunjukSoal').className = ''; $('nantiSoal').hidden = false;
     $('jawabSoal').replaceChildren(...s.pilihan.map((q) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.q = q; const g = s.lihat?.[q]; if (g) { b.innerHTML = LUKIS[g.j](g); b.setAttribute('aria-label', `Gambar ${s.pilihan.indexOf(q) + 1}`); } else tulis(b, q); b.addEventListener('click', () => this.jawab(b, q)); return b; }));

@@ -52,6 +52,6 @@ uji('kelas bahasa Inggris boleh beda, dan soalnya tidak tercampur', () => {
   for (let i = 0; i < 400; i++) for (const m of ['mat', 'ing']) { const s = p.soal(r, m), t = SEMUA.find((q) => q.id === s.id); assert.deepEqual([t.mapel, t.kelas], [m, p.kelas(m)]); p.catat(s, i % 3 ? 0 : 1); }
   assert.deepEqual(new Pelajaran(JSON.parse(JSON.stringify(p.data))).data, p.data);
   const q = new Pelajaran({ kelas: 2 }); q.aturKelas(4); assert.deepEqual([q.kelas(), q.kelas('ing')], [4, 2]); const n = new Pelajaran(null); n.aturKelas(2, 'ing'); assert.deepEqual([n.kelas(), n.kelas('ing')], [2, 2]);
-  assert.deepEqual(new Pelajaran({ kelas: 3, t: { kali3: [2, 1, 5, 7] }, u: [['jam', 2, 9, 1]] }).data, { kelas: 3, t: { kali3: [2, 1, 5, 7] }, u: [['jam', 2, 9, 1]] }); // data dari 0.6.0
+  assert.deepEqual(new Pelajaran({ kelas: 3, t: { kali3: [2, 1, 5, 7] }, u: [['jam', 2, 9, 1]] }).data, { kelas: 3, t: { kali3: [2, 1, 5, 7, 159, 0] }, h: {}, u: [['jam', 2, 9, 1]] }); // data dari 0.6.0
 });
 console.log(gagal ? `${gagal} tes gagal.` : 'Semua lolos.'); process.exitCode = gagal ? 1 : 0;
