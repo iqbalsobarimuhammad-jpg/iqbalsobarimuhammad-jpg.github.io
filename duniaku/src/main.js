@@ -10,6 +10,7 @@ import { ikon, pasangIkon } from './ikon.js';
 import { PanelAturan } from './panel-aturan.js';
 import { PanelTokoh } from './panel-tokoh.js';
 import { Bareng } from './bareng.js';
+import { PanelAkun } from './panel-akun.js';
 import * as simpan from './simpan.js';
 import { warnaBenda } from './model.js';
 import { bunyi, bangunkanSuara, gantiBisu } from './suara.js';
@@ -40,10 +41,12 @@ function latarRumah() {
   duniaRumah ||= buatContoh('parkour'); v.pasang(duniaRumah, false);
 }
 function bukaRumah() {
-  latarRumah(); ke('rumah'); isiDaftar();
+  latarRumah(); ke('rumah'); isiDaftar(); panelAkun.jadwal();
 }
+const isiKartu = () => JSON.stringify(simpan.daftarMap().map((m) => [m.id, m.nama, m.t, m.terbaik]));
+let kartuLama = '';
 function isiDaftar() {
-  const w = $('daftar'), d = simpan.daftarMap(); w.replaceChildren();
+  const w = $('daftar'), d = simpan.daftarMap(); w.replaceChildren(); kartuLama = isiKartu();
   $('kosong').hidden = d.length > 0;
   for (const m of d) {
     const k = el('article', 'kartu'), f = simpan.fotoMap(m.id);
@@ -170,7 +173,7 @@ for (const l of LANGIT) { const b = el('button', 'pilih', l[0].toUpperCase() + l
 $('fMap').addEventListener('submit', (e) => { e.preventDefault(); $('dMap').close(); });
 $('dMap').addEventListener('close', () => {
   if (!diatur) return; const d = diatur; diatur = null; d.nama = rapikanNama($('namaUbah').value || d.nama);
-  if (!simpan.simpanMap(d)) pesan('Gagal menyimpan: memori penuh'); if (d === dunia) $('namaMap').textContent = d.nama; else isiDaftar();
+  if (!simpan.simpanMap(d)) pesan('Gagal menyimpan: memori penuh'); if (d === dunia) $('namaMap').textContent = d.nama; else isiDaftar(); panelAkun.jadwal();
 });
 klik('salin', async () => {
   const k = diatur.keKode(), w = $('kodeKeluar');
@@ -179,7 +182,7 @@ klik('salin', async () => {
 klik('gandakan', () => { const d = Dunia.dariData(diatur.keData()); d.nama = rapikanNama(`${d.nama.slice(0, 16)} salinan`); const f = simpan.fotoMap(diatur.id); if (simpan.simpanMap(d, f)) pesan(`"${d.nama}" dibuat`); else pesan('Gagal: memori penuh'); $('dMap').close(); });
 klik('hapusMap', () => { $('tanyaHapus').textContent = `Hapus "${diatur.nama}"? Map ini tidak bisa dikembalikan.`; $('dHapus').showModal(); });
 klik('tidakHapus', () => $('dHapus').close());
-klik('yaHapus', () => { const id = diatur.id; diatur = null; $('dHapus').close(); $('dMap').close(); if (id) simpan.hapusMap(id); kotor = false; bunyi('hapus'); if (layar === 'rumah') isiDaftar(); else bukaRumah(); });
+klik('yaHapus', () => { const id = diatur.id; diatur = null; $('dHapus').close(); $('dMap').close(); if (id) simpan.hapusMap(id); kotor = false; bunyi('hapus'); if (layar === 'rumah') { isiDaftar(); panelAkun.jadwal(); } else bukaRumah(); });
 klik('lihatPetunjuk', () => { $('dMap').close(); $('dPetunjuk').showModal(); });
 klik('tutupPetunjuk', () => $('dPetunjuk').close());
 
@@ -305,6 +308,9 @@ window.__kembali = () => {
   if (layar === 'main') jedakan(); else if (layar === 'bikin') $('bKeluar').click(); else if (layar === 'tokoh') $('selesaiTokoh').click(); else if (layar === 'bareng') bareng.mundur(); else return false;
   return true;
 };
+const panelAkun = new PanelAkun({ simpan, pesan, bunyi, diRumah: () => layar === 'rumah', segarkan: () => { if (layar === 'rumah' && kartuLama !== isiKartu()) isiDaftar(); },
+  pakaiProfil: (p) => { if (p?.tokoh) { panelTokoh.muat(p.tokoh); simpan.setelan.tokoh = panelTokoh.data; } if (typeof p?.panggilan === 'string') simpan.setelan.panggilan = p.panggilan.slice(0, 12); simpan.simpanSetelan(); } });
+setInterval(() => { if (layar === 'bikin') panelAkun.jadwal(0); }, 90_000); // map yang lama dibangun ikut tersimpan sebelum selesai
 bukaRumah(); $('muat').remove(); requestAnimationFrame(bingkai);
 // Untuk penguji otomatis
-window.__uji = { v, bareng, buatContoh, panelTokoh, bikin, kam, simpan, get g() { return g; }, get dunia() { return dunia; }, get layar() { return layar; } };
+window.__uji = { v, bareng, panelAkun, buatContoh, panelTokoh, bikin, kam, simpan, get g() { return g; }, get dunia() { return dunia; }, get layar() { return layar; } };

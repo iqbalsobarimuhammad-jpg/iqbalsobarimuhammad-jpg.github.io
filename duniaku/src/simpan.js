@@ -1,7 +1,7 @@
 // Penyimpanan map di HP ini. Kalau penyimpanan diblokir, map ditahan di memori dan pemain diberi tahu.
 import { Dunia } from './dunia.js';
 
-const AWAL = 'duniaku.', DAFTAR = 'daftar', PETA = 'peta.', FOTO = 'foto.';
+const AWAL = 'duniaku.', DAFTAR = 'daftar', PETA = 'peta.', FOTO = 'foto.', AKUN = 'akun', HAPUSAN = 'hapusan';
 const memori = new Map();
 export let tetap = true;
 try { localStorage.setItem(AWAL + 'tes', '1'); localStorage.removeItem(AWAL + 'tes'); } catch { tetap = false; }
@@ -37,7 +37,10 @@ export function simpanMap(dunia, foto, tambahan = {}) {
 }
 export function bukaMap(id) { const d = Dunia.dariData(json(PETA + id)); d.id = id; return d; }
 export const fotoMap = (id) => baca(FOTO + id);
-export function hapusMap(id) {
+// dariAwan: dihapus karena sudah dihapus di HP lain, jadi tidak perlu dilaporkan lagi.
+export function hapusMap(id, dariAwan) {
+  const w = daftarMap().find((m) => m.id === id)?.awan;
+  if (w && !dariAwan) try { tulis(HAPUSAN, JSON.stringify([...hapusan(), { id, a: w.a, rev: w.rev }].slice(-200))); } catch { /* paling buruk map ini muncul lagi */ }
   try { tulis(DAFTAR, JSON.stringify(daftarMap().filter((m) => m.id !== id))); } catch { /* lanjut hapus */ }
   buang(PETA + id); buang(FOTO + id);
 }
@@ -49,3 +52,25 @@ export function catatRekor(id, detik) {
 }
 export const setelan = json('setelan') || {};
 export function simpanSetelan() { try { tulis('setelan', JSON.stringify(setelan)); } catch { /* tidak apa-apa */ } }
+
+// ---- untuk akun.js ----
+const hapusan = () => { const h = json(HAPUSAN); return Array.isArray(h) ? h : []; };
+export const hapusanAwan = (a) => hapusan().filter((h) => h.a === a);
+export function hapusanBeres(id) { try { tulis(HAPUSAN, JSON.stringify(hapusan().filter((h) => h.id !== id))); } catch { /* dicoba lagi nanti */ } }
+export const bacaAkun = () => { const a = json(AKUN); return a && typeof a.token === 'string' ? a : null; };
+export function tulisAkun(a) { try { if (a) tulis(AKUN, JSON.stringify(a)); else buang(AKUN); } catch { /* masuk lagi lain kali */ } }
+export const dataMap = (id) => baca(PETA + id);
+const ubahDaftar = (f) => { try { tulis(DAFTAR, JSON.stringify(f(daftarMap()))); return true; } catch { return false; } };
+export const tandaiAwan = (id, awan) => ubahDaftar((d) => d.map((m) => (m.id === id ? { ...m, awan } : m)));
+export const lepasAwan = (a) => ubahDaftar((d) => d.map((m) => { if (m.awan?.a !== a) return m; const { awan, ...sisa } = m; return sisa; }));
+export function pasangMap({ id, nama, t, terbaik, data, foto, awan }) {
+  const lama = baca(PETA + id);
+  try { tulis(PETA + id, data); } catch { return false; }
+  if (!ubahDaftar((d) => [{ id, nama, t, terbaik: terbaik ?? undefined, awan }, ...d.filter((m) => m.id !== id)])) { try { if (lama === null) buang(PETA + id); else tulis(PETA + id, lama); } catch { /* sudah penuh */ } return false; }
+  try { if (foto) tulis(FOTO + id, foto); } catch { /* foto tidak wajib */ }
+  return true;
+}
+export function salinMap(id, nama) {
+  const baru = idBaru(), m = daftarMap().find((q) => q.id === id); if (!m) return false;
+  return pasangMap({ id: baru, nama, t: Date.now(), terbaik: m.terbaik, data: JSON.stringify({ ...json(PETA + id), nama }), foto: baca(FOTO + id) });
+}

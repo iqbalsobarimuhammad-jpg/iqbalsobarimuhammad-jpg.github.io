@@ -6,13 +6,14 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 - Coba di komputer: `python3 -m http.server` di folder ini, lalu buka alamatnya.
 - Tes aturan main: `node uji/uji.mjs` (termasuk robot yang menamatkan map contoh).
 - Tes main bareng: `node uji/uji-bareng.mjs`, dan `bash android/uji/jalan.sh` untuk jalur WiFi.
+- Tes akun: `WRANGLER=/lokasi/wrangler node uji/uji-akun.mjs` (beberapa HP tiruan, server menyala sendiri).
 - Coba main bareng di satu komputer: buka dua tab dengan akhiran alamat `#uji-bareng`.
 
 ## Tahapan
 1. **Selesai:** bikin map, main, simpan, bagikan lewat kode map.
 2. **Selesai:** aturan JIKA-MAKA tanpa ngoding, template permainan, ganti tampilan karakter.
-3. **Dikerjakan:** APK Android dan main bareng tanpa internet (Nearby Connections, cadangan WiFi/hotspot). Sudah dicoba di dua HP asli.
-4. **Jalan:** online pakai kode ruang, dengan sapaan siap pakai pengganti chat. Sesudahnya: login Google opsional untuk menyimpan map ke server.
+3. **Selesai:** APK Android dan main bareng tanpa internet (Nearby Connections, cadangan WiFi/hotspot). Sudah dicoba di dua HP asli.
+4. **Jalan:** online pakai kode ruang, dengan sapaan siap pakai pengganti chat. Login Google opsional untuk menyimpan map ke server sudah ditulis dan menunggu ID klien (lihat Akun).
 
 ## Isi kode
 | File | Isi |
@@ -27,6 +28,7 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 | `src/bikin.js`, `src/main.js`, `src/sentuh.js` | Mode bikin, alur layar, sentuhan |
 | `src/ruang.js`, `src/jala.js`, `src/bareng.js` | Main bareng: aturan ruang dan pesan, sambungan antar HP, layarnya |
 | `src/awan.js`, `server/` | Main online: sambungan HP ke server, dan servernya (Cloudflare Workers + Durable Objects) |
+| `src/akun.js`, `src/panel-akun.js`, `server/src/akun.js` | Akun Google opsional: menyamakan map dan karakter antar HP |
 | `android/` | Aplikasi Android: WebView berisi game, `JalaNearby` (Bluetooth), `JalaWifi` (WiFi/hotspot) |
 | `src/simpan.js`, `src/suara.js`, `src/ikon.js` | Penyimpanan, suara, ikon |
 
@@ -44,6 +46,11 @@ Format map: versi 2 (versi 1 belum punya aturan). `uji/map-v1.txt` menjaga supay
 - Sinyal hilang: tempat tuan rumah dijaga 5 menit, tamu 2 menit, lalu keadaan disamakan lagi (`Ruang.lagi`).
 - Coba di komputer: `cd server && npx wrangler dev`, tes dengan `node uji.mjs`, lalu buka game dengan akhiran alamat `#uji-online=ws://127.0.0.1:8787`.
 - Pasang: `cd server && npx wrangler deploy`. Alamat sekarang `duniaku.asterix13.workers.dev`, ditulis di `SERVER` dalam `src/awan.js`.
+
+## Akun
+- Opsional. HP tetap tempat simpan utama; server hanya salinannya. Yang disimpan: map, karakter, nama panggilan, dan sidik nomor akun Google. Email hanya ditampilkan di HP.
+- Map berubah di dua HP sekaligus: keduanya disimpan, versi HP itu diberi akhiran "(HP ini)". Aturan lengkapnya di awal `src/akun.js`.
+- Butuh dua klien OAuth di Google Cloud: **Android** (paket `id.duniaku.game`, SHA-1 dari kunci rilis) dan **Web application**. ID klien Web diisi di `KLIEN_GOOGLE` (`src/akun.js`) dan `GOOGLE_KLIEN` (`server/wrangler.jsonc`); keduanya harus sama. Selama kosong, tombol Akun tidak muncul.
 
 ## Membuat APK
 Butuh JDK 17+, Gradle 8.13+, dan Android SDK 36.

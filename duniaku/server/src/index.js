@@ -8,6 +8,8 @@
 //   server -> tuan  p<id>:<isi>     server -> tamu  p<isi>     server -> siapa saja  !{kabar}
 //   "." dibalas "." otomatis tanpa membangunkan ruang (tanda masih hidup)
 import { DurableObject } from 'cloudflare:workers';
+import { layaniAkun } from './akun.js';
+export { Akun } from './akun.js';
 
 const HURUF = 'BCDFGHJKMNPQRSTVWXYZ23456789'; // tanpa huruf hidup dan tanpa yang mirip (I L O 0 1)
 const ASAL = /^(https:\/\/duniaku\.invalid|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/;
@@ -20,6 +22,11 @@ const token = () => crypto.randomUUID();
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname.startsWith('/akun/')) {
+      const asal = req.headers.get('Origin'), kepala = { 'Cache-Control': 'no-store', Vary: 'Origin' };
+      if (asal) { if (!ASAL.test(asal)) return new Response('Asal ditolak\n', { status: 403 }); Object.assign(kepala, { 'Access-Control-Allow-Origin': asal, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Max-Age': '86400' }); }
+      return req.method === 'OPTIONS' ? new Response(null, { status: 204, headers: kepala }) : layaniAkun(req, env, url.pathname.slice(6), kepala);
+    }
     if (url.pathname !== '/main') return new Response('Server DuniaKu jalan.\n', { status: url.pathname === '/' ? 200 : 404 });
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('Butuh WebSocket\n', { status: 426 });
     const asal = req.headers.get('Origin'); if (asal && !ASAL.test(asal)) return new Response('Asal ditolak\n', { status: 403 });

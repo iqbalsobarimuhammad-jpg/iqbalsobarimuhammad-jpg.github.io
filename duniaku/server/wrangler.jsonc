@@ -1,11 +1,12 @@
 {
-  // Server main online DuniaKu: hanya meneruskan pesan antar HP di ruang yang sama.
+  // Server DuniaKu: meneruskan pesan main online (index.js) dan menyimpan map untuk yang masuk akun (akun.js).
   "name": "duniaku",
   "main": "src/index.js",
   "compatibility_date": "2026-04-01",
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": false }, // tidak ada catatan siapa main apa
-  "durable_objects": { "bindings": [{ "name": "RUANG", "class_name": "RuangOnline" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RuangOnline"] }]
+  "durable_objects": { "bindings": [{ "name": "RUANG", "class_name": "RuangOnline" }, { "name": "AKUN", "class_name": "Akun" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RuangOnline"] }, { "tag": "v2", "new_sqlite_classes": ["Akun"] }],
+  "vars": { "GOOGLE_KLIEN": "" } // ID klien "Web application" dari Google Cloud, sama dengan KLIEN_GOOGLE di src/akun.js. Bukan rahasia.
 }

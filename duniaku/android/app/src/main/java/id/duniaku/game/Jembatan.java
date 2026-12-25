@@ -119,6 +119,17 @@ final class Jembatan implements Jala {
         utama.post(() -> layar.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, teks), "Kirim kode ruang")));
     }
 
+    /** Hasilnya kembali ke window.__google, lihat src/akun.js. */
+    @JavascriptInterface public void masukGoogle(String klien, String nonce) {
+        utama.post(() -> MasukGoogle.mulai(layar, klien, nonce, new MasukGoogle.Hasil() {
+            @Override public void oke(String token, String email) { balas("token", token, "email", email); }
+            @Override public void gagal(String kode, String rinci) { balas("gagal", kode, "rinci", rinci); }
+            private void balas(String a, String x, String b, String y) {
+                try { layar.jalankan("window.__google&&__google(" + new JSONObject().put(a, x).put(b, y) + ")"); } catch (JSONException e) { throw new IllegalStateException(e); }
+            }
+        }));
+    }
+
     void tutupSemua() { sesudahIzin = null; siaran(false); latar(wifi::tutup); nearby.tutup(); }
 
     // Urutan buat/cari/tutup harus terjaga, jadi satu utas saja.
