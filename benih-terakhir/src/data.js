@@ -49,7 +49,17 @@ export const KENYANG_PENUH = 100, LAPAR_HARIAN = 60, LAPAR = 20, ALGA_KENYANG = 
 
 // Ruangan yang bisa diperbaiki. Logam didapat dari puing yang dihancurkan palu.
 export const LOGAM_PUING = 2;
-export const RUANGAN = { dapur: { nama: 'Dapur', logam: 10, kredit: 120 } };
+export const RUANGAN = { dapur: { nama: 'Dapur', logam: 10, kredit: 120 }, bengkel: { nama: 'Bengkel', logam: 10, kredit: 250 } };
+
+// Bengkel. Indeks = tingkat alat. Tenaga sekali pakai tetap sama walau petaknya lebih banyak.
+export const ALAT_TEMPA = ['penyiram', 'cangkul', 'sabit'], TINGKAT_MAKS = 3, LAMA_TEMPA = 60;
+export const TEMPA = { 2: { logam: 6, kredit: 120 }, 3: { logam: 14, kredit: 350 } };
+export const PETAK_TINGKAT = [0, 1, 3, 9], AIR_TINGKAT = [0, 24, 36, 60];
+// Drone pemulung pergi hari ini, pulang besok pagi. Puing di kebun terbatas, jadi ini sumber logam yang tidak habis.
+export const RUTE = {
+  dekat: { nama: 'Sabuk puing', kredit: 15, logam: [3, 4], hilang: 0 },
+  jauh: { nama: 'Bangkai stasiun', kredit: 40, logam: [8, 12], hilang: 0.25 },
+};
 
 // Masakan: jauh lebih mengenyangkan daripada bahannya dimakan mentah. alga: porsi dari bioreaktor.
 export const AIR_MASAK = 2, LAMA_MASAK = 20;
@@ -76,4 +86,7 @@ export const MISI = [
   { hitung: 'sintesa', target: 1, judul: 'Gabungkan dua benih', ket: 'Lebur dua benih berbeda di Lab Benih. Hasilnya besok pagi.' },
   { hitung: 'perbaiki', target: 1, judul: 'Perbaiki dapur', ket: 'Palu puing untuk dapat logam, lalu periksa pintu kanan.' },
   { hitung: 'masak', target: 1, judul: 'Masak sesuatu', ket: 'Kompornya di dapur, sebelah kanan kebun.' },
+  { hitung: 'bengkel', target: 1, judul: 'Perbaiki bengkel', ket: 'Pintunya di kiri depan kebun. Butuh logam dan kredit.' },
+  { hitung: 'drone', target: 1, judul: 'Kirim drone pemulung', ket: 'Drone di bengkel mencari logam di luar kapal.' },
+  { hitung: 'tempa', target: 1, judul: 'Tingkatkan satu alat', ket: 'Bawa logam ke meja tempa di bengkel.' },
 ];

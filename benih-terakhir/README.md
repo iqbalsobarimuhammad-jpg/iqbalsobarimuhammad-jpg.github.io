@@ -58,6 +58,12 @@ Puing yang dihancurkan palu memberi logam (`LOGAM_PUING`). Ruangan diperbaiki de
 
 Simpanan contoh `uji/simpan-v4.json` berasal dari APK 0.2.2.
 
+## Bengkel
+
+Diperbaiki dengan logam dan kredit juga. Setiap permainan baru punya puing yang cukup untuk dapur dan bengkel sekaligus. Di meja tempa, penyiram, cangkul, dan sabit naik sampai tingkat 3 (`TEMPA`, `PETAK_TINGKAT`, `AIR_TINGKAT`): 1, 3, lalu 9 petak dengan tenaga yang sama. `tawaran` mengembalikan `kena`, daftar petak yang akan terkena. Drone pemulung (`RUTE`) pergi hari ini dan pulang saat `tidur`, jadi logam tidak pernah habis.
+
+Simpanan contoh `uji/simpan-v5.json` dibuat dengan aturan 0.3.0.
+
 ## Benih dan sintesa
 
 Tidak ada toko benih. Pemain mulai dengan 6 bayam dan 2 cabai. Satu benih memberi beberapa buah sekali panen (`buah` di `src/data.js`, bayam 3), dan satu buah bisa dijadikan 2 benih di Lab Benih, dan jenis baru didapat dengan melebur dua benih berbeda semalaman (`RAMUAN` di `src/data.js`). Kedua benih habis dipakai walau gagal, tapi tiap kegagalan pada pasangan yang cocok menaikkan peluang berikutnya. Air kapal terbatas (`TANDON_PENUH`, `DAUR_AIR`), dan tanaman mati setelah dua hari kering. Kalau benih, hasil panen, dan tanaman habis semua, Nara menemukan 2 benih bayam supaya permainan tidak buntu.
