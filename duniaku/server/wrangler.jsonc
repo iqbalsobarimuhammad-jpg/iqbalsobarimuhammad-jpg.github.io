@@ -1,0 +1,11 @@
+{
+  // Server main online DuniaKu: hanya meneruskan pesan antar HP di ruang yang sama.
+  "name": "duniaku",
+  "main": "src/index.js",
+  "compatibility_date": "2026-04-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false }, // tidak ada catatan siapa main apa
+  "durable_objects": { "bindings": [{ "name": "RUANG", "class_name": "RuangOnline" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RuangOnline"] }]
+}

@@ -4,7 +4,7 @@
 // on: { ketemu(id, {ruang, nama, map}), hilang(id), sambung(id), gagal(id, alasan), putus(id), pesan(id, teks), kabar(kode) }
 const asli = window.DuniaKuAndroid;
 export const diAplikasi = !!asli;
-export const bisaBareng = diAplikasi || location.hash === '#uji-bareng';
+export const bisaDekat = diAplikasi || location.hash === '#uji-bareng';
 
 class JalaAndroid {
   constructor(on) {

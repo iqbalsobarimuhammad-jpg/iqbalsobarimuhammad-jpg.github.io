@@ -21,6 +21,7 @@ const I = {
   orang: `<circle cx="12" cy="7.500" r="4" ${G}/><path ${G} d="M4.500 20.500c.500-4.500 3.500-6.500 7.500-6.500s7 2 7.500 6.500"/>`, kurang: `<path ${G} stroke-width="3.200" d="M5 12h14"/>`, cek: `<path ${G} stroke-width="3.200" d="m5 12.500 4.500 4.500L19 7.500"/>`,
   koin: '<circle cx="12" cy="12" r="9" fill="#ffc400"/><circle cx="12" cy="12" r="6.200" fill="#ffe27a"/><rect x="10.800" y="8.500" width="2.400" height="7" rx="1" fill="#d99a00"/>',
   bareng: `<circle cx="8.500" cy="8" r="3.500" ${G}/><path ${G} d="M2.500 19.500c.300-3.800 2.500-5.500 6-5.500s5.700 1.700 6 5.500M15.500 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.300c2.400.700 3.700 2.400 4 5.200"/>`,
+  bagikan: `<circle cx="6" cy="12" r="2.6" ${G}/><circle cx="17.500" cy="5.500" r="2.600" ${G}/><circle cx="17.500" cy="18.500" r="2.600" ${G}/><path ${G} d="m8.400 10.700 6.700-3.900M8.400 13.300l6.700 3.900"/>`,
   lompat: `<path ${G} stroke-width="3.200" d="m5 13 7-7 7 7M5 19l7-7 7 7"/>`,
 };
 export const ikon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;

@@ -1,6 +1,7 @@
 // Layar "Main bareng": buat ruang, cari ruang, izin masuk, pilih map, dan hasil permainan bersama.
-import { buatJala, bisaBareng } from './jala.js';
-import { Ruang, rapikanPanggilan } from './ruang.js';
+import { buatJala, bisaDekat, diAplikasi } from './jala.js';
+import { JalaAwan, SERVER, rapikanKode, tampilKode } from './awan.js';
+import { Ruang, SAPAAN, rapikanPanggilan } from './ruang.js';
 import { rapikanTokoh } from './tokoh.js';
 import { rapikanNama } from './dunia.js';
 import { CONTOH, buatContoh } from './contoh.js';
@@ -17,6 +18,13 @@ const KABAR = {
   radio: 'Bluetooth sedang bermasalah. Matikan lalu nyalakan lagi, atau pakai WiFi atau hotspot yang sama.',
 };
 
+const GAGAL_ONLINE = {
+  internet: 'Belum tersambung ke internet. Periksa WiFi atau kuota, lalu coba lagi.', takada: 'Kode ruang itu tidak ditemukan. Periksa lagi hurufnya.', tunggu: 'HP tuan rumah sedang tidak tersambung. Coba lagi sebentar.',
+  penuh: 'Ruangnya sudah penuh.', habis: 'Ruangnya sudah ditutup.', sibuk: 'Server sedang ramai. Coba lagi sebentar.',
+};
+const bisaJauh = !!SERVER && (diAplikasi || location.hash.startsWith('#uji-online'));
+const bisaBareng = bisaDekat || bisaJauh;
+
 export class Bareng {
   // alat: { v, pesan, bunyi, ke, bukaRumah, mulaiMain, simpan, tokoh(), jam }
   constructor(alat) {
@@ -31,12 +39,27 @@ export class Bareng {
     k('bolehIzin', () => this.jawabIzin(true)); k('tolakIzin', () => this.jawabIzin(false));
     for (const id of ['dIzin', 'dHasil']) $(id).addEventListener('cancel', (e) => e.preventDefault());
     $('panggilan').addEventListener('input', () => this.catat('')); // saat mengetik, bukan saat selesai, supaya tombol tidak bergeser waktu ditekan
-    this.jala = buatJala({
+    k('jalurDekat', () => this.gantiJalur(false)); k('jalurJauh', () => this.gantiJalur(true)); k('bagikanKode', () => this.bagikan());
+    $('bagKode').addEventListener('submit', (e) => { e.preventDefault(); this.bunyi('tombol'); this.masukKode(); });
+    $('kodeRuang').addEventListener('input', () => this.catat('')); $('kodeRuang').addEventListener('blur', () => { $('kodeRuang').value = tampilKode(rapikanKode($('kodeRuang').value)); });
+    $('bSapa').addEventListener('click', () => this.bukaSapa($('papanSapa').hidden));
+    SAPAAN.forEach((s, i) => { const b = el('button', '', s); b.addEventListener('click', () => { this.bukaSapa(false); this.ruang?.sapa(i); }); $('papanSapa').append(b); });
+    // Dua jalur dengan bentuk yang sama; kejadian dari jalur yang sedang tidak dipakai diabaikan.
+    const dengar = (milik, f) => Object.fromEntries(Object.entries(f).map(([n, g]) => [n, (...a) => { if (this.jala === milik()) g(...a); }]));
+    const umum = {
       ketemu: (id, i) => this.ketemu(id, i), hilang: (id) => this.hilang(id),
       sambung: (id) => { clearTimeout(this.jamSambung); if (this.ruang) this.ruang.tersambung(id); else this.jala.putus(id); },
       gagal: (id) => this.gagalSambung(id), putus: (id) => this.ruang?.terputus(id), pesan: (id, s) => this.ruang?.pesan(id, s),
       kabar: (kode) => { if (KABAR[kode]) this.catat(KABAR[kode]); },
-    });
+    };
+    this.dekat = bisaDekat ? buatJala(dengar(() => this.dekat, umum)) : null;
+    this.awan = bisaJauh ? new JalaAwan(dengar(() => this.awan, { ...umum,
+      gagal: (_, alasan) => this.gagalOnline(alasan), lagi: (id) => this.ruang?.lagi(id),
+      kode: (kode) => { this.kodeRuang = kode; this.catat(''); this.isiPemain(); },
+      sinyal: (ya) => { this.tanpaSinyal = !ya; if (this.bagian === 'bagRuang' && this.layarBareng()) this.catat(ya ? '' : 'Internet terputus. Menyambung lagi...'); },
+      habis: () => { this.keluar(); this.pesan('Internet terputus terlalu lama, jadi ruang ditutup', 5000); },
+    })) : null;
+    this.jauh = this.awan && (!this.dekat || !!this.simpan.setelan.jauh); this.jala = this.jauh ? this.awan : this.dekat;
     this.v.nomorku = () => this.ruang?.aku ?? 0;
     this.v.infoLain = (no) => this.ruang?.pemain.get(no);
   }
@@ -47,34 +70,55 @@ export class Bareng {
   // ---- layar ----
   tampil(bagian, judul) {
     this.bagian = bagian; $('judulBareng').textContent = judul;
-    for (const b of ['bagAwal', 'bagCari', 'bagRuang']) $(b).hidden = b !== bagian;
+    for (const b of ['bagAwal', 'bagKode', 'bagCari', 'bagRuang']) $(b).hidden = b !== bagian;
     this.ke('bareng'); $('bareng').scrollTop = 0;
   }
   catat(s) { $('catatanBareng').textContent = s; $('catatanBareng').hidden = !s; }
-  buka() { this.catat(''); $('panggilan').value = this.simpan.setelan.panggilan || ''; this.tampil('bagAwal', 'Main bareng'); }
+  layarBareng() { return document.body.dataset.layar === 'bareng'; }
+  gantiJalur(jauh) {
+    this.jauh = jauh; this.jala = jauh ? this.awan : this.dekat; if (!!this.simpan.setelan.jauh !== jauh) { this.simpan.setelan.jauh = jauh; this.simpan.simpanSetelan(); }
+    this.isiJalur();
+  }
+  isiJalur() {
+    $('pilihJalur').hidden = !this.dekat || !this.awan; $('jalurDekat').setAttribute('aria-pressed', !this.jauh); $('jalurJauh').setAttribute('aria-pressed', !!this.jauh);
+    $('cariRuang').lastChild.textContent = this.jauh ? 'Masuk pakai kode' : 'Ikut ruang teman';
+    $('ketJalur').textContent = this.jauh ? 'Pakai nama panggilan saja, jangan nama lengkap. Main hanya dengan orang yang kamu kenal.'
+      : 'Cukup berdekatan. HP akan meminta izin "Perangkat di sekitar" (di HP lama: Lokasi). Izin itu hanya dipakai untuk menemukan HP temanmu.';
+  }
+  buka() { this.catat(''); this.isiJalur(); $('panggilan').value = this.simpan.setelan.panggilan || ''; this.tampil('bagAwal', 'Main bareng'); }
   panggilan() {
     const i = $('panggilan'), n = i.value.trim() ? rapikanPanggilan(i.value) : ''; i.value = n;
     if (n && n !== this.simpan.setelan.panggilan) { this.simpan.setelan.panggilan = n; this.simpan.simpanSetelan(); }
     if (!n) { this.catat('Isi nama panggilan dulu, supaya temanmu tahu siapa kamu.'); i.focus(); } else this.catat('');
     return n;
   }
-  mundur() { if (this.bagian === 'bagAwal') this.bukaRumah(); else if (this.bagian === 'bagCari') { this.batalCari(); this.buka(); } else this.keluar(); }
+  mundur() { if (this.bagian === 'bagAwal') this.bukaRumah(); else if (this.bagian === 'bagCari' || this.bagian === 'bagKode') { this.batalCari(); this.buka(); } else this.keluar(); }
   keluar() {
     for (const d of ['dJedaB', 'dHasil', 'dIzin']) if ($(d).open) $(d).close();
-    this.batalCari(); this.ruang?.tutup(); this.jala.tutup(); this.ruang = null; this.antre = []; this.bukaRumah();
+    this.batalCari(); this.ruang?.tutup(); this.jala.tutup(); this.ruang = null; this.antre = []; this.tanpaSinyal = false; this.bukaRumah();
   }
 
   // ---- tuan rumah ----
   info() { const n = this.ruang.namaMap || ''; return { ruang: this.kodeRuang, nama: this.ruang.diri.nama, map: n }; }
   buatRuang() {
     const nama = this.panggilan(); if (!nama) return;
-    this.kodeRuang = Math.random().toString(36).slice(2, 8);
+    this.kodeRuang = this.jauh ? '' : Math.random().toString(36).slice(2, 8);
     this.ruang = new Ruang({ jala: this.jala, tuan: true, nama, tokoh: this.tokoh(), rapikanTokoh, on: {
       minta: (k, n) => { this.antre.push({ k, nama: n }); this.tanyaIzin(); }, batalMinta: (k) => this.lepasIzin(k),
+      sapa: (no, i) => this.tampilSapa(no, i),
       masuk: (n) => { this.bunyi('cek'); this.pesan(`${n} masuk`); }, keluar: (n) => this.pesan(`${n} keluar`), pemain: () => this.isiPemain(),
     } });
     const milik = this.simpan.daftarMap(); this.pilih = milik.length ? `m${milik[0].id}` : 'ckoin'; this.isiMap();
     this.jala.buat(this.info()); this.tampil('bagRuang', `Ruang ${nama}`); this.isiPemain();
+  }
+  gagalOnline(alasan) {
+    const s = GAGAL_ONLINE[alasan] || GAGAL_ONLINE.internet;
+    if (this.tuan) { this.keluar(); this.buka(); this.catat(s); } else if (this.tujuan) this.lepasTujuan(s);
+  }
+  async bagikan() {
+    if (!this.kodeRuang) return; const kode = tampilKode(this.kodeRuang), s = `Ayo main DuniaKu bareng aku! Buka DuniaKu, tekan Main bareng, pilih Jauh, lalu Masuk pakai kode: ${kode}`, b = $('bagikanKode').lastChild;
+    try { if (window.DuniaKuAndroid?.bagikan) return window.DuniaKuAndroid.bagikan(s); await navigator.clipboard.writeText(kode); b.textContent = 'Tersalin'; } catch { b.textContent = 'Catat kodenya'; }
+    setTimeout(() => { b.textContent = 'Bagikan'; }, 2000);
   }
   tanyaIzin() {
     if (!this.antre.length || $('dIzin').open) return;
@@ -103,8 +147,15 @@ export class Bareng {
   tampilRuang() { this.duniaBareng = null; this.latar(); if (this.tuan) this.isiMap(); this.tampil('bagRuang', `Ruang ${this.namaTuan()}`); this.isiPemain(); }
 
   // ---- tamu ----
+  bukaKode() { this.tujuan = null; $('masukKode').disabled = $('kodeRuang').disabled = false; $('masukKode').textContent = 'Masuk'; this.tampil('bagKode', 'Masuk pakai kode'); }
+  masukKode() {
+    if (this.tujuan) return; const kode = rapikanKode($('kodeRuang').value); $('kodeRuang').value = tampilKode(kode);
+    if (kode.length < 6) { this.catat('Kodenya 6 huruf atau angka. Minta temanmu membacakan kodenya.'); return $('kodeRuang').focus(); }
+    $('kodeRuang').blur(); $('masukKode').disabled = $('kodeRuang').disabled = true; this.ikut({ ruang: kode, nama: '', jalur: [kode] });
+  }
   cariRuang() {
     if (!this.panggilan()) return;
+    if (this.jauh) { $('kodeRuang').value = ''; this.bukaKode(); return $('kodeRuang').focus(); }
     this.ketemuan = new Map(); this.tujuan = null; this.tampil('bagCari', 'Cari ruang'); this.isiCari(); this.jala.cari();
     clearTimeout(this.jamTips); $('tipsCari').hidden = true; this.jamTips = setTimeout(() => { $('tipsCari').hidden = false; }, 9000);
   }
@@ -117,6 +168,7 @@ export class Bareng {
   }
   hilang(id) { for (const [k, r] of this.ketemuan || []) { r.jalur = r.jalur.filter((q) => q !== id); if (!r.jalur.length && this.tujuan !== r) this.ketemuan.delete(k); } this.isiCari(); }
   isiCari() {
+    if (this.bagian === 'bagKode' && this.tujuan) $('masukKode').textContent = this.tahap;
     if (this.bagian !== 'bagCari') return;
     const isi = JSON.stringify([[...this.ketemuan.values()].map((r) => [r.ruang, r.nama, r.map]), this.tujuan?.ruang, this.tujuan && this.tahap]);
     if (isi === this.isiLama && $('daftarRuang').childElementCount === this.ketemuan.size) return; this.isiLama = isi; // jangan ganti tombol yang sedang ditekan
@@ -131,6 +183,7 @@ export class Bareng {
     this.tujuan = r; this.sisaJalur = [...r.jalur]; this.tahap = 'Menyambung...'; this.catat('');
     this.ruang = new Ruang({ jala: this.jala, tuan: false, nama: this.simpan.setelan.panggilan, tokoh: this.tokoh(), rapikanTokoh, on: {
       izin: () => { clearTimeout(this.jamTips); this.jala.berhentiCari(); this.bunyi('cek'); this.tampilRuang(); },
+      sapa: (no, i) => this.tampilSapa(no, i),
       ditolak: (kode) => { this.lepasTujuan(TOLAK[kode] || TOLAK.tolak); },
       pemain: () => this.isiPemain(), keluar: (n) => this.pesan(`${n} keluar`),
       mulai: (d, opsi) => { for (const q of ['dHasil', 'dJedaB']) if ($(q).open) $(q).close(); this.duniaBareng = d; return this.mulaiMain(d, 'bareng', opsi); },
@@ -141,18 +194,20 @@ export class Bareng {
     this.cobaJalur(); this.isiCari();
   }
   cobaJalur() {
-    const id = this.sisaJalur.shift(); if (!id) return this.lepasTujuan('Belum berhasil menyambung. Dekatkan kedua HP, lalu coba lagi.');
-    this.jalurKini = id; clearTimeout(this.jamSambung); this.jamSambung = setTimeout(() => { this.jala.putus(id); this.cobaJalur(); }, id.startsWith('n:') ? 25000 : 7000);
+    const id = this.sisaJalur.shift(); if (!id) return this.lepasTujuan(this.jauh ? GAGAL_ONLINE.internet : 'Belum berhasil menyambung. Dekatkan kedua HP, lalu coba lagi.');
+    this.jalurKini = id; clearTimeout(this.jamSambung); this.jamSambung = setTimeout(() => { this.jala.putus(id); this.cobaJalur(); }, this.jauh ? 15000 : id.startsWith('n:') ? 25000 : 7000);
     this.jala.sambung(id, this.simpan.setelan.panggilan);
   }
   gagalSambung(id) { if (id === this.jalurKini && this.tujuan && this.ruang?.aku === null && !this.ruang.kabel.size) this.cobaJalur(); }
   menungguIzin() { if (this.tujuan && this.ruang?.kabel.size && this.ruang.aku === null && this.tahap !== 'Menunggu izin...') { this.tahap = 'Menunggu izin...'; this.isiCari(); } }
-  lepasTujuan(alasan) { clearTimeout(this.jamSambung); this.jala.tutup(); this.ruang = null; this.cariRuang(); this.catat(alasan); }
+  lepasTujuan(alasan) { clearTimeout(this.jamSambung); this.jala.tutup(); this.ruang = null; if (this.jauh) this.bukaKode(); else this.cariRuang(); this.catat(alasan); }
 
   // ---- ruang ----
   wajah(t) { const k = JSON.stringify(t); if (!this.foto.has(k)) this.foto.set(k, this.v.fotoTokoh([t], SUDUT)[0]); return this.foto.get(k); }
   isiPemain() {
     if (!this.ruang || this.bagian !== 'bagRuang') return;
+    $('kotakKode').hidden = !this.jauh || !this.tuan; $('tampilKode').textContent = this.kodeRuang ? tampilKode(this.kodeRuang) : '...'; $('bagikanKode').disabled = !this.kodeRuang;
+    $('ajakRuang').textContent = this.jauh ? 'Kirim kode ini ke temanmu. Kamu yang menentukan siapa boleh masuk.' : 'Minta temanmu membuka DuniaKu, lalu menekan "Main bareng", "Dekat", dan "Ikut ruang teman".';
     const p = this.ruang.daftar(); $('pemainRuang').replaceChildren(...p.map((q) => { const d = el('div', 'orang'), i = el('img'); i.src = this.wajah(q.tokoh); i.alt = ''; d.append(i, el('b', '', q.nama), el('small', '', q.no === this.ruang.aku ? 'Kamu' : q.no === 0 ? 'Tuan rumah' : '')); return d; }));
     $('untukTuan').hidden = $('mulaiBareng').hidden = !this.tuan; $('untukTamu').hidden = this.tuan;
     $('ajakRuang').hidden = !this.tuan || p.length > 1; $('mulaiBareng').lastChild.textContent = p.length > 1 ? 'Mulai bareng' : 'Mulai dulu sendiri';
@@ -160,10 +215,12 @@ export class Bareng {
   }
 
   // ---- saat bermain ----
+  bukaSapa(ya) { $('papanSapa').hidden = !ya; $('bSapa').setAttribute('aria-expanded', ya); }
+  tampilSapa(no, i) { this.v.sapa(no, SAPAAN[i]); this.bunyi('teman'); }
   detak(dt) {
     if (!this.ruang) return; this.menungguIzin(); this.ruang.detak(dt);
-    const macet = !this.tuan && this.ruang.g && !this.ruang.g.selesai && this.ruang.diam > 2.5;
-    if (macet !== this.macet) { this.macet = macet; $('macet').hidden = !macet; $('macet').textContent = `Menunggu ${this.namaTuan()}...`; }
+    const macet = this.ruang.g && !this.ruang.g.selesai && (this.tanpaSinyal ? 'Internet terputus. Menyambung lagi...' : !this.tuan && this.ruang.diam > 2.5 ? `Menunggu ${this.namaTuan()}...` : '');
+    if (macet !== this.macet) { this.macet = macet; $('macet').hidden = !macet; $('macet').textContent = macet || ''; }
   }
   jeda() { if (!$('dJedaB').open && !$('dHasil').open && !$('dIzin').open) { this.tombolTuan('B'); $('simpanB').hidden = this.tuan; $('dJedaB').showModal(); } }
   tombolTuan(a) { for (const id of a === 'B' ? ['ulangB', 'ruangB'] : ['lagiHasil', 'ruangHasil']) $(id).hidden = !this.tuan; }

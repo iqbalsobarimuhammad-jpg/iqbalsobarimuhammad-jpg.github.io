@@ -30,7 +30,7 @@ function pesan(s, lama = 2200) { const e = $('pesan'); e.textContent = s; e.clas
 
 // ---- pindah layar ----
 function ke(l) {
-  layar = l; document.body.dataset.layar = l; stik.lepas(); lompat = false; naik = 0; tombol.clear(); window.DuniaKuAndroid?.layarNyala(l === 'main' || l === 'bareng');
+  layar = l; document.body.dataset.layar = l; stik.lepas(); lompat = false; naik = 0; tombol.clear(); $('papanSapa').hidden = true; $('bSapa').hidden = !(l === 'main' && bareng.aktif); window.DuniaKuAndroid?.layarNyala(l === 'main' || l === 'bareng');
 }
 
 // ---- rumah ----

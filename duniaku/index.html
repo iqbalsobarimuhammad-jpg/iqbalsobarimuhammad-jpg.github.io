@@ -133,6 +133,9 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
 #tipsCari{margin-top:14px;padding-top:14px;border-top:2px solid var(--garis)}#tipsCari ol{margin:6px 0 0;padding-left:22px;font-weight:500}
 #pemainRuang{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}.orang{text-align:center;line-height:1.15}.orang img{width:76px;height:76px;display:block;margin:auto}.orang b,.orang small{display:block;overflow-wrap:anywhere}.orang small{color:var(--redup);font-size:13px;font-weight:600}
 #ajakRuang,#untukTamu{margin-top:12px}#untukTuan{margin-top:16px}#mapRuang{display:flex;gap:10px;overflow-x:auto;touch-action:pan-x pan-y;margin:0 -18px 16px;padding:4px 18px}#mapRuang .pilih{flex:0 0 150px;padding:0 0 10px;overflow:hidden}#mapRuang img{display:block;width:100%;height:84px;object-fit:cover;background:#a9dcff;margin-bottom:6px}#mapRuang b,#mapRuang span{display:block;padding:0 12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mapRuang span{font-size:14px}
+.pilih[disabled]{opacity:.5}#pilihJalur{margin-bottom:14px}#kodeRuang{font-size:30px;font-weight:800;text-align:center;letter-spacing:.12em;text-transform:uppercase;min-height:64px}#kodeRuang::placeholder{color:#a9b8d0}
+#kotakKode{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;background:#eaf2fd;border-radius:18px;padding:10px 12px 10px 16px;margin-bottom:16px}#kotakKode>span{font-size:15px;color:var(--redup)}#tampilKode{grid-row:2;font-size:clamp(26px,8.500vw,36px);line-height:1.1;font-weight:800;letter-spacing:.06em;white-space:nowrap;-webkit-user-select:text;user-select:text}#bagikanKode{grid-area:1/2/3/3;width:auto;background:#fff!important}
+#papanSapa{position:absolute;top:calc(60px + var(--at));left:calc(8px + var(--ki));display:grid;grid-template-columns:repeat(2,auto);gap:8px;z-index:2}#papanSapa button{min-height:48px;padding:0 16px;border-radius:14px;background:#fff;font-weight:700;box-shadow:0 3px 0 #b9cbe4}
 .kakiRuang{position:sticky;bottom:0}#macet{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);margin:0;padding:12px 20px;border-radius:16px;background:#14284bee;color:#fff;font-weight:700;pointer-events:none!important;white-space:nowrap}
 @media (orientation:landscape){#panelTokoh{left:auto;top:0;width:min(400px,52vw);border-radius:24px 0 0 24px;padding-top:calc(60px + var(--at));overflow-y:auto;touch-action:pan-y}#warnaTokoh{min-height:0}}
 @media (max-height:480px){
@@ -195,10 +198,12 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
   <div class="atas">
     <button class="tbl bulat" id="bJeda" aria-label="Jeda" data-ikon="jeda"></button>
     <span class="hud" id="hudKoin" data-ikon="koin"><span id="nKoin"></span></span>
+    <button class="tbl bulat" id="bSapa" aria-label="Sapa teman" aria-expanded="false" data-ikon="pesan" hidden></button>
     <span class="renggang"></span>
     <span class="hud" id="hudKuat" hidden></span>
     <span class="hud" id="nWaktu"></span>
   </div>
+  <div id="papanSapa" hidden></div>
   <p id="tulisan" role="status"></p>
   <p id="macet" role="status" hidden></p>
   <button id="bLompat" aria-label="Lompat" data-ikon="lompat"></button>
@@ -214,12 +219,14 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
   <p id="catatanBareng" role="status" hidden></p>
   <div class="papan" id="bagAwal">
     <label for="panggilan">Nama panggilan kamu</label><input id="panggilan" maxlength="12" autocomplete="off" placeholder="Misalnya: Budi">
-    <div class="tumpuk"><button class="tbl utama" id="buatRuang" data-ikon="tambah">Buat ruang</button><button class="tbl" id="cariRuang" data-ikon="bareng">Ikut ruang teman</button></div>
-    <p class="kecil">Tidak perlu internet, cukup berdekatan. HP akan meminta izin "Perangkat di sekitar" (di HP lama: Lokasi). Izin itu hanya dipakai untuk menemukan HP temanmu.</p>
+    <div class="dua" id="pilihJalur" role="group" aria-label="Temanmu di mana?"><button class="pilih" id="jalurDekat"><b>Dekat</b><span>Tanpa internet</span></button><button class="pilih" id="jalurJauh"><b>Jauh</b><span>Pakai internet</span></button></div>
+    <div class="tumpuk"><button class="tbl utama" id="buatRuang" data-ikon="tambah">Buat ruang</button><button class="tbl" id="cariRuang" data-ikon="bareng"><span></span></button></div>
+    <p class="kecil" id="ketJalur"></p>
   </div>
+  <form class="papan" id="bagKode" hidden><label for="kodeRuang">Kode dari temanmu</label><input id="kodeRuang" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="BCD-234"><button class="tbl utama" id="masukKode">Masuk</button></form>
   <div class="papan" id="bagCari" hidden><p id="mencari" role="status"></p><div id="daftarRuang"></div>
     <div id="tipsCari" hidden><b>Ruangnya belum muncul?</b><ol><li>Pastikan temanmu sudah menekan "Buat ruang".</li><li>Nyalakan Bluetooth dan WiFi di kedua HP.</li><li>Masih belum: nyalakan hotspot di satu HP, lalu sambungkan HP lain ke hotspot itu.</li></ol></div></div>
-  <div class="papan" id="bagRuang" hidden><div id="pemainRuang"></div><p id="ajakRuang">Minta temanmu membuka DuniaKu, lalu menekan "Main bareng" dan "Ikut ruang teman".</p><p id="untukTamu"></p>
+  <div class="papan" id="bagRuang" hidden><div id="kotakKode" hidden><span>Kode ruang</span><b id="tampilKode"></b><button class="tbl" id="bagikanKode" data-ikon="bagikan"><span>Bagikan</span></button></div><div id="pemainRuang"></div><p id="ajakRuang"></p><p id="untukTamu"></p>
     <div id="untukTuan"><h3>Main di map</h3><div id="mapRuang"></div></div><div class="kakiRuang"><button class="tbl utama" id="mulaiBareng" data-ikon="main">Mulai</button></div></div>
 </div></section>
 <div id="pesan" role="status"></div>

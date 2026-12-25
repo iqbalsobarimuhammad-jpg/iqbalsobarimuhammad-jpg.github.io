@@ -225,12 +225,15 @@ export class Permainan {
   // Keadaan sekarang, untuk tamu yang baru masuk.
   potret() {
     return { waktu: this.waktu, dapat: this.dapat, kejar: this.kejar, koin: this.koin.filter((k) => !k.ada).map((k) => k.i),
+      tamat: this.selesai ? [this.menang ? 1 : 0, this.pemenang] : null,
       buka: [...new Set(this.pintu.filter((k) => k.tetap).map((k) => k.w))], ajaib: [...new Map(this.ajaib.map((k) => [k.w, k.ada]))] };
   }
   pasangPotret(s) {
     if (!s) return;
     this.waktu = s.waktu; this.dapat = s.dapat; this.kejar = !!s.kejar;
-    for (const i of s.koin) { const k = this.koinIdx.get(i); if (k) k.ada = false; }
+    // Laporan yang hilang di jalan diulang: koin yang tidak sampai ke tuan rumah muncul lagi, Finish boleh dilaporkan lagi.
+    const sudah = new Set(s.koin); for (const [i, k] of this.koinIdx) k.ada = !sudah.has(i);
+    this.sampai = false; if (s.tamat && !this.selesai) this.terima(['z', s.tamat[0], s.tamat[1], s.waktu]);
     for (const w of s.buka) this.bukaPintu(w);
     for (const [w, ada] of s.ajaib) this.aturAjaib(w, ada);
   }

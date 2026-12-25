@@ -23,11 +23,11 @@ const LANGIT = {
 };
 
 // Nama di atas kepala pemain lain
-function papanNama(nama) {
+function papanNama(nama, latar = '#14284bd9', tinta = '#ffffff') {
   const c = document.createElement('canvas'), g = c.getContext('2d'), huruf = '700 44px "Baloo 2",sans-serif'; g.font = huruf;
   const w = c.width = Math.ceil(g.measureText(nama).width) + 44; c.height = 64; g.font = huruf;
-  g.fillStyle = '#14284bd9'; g.beginPath(); if (g.roundRect) g.roundRect(0, 0, w, 64, 24); else g.rect(0, 0, w, 64); g.fill();
-  g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nama, w / 2, 35);
+  g.fillStyle = latar; g.beginPath(); if (g.roundRect) g.roundRect(0, 0, w, 64, 24); else g.rect(0, 0, w, 64); g.fill();
+  g.fillStyle = tinta; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nama, w / 2, 35);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w / 64 * 0.34, 0.34), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, fog: false })); m.renderOrder = 5; return m;
 }
@@ -57,7 +57,7 @@ export class Pandangan {
     this.buatLatar();
     this.buatPercikan();
     this.buatPenanda();
-    this.lain = new Map(); this.infoLain = () => null; // pemain di HP lain
+    this.lain = new Map(); this.gelembung = new Map(); this.infoLain = () => null; // pemain di HP lain
     this.gantiTokoh(null);
     this.bayangan = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#0a1330', transparent: true, opacity: 0.32, depthWrite: false }));
     this.bayangan.visible = false; this.s.add(this.bayangan);
@@ -215,6 +215,7 @@ export class Pandangan {
   lepasPermainan() {
     for (const m of [...this.grupHidup.children]) { this.grupHidup.remove(m); m.geometry.dispose(); if (m.dispose) m.dispose(); }
     for (const id of [...this.lain.keys()]) this.lepasLain(id);
+    for (const id of [...this.gelembung.keys()]) this.lepasSapa(id);
     this.geoGembok?.dispose(); this.kawanan = []; this.g = null; this.tokoh.visible = this.bayangan.visible = false;
   }
   gambarPermainan(t, dt, pos) {
@@ -252,6 +253,7 @@ export class Pandangan {
     this.gambarLain(t, dt);
     const T = this.tokoh; this.gerakkan(T, p, pos, t, dt, g.selesai && g.menang && (g.pemenang === null || !g.bareng || g.pemenang === (this.nomorku?.() ?? 0)));
     const skala = p.mati > 0 ? Math.max(0.01, (p.mati - 0.45) / 0.35) : 1; T.scale.setScalar(Math.min(1, skala));
+    this.gambarSapa(dt, pos);
     this.kedip = p.kebal > 0 && Math.sin(t * 28) > 0.2;
     const ds = g.dasar();
     this.bayangan.visible = ds !== null && p.mati <= 0;
@@ -284,6 +286,19 @@ export class Pandangan {
       const ds = g.dasar({ x: o.x, y: o.y + 0.05, z: o.z }); q.bayang.visible = ds !== null && q.u > 0.5; if (ds !== null) { q.bayang.position.set(o.x, ds + 0.025, o.z); q.bayang.scale.setScalar(Math.max(0.45, 1 - (o.y - ds) * 0.07)); }
     }
   }
+  // Sapaan muncul sebentar di atas kepala pemain nomor itu.
+  sapa(no, teks) {
+    this.lepasSapa(no); const m = papanNama(teks, '#ffffff', '#14284b'); m.renderOrder = 6; this.s.add(m); this.gelembung.set(no, { m, umur: 0 });
+  }
+  gambarSapa(dt, pos) {
+    const aku = this.nomorku?.() ?? 0;
+    for (const [no, b] of this.gelembung) {
+      b.umur += dt; const o = no === aku ? pos : this.g.lain.get(no); if (b.umur > 3 || !o) { this.lepasSapa(no); continue; }
+      const j = Math.hypot(this.kamera.position.x - o.x, this.kamera.position.y - o.y, this.kamera.position.z - o.z), s = Math.min(4, Math.max(1, j / 7)), u = Math.min(1, b.umur * 7);
+      b.m.position.set(o.x, o.y + (no === aku ? 1.75 : 1.85 + Math.min(3, Math.max(0.75, j / 9)) * 0.42) + s * 0.2, o.z); b.m.quaternion.copy(this.kamera.quaternion); b.m.scale.setScalar(s * (u + Math.sin(u * Math.PI) * 0.18));
+    }
+  }
+  lepasSapa(no) { const b = this.gelembung.get(no); if (!b) return; this.gelembung.delete(no); this.s.remove(b.m); b.m.geometry.dispose(); b.m.material.map.dispose(); b.m.material.dispose(); }
   lepasLain(id) {
     const q = this.lain.get(id); if (!q) return; this.lain.delete(id); this.s.remove(q.T, q.papan, q.bayang);
     q.T.traverse((o) => o.geometry?.dispose()); q.papan.geometry.dispose(); q.papan.material.map.dispose(); q.papan.material.dispose();

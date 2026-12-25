@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.net.Network;
@@ -111,6 +112,11 @@ final class Jembatan implements Jala {
     }
     @JavascriptInterface public void salin(String teks) {
         utama.post(() -> ((ClipboardManager) layar.getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Kode map DuniaKu", teks)));
+    }
+
+    /** Papan berbagi bawaan Android (WhatsApp, SMS, dan lainnya) untuk mengirim kode ruang. */
+    @JavascriptInterface public void bagikan(String teks) {
+        utama.post(() -> layar.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, teks), "Kirim kode ruang")));
     }
 
     void tutupSemua() { sesudahIzin = null; siaran(false); latar(wifi::tutup); nearby.tutup(); }
