@@ -49,7 +49,7 @@ export const KENYANG_PENUH = 100, LAPAR_HARIAN = 60, LAPAR = 20, ALGA_KENYANG = 
 
 // Ruangan yang bisa diperbaiki. Logam didapat dari puing yang dihancurkan palu.
 export const LOGAM_PUING = 2;
-export const RUANGAN = { dapur: { nama: 'Dapur', logam: 10, kredit: 120 }, bengkel: { nama: 'Bengkel', logam: 10, kredit: 250 }, oksigen: { nama: 'Ruang oksigen', logam: 14, kredit: 250, syarat: 'bengkel' }, beku: { nama: 'Ruang tidur beku', logam: 20, kredit: 350, syarat: 'oksigen' } }; // syarat: tanpa drone, logam dari puing tidak cukup untuk ketiganya
+export const RUANGAN = { dapur: { nama: 'Dapur', logam: 10, kredit: 120 }, bengkel: { nama: 'Bengkel', logam: 10, kredit: 250 }, oksigen: { nama: 'Ruang oksigen', logam: 14, kredit: 250, syarat: 'bengkel' }, beku: { nama: 'Ruang tidur beku', logam: 20, kredit: 350, syarat: 'oksigen' }, kandang: { nama: 'Kandang', logam: 14, kredit: 300, syarat: 'bengkel' }, kolam: { nama: 'Kolam ikan', logam: 14, kredit: 300, syarat: 'bengkel' } }; // syarat: tanpa drone, logam dari puing tidak cukup untuk ketiganya
 
 // Udara kapal, 0 sampai 100. Tiap malam berkurang NAPAS dan bertambah dari tanaman yang hidup. Mesin udara melipatgandakan
 // hasil tanaman dan menyuling air dari sisa napas, sebanyak kebersihan saringannya.
@@ -76,17 +76,36 @@ export const MASAKAN = {
   sup_tomat: { nama: 'Sup Tomat', bahan: { tomat: 2, bayam: 1 }, kenyang: 68, tenaga: 40 },
   jagung_bakar: { nama: 'Jagung Bakar', bahan: { jagung: 1, cabai: 1 }, kenyang: 50, tenaga: 45 },
   sayur_kebun: { nama: 'Sayur Kebun', bahan: { bayam: 1, tomat: 1, jagung: 1 }, kenyang: 85, tenaga: 60 },
+  telur_dadar: { nama: 'Telur Dadar Pedas', bahan: { telur: 2, cabai: 1 }, kenyang: 62, tenaga: 40 },
+  sup_krim: { nama: 'Sup Krim Jagung', bahan: { susu: 1, jagung: 1 }, kenyang: 85, tenaga: 55 },
+  nila_bakar: { nama: 'Nila Bakar', bahan: { nila: 1, cabai: 1 }, kenyang: 48, tenaga: 35 },
+  pecel_lele: { nama: 'Pecel Lele', bahan: { lele: 1, tomat: 1, cabai: 1 }, kenyang: 72, tenaga: 50 },
+  gurame_asam: { nama: 'Gurame Asam Manis', bahan: { gurame: 1, tomat: 1, cabai: 1 }, kenyang: 90, tenaga: 75 },
   es_semangka: { nama: 'Es Semangka', bahan: { semangka: 1 }, kenyang: 60, tenaga: 60 },
 };
 
 // Penumpang. Yang bangun makan dari Bank Pangan dan ikut bernapas, lalu membantu sesuai keakraban (indeks 0 sampai 2).
 export const ORANG = {
-  sari: { nama: 'Sari', kerja: 'Ahli tanaman', x: 20, suka: ['tomat', 'semangka', 'sup_tomat', 'sayur_kebun', 'es_semangka'], siram: [6, 10, 16] },
-  bima: { nama: 'Bima', kerja: 'Teknisi mesin', x: 22, suka: ['cabai', 'jagung', 'tumis_pedas', 'jagung_bakar', 'mi_alga'], kotor: [5, 3, 0], logam: [2, 3, 5] },
-  laras: { nama: 'Laras', kerja: 'Dokter kapal', x: 24, suka: ['bayam', 'semangka', 'sup_bayam', 'sayur_kebun', 'es_semangka'], sarapan: [20, 30, 40] },
+  sari: { nama: 'Sari', kerja: 'Ahli tanaman', x: 20, suka: ['tomat', 'semangka', 'sup_tomat', 'sayur_kebun', 'es_semangka', 'susu', 'sup_krim'], siram: [6, 10, 16] },
+  bima: { nama: 'Bima', kerja: 'Teknisi mesin', x: 22, suka: ['cabai', 'jagung', 'tumis_pedas', 'jagung_bakar', 'mi_alga', 'lele', 'pecel_lele', 'telur_dadar'], kotor: [5, 3, 0], logam: [2, 3, 5] },
+  laras: { nama: 'Laras', kerja: 'Dokter kapal', x: 24, suka: ['bayam', 'semangka', 'sup_bayam', 'sayur_kebun', 'es_semangka', 'telur', 'nila_bakar', 'gurame_asam'], sarapan: [20, 30, 40] },
 };
 export const PANGAN_BANGUN = [TARGET_PANGAN, 2000, 3000], UDARA_BANGUN = 50, MAKAN_ORANG = 30;
 export const HATI = { penuh: 100, teman: 30, akrab: 70, bicara: 3, suka: 8, biasa: 4, lapar: -4 };
+
+// Ternak dan ikan. PAKAN: nilai pakan tiap hasil kebun. Dimakan tiap malam: ternak dulu, lalu ikan.
+export const HEWANI = {
+  telur: { nama: 'Telur', jual: 20, tenaga: 8, kenyang: 18 }, susu: { nama: 'Susu', jual: 45, tenaga: 15, kenyang: 28 },
+  nila: { nama: 'Nila', jual: 22, tenaga: 8, kenyang: 20, muncul: 3 }, lele: { nama: 'Lele', jual: 28, tenaga: 10, kenyang: 24, muncul: 3 }, gurame: { nama: 'Gurame', jual: 55, tenaga: 16, kenyang: 32, muncul: 1 },
+};
+export const BARANG = { ...TANAMAN, ...HEWANI }; // semua yang bisa ada di k.hasil
+export const PAKAN = { bayam: 1, cabai: 1, tomat: 2, jagung: 4, semangka: 8 }, PAKAN_PENUH = 40;
+export const HEWAN = {
+  ayam: { nama: 'Ayam', kredit: 120, eram: 2, dewasa: 2, maks: 4, makan: 1, napas: 0.5, hasil: 'telur', julukan: ['Pipit', 'Jambul', 'Kuning', 'Boncel'] },
+  kambing: { nama: 'Kambing', kredit: 350, eram: 4, dewasa: 4, maks: 2, makan: 2, napas: 2, hasil: 'susu', julukan: ['Embun', 'Kapas'] },
+};
+export const SAYANG = 60, ELUS = 5; // hati ternak di atas SAYANG: hasilnya dua
+export const IKAN = { nila: { kredit: 40, isi: 4 }, lele: { kredit: 90, isi: 3 }, gurame: { kredit: 220, isi: 2 } }, IKAN_PENUH = 15, IKAN_AWAL = 5, TENAGA_PANCING = 3, LAMA_PANCING = 10;
 
 export const MISI = [
   { hitung: 'makan', target: 1, judul: 'Sarapan dulu', ket: 'Ambil alga di tabung hijau sebelah kasur.' },
@@ -107,4 +126,9 @@ export const MISI = [
   { hitung: 'oksigen', target: 1, judul: 'Perbaiki ruang oksigen', ket: 'Pintunya di kanan depan kebun. Logamnya dari drone.' },
   { hitung: 'saring', target: 1, judul: 'Rawat saringan udara', ket: 'Cuci atau ganti saringan di mesin udara.' },
   { hitung: 'beku', target: 1, judul: 'Perbaiki ruang tidur beku', ket: 'Pintunya di ujung dapur. Penumpang lain ada di baliknya.' },
+  // nanti: baru ditampilkan setelah ada penumpang yang bangun
+  { hitung: 'kandang', target: 1, judul: 'Perbaiki kandang', ket: 'Pintunya di kiri depan kebun, dekat tepi kapal.', nanti: true },
+  { hitung: 'tetas', target: 1, judul: 'Tetaskan seekor ternak', ket: 'Pilih embrio di inkubator, dan isi tempat pakan.', nanti: true },
+  { hitung: 'kolam', target: 1, judul: 'Perbaiki kolam ikan', ket: 'Pintunya di kanan depan kebun, dekat tepi kapal.', nanti: true },
+  { hitung: 'pancing', target: 1, judul: 'Tangkap seekor ikan', ket: 'Tekan Tarik tepat saat pelampungnya tenggelam.', nanti: true },
 ];

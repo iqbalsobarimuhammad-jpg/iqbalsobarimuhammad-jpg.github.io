@@ -76,6 +76,12 @@ Simpanan contoh `uji/simpan-v6.json` dibuat dengan aturan 0.4.0.
 
 Simpanan contoh `uji/simpan-v7.json` dibuat dengan aturan 0.5.0.
 
+## Ternak dan ikan
+
+`HEWAN`, `IKAN`, `HEWANI`, dan `PAKAN` ada di `src/data.js`. Semua yang bisa masuk `k.hasil` ada di `BARANG` (hasil kebun ditambah `HEWANI`), jadi pakai `BARANG` untuk nama dan harga, dan `TANAMAN` hanya untuk yang bisa ditanam. Tempat pakan dipakai bersama: tiap malam ternak makan dulu, lalu ikan. Yang lapar berhenti memberi hasil, tidak pernah mati. Hati ternak di atas `SAYANG` membuat hasilnya dua. Ikan sejenis bertambah kalau ada dua ekor atau lebih, dan setiap empat ikan mempercepat satu tanaman tiap malam, paling banyak tiga. Gerak ternak (`src/ternak.js`) cuma tampilan dan tidak disimpan. Misi bertanda `nanti` baru muncul setelah ada penumpang yang bangun.
+
+Simpanan contoh `uji/simpan-v8.json` dibuat dengan aturan 0.6.0.
+
 ## Benih dan sintesa
 
 Tidak ada toko benih. Pemain mulai dengan 6 bayam dan 2 cabai. Satu benih memberi beberapa buah sekali panen (`buah` di `src/data.js`, bayam 3), dan satu buah bisa dijadikan 2 benih di Lab Benih, dan jenis baru didapat dengan melebur dua benih berbeda semalaman (`RAMUAN` di `src/data.js`). Kedua benih habis dipakai walau gagal, tapi tiap kegagalan pada pasangan yang cocok menaikkan peluang berikutnya. Air kapal terbatas (`TANDON_PENUH`, `DAUR_AIR`), dan tanaman mati setelah dua hari kering. Kalau benih, hasil panen, dan tanaman habis semua, Nara menemukan 2 benih bayam supaya permainan tidak buntu.

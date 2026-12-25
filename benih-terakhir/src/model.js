@@ -85,14 +85,27 @@ export const geoTanaman = (id, tahap) => simpanan(id + tahap, (r) => {
   TUMBUH[id](r, [0, 0.2, 0.55, 1, 1][tahap], tahap === 4, pengacak(id.length * 77 + 5));
 });
 // Hasil panen lepas, untuk ikon
+const RUPA_IKAN = { nila: ['#8fa9b5', '#dfe9ea', 0.85], lele: ['#4d4a5c', '#b9b3bd', 0.62], gurame: ['#e0954a', '#ffe0a8', 1.15] };
+// Ikan menghadap +x. rebah: untuk disajikan di piring
+function ikan(r, id, x, y, z, k = 1, rebah = false) {
+  const [w, p, t] = RUPA_IKAN[id], sk = (a, b, c) => (rebah ? [a, c, b] : [a, b, c]), sirip = (dx, dy, u, rz) => r.t(kerucut(0.09 * k, u * k, 5), w, x + dx * k, y + (rebah ? 0.02 : dy * k), z + (rebah ? -dy * k : 0), { r: rebah ? [-PI / 2, 0, rz] : [0, 0, rz], s: rebah ? [1, 1, 0.3] : [1, 1, 0.3] });
+  r.t(bola(0.2 * k, 16), w, x, y, z, { s: sk(id === 'lele' ? 1.75 : 1.45, t, 0.5), gelap: rebah ? 0 : 0.1 }).t(bola(0.17 * k, 14), p, x + 0.03 * k, y - (rebah ? 0 : 0.045 * k), z + (rebah ? 0.045 * k : 0), { s: sk(1.35, t * 0.86, 0.56) });
+  sirip(-0.36, 0.06, 0.24, PI / 2 - 2.6 + PI); sirip(-0.36, -0.06, 0.24, PI / 2 - 0.55 + PI); sirip(-0.02, 0.2 * t, 0.16, 0.5); sirip(0.02, -0.19 * t, 0.12, PI - 0.5);
+  for (const q of rebah ? [1] : [-1, 1]) r.t(bola(0.03 * k, 8), '#ffffff', x + 0.2 * k, y + (rebah ? 0.08 : 0.03) * k, z + (rebah ? -0.03 : q * 0.075) * k).t(bola(0.017 * k, 6), '#221d2b', x + 0.213 * k, y + (rebah ? 0.1 : 0.03) * k, z + (rebah ? -0.03 : q * 0.098) * k);
+  if (id === 'lele') for (const q of [-1, 1]) for (const e of [0.35, -0.25]) r.t(tabung(0.006 * k, 0.01 * k, 0.24 * k, 4), '#2d2a38', x + 0.4 * k, y + (rebah ? 0.02 : e * 0.12 * k), z + q * 0.08 * k, { r: [q * 0.6, 0, -PI / 2 + e] });
+  if (id !== 'lele') for (let i = 0; i < 3; i++) r.t(cincin(0.1 * k, 0.008 * k, 8, 1.4), id === 'nila' ? '#6f8996' : '#b96a2c', x - (0.02 + i * 0.07) * k, y + (rebah ? 0.09 * k : 0), z + (rebah ? 0 : 0.1 * k), { r: rebah ? [PI / 2, 0, -0.7] : [0, 0, -0.7] });
+}
 export const geoHasil = (id) => (id === 'bayam' ? geoTanaman('bayam', 4) : simpanan('hasil' + id, (r) => {
   if (id === 'cabai') for (const [ox, lt, w] of [[-0.09, 0.25, '#d81f1a'], [0.1, -0.2, '#ef3325']]) { for (let i = 0; i < 7; i++) { const t = i / 6; r.t(bola(0.062 * (1 - t * 0.82), 9), w, ox + Math.sin(t * 1.5) * 0.15 * Math.sign(lt), 0.46 - t * 0.44, lt * 0.2, { s: [1, 1.9, 1] }); } r.t(bola(0.066, 9), '#4a9636', ox, 0.52, lt * 0.2, { s: [1, 0.6, 1] }).t(tabung(0.014, 0.02, 0.14, 6), '#5fae3c', ox - 0.02, 0.6, lt * 0.2, { r: [0, 0, 0.25] }); }
   if (id === 'tomat') { r.t(bola(0.25, 20), '#e8382b', 0, 0.23, 0, { s: [1.08, 0.9, 1.08], gelap: 0.2 }); for (let i = 0; i < 5; i++) daun(r, '#5fae3c', 0, 0.45, 0, i * 1.26, 0.1, 0.2, 0.08); r.t(tabung(0.018, 0.022, 0.12, 6), '#4a9636', 0, 0.5, 0); }
   if (id === 'jagung') { r.t(kapsul(0.115, 0.36), '#f2b41c', 0, 0.36, 0); for (let b = 0; b < 9; b++) for (let i = 0; i < 10; i++) { const s = (i + (b % 2) / 2) * 0.628; r.t(batu(0.034, 1), '#ffd84a', Math.cos(s) * 0.11, 0.2 + b * 0.042, Math.sin(s) * 0.11); } for (let i = 0; i < 4; i++) r.t(kerucut(0.13, 0.42, 5), HIJAU[i], Math.cos(i * 1.57 + 0.6) * 0.1, 0.13, Math.sin(i * 1.57 + 0.6) * 0.1, { s: [0.9, 1, 0.9], r: [Math.sin(i * 1.57 + 0.6) * 0.35, 0, -Math.cos(i * 1.57 + 0.6) * 0.35] }); }
+  if (RUPA_IKAN[id]) ikan(r, id, 0, 0.25, 0);
+  if (id === 'telur') r.t(bola(0.2, 18), '#f3d9b8', -0.13, 0.22, 0, { s: [1, 1.28, 1], gelap: 0.15 }).t(bola(0.2, 18), '#fff3e2', 0.17, 0.2, 0.12, { s: [1, 1.22, 1], r: [0, 0, -0.35], gelap: 0.15 });
+  if (id === 'susu') r.t(tabung(0.18, 0.2, 0.46, 20), '#fbfaf5', 0, 0.24, 0, { gelap: 0.12 }).t(tabung(0.1, 0.18, 0.12, 18), '#fbfaf5', 0, 0.53, 0).t(tabung(0.115, 0.115, 0.09, 16), '#ee8840', 0, 0.63, 0).t(tabung(0.203, 0.208, 0.18, 20), '#7cc4d8', 0, 0.25, 0).t(bola(0.05, 10), '#ffffff', 0, 0.26, 0.19, { s: [1, 1.3, 0.4] });
   if (id === 'semangka') { r.t(bola(0.31, 20), '#2f8f3e', 0, 0.28, 0, { s: [1.12, 0.92, 1], gelap: 0.25 }); for (let i = 0; i < 6; i++) r.t(cincin(0.302, 0.02, 16, PI), '#a5dc6b', 0, 0.28, 0, { r: [0, i * PI / 6, 0], s: [1.12, 0.95, 1] }); r.t(tabung(0.018, 0.025, 0.12, 5), '#6b8f3a', 0, 0.6, 0, { r: [0.3, 0, 0.2] }); }
 }));
 // Masakan di mangkuk atau piring, untuk ikon dan meja makan
-const KUAH = { sup_bayam: '#7fae3c', tumis_pedas: '#5a8f34', mi_alga: '#6fbf4a', sup_tomat: '#e2532f', jagung_bakar: '#8a5a36', sayur_kebun: '#c98a3a', es_semangka: '#ffd9dc' };
+const KUAH = { sup_bayam: '#7fae3c', tumis_pedas: '#5a8f34', mi_alga: '#6fbf4a', sup_tomat: '#e2532f', jagung_bakar: '#8a5a36', sayur_kebun: '#c98a3a', es_semangka: '#ffd9dc', telur_dadar: '#f6e7c4', sup_krim: '#fbe9ae', nila_bakar: '#e9e3d6', pecel_lele: '#e9e3d6', gurame_asam: '#d9512c' };
 export const geoMasakan = (id) => simpanan('masakan' + id, (r) => {
   const a = pengacak(id.length * 31 + 7), sebar = (n, f) => { for (let i = 0; i < n; i++) { const s = a() * 6.3, j = Math.sqrt(a()) * 0.2; f(Math.cos(s) * j, Math.sin(s) * j, i); } }, putih = id === 'jagung_bakar' ? '#e9e3d6' : ['#2f8f8a', '#ee8840', '#f4efe6'][id.length % 3];
   r.t(tabung(0.33, 0.17, 0.2, 24), putih, 0, 0.12, 0, { gelap: 0.2 }).t(cincin(0.325, 0.022, 28), '#fff6e4', 0, 0.22, 0, { r: [PI / 2, 0, 0] }).t(tabung(0.3, 0.3, 0.02, 24), KUAH[id], 0, 0.215, 0);
@@ -102,6 +115,9 @@ export const geoMasakan = (id) => simpanan('masakan' + id, (r) => {
   if (/tomat|sayur/.test(id)) sebar(5, (x, z) => r.t(bola(0.06, 10), '#e8382b', x, 0.25, z, { s: [1, 0.7, 1] }));
   if (id === 'sayur_kebun') sebar(14, (x, z) => r.t(batu(0.028, 1), '#ffd84a', x, 0.29, z));
   if (id === 'jagung_bakar') for (const q of [-0.09, 0.09]) { r.t(kapsul(0.08, 0.36), '#f2b41c', q, 0.3, 0, { r: [PI / 2, 0, 0.2] }); for (let i = 0; i < 16; i++) r.t(batu(0.027, 1), i % 5 ? '#ffd84a' : '#8a4a1c', q + (i % 3 - 1) * 0.045, 0.365 - Math.abs(i % 3 - 1) * 0.02, -0.17 + Math.floor(i / 3) * 0.07); }
+  if (id === 'telur_dadar') { r.t(bola(0.25, 18), '#ffc93d', 0, 0.23, 0, { s: [1.05, 0.22, 0.85] }).t(bola(0.12, 12), '#ffde7a', 0.05, 0.27, 0.02, { s: [1.3, 0.25, 1] }); sebar(8, (x, z, i) => r.t(batu(0.026, 1), i % 2 ? '#d8261e' : '#4f9a35', x * 0.9, 0.29, z * 0.8)); }
+  if (id === 'sup_krim') { sebar(16, (x, z) => r.t(batu(0.03, 1), '#ffd02e', x, 0.232, z)); sebar(5, (x, z, i) => r.t(batu(0.03, 1), HIJAU[i % 4], x, 0.24, z, { s: [1.3, 0.4, 0.8] })); }
+  const lauk = { nila_bakar: 'nila', pecel_lele: 'lele', gurame_asam: 'gurame' }[id]; if (lauk) { ikan(r, lauk, 0.02, 0.29, 0, 0.72, true); sebar(7, (x, z, i) => (Math.abs(z) > 0.07 ? r.t(batu(0.045, 1), i % 2 ? '#e8382b' : HIJAU[i % 4], x, 0.25, z, { s: [1, 0.6, 1] }) : null)); if (lauk === 'nila') for (let i = 0; i < 3; i++) r.t(kotak(0.015, 0.02, 0.13, 0.004), '#5a3a26', -0.07 + i * 0.06, 0.355, 0, { r: [0, 0.4, 0] }); }
   if (id === 'es_semangka') { sebar(8, (x, z) => r.t(kotak(0.09, 0.09, 0.09, 0.02), '#ff5a62', x, 0.27, z, { r: [a(), a(), a()] })); sebar(6, (x, z) => r.t(kotak(0.07, 0.07, 0.07, 0.015), '#dff6ff', x, 0.3, z, { r: [a(), a(), a()] })); }
 });
 // Drone pemulung: badan bulat, empat baling, capit di bawah
@@ -137,6 +153,22 @@ export const geoAlat = (id, tingkat = 1) => simpanan('alat' + id + tingkat, (r) 
   if (id === 'penyiram') r.t(tabung(0.17, 0.2, 0.3, 14), badan, 0, 0, 0.05, { gelap: 0.2 }).t(tabung(0.175, 0.175, 0.03, 14), '#f7efe0', 0, 0.15, 0.05).t(tabung(0.03, 0.045, 0.36, 8), badan, 0, 0.06, 0.33, { r: [1, 0, 0] }).t(tabung(0.085, 0.04, 0.07, 10), '#f7efe0', 0, 0.17, 0.5, { r: [1, 0, 0] }).t(cincin(0.13, 0.022, 14, PI), '#f7efe0', 0, 0.14, 0.05, { r: [0, PI / 2, 0] });
   if (id === 'benih') r.t(kotak(0.26, 0.3, 0.14, 0.06), '#d9b27a', 0, 0, 0.05, { gelap: 0.2 }).t(tabung(0.1, 0.07, 0.07, 10), '#c49a62', 0, 0.18, 0.05).t(cincin(0.075, 0.016, 12), '#e5533a', 0, 0.145, 0.05, { r: [PI / 2, 0, 0] }).t(batu(0.06, 1), '#74c247', 0, 0, 0.125, { s: [1, 1.3, 0.4] });
 });
+
+// ---- ternak ---- (menghadap +z)
+const BULU = [['#fdf6e8', '#e9dcc4'], ['#b8703a', '#8a4a24'], ['#f2c14a', '#d89a2c'], ['#5b5564', '#3d3846']], KAMBING = [['#f7f1e6', '#a5713f'], ['#8d5f3c', '#f2e8d6']];
+export function buatHewan(jenis, mat, ke = 0, muda = false) {
+  const g = new T.Group(), bagian = (buat, x, y, z) => { const r = new Rakit(), o = new T.Group(); buat(r); const m = new T.Mesh(r.jadi(), mat.halus); m.castShadow = true; o.add(m); o.position.set(x, y, z); g.add(o); return o; };
+  if (jenis === 'ayam') {
+    const [w, w2] = muda ? ['#ffdc5c', '#f5c02e'] : BULU[ke % 4];
+    const badan = bagian((r) => { r.t(bola(0.22, 18), w, 0, 0.05, 0, { s: [0.95, 0.95, 1.15], gelap: 0.12 }); for (const s of [-1, 1]) r.t(bola(0.14, 12), w2, s * 0.19, 0.06, -0.02, { s: [0.35, 0.75, 1.1] }); if (!muda) for (let i = -1; i < 2; i++) r.t(kapsul(0.05, 0.16), w2, i * 0.06, 0.2, -0.25, { r: [-0.65, 0, i * 0.35] }); }, 0, 0.3, 0);
+    const kepala = bagian((r) => { r.t(bola(0.135, 16), w, 0, 0.08, 0).t(kerucut(0.045, 0.1, 6), '#f08a2c', 0, 0.06, 0.15, { r: [PI / 2, 0, 0] }); for (const s of [-1, 1]) r.t(bola(0.022, 8), '#221d2b', s * 0.075, 0.1, 0.108); if (!muda) { for (let i = 0; i < 3; i++) r.t(bola(0.042, 8), '#e2362e', 0, 0.215 + (i === 1 ? 0.02 : 0), 0.05 - i * 0.055); r.t(bola(0.032, 8), '#e2362e', 0, -0.01, 0.12, { s: [0.7, 1.3, 0.7] }); } }, 0, 0.47, 0.17);
+    const kaki = [-1, 1].map((s) => bagian((r) => r.t(tabung(0.016, 0.016, 0.16, 6), '#f08a2c', 0, -0.08, 0).t(kotak(0.08, 0.02, 0.1, 0.01), '#f08a2c', 0, -0.155, 0.025), s * 0.08, 0.17, 0)); if (muda) { g.scale.setScalar(0.62); kepala.scale.setScalar(1.25); } return { g, badan, kepala, kaki };
+  }
+  const [w, w2] = KAMBING[ke % 2];
+  const badan = bagian((r) => { r.t(kapsul(0.22, 0.36), w, 0, 0, 0, { r: [PI / 2, 0, 0], s: [1, 1, 1] }).t(bola(0.17, 14), w2, 0.1, 0.09, -0.12, { s: [0.95, 0.9, 1.2] }).t(kapsul(0.035, 0.07), w, 0, 0.12, -0.42, { r: [-0.6, 0, 0] }); if (!muda) r.t(bola(0.1, 12), '#f2b3a0', 0, -0.19, -0.16, { s: [1, 0.7, 1] }); r.t(cincin(0.15, 0.025, 16), '#2f8f8a', 0, 0.12, 0.34, { r: [0.5, 0, 0] }).t(bola(0.04, 8), '#ffd34d', 0, -0.02, 0.44); }, 0, 0.5, 0);
+  const kepala = bagian((r) => { r.t(bola(0.17, 16), w, 0, 0.1, 0.02, { s: [0.92, 1, 1] }).t(kapsul(0.095, 0.08), w, 0, 0.04, 0.17, { r: [PI / 2 - 0.2, 0, 0] }).t(bola(0.05, 8), '#d98a7c', 0, 0.06, 0.29, { s: [1.1, 0.7, 0.5] }); for (const s of [-1, 1]) { r.t(bola(0.027, 8), '#221d2b', s * 0.105, 0.14, 0.14, { s: [0.8, 1.2, 0.8] }).t(kapsul(0.045, 0.11), w2, s * 0.21, 0.12, -0.02, { r: [0, 0, s * 1.2] }); if (!muda) r.t(tabung(0.012, 0.034, 0.2, 7), '#d9cbb0', s * 0.07, 0.31, -0.05, { r: [-0.45, 0, -s * 0.2] }); } if (!muda) r.t(kerucut(0.045, 0.13, 6), w2, 0, -0.09, 0.2, { r: [PI, 0, 0] }); }, 0, 0.72, 0.38);
+  const kaki = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([a, b]) => bagian((r) => r.t(tabung(0.05, 0.042, 0.3, 8), w, 0, -0.15, 0).t(tabung(0.048, 0.055, 0.08, 8), '#4a4048', 0, -0.32, 0), a * 0.12, 0.38, b * 0.2)); if (muda) { g.scale.setScalar(0.58); kepala.scale.setScalar(1.2); } return { g, badan, kepala, kaki };
+}
 
 // ---- astronot ----
 const RUPA = [{ kulit: '#e2a878', rambut: '#33241f', aksen: '#f0803a' }, { kulit: '#edb98f', rambut: '#4a2a22', aksen: '#35a99c' }];

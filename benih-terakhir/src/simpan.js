@@ -1,6 +1,6 @@
 // Tiga slot simpan di HP ini. Simpanan lama selalu disisihkan dulu sebagai cadangan.
 import { VERSI, baru } from './permainan.js';
-import { TANAMAN, ALAT, TENAGA_PENUH, AIR_TINGKAT, ALAT_TEMPA, TINGKAT_MAKS, RUTE, UDARA_PENUH, SARING_AWAL, ORANG, HATI, TANDON_PENUH, KENYANG_PENUH, ALGA_PENUH, MASAKAN, RUANGAN, PAGI, PINGSAN, MISI } from './data.js';
+import { TANAMAN, ALAT, TENAGA_PENUH, AIR_TINGKAT, ALAT_TEMPA, TINGKAT_MAKS, RUTE, UDARA_PENUH, SARING_AWAL, ORANG, HATI, BARANG, HEWAN, IKAN, IKAN_PENUH, PAKAN_PENUH, TANDON_PENUH, KENYANG_PENUH, ALGA_PENUH, MASAKAN, RUANGAN, PAGI, PINGSAN, MISI } from './data.js';
 
 const AWAL = 'benih.', memori = new Map();
 export const SLOT = [1, 2, 3];
@@ -26,6 +26,8 @@ const PINDAH = {
   6: (d) => ({ ...d, ruang: { ...d.ruang, oksigen: false }, udara: 85, saring: SARING_AWAL }),
   // 8: ruang tidur beku dan penumpang
   7: (d) => ({ ...d, ruang: { ...d.ruang, beku: false }, penumpang: {} }),
+  // 9: kandang dan kolam ikan
+  8: (d) => ({ ...d, ruang: { ...d.ruang, kandang: false, kolam: false }, pakan: 0, hewan: [], eram: null, sarang: 0, kolam: {} }),
 };
 
 const angka = (v, a, b, bawaan) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : bawaan);
@@ -39,13 +41,15 @@ export function rapikan(d) {
   const tingkat = Object.fromEntries(ALAT_TEMPA.map((a) => [a, Math.floor(angka(d.tingkat?.[a], 1, TINGKAT_MAKS, 1))])), muatAir = AIR_TINGKAT[tingkat.penyiram];
   return {
     ...b, ...d, tingkat, udara: angka(d.udara, 0, UDARA_PENUH, 85), saring: angka(d.saring, 0, 100, SARING_AWAL),
+    pakan: Math.floor(angka(d.pakan, 0, PAKAN_PENUH, 0)), sarang: Math.floor(angka(d.sarang, 0, 16, 0)), eram: Object.hasOwn(HEWAN, d.eram?.jenis) ? { jenis: d.eram.jenis, sisa: Math.floor(angka(d.eram.sisa, 1, 9, 1)) } : null, kolam: Object.fromEntries(Object.keys(IKAN).filter((i) => Number.isInteger(d.kolam?.[i]) && d.kolam[i] >= 0).map((i) => [i, Math.min(IKAN_PENUH, d.kolam[i])])),
+    hewan: (Array.isArray(d.hewan) ? d.hewan : []).filter((h) => Object.hasOwn(HEWAN, h?.jenis)).slice(0, 6).map((h) => ({ jenis: h.jenis, nama: String(h.nama || HEWAN[h.jenis].nama).slice(0, 12), umur: angka(h.umur, 0, 1e6, 0), hati: angka(h.hati, 0, 100, 20), elus: angka(h.elus, 0, 1e6, 0), susu: Math.floor(angka(h.susu, 0, 4, 0)) })),
     penumpang: Object.fromEntries(Object.keys(ORANG).filter((id) => d.penumpang?.[id] && typeof d.penumpang[id] === 'object').map((id) => { const o = d.penumpang[id]; return [id, { hati: angka(o.hati, 0, HATI.penuh, 0), bicara: angka(o.bicara, 0, 1e6, 0), hadiah: angka(o.hadiah, 0, 1e6, 0), cerita: Math.floor(angka(o.cerita, 0, 2, 0)) }]; })), drone: Object.hasOwn(RUTE, d.drone) ? d.drone : null, nama: String(d.nama || b.nama).slice(0, 14), rupa: d.rupa === 1 ? 1 : 0,
     hari: Math.floor(angka(d.hari, 1, 1e6, 1)), menit: angka(d.menit, PAGI, PINGSAN - 1, PAGI), tenaga: angka(d.tenaga, 0, TENAGA_PENUH, TENAGA_PENUH),
     kredit: angka(d.kredit, 0, 1e9, 0), pangan: angka(d.pangan, 0, 1e9, 0), air: Math.floor(angka(d.air, 0, muatAir, muatAir)), tandon: angka(d.tandon, 0, TANDON_PENUH, 36), kenyang: angka(d.kenyang, 0, KENYANG_PENUH, 70), alga: Math.floor(angka(d.alga, 0, ALGA_PENUH, 1)), misi: Math.floor(angka(d.misi, 0, MISI.length, 0)),
     sintesa: TANAMAN[d.sintesa?.a] && TANAMAN[d.sintesa?.b] ? { a: d.sintesa.a, b: d.sintesa.b } : null,
     gen: { kenal: [...new Set(['bayam', 'cabai', ...(Array.isArray(d.gen?.kenal) ? d.gen.kenal : [])])].filter((t) => TANAMAN[t]), coba: { ...d.gen?.coba }, jadi: { ...d.gen?.jadi } },
     alat: ALAT[d.alat] ? d.alat : 'tangan', benihPilih: TANAMAN[d.benihPilih] ? d.benihPilih : 'bayam',
-    benih: tasRapi(d.benih), hasil: tasRapi(d.hasil), masakan: tasRapi(d.masakan, MASAKAN), logam: Math.floor(angka(d.logam, 0, 1e6, 0)), ruang: Object.fromEntries(Object.keys(RUANGAN).map((r) => [r, d.ruang?.[r] === true])), setoran: tasRapi(d.setoran), hitung: { ...(d.hitung || {}) },
+    benih: tasRapi(d.benih), hasil: tasRapi(d.hasil, BARANG), masakan: tasRapi(d.masakan, MASAKAN), logam: Math.floor(angka(d.logam, 0, 1e6, 0)), ruang: Object.fromEntries(Object.keys(RUANGAN).map((r) => [r, d.ruang?.[r] === true])), setoran: tasRapi(d.setoran, BARANG), hitung: { ...(d.hitung || {}) },
     petak: d.petak.map((p) => { const t = TANAMAN[p?.tanam] ? p.tanam : null; return { isi: ['puing', 'semak'].includes(p?.isi) ? p.isi : null, olah: !!p?.olah, basah: !!p?.basah, tanam: t, umur: angka(p?.umur, 0, 99, 0), siap: !!(t && p.siap), layu: !!(t && p.layu), haus: angka(p?.haus, 0, 9, 0) }; }),
   };
 }

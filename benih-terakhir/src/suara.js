@@ -20,6 +20,9 @@ const BUNYI = {
   kapsul: () => { desis(2.2, 5200, 0.2, 0, 0.5, 900); desis(1.2, 400, 0.2, 0.1, 1, 160); [294, 370, 440, 587].forEach((f, i) => nada(f, f, 0.9, 'sine', 0.07, 0.5 + i * 0.28)); },
   hati: () => [784, 988, 1319].forEach((f, i) => nada(f, f, 0.35, 'sine', 0.1, i * 0.09)),
   orang: () => { const f = 210 + Math.random() * 60; nada(f, f * 1.08, 0.06, 'triangle', 0.09); },
+  lempar: () => { desis(0.3, 900, 0.14, 0, 1.2, 3200); nada(620, 260, 0.1, 'sine', 0.12, 0.34); desis(0.16, 1400, 0.1, 0.34, 1, 600); },
+  sambar: () => { nada(420, 160, 0.16, 'sine', 0.2); desis(0.25, 1800, 0.16, 0.02, 0.8, 700); nada(880, 1180, 0.09, 'triangle', 0.12, 0.05); },
+  ayam: () => { for (let i = 0; i < 3; i++) nada(620 + i * 60, 900 + i * 130, 0.07, 'triangle', 0.1, i * 0.11); }, kambing: () => { for (let i = 0; i < 6; i++) nada(330 - i * 8, 300 - i * 8, 0.06, 'sawtooth', 0.05, i * 0.065); },
   beli: () => { nada(988, 988, 0.08, 'square', 0.035); nada(1319, 1319, 0.2, 'square', 0.035, 0.07); }, setor: () => { desis(0.2, 300, 0.25, 0, 0.7, 900); nada(330, 495, 0.16, 'triangle', 0.13, 0.05); }, makan: () => [0, 0.11, 0.22].forEach((t) => desis(0.06, 1500, 0.2, t, 1, 700)),
   misi: () => [523, 659, 784, 1047].forEach((f, i) => nada(f, f, 0.26, 'triangle', 0.14, i * 0.09)), tidur: () => [659, 523, 440, 330].forEach((f, i) => nada(f, f, 0.6, 'sine', 0.12, i * 0.24)), pagi: () => [392, 523, 587, 784].forEach((f, i) => nada(f, f, 0.5, 'triangle', 0.11, i * 0.13)),
   // pembuka
