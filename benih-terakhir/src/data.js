@@ -11,14 +11,23 @@ export const MUSIM = [
   { id: 'gelap', nama: 'Ruang Gelap', ket: 'Jauh dari bintang mana pun. Hemat tenaga.' },
 ];
 
-// hari: jumlah hari disiram sampai panen. lagi: berbuah lagi setelah sekian hari (0 = sekali panen).
+// hari: jumlah hari disiram sampai panen. lagi: berbuah lagi setelah sekian hari (0 = sekali panen). biji: benih yang didapat dari satu hasil panen.
 export const TANAMAN = {
-  bayam: { nama: 'Bayam', hari: 4, lagi: 0, benih: 10, jual: 25, tenaga: 12, musim: [0, 1, 2, 3], ket: 'Cepat dan murah. Cocok buat mulai.' },
-  cabai: { nama: 'Cabai', hari: 6, lagi: 3, benih: 35, jual: 15, tenaga: 4, musim: [0, 2], ket: 'Berbuah terus tiap 3 hari.' },
-  tomat: { nama: 'Tomat', hari: 8, lagi: 3, benih: 55, jual: 26, tenaga: 14, musim: [0, 2], ket: 'Lama di awal, lalu berbuah terus.' },
-  jagung: { nama: 'Jagung', hari: 10, lagi: 0, benih: 45, jual: 100, tenaga: 25, musim: [0, 1, 3], ket: 'Tahan dingin dan gelap.' },
-  semangka: { nama: 'Semangka', hari: 13, lagi: 0, benih: 70, jual: 175, tenaga: 40, musim: [0], ket: 'Paling mahal, paling butuh sabar.' },
+  bayam: { nama: 'Bayam', hari: 4, lagi: 0, biji: 2, jual: 25, tenaga: 12, musim: [0, 1, 2, 3], ket: 'Cepat dan tahan di mana saja.' },
+  cabai: { nama: 'Cabai', hari: 6, lagi: 3, biji: 2, jual: 15, tenaga: 4, musim: [0, 2], ket: 'Berbuah terus tiap 3 hari.' },
+  tomat: { nama: 'Tomat', hari: 8, lagi: 3, biji: 2, jual: 28, tenaga: 14, musim: [0, 2], ket: 'Lama di awal, lalu berbuah terus.' },
+  jagung: { nama: 'Jagung', hari: 10, lagi: 0, biji: 4, jual: 100, tenaga: 25, musim: [0, 1, 3], ket: 'Tahan dingin dan gelap.' },
+  semangka: { nama: 'Semangka', hari: 13, lagi: 0, biji: 4, jual: 175, tenaga: 40, musim: [0, 2], ket: 'Paling berharga, paling butuh sabar.' },
 };
+export const BENIH_AWAL = { bayam: 6, cabai: 2 };
+
+// Sintesa: sel dua benih dilebur semalaman (di dunia nyata mirip fusi protoplas). daya: kredit untuk listriknya.
+export const RAMUAN = [
+  { a: 'bayam', b: 'cabai', jadi: 'tomat', daya: 20, petunjuk: 'Masih sekerabat dengan cabai. Kurang sel daun yang tumbuh cepat.' },
+  { a: 'bayam', b: 'tomat', jadi: 'jagung', daya: 40, petunjuk: 'Butuh daun yang tahan dingin dan batang yang kuat menopang buah merah.' },
+  { a: 'jagung', b: 'tomat', jadi: 'semangka', daya: 80, petunjuk: 'Butuh gula dari biji kuning dan daging buah yang berair.' },
+];
+export const DAYA_COBA = 20;
 
 export const ALAT = {
   tangan: { nama: 'Tangan kosong', tenaga: 0 },
@@ -30,7 +39,7 @@ export const ALAT = {
 };
 export const URUT_ALAT = Object.keys(ALAT);
 
-export const TENAGA_PENUH = 100, AIR_PENUH = 24;
+export const TENAGA_PENUH = 100, AIR_PENUH = 24, TANDON_PENUH = 60, DAUR_AIR = 28; // air kapal terbatas, tiap malam didaur ulang sebagian
 export const PAGI = 6 * 60, TENGAH_MALAM = 24 * 60, PINGSAN = 26 * 60;
 export const TARGET_PANGAN = 1500;
 
@@ -41,7 +50,8 @@ export const MISI = [
   { hitung: 'tanam', target: 6, judul: 'Tanam 6 benih', ket: 'Pilih Benih, lalu tekan di tanah yang sudah dicangkul.' },
   { hitung: 'siram', target: 6, judul: 'Siram 6 petak', ket: 'Air habis? Isi lagi di tangki air.' },
   { hitung: 'tidur', target: 1, judul: 'Tidur di kamar', ket: 'Kamarmu di sebelah kiri kebun. Tidur menyimpan permainan.' },
-  { hitung: 'panen', target: 3, judul: 'Panen 3 hasil kebun', ket: 'Siram tiap hari. Bayam siap dalam 4 hari.' },
+  { hitung: 'panen', target: 3, judul: 'Panen 3 hasil kebun', ket: 'Siram tiap hari. Dua hari kering, tanaman mati.' },
+  { hitung: 'ambil', target: 1, judul: 'Ambil benih dari hasil panen', ket: 'Bawa hasil panen ke Lab Benih dekat jendela.' },
   { hitung: 'kirim', target: 3, judul: 'Setor 3 hasil ke Bank Pangan', ket: 'Kreditnya masuk besok pagi.' },
-  { hitung: 'beli', target: 1, judul: 'Cetak benih baru', ket: 'Mesin Cetak ada di dekat jendela.' },
+  { hitung: 'sintesa', target: 1, judul: 'Gabungkan dua benih', ket: 'Lebur dua benih berbeda di Lab Benih. Hasilnya besok pagi.' },
 ];

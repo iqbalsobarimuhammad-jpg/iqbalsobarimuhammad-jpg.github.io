@@ -1,7 +1,7 @@
 // Pembuka: Bumi yang mati, kapal terakhir, tidur beku, lalu terbangun sendirian. Lima adegan 3D dengan teks.
 import * as T from '../lib/three.min.js';
 import { Rakit, kotak, tabung, bola, batu, kerucut, cincin, pengacak, buatAstronot } from './model.js';
-import { bunyi } from './suara.js';
+import { bunyi, mainkanLagu, posisiLagu } from './suara.js';
 
 const PI = Math.PI, lerp = (a, b, t) => a + (b - a) * t, halus = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const tenang = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -94,23 +94,26 @@ const ADEGAN = [
   { lama: 10.5, teks: [[0.6, 4.6, 'Semua penumpang ditidurkan beku sampai tiba.'], [6.3, 10, 'Lalu sebuah batu menghantam kapal.']] },
   { lama: 8, teks: [[0.7, 3.4, 'Satu tabung terbuka terlalu cepat.'], [4.3, 7.4, 'Tabungmu.']] },
 ];
-export const LAMA = ADEGAN.reduce((a, b) => a + b.lama, 0);
+const AWAL = ADEGAN.map((_, i) => ADEGAN.slice(0, i).reduce((a, b) => a + b.lama, 0)); // harus sama dengan pembuka() di alat/lagu.py
 
 export class Pembuka {
   constructor(pandang, rupa, layar) { Object.assign(this, { pandang, layar, i: -1, t: 0, w: 0, habis: false, selesai: null }); this.kam = new T.PerspectiveCamera(38, 1, 0.1, 500); const m = pandang.mat; this.bumi = dunia(m, rupa); this.angkasa = angkasa(m); this.beku = beku(m, rupa); this.maju(); }
   putar() { return new Promise((r) => { this.selesai = r; }); }
-  maju() { this.i++; this.t = 0; this.bunyi = new Set(); if (this.i >= ADEGAN.length) this.tamat(); }
+  detik() { return AWAL[this.i] + this.t; }
+  // Lagu mengikuti gambar: kalau meleset (HP tersendat), lagunya dilompatkan saat ganti adegan
+  selaras() { const p = posisiLagu(); if (this.i < ADEGAN.length && (p === null || Math.abs(p - this.detik()) > 0.25)) mainkanLagu('pembuka', () => (this.habis ? 99 : this.detik()), 0.3); }
+  maju() { this.i++; this.t = 0; if (this.i < ADEGAN.length) this.selaras(); this.bunyi = new Set(); if (this.i >= ADEGAN.length) this.tamat(); }
   tamat() { if (this.habis) return; this.habis = true; this.layar.teks.textContent = ''; this.layar.tirai.style.opacity = 1; const biasa = new Set(Object.values(this.pandang.mat)); for (const d of [this.bumi, this.angkasa, this.beku]) d.s.traverse((o) => { o.geometry?.dispose(); if (o.material && !biasa.has(o.material)) { o.material.map?.dispose(); o.material.dispose(); } }); this.selesai?.(); }
   sekali(n, t) { if (this.t >= t && !this.bunyi.has(n + t)) { this.bunyi.add(n + t); bunyi(n); } }
   gambar(dt) {
     if (this.habis) return; this.t += dt; this.w += dt; const A = ADEGAN[this.i]; if (this.t >= A.lama) { this.maju(); if (this.habis) return; } const t = this.t, a = ADEGAN[this.i], w = this.w, f = t / a.lama, k = this.kam; let s, guncang = 0;
     if (this.i < 3) { const d = this.bumi; s = d.s; d.tiap(w, dt); d.o.g.visible = this.i < 2;
       if (this.i === 0) { this.sekali('angin', 0); this.sekali('angin', 4.6); d.luncur(-9, w); k.fov = 40; k.position.set(lerp(-4.5, 1.8, halus(f)), lerp(4.6, 2.3, halus(f)), lerp(15, 10.5, halus(f))); k.lookAt(0.5, lerp(5.4, 3, halus(f)), -20); }
-      if (this.i === 1) { this.sekali('angin', 0); this.sekali('harap', 0.5); d.luncur(-9, w); k.fov = 30; k.position.set(lerp(2.7, 1.8, halus(f)), lerp(1.5, 1.35, f), lerp(5.8, 5, halus(f))); k.lookAt(0.12, 1.02, 1.9); d.o.kepala.rotation.x = 0.28 + Math.sin(w * 0.9) * 0.03; }
+      if (this.i === 1) { this.sekali('angin', 0); d.luncur(-9, w); k.fov = 30; k.position.set(lerp(2.7, 1.8, halus(f)), lerp(1.5, 1.35, f), lerp(5.8, 5, halus(f))); k.lookAt(0.12, 1.02, 1.9); d.o.kepala.rotation.x = 0.28 + Math.sin(w * 0.9) * 0.03; }
       if (this.i === 2) { this.sekali('gemuruh', 0.3); this.sekali('gemuruh', 3.4); d.luncur(t - 0.9, w); k.fov = 44; k.position.set(4, 2.2, 12); k.lookAt(15, Math.max(9, d.kapal.g.position.y * 0.82), -58); guncang = t > 0.4 ? 0.1 * (1 - f * 0.7) : 0; } }
-    else if (this.i === 3) { const d = this.angkasa; s = d.s; this.sekali('sepi', 0); d.bumi.rotation.y = w * 0.025; const q = d.kapal; q.g.position.set(lerp(-1.5, 7.5, f), lerp(-1.6, 2.6, f), lerp(-8, -15, f)); q.g.rotation.set(-0.25, 0.35 + f * 0.25, -1.05); q.api.scale.set(0.8, 0.42 + Math.sin(w * 38) * 0.06, 0.8); q.sorot.material.opacity = 0.7; k.fov = 40; k.position.set(lerp(-1, 1.5, f), 0.5, 7); k.lookAt(lerp(-2.5, 0.5, f), -0.4, -20); }
+    else if (this.i === 3) { const d = this.angkasa; s = d.s; d.bumi.rotation.y = w * 0.025; const q = d.kapal; q.g.position.set(lerp(-1.5, 7.5, f), lerp(-1.6, 2.6, f), lerp(-8, -15, f)); q.g.rotation.set(-0.25, 0.35 + f * 0.25, -1.05); q.api.scale.set(0.8, 0.42 + Math.sin(w * 38) * 0.06, 0.8); q.sorot.material.opacity = 0.7; k.fov = 40; k.position.set(lerp(-1, 1.5, f), 0.5, 7); k.lookAt(lerp(-2.5, 0.5, f), -0.4, -20); }
     else { const d = this.beku; s = d.s; const hantam = this.i === 4 ? t - 5.7 : 5 + t, alarm = hantam > 0 ? (Math.sin(w * 5.2) * 0.5 + 0.5) : 0; d.rata.intensity = hantam > 0 ? (hantam < 0.5 ? 0.15 + Math.random() * 0.6 : 0.5) : 0.95; d.merah.intensity = alarm * 42; d.merah.position.z = this.i === 4 ? -5 : -14; d.kamu.lampu.material.color.set(hantam > 0 ? (alarm > 0.5 ? '#ff4a36' : '#5a1a16') : '#7df0ff');
-      if (this.i === 4) { this.sekali('sepi', 0); this.sekali('hantam', 5.7); this.sekali('alarm', 6.5); this.sekali('alarm', 8.4); k.fov = 46; k.position.set(Math.sin(f * 2) * 0.35, 1.75, lerp(5.2, -3.6, halus(f))); k.lookAt(0, 1.45, -20); guncang = hantam > 0 ? 0.32 * Math.exp(-hantam * 1.5) : 0; }
+      if (this.i === 4) { this.sekali('hantam', 5.7); this.sekali('alarm', 6.5); this.sekali('alarm', 8.4); k.fov = 46; k.position.set(Math.sin(f * 2) * 0.35, 1.75, lerp(5.2, -3.6, halus(f))); k.lookAt(0, 1.45, -20); guncang = hantam > 0 ? 0.32 * Math.exp(-hantam * 1.5) : 0; }
       else { this.sekali('alarm', 0.1); this.sekali('buang', 1.3); this.sekali('sadar', 4.2); const b = halus((t - 1.4) / 1.5); d.kamu.p.position.y = 1.35 + b * 2; d.kamu.p.material.opacity = 0.32 * (1 - b); const m = t > 4.1; d.kamu.o.g.visible = !m; d.bangun.g.visible = m; d.bangun.kepala.rotation.x = lerp(0.14, -0.05, halus((t - 4.1) / 0.8)); d.bangun.kepala.rotation.y = Math.sin(Math.max(0, t - 5) * 1.5) * 0.35; k.fov = 34; k.position.set(lerp(0.5, 0, halus(f)), lerp(1.7, 1.52, halus(f)), lerp(-13.2, -15.2, halus(f))); k.lookAt(0, 1.4, -18.6); for (const u of d.uap) { const e = Math.max(0, (t - 1.3) * 0.42 - u.userData.f * 0.5), o = e > 0 && e < 1 ? Math.sin(e * PI) * 0.13 : 0; u.material.opacity = o; u.scale.setScalar(0.7 + e * 1.7); u.position.y += dt * 0.12 * (e > 0 ? 1 : 0); } } }
     if (guncang && !tenang) { k.position.x += (Math.random() - 0.5) * guncang; k.position.y += (Math.random() - 0.5) * guncang; }
     k.aspect = innerWidth / innerHeight; if (k.aspect < 1.3) k.fov *= 1.3; // gambar dipaskan ke bidang di antara bilah atas (8%) dan bilah teks (19%)

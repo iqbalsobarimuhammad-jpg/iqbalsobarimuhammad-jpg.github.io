@@ -1,7 +1,7 @@
 // Aturan main tanpa gambar. Semua fungsi mengubah "k" (keadaan) dan mengembalikan hasil untuk ditampilkan.
-import { HARI_MUSIM, LEBAR, DALAM, MUSIM, TANAMAN, ALAT, TENAGA_PENUH, AIR_PENUH, PAGI, TENGAH_MALAM, PINGSAN, TARGET_PANGAN, MISI } from './data.js';
+import { HARI_MUSIM, LEBAR, DALAM, MUSIM, TANAMAN, ALAT, TENAGA_PENUH, AIR_PENUH, PAGI, TENGAH_MALAM, PINGSAN, TARGET_PANGAN, MISI, BENIH_AWAL, RAMUAN, DAYA_COBA, TANDON_PENUH, DAUR_AIR } from './data.js';
 
-export const VERSI = 1;
+export const VERSI = 2;
 
 // Pengacak yang benihnya ikut disimpan, supaya muat ulang tidak mengubah nasib.
 function acak(k) {
@@ -9,14 +9,15 @@ function acak(k) {
   t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
-const petakKosong = () => ({ isi: null, olah: false, basah: false, tanam: null, umur: 0, siap: false, layu: false });
+const petakKosong = () => ({ isi: null, olah: false, basah: false, tanam: null, umur: 0, siap: false, layu: false, haus: 0 });
 
 export function baru({ nama = 'Astronot', rupa = 0, benih = Date.now() } = {}) {
   const k = {
     versi: VERSI, nama, rupa, acak: benih >>> 0,
-    hari: 1, menit: PAGI, tenaga: TENAGA_PENUH, kredit: 150, pangan: 0, air: AIR_PENUH,
-    alat: 'tangan', benihPilih: 'bayam', benih: { bayam: 9 }, hasil: {}, setoran: {},
+    hari: 1, menit: PAGI, tenaga: TENAGA_PENUH, kredit: 60, pangan: 0, air: AIR_PENUH, tandon: 36,
+    alat: 'tangan', benihPilih: 'bayam', benih: { ...BENIH_AWAL }, hasil: {}, setoran: {},
     petak: Array.from({ length: LEBAR * DALAM }, petakKosong),
+    sintesa: null, gen: { kenal: Object.keys(BENIH_AWAL), coba: {}, jadi: {} }, // coba: gagal per pasangan, jadi: berhasil per pasangan
     hitung: {}, misi: 0, tamat1: false, tempat: null,
   };
   for (let i = 0; i < k.petak.length; i++) {
@@ -65,12 +66,12 @@ export function tawaran(k, i) {
   if (a === 'penyiram') {
     if (!p.olah) return tidak('Cangkul dulu petaknya.');
     if (p.basah) return tidak('Petak ini sudah disiram hari ini.');
-    return k.air > 0 ? bisa('siram', 'Siram') : tidak('Air habis. Isi di tangki air.');
+    return k.air > 0 ? bisa('siram', 'Siram') : tidak(k.tandon > 0 ? 'Air habis. Isi di tangki air.' : 'Air kapal habis. Tunggu didaur ulang besok pagi.');
   }
   if (a === 'benih') {
     if (p.tanam) return tidak('Sudah ada tanamannya.');
     if (!p.olah) return tidak('Cangkul dulu petaknya.');
-    if (!(k.benih[k.benihPilih] > 0)) return tidak('Benih habis. Cetak lagi di Mesin Cetak.');
+    if (!(k.benih[k.benihPilih] > 0)) return tidak('Benih habis. Ambil dari hasil panen di Lab Benih.');
     if (!cocok(k.benihPilih, k.hari)) return tidak(`${TANAMAN[k.benihPilih].nama} tidak tahan di ${MUSIM[musimKe(k.hari)].nama}.`);
     return bisa('tanam', 'Tanam');
   }
@@ -95,7 +96,7 @@ export function kerjakan(k, i) {
   } else if (t.aksi === 'cangkul') { p.olah = true; p.basah = false; hasil.misi = catat(k, 'olah'); }
   else if (t.aksi === 'siram') { p.basah = true; k.air--; hasil.misi = catat(k, 'siram'); }
   else if (t.aksi === 'tanam') {
-    p.tanam = k.benihPilih; p.umur = 0;
+    p.tanam = k.benihPilih; p.umur = 0; p.haus = 0;
     if (--k.benih[k.benihPilih] <= 0) { // pindah ke benih lain yang masih ada dan cocok
       delete k.benih[k.benihPilih];
       const lain = Object.keys(k.benih).find((b) => cocok(b, k.hari)); if (lain) k.benihPilih = lain;
@@ -105,13 +106,36 @@ export function kerjakan(k, i) {
   return hasil;
 }
 
-export function isiAir(k) { if (k.air >= AIR_PENUH) return false; k.air = AIR_PENUH; return true; }
-export function beli(k, id, n = 1) {
-  const harga = TANAMAN[id].benih * n;
-  if (k.kredit < harga) return { gagal: 'Kreditmu belum cukup.' };
-  k.kredit -= harga; k.benih[id] = (k.benih[id] || 0) + n;
-  if (!(k.benih[k.benihPilih] > 0)) k.benihPilih = id;
-  return { misi: catat(k, 'beli', n) };
+export function isiAir(k) { const n = Math.min(AIR_PENUH - k.air, k.tandon); k.air += n; k.tandon -= n; return n; }
+// ---- Lab Benih ----
+function tambahBenih(k, id, n) { k.benih[id] = (k.benih[id] || 0) + n; if (!(k.benih[k.benihPilih] > 0)) k.benihPilih = id; }
+const kurangi = (o, id) => { if (!--o[id]) delete o[id]; };
+export function ambilBenih(k, id) {
+  if (!(k.hasil[id] > 0)) return { gagal: 'Tidak punya.' };
+  kurangi(k.hasil, id); tambahBenih(k, id, TANAMAN[id].biji); return { n: TANAMAN[id].biji, misi: catat(k, 'ambil') };
+}
+export const pasangan = (a, b) => [a, b].sort().join('+');
+export const ramuan = (a, b) => RAMUAN.find((r) => pasangan(r.a, r.b) === pasangan(a, b)) || null;
+export const dayaSintesa = (a, b) => ramuan(a, b)?.daya ?? DAYA_COBA;
+// Tiap percobaan menambah data, jadi peluang berikutnya naik.
+export const peluang = (k, a, b) => { const s = pasangan(a, b); return ramuan(a, b) ? Math.min(0.95, 0.4 + 0.2 * (k.gen.coba[s] || 0) + 0.15 * (k.gen.jadi[s] || 0)) : 0; };
+// Yang boleh diketahui pemain sebelum mencoba
+export function kabarPasangan(k, a, b) {
+  const s = pasangan(a, b), r = ramuan(a, b), pernah = k.gen.coba[s] || k.gen.jadi[s]; if (!pernah) return { baru: true };
+  return r ? { peluang: peluang(k, a, b), jadi: k.gen.jadi[s] ? r.jadi : null } : { buntu: true };
+}
+export function mulaiSintesa(k, a, b) {
+  if (k.sintesa) return { gagal: 'Lab masih bekerja sampai besok pagi.' };
+  if (!a || !b || a === b) return { gagal: 'Pilih dua benih yang berbeda.' };
+  if (!(k.benih[a] > 0 && k.benih[b] > 0)) return { gagal: 'Benihnya tidak cukup.' };
+  const daya = dayaSintesa(a, b); if (k.kredit < daya) return { gagal: `Butuh ${daya} kredit untuk listriknya.` };
+  k.kredit -= daya; kurangi(k.benih, a); kurangi(k.benih, b); if (!(k.benih[k.benihPilih] > 0)) k.benihPilih = Object.keys(k.benih)[0] || 'bayam';
+  k.sintesa = { a, b }; return { misi: catat(k, 'sintesa') };
+}
+function hasilSintesa(k) {
+  const { a, b } = k.sintesa, s = pasangan(a, b), r = ramuan(a, b), untung = acak(k) < peluang(k, a, b); k.sintesa = null;
+  if (!untung) { k.gen.coba[s] = (k.gen.coba[s] || 0) + 1; return { a, b, jadi: null, cocok: !!r, peluang: peluang(k, a, b) }; }
+  const baru = !k.gen.kenal.includes(r.jadi); if (baru) k.gen.kenal.push(r.jadi); k.gen.jadi[s] = (k.gen.jadi[s] || 0) + 1; tambahBenih(k, r.jadi, 1); return { a, b, jadi: r.jadi, cocok: true, baru };
 }
 export function setor(k, id, n = 1) {
   n = Math.min(n, k.hasil[id] || 0); if (n <= 0) return { gagal: 'Tidak ada yang bisa disetor.' };
@@ -131,7 +155,7 @@ export function maju(k, menit) { k.menit = Math.min(PINGSAN, k.menit + menit); r
 
 // Pergantian hari. Mengembalikan ringkasan untuk layar pagi.
 export function tidur(k) {
-  const r = { hariLama: k.hari, setoran: [], kredit: 0, tumbuh: 0, siap: 0, kering: 0, layu: 0, pingsan: k.menit >= PINGSAN };
+  const r = { hariLama: k.hari, setoran: [], kredit: 0, tumbuh: 0, siap: 0, kering: 0, mati: 0, layu: 0, pingsan: k.menit >= PINGSAN };
   const larut = k.menit > TENGAH_MALAM;
   for (const [id, n] of Object.entries(k.setoran)) { const nilai = TANAMAN[id].jual * n; r.setoran.push({ id, n, nilai }); r.kredit += nilai; }
   k.kredit += r.kredit; k.pangan += r.kredit; k.setoran = {};
@@ -139,16 +163,19 @@ export function tidur(k) {
   for (const p of k.petak) {
     if (p.tanam && !p.layu) {
       if (p.siap) { /* menunggu dipanen */ }
-      else if (p.basah) { p.umur++; r.tumbuh++; if (p.umur >= TANAMAN[p.tanam].hari) p.siap = true; }
-      else r.kering++;
-      if (!cocok(p.tanam, k.hari)) { p.layu = true; p.siap = false; r.layu++; }
+      else if (p.basah) { p.haus = 0; p.umur++; r.tumbuh++; if (p.umur >= TANAMAN[p.tanam].hari) p.siap = true; }
+      else if (++p.haus >= 2) { p.layu = true; r.mati++; } else r.kering++;
+      if (!p.layu && !cocok(p.tanam, k.hari)) { p.layu = true; p.siap = false; r.layu++; }
       if (p.siap) r.siap++;
     } else if (p.olah && !p.tanam) { if (!p.basah && acak(k) < 0.12) p.olah = false; }
     else if (!p.isi && !p.tanam && acak(k) < 0.012) p.isi = 'semak';
     p.basah = false;
   }
   k.tenaga = r.pingsan ? TENAGA_PENUH * 0.5 : larut ? TENAGA_PENUH * 0.75 : TENAGA_PENUH;
-  k.air = AIR_PENUH; k.tempat = null;
+  k.tandon = Math.min(TANDON_PENUH, k.tandon + DAUR_AIR); k.tempat = null;
+  if (k.sintesa) r.sintesa = hasilSintesa(k);
+  // Jangan sampai buntu: benih, hasil, dan tanaman habis semua
+  if (!jumlah(k.benih) && !jumlah(k.hasil) && !k.petak.some((p) => p.tanam && !p.layu)) { k.benih = { bayam: 2 }; k.benihPilih = 'bayam'; r.darurat = true; }
   r.tenaga = k.tenaga; r.musimBaru = tanggal(k.hari) === 1 ? musimKe(k.hari) : null;
   r.misi = catat(k, 'tidur');
   r.target = !k.tamat1 && k.pangan >= TARGET_PANGAN; if (r.target) k.tamat1 = true;

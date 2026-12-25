@@ -29,7 +29,7 @@ public final class LayarUtama extends Activity {
     // Jangan diubah: simpanan pemain ada di localStorage untuk alamat ini.
     private static final String ASAL = "https://benihterakhir.invalid/";
     private static final Map<String, String> JENIS = new HashMap<>();
-    static { JENIS.put("html", "text/html"); JENIS.put("js", "text/javascript"); JENIS.put("woff2", "font/woff2"); }
+    static { JENIS.put("html", "text/html"); JENIS.put("js", "text/javascript"); JENIS.put("woff2", "font/woff2"); JENIS.put("mp3", "audio/mpeg"); }
     private WebView web;
     private long matiTerakhir;
     private int matiBeruntun;

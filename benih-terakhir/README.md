@@ -1,7 +1,7 @@
 # Benih Terakhir
 
 Game bertani 3D di pesawat luar angkasa untuk Android, dengan irama seperti Harvest Moon: Back to Nature.
-Cerita, nama, model, suara, dan musiknya asli. Semua bentuk 3D dan bunyi dibuat lewat kode, tanpa berkas gambar atau lagu.
+Cerita, nama, model, suara, dan musiknya asli. Semua bentuk 3D dan bunyi dibuat lewat kode, tanpa gambar atau rekaman dari luar. Lagu di `musik/` dicetak oleh `alat/lagu.py`.
 
 - Coba di komputer: `python3 -m http.server 8123` di folder ini, lalu buka http://127.0.0.1:8123.
 - Tombol: WASD jalan, Spasi/E aksi (bisa ditahan), 1-6 atau Q ganti alat (pilih alat yang sama lagi untuk menyimpannya), B tas, Esc menu.
@@ -10,7 +10,7 @@ Cerita, nama, model, suara, dan musiknya asli. Semua bentuk 3D dan bunyi dibuat 
 
 ## Tahapan
 1. **Jalan:** kubah kebun, kamar, 5 tanaman, tenaga, jam, tidur, setor hasil, simpan, APK pertama.
-2. Pesawat: ruangan baru yang diperbaiki satu-satu, oksigen, robot teman, toko.
+2. Pesawat: ruangan baru yang diperbaiki satu-satu, oksigen, robot teman.
 3. Penumpang: 6 orang pertama, jadwal, dialog, hadiah.
 4. Ternak dan jelajah: kandang, kolam, asteroid, masak, tingkatan alat.
 5. Cerita: sekitar 15 penumpang, pernikahan, acara, beberapa akhir cerita.
@@ -20,7 +20,7 @@ Cerita, nama, model, suara, dan musiknya asli. Semua bentuk 3D dan bunyi dibuat 
 - Satu musim 30 hari, empat wilayah antariksa: Dekat Bintang, Sabuk Es, Kabut Nebula, Ruang Gelap.
 - Tanaman tumbuh hanya kalau disiram hari itu. Lupa menyiram tidak mematikan. Ganti musim melayukan yang tidak cocok.
 - Satu jam di game = 38 detik. Tidur lewat tengah malam: tenaga 75. Sampai jam 2: ambruk, tenaga 50.
-- Setoran ke Bank Pangan dibayar besok paginya. Target Tahap 1: 1.500 pangan, sekitar hari ke-20 menurut robot uji.
+- Setoran ke Bank Pangan dibayar besok paginya. Target Tahap 1: 1.500 pangan, sekitar hari ke-30 menurut robot uji.
 
 ## Isi kode
 | File | Isi |
@@ -31,6 +31,7 @@ Cerita, nama, model, suara, dan musiknya asli. Semua bentuk 3D dan bunyi dibuat 
 | `src/ruang.js` | Denah, tabrakan, benda yang bisa dipakai |
 | `src/model.js`, `src/gambar.js` | Bentuk 3D dan penggambaran |
 | `src/pembuka.js` | Scene pembuka 3D. Wajib ditonton sekali, lalu bisa dilewati atau ditonton lagi dari layar judul |
+| `alat/lagu.py` | Membuat semua lagu di `musik/` (numpy dan ffmpeg). Setelah mengubah panjang lagu, samakan `PANJANG` di `src/suara.js` |
 | `src/kendali.js`, `src/suara.js` | Sentuhan dan papan ketik, bunyi dan musik |
 | `src/main.js` | Alur layar dan putaran utama |
 | `android/` | Aplikasi Android: WebView berisi game, tanpa izin internet |
@@ -46,3 +47,9 @@ cd android && BENIH_KUNCI=/lokasi/kunci.properties gradle assembleRelease
 
 `kunci.properties` (`berkas`, `sandi`, `alias`) dan file `.jks` di sebelahnya **tidak boleh masuk repo**. Kalau kuncinya hilang, versi baru tidak bisa dipasang menimpa yang lama.
 Naikkan `versionCode` tiap rilis. Alamat `ASAL` di `LayarUtama.java` jangan diubah, karena simpanan pemain ada di situ. Butuh Android 7+ dan WebView 102+.
+
+## Benih dan sintesa
+
+Tidak ada toko benih. Pemain mulai dengan 6 bayam dan 2 cabai. Benih bertambah dengan mengorbankan hasil panen di Lab Benih, dan jenis baru didapat dengan melebur dua benih berbeda semalaman (`RAMUAN` di `src/data.js`). Kedua benih habis dipakai walau gagal, tapi tiap kegagalan pada pasangan yang cocok menaikkan peluang berikutnya. Air kapal terbatas (`TANDON_PENUH`, `DAUR_AIR`), dan tanaman mati setelah dua hari kering. Kalau benih, hasil panen, dan tanaman habis semua, Nara menemukan 2 benih bayam supaya permainan tidak buntu.
+
+`uji/simpan-v1.json` adalah simpanan dari APK 0.1. Jangan dihapus: dipakai untuk memastikan simpanan lama tetap terbuka.

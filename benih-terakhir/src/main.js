@@ -1,5 +1,5 @@
 // Alur permainan: judul, main, layar-layar, dan pergantian hari.
-import { TANAMAN, ALAT, URUT_ALAT, MUSIM, AIR_PENUH, TENAGA_PENUH, TARGET_PANGAN, MISI } from './data.js';
+import { TANAMAN, ALAT, URUT_ALAT, MUSIM, AIR_PENUH, TENAGA_PENUH, TARGET_PANGAN, MISI, BENIH_AWAL, RAMUAN } from './data.js';
 import * as P from './permainan.js';
 import * as S from './simpan.js';
 import { Pandangan } from './gambar.js';
@@ -7,7 +7,7 @@ import { geoAlat, geoHasil, buatAstronot } from './model.js';
 import { BENDA, BANGUN, petakDi, pusatPetak, geser, lega } from './ruang.js';
 import { Pembuka } from './pembuka.js';
 import { arah, pasangStik, pasangKetik, tahan, lepasSemua } from './kendali.js';
-import { bunyi, bangunkanSuara, terapkan, aturMalam, heningkan } from './suara.js';
+import { bunyi, bangunkanSuara, terapkan, ganti, keadaanLagu } from './suara.js';
 
 const $ = (id) => document.getElementById(id), aman = (t) => String(t).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), angka = (n) => Math.round(n).toLocaleString('id-ID');
 const X = '<svg viewBox="0 0 24 24" stroke="#2b2440" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', KOIN = '<i class="koin"></i>';
@@ -41,7 +41,7 @@ function hud() {
 // Mengetuk alat yang sedang dipegang menyimpannya lagi ke ransel.
 function pilihAlat(a) { if (k.alat === a) { if (a === 'tangan') return; a = 'tangan'; } k.alat = a; bunyi('tombol'); kabar(a === 'tangan' ? 'Alat disimpan. Tanganmu kosong.' : ALAT[a].nama); }
 $('bilah').addEventListener('pointerdown', (e) => { const a = e.target.closest('[data-alat]')?.dataset.alat; if (a) { e.preventDefault(); pilihAlat(a); } });
-$('benihku').addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-benih]')?.dataset.benih; if (b) { e.preventDefault(); k.benihPilih = b; bunyi('tombol'); kabar(`Benih ${TANAMAN[b].nama}`); } });
+$('benihku').addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-benih]')?.dataset.benih; if (b) { e.preventDefault(); k.benihPilih = b; bunyi('tombol'); kabar(`Benih ${TANAMAN[b].nama}, ${TANAMAN[b].hari} hari${!P.cocok(b, k.hari) ? '. Tidak tahan di wilayah ini' : P.sempat(b, k.hari) ? '' : '. Tidak sempat panen di musim ini'}`); } });
 const alatBerikut = (n = 1) => pilihAlat(URUT_ALAT[(URUT_ALAT.indexOf(k.alat) + n + URUT_ALAT.length) % URUT_ALAT.length]);
 $('ganti').addEventListener('pointerdown', (e) => { e.preventDefault(); alatBerikut(); });
 
@@ -61,13 +61,26 @@ const kepala = (j, kr) => `<header><h2>${j}</h2>${kr ? `<span class="kr">${KOIN}
 // Layar yang isinya berubah setelah ditekan: gambar ulang di tempat, posisi gulir dan fokus dijaga
 function hidup(isi, on, op) { const o = buka(isi(), {}, op), p = o.l.firstElementChild, ulang = () => { const g = p.querySelector('.isi')?.scrollTop, f = document.activeElement?.dataset, kf = f?.k ? `[data-k="${f.k}"][data-v="${f.v}"]` : null; p.innerHTML = isi(); p.style.animation = 'none'; const q = p.querySelector('.isi'); if (q) q.scrollTop = g; (kf && p.querySelector(kf + ':not(:disabled)') || p.querySelector('.tutup'))?.focus({ preventScroll: true }); }; p.addEventListener('click', (e) => { const t = e.target.closest('[data-k]'); if (t && !t.disabled && on[t.dataset.k]) { on[t.dataset.k](t.dataset.v, t); ulang(); } }); }
 
-function layarCetak() {
-  const beli = (n) => (id) => { const r = P.beli(k, id, n); if (r.gagal) { bunyi('gagal'); kabar(r.gagal); } else { bunyi('beli'); misiSelesai(r.misi); } };
-  hidup(() => kepala('Mesin Cetak Benih', true) + `<div class="isi">${Object.entries(TANAMAN).map(([id, t]) => { const c = P.cocok(id, k.hari), s = P.sempat(id, k.hari); return `<div class="baris"><img src="${IKON.hasil[id]}" alt=""><div><b>${t.nama}${k.benih[id] ? ` (punya ${k.benih[id]})` : ''}</b><span>${t.hari} hari, laku ${t.jual}. ${t.ket}</span>${c ? s ? '' : '<span class="awas">Tidak sempat panen di musim ini</span>' : `<span class="awas">Tidak tahan di ${MUSIM[P.musimKe(k.hari)].nama}</span>`}</div><div class="beli"><button class="tbl utama" data-k="satu" data-v="${id}" ${!c || k.kredit < t.benih ? 'disabled' : ''}>${t.benih}</button><button class="tbl" data-k="lima" data-v="${id}" ${!c || k.kredit < t.benih * 5 ? 'disabled' : ''}>5x</button></div></div>`; }).join('')}</div>`, { satu: beli(1), lima: beli(5) });
+let tabLab = 'gabung', pilihA = null, pilihB = null;
+function layarLab() {
+  pilihA = pilihB = null; const G = (id) => `<img src="${IKON.hasil[id]}" alt="">`, nama = (id) => TANAMAN[id].nama, wadah = (id, n) => `<button class="wadah" data-k="kosongkan" data-v="${n}" aria-label="${id ? `Batalkan ${nama(id)}` : 'Wadah kosong'}">${id ? `${G(id)}<span>${nama(id)}</span>` : '<b>?</b><span>pilih benih</span>'}</button>`;
+  const gabung = () => {
+    if (k.sintesa) return `<div class="sel">${wadah(k.sintesa.a, 'x')}<i>+</i>${wadah(k.sintesa.b, 'x')}<i>=</i><div class="wadah hasil"><b class="proses">...</b><span>besok pagi</span></div></div><p>Sel ${nama(k.sintesa.a).toLowerCase()} dan ${nama(k.sintesa.b).toLowerCase()} sedang dilebur. Tidurlah, hasilnya keluar besok pagi.</p>${catatanGen()}`;
+    const dua = pilihA && pilihB, i = dua ? P.kabarPasangan(k, pilihA, pilihB) : null, daya = dua ? P.dayaSintesa(pilihA, pilihB) : 0, b = Object.entries(k.benih);
+    return `<div class="sel">${wadah(pilihA, 'a')}<i>+</i>${wadah(pilihB, 'b')}<i>=</i><div class="wadah hasil">${i?.jadi ? `${G(i.jadi)}<span>${Math.round(i.peluang * 100)}%</span>` : `<b>?</b><span>${!i ? 'hasil' : i.baru ? 'belum dicoba' : i.buntu ? 'tidak cocok' : Math.round(i.peluang * 100) + '%'}</span>`}</div></div>
+<div class="pilih">${b.map(([id, n]) => { const sisa = n - (pilihA === id) - (pilihB === id); return `<button class="keping" data-k="isi" data-v="${id}" ${sisa < 1 || dua || pilihA === id || pilihB === id ? 'disabled' : ''}>${G(id)}${nama(id)} ${sisa}</button>`; }).join('') || '<p>Kamu tidak punya benih. Ambil dulu dari hasil panen.</p>'}</div>
+<button class="tbl utama" data-k="mulai" ${dua ? '' : 'disabled'}>${dua ? `Lebur dua benih ini, ${daya} kredit` : 'Pilih dua benih berbeda'}</button><p>${i?.buntu ? 'Pasangan ini pernah gagal total. Selnya menolak bersatu.' : 'Kedua benih habis dipakai, berhasil ataupun gagal. Tiap percobaan menambah data dan menaikkan peluang berikutnya.'}</p>${catatanGen()}`;
+  };
+  const catatanGen = () => `<h3>Data gen dari Bumi</h3>${Object.keys(TANAMAN).filter((id) => !BENIH_AWAL[id]).map((id) => { const kenal = k.gen.kenal.includes(id), r = RAMUAN.find((q) => q.jadi === id), tahu = k.gen.jadi[P.pasangan(r.a, r.b)]; return `<div class="baris gen${kenal ? '' : ' gelap'}">${G(id)}<div><b>${kenal ? nama(id) : 'Belum dikenal'}</b><span>${tahu ? `${nama(r.a)} + ${nama(r.b)}. ` : r.petunjuk + ' '}${kenal ? `${TANAMAN[id].hari} hari. ${TANAMAN[id].ket}` : ''}</span></div></div>`; }).join('')}`;
+  const ambil = () => { const h = Object.entries(k.hasil); return `<p>Satu hasil panen dikorbankan untuk bijinya. Tidak ada toko benih di sini, jadi sisihkan sebelum menyetor.</p>${h.map(([id, n]) => `<div class="baris">${G(id)}<div><b>${nama(id)} x${n}</b><span>1 buah jadi ${TANAMAN[id].biji} benih. Punya ${k.benih[id] || 0} benih.</span></div><button class="tbl utama" data-k="ambil" data-v="${id}">Ambil benih</button></div>`).join('') || '<p><b>Belum ada hasil panen di tasmu.</b></p>'}`; };
+  hidup(() => kepala('Lab Benih', true) + `<div class="tab"><button data-k="tab" data-v="gabung" aria-pressed="${tabLab === 'gabung'}">Gabungkan</button><button data-k="tab" data-v="ambil" aria-pressed="${tabLab === 'ambil'}">Ambil benih</button></div><div class="isi">${tabLab === 'gabung' ? gabung() : ambil()}</div>`, {
+    tab: (v) => { tabLab = v; bunyi('tombol'); }, isi: (id) => { if (!pilihA) pilihA = id; else if (!pilihB) pilihB = id; bunyi('tombol'); }, kosongkan: (n) => { if (n === 'a') { pilihA = pilihB; pilihB = null; } if (n === 'b') pilihB = null; },
+    mulai: () => { const r = P.mulaiSintesa(k, pilihA, pilihB); if (r.gagal) { bunyi('gagal'); return kabar(r.gagal); } bunyi('lebur'); pilihA = pilihB = null; simpan(false); misiSelesai(r.misi); }, ambil: (id) => { const r = P.ambilBenih(k, id); if (r.gagal) return; bunyi('ambil'); kabar(`+${r.n} benih ${nama(id)}`, true); misiSelesai(r.misi); },
+  });
 }
 function layarBank() {
   const kirim = (n) => (id) => { const r = P.setor(k, id, n); if (r.gagal) return; bunyi('setor'); misiSelesai(r.misi); };
-  hidup(() => { const h = Object.entries(k.hasil), s = Object.entries(k.setoran), nilai = s.reduce((a, [id, n]) => a + TANAMAN[id].jual * n, 0); return kepala('Bank Pangan') + `<div class="isi"><p>Makanan yang disetor disimpan untuk penumpang. Kreditnya masuk besok pagi.</p>${h.map(([id, n]) => `<div class="baris"><img src="${IKON.hasil[id]}" alt=""><div><b>${TANAMAN[id].nama} x${n}</b><span>${TANAMAN[id].jual} kredit per buah</span></div><div class="beli"><button class="tbl" data-k="satu" data-v="${id}">Setor 1</button><button class="tbl utama" data-k="semua" data-v="${id}">Semua</button></div></div>`).join('') || '<p><b>Tasmu belum berisi hasil panen.</b></p>'}${s.length ? `<div class="rinci total"><span>Disetor hari ini: ${s.map(([id, n]) => `${n} ${TANAMAN[id].nama.toLowerCase()}`).join(', ')}</span><b>+${angka(nilai)}</b></div>` : ''}</div>`; }, { satu: kirim(1), semua: kirim(1e6) });
+  hidup(() => { const h = Object.entries(k.hasil), s = Object.entries(k.setoran), nilai = s.reduce((a, [id, n]) => a + TANAMAN[id].jual * n, 0); return kepala('Bank Pangan') + `<div class="isi"><p>Makanan yang disetor disimpan untuk penumpang. Kreditnya masuk besok pagi. Sisakan beberapa untuk diambil benihnya.</p>${h.map(([id, n]) => `<div class="baris"><img src="${IKON.hasil[id]}" alt=""><div><b>${TANAMAN[id].nama} x${n}</b><span>${TANAMAN[id].jual} kredit per buah</span></div><div class="beli"><button class="tbl" data-k="satu" data-v="${id}">Setor 1</button><button class="tbl utama" data-k="semua" data-v="${id}">Semua</button></div></div>`).join('') || '<p><b>Tasmu belum berisi hasil panen.</b></p>'}${s.length ? `<div class="rinci total"><span>Disetor hari ini: ${s.map(([id, n]) => `${n} ${TANAMAN[id].nama.toLowerCase()}`).join(', ')}</span><b>+${angka(nilai)}</b></div>` : ''}</div>`; }, { satu: kirim(1), semua: kirim(1e6) });
 }
 function layarTas() {
   hidup(() => { const h = Object.entries(k.hasil), b = Object.entries(k.benih); return kepala('Tas') + `<div class="isi">${h.map(([id, n]) => `<div class="baris"><img src="${IKON.hasil[id]}" alt=""><div><b>${TANAMAN[id].nama} x${n}</b><span>Dimakan: tenaga +${TANAMAN[id].tenaga}</span></div><button class="tbl utama" data-k="makan" data-v="${id}" ${k.tenaga >= TENAGA_PENUH ? 'disabled' : ''}>Makan</button></div>`).join('') || '<p>Belum ada hasil panen.</p>'}<div class="rinci total"><span>Benih</span><b>${b.map(([id, n]) => `${TANAMAN[id].nama} ${n}`).join(', ') || 'habis'}</b></div></div>`; }, { makan: (id) => { const r = P.makan(k, id); if (!r.gagal) { bunyi('makan'); kabar(`Tenaga +${r.tenaga}`, true); } } });
@@ -77,7 +90,7 @@ function layarMenu() {
     simpan: () => simpan(true), suara: () => { S.setelan.suara = !S.setelan.suara; S.simpanSetelan(); terapkan(); }, musik: () => { S.setelan.musik = !S.setelan.musik; S.simpanSetelan(); terapkan(); }, judul: () => { if (simpan(false)) setTimeout(keJudul); },
   }, { kelas: 'kecil' });
 }
-function layarCatatan() { const h = k.hitung, b = (a, n) => `<div class="rinci"><span>${a}</span><b>${n}</b></div>`; buka(kepala('Catatan Perjalanan') + `<div class="isi">${b('Hari di pesawat', k.hari)}${b('Wilayah', MUSIM[P.musimKe(k.hari)].nama)}<p>${MUSIM[P.musimKe(k.hari)].ket}</p>${b('Pangan tersimpan', `${angka(k.pangan)} / ${angka(TARGET_PANGAN)}`)}${b('Hasil dipanen', h.panen || 0)}${b('Petak dicangkul', h.olah || 0)}<div class="bar" style="background:var(--kertas2)"><i style="width:${Math.min(100, k.pangan / TARGET_PANGAN * 100)}%"></i></div></div>`, {}, { kelas: 'kecil' }); }
+function layarCatatan() { const h = k.hitung, b = (a, n) => `<div class="rinci"><span>${a}</span><b>${n}</b></div>`; buka(kepala('Catatan Perjalanan') + `<div class="isi">${b('Hari di pesawat', k.hari)}${b('Wilayah', MUSIM[P.musimKe(k.hari)].nama)}<p>${MUSIM[P.musimKe(k.hari)].ket}</p>${b('Pangan tersimpan', `${angka(k.pangan)} / ${angka(TARGET_PANGAN)}`)}${b('Jenis tanaman hidup', `${k.gen.kenal.length} / ${Object.keys(TANAMAN).length}`)}${b('Air kapal', k.tandon)}${b('Hasil dipanen', h.panen || 0)}${b('Petak dicangkul', h.olah || 0)}<div class="bar" style="background:var(--kertas2)"><i style="width:${Math.min(100, k.pangan / TARGET_PANGAN * 100)}%"></i></div></div>`, {}, { kelas: 'kecil' }); }
 
 // ---- obrolan ----
 let obrolan = null; const obrolBaru = jariSah($('obrol'));
@@ -98,11 +111,19 @@ async function tidur() {
   if (sibuk) return; sibuk = true; lepasSemua(); tekan = false; bunyi('tidur'); $('gelap').classList.add('ya'); await tunggu(650);
   const r = P.tidur(k); Object.assign(orang, { x: BANGUN.x, z: BANGUN.z, arah: BANGUN.arah, laju: 0 }); pandang.ladang(k, false); pandang.aturMusim(P.musimKe(k.hari)); loncatKamera(); simpan(false); await tunggu(500);
   const b = (a, n) => `<div class="rinci"><span>${a}</span><b>${n}</b></div>`;
-  await new Promise((beres) => buka(`<header><h2>${r.pingsan ? 'Kamu ketiduran di lantai' : `Selamat pagi, ${aman(k.nama)}`}</h2></header><div class="isi">${b('Hari', `${P.tanggal(k.hari)}, ${MUSIM[P.musimKe(k.hari)].nama}`)}${r.setoran.map((s) => b(`${TANAMAN[s.id].nama} x${s.n}`, '+' + angka(s.nilai))).join('')}${r.kredit ? `<div class="rinci total"><span>Kredit masuk</span><b>+${angka(r.kredit)}</b></div>` : ''}${r.siap ? b('Siap dipanen', r.siap + ' petak') : ''}${r.kering ? b('Lupa disiram, tidak tumbuh', r.kering + ' petak') : ''}${r.layu ? b('Layu karena ganti musim', r.layu + ' petak') : ''}${r.tenaga < TENAGA_PENUH ? `<p>Kurang tidur. Tenagamu cuma ${r.tenaga}.</p>` : ''}<button class="tbl utama" data-k="tutup">Mulai hari</button></div>`, { tutup: beres }, { kelas: 'kecil', wajib: true }));
+  await new Promise((beres) => buka(`<header><h2>${r.pingsan ? 'Kamu ketiduran di lantai' : `Selamat pagi, ${aman(k.nama)}`}</h2></header><div class="isi">${b('Hari', `${P.tanggal(k.hari)}, ${MUSIM[P.musimKe(k.hari)].nama}`)}${r.setoran.map((s) => b(`${TANAMAN[s.id].nama} x${s.n}`, '+' + angka(s.nilai))).join('')}${r.kredit ? `<div class="rinci total"><span>Kredit masuk</span><b>+${angka(r.kredit)}</b></div>` : ''}${r.siap ? b('Siap dipanen', r.siap + ' petak') : ''}${r.sintesa ? b(`Sintesa ${TANAMAN[r.sintesa.a].nama.toLowerCase()} + ${TANAMAN[r.sintesa.b].nama.toLowerCase()}`, r.sintesa.jadi ? `1 benih ${TANAMAN[r.sintesa.jadi].nama.toLowerCase()}` : 'gagal') : ''}${r.kering ? b('Kering, mati besok kalau tidak disiram', r.kering + ' petak') : ''}${r.mati ? b('Mati kekeringan', r.mati + ' petak') : ''}${r.layu ? b('Layu karena ganti musim', r.layu + ' petak') : ''}${r.tenaga < TENAGA_PENUH ? `<p>Kurang tidur. Tenagamu cuma ${r.tenaga}.</p>` : ''}<button class="tbl utama" data-k="tutup">Mulai hari</button></div>`, { tutup: beres }, { kelas: 'kecil', wajib: true }));
   $('gelap').classList.remove('ya'); bunyi('pagi'); await tunggu(400); sibuk = false; misiSelesai(r.misi);
-  if (r.musimBaru !== null) await bicara([`Kita masuk wilayah ${MUSIM[r.musimBaru].nama}. ${MUSIM[r.musimBaru].ket}`, 'Cek Mesin Cetak ya. Pilihan benihnya ikut berubah.']);
-  else if (P.tanggal(k.hari) === 26) await bicara([`Lima hari lagi kita pindah ke ${MUSIM[(P.musimKe(k.hari) + 1) % 4].nama}. Tanaman yang tidak tahan di sana akan layu.`]);
+  if (r.musimBaru !== null) await bicara([`Kita masuk wilayah ${MUSIM[r.musimBaru].nama}. ${MUSIM[r.musimBaru].ket}`, 'Tidak semua tanaman tahan di sini. Cek benihmu sebelum menanam.']);
+  else if (P.tanggal(k.hari) === 26) await bicara([`Lima hari lagi kita pindah ke ${MUSIM[(P.musimKe(k.hari) + 1) % 4].nama}. Tanaman yang tidak tahan di sana akan layu. Ambil benihnya selagi sempat.`]);
+  if (r.sintesa) await bicara(kataSintesa(r.sintesa));
+  if (r.darurat) await bicara(['Semua tanaman mati, dan benihmu habis.', 'Aku menyisir penyaring udara semalaman. Ketemu dua biji bayam. Hanya itu.', 'Tolong jaga yang ini.']);
   if (r.target) await bicara([`${k.nama}, lihat angkanya! Bank Pangan sudah cukup untuk satu orang lagi.`, 'Artinya kita bisa membangunkan penumpang pertama.', 'Tapi lorong ke ruang tidur beku masih rusak. Itu tugas kita berikutnya.', 'Bagian ini menyusul di versi berikutnya. Kebunmu tetap bisa kamu lanjutkan.']);
+}
+function kataSintesa(q) {
+  const A = TANAMAN[q.a].nama.toLowerCase(), B = TANAMAN[q.b].nama.toLowerCase();
+  if (q.jadi && q.baru) { bunyi('temuan'); return [`Lihat ini, ${k.nama}. Sel ${A} dan ${B} menyatu.`, `Benih ${TANAMAN[q.jadi].nama.toLowerCase()}. Yang pertama sejak Bumi ditinggalkan.`, 'Cuma ada satu. Tanam hati-hati, lalu ambil benihnya dari hasil panennya.']; }
+  if (q.jadi) return [`Sintesanya berhasil lagi. Satu benih ${TANAMAN[q.jadi].nama.toLowerCase()} sudah ada di tasmu.`];
+  return q.cocok ? [`Sel ${A} dan ${B} hampir menyatu, lalu pecah menjelang pagi.`, `Tapi datanya berguna. Peluang percobaan berikutnya ${Math.round(q.peluang * 100)} persen.`] : [`Sel ${A} dan ${B} saling menolak sejak awal. Pasangan ini jalan buntu.`, 'Benihnya tidak bisa diselamatkan. Coba baca lagi data gen di Lab.'];
 }
 const loncatKamera = () => { pandang.fokus.set(orang.x, 0, orang.z); };
 
@@ -128,19 +149,19 @@ function aksi() {
   }, jenis === 'ayun' ? 130 : 90);
 }
 function pakaiBenda(id) {
-  if (id === 'air') { if (P.isiAir(k)) { bunyi('isi'); kabar('Penyiram penuh.', true); pandang.hambur(-5.5, 0.8, -4.9, ['#7fd4ff', '#bfeaff'], 14); jedaAksi = 0.5; } else kabar('Penyiram masih penuh.'); }
-  else if (id === 'cetak') layarCetak(); else if (id === 'bank') layarBank(); else if (id === 'meja') layarCatatan();
+  if (id === 'air') { const n = P.isiAir(k); if (n) { bunyi('isi'); kabar(`Penyiram +${n}. Sisa air kapal ${k.tandon}.`, true); pandang.hambur(-5.5, 0.8, -4.9, ['#7fd4ff', '#bfeaff'], 14); jedaAksi = 0.5; } else kabar(k.air >= AIR_PENUH ? 'Penyiram masih penuh.' : 'Air kapal habis. Baru terkumpul lagi besok pagi.'); }
+  else if (id === 'lab') layarLab(); else if (id === 'bank') layarBank(); else if (id === 'meja') layarCatatan();
   else if (id === 'lorong') bicara(k.tamat1 ? ['Di balik pintu ini ada ruang tidur beku. Mesin pintunya masih mati.', 'Perbaikannya menyusul di versi berikutnya.'] : ['Lorong ini terkunci. Mesin pintunya rusak kena hantaman batu.', `Penumpang lain masih tidur beku di baliknya. Kita butuh ${angka(TARGET_PANGAN)} pangan sebelum berani membangunkan satu orang.`]);
   else if (id === 'kasur') buka(`<header><h2>${k.menit < 18 * 60 ? 'Tidur sekarang?' : 'Waktunya istirahat'}</h2></header><div class="isi"><p>${k.menit < 18 * 60 ? `Baru jam ${P.jam(k.menit)}. Kamu akan bangun besok pagi.` : k.menit > 24 * 60 ? 'Sudah lewat tengah malam, tenagamu besok tidak pulih penuh.' : 'Kamu bangun besok pagi dengan tenaga penuh.'}</p><div class="dua"><button class="tbl" data-k="tutup">Belum</button><button class="tbl utama" data-k="ya">Tidur</button></div></div>`, { ya: () => { tutup(true); tidur(); } }, { kelas: 'kecil' });
 }
 function petunjuk() { // panah penunjuk selama misi pembuka
   if (tumpuk.length || obrolan) return null; const c = MISI[k.misi]?.hitung, di = (id, y) => { const b = BENDA.find((o) => o.id === id); return { x: b.x, y, z: b.z - 0.7 }; };
-  if (k.alat === 'penyiram' && k.air === 0) return di('air', 2.75); if (c === 'tidur') return orang.x > -8.6 ? { x: -8.6, y: 3.2, z: -4.1 } : { x: -15.9, y: 1.9, z: -4.4 };
-  if (c === 'kirim' && P.jumlah(k.hasil)) return di('bank', 2.3); if (c === 'beli') return di('cetak', 2.55); return null;
+  if (k.alat === 'penyiram' && k.air === 0 && k.tandon > 0) return di('air', 2.75); if (c === 'tidur') return orang.x > -8.6 ? { x: -8.6, y: 3.2, z: -4.1 } : { x: -15.9, y: 1.9, z: -4.4 };
+  if (c === 'kirim' && P.jumlah(k.hasil)) return di('bank', 2.3); if ((c === 'ambil' && P.jumlah(k.hasil)) || c === 'sintesa') return di('lab', 2.75); return null;
 }
 
 // ---- judul ----
-function keJudul() { while (tumpuk.length) tutup(true); mode = 'judul'; document.body.dataset.mode = 'judul'; pandang.judul = true; slot = 0; k = contohKebun(); pandang.gantiOrang(0); pandang.pegang('penyiram'); pandang.ladang(k, false); pandang.aturMusim(0); Object.assign(orang, { x: 1.4, z: -0.4, arah: -0.5, laju: 0 }); gambarSlot(); }
+function keJudul() { while (tumpuk.length) tutup(true); mode = 'judul'; document.body.dataset.mode = 'judul'; ganti('tema'); pandang.judul = true; slot = 0; k = contohKebun(); pandang.gantiOrang(0); pandang.pegang('penyiram'); pandang.ladang(k, false); pandang.aturMusim(0); Object.assign(orang, { x: 1.4, z: -0.4, arah: -0.5, laju: 0 }); gambarSlot(); }
 function contohKebun() { const c = P.baru({ benih: 3 }), t = Object.keys(TANAMAN); c.menit = 17 * 60 + 25; c.petak.forEach((p, i) => { p.isi = null; const x = i % 10, y = Math.floor(i / 10); if (y > 5) return; p.olah = true; p.basah = (x + y) % 3 > 0; p.tanam = t[[3, 2, 1, 0, 4, 0][y]]; p.umur = 3 + (i * 7) % 6; p.siap = (i * 5) % 7 > 2; }); return c; }
 $('tonton').addEventListener('click', async () => { if (sibuk || tumpuk.length) return; bunyi('tombol'); await putarPembuka(0); keJudul(); sibuk = false; });
 function gambarSlot() {
@@ -159,14 +180,14 @@ async function lanjutkan(n) { const m = S.muat(n); if (!m.k) return; await ganti
 // Pembuka diputar utuh pada kali pertama. Setelah itu ada tombol Lewati.
 let pembuka = null;
 async function putarPembuka(rupa) {
-  sibuk = true; heningkan(true); $('gelap').classList.add('ya'); await tunggu(560); document.body.dataset.mode = 'pembuka'; $('tirai').style.opacity = 1; $('lewati').hidden = !S.setelan.pembuka; pembuka = new Pembuka(pandang, rupa, { teks: $('narasi'), tirai: $('tirai') }); const habis = pembuka.putar(); $('gelap').classList.remove('ya');
-  await habis; pembuka = null; S.setelan.pembuka = true; S.simpanSetelan(); heningkan(false);
+  sibuk = true; ganti(null); $('gelap').classList.add('ya'); await tunggu(560); document.body.dataset.mode = 'pembuka'; $('tirai').style.opacity = 1; $('lewati').hidden = !S.setelan.pembuka; pembuka = new Pembuka(pandang, rupa, { teks: $('narasi'), tirai: $('tirai') }); const habis = pembuka.putar(); $('gelap').classList.remove('ya');
+  await habis; pembuka = null; ganti(null); S.setelan.pembuka = true; S.simpanSetelan();
 }
 const lewati = () => { if (pembuka && S.setelan.pembuka) pembuka.tamat(); };
 $('lewati').addEventListener('click', lewati);
 async function mulaiBaru(n, nama, rupa) {
   await putarPembuka(rupa); const b = P.baru({ nama, rupa }); masuk(n, b); simpan(false); $('kelopak').classList.add('ya'); await tunggu(2700); $('kelopak').classList.remove('ya'); sibuk = false;
-  await bicara([`${nama}? Syukurlah, kamu sadar. Aku Nara, komputer pesawat ini.`, 'Hantaman batu itu merusak lorong dan gudang makanan. Tabungmu ikut terbuka.', 'Penumpang lain masih tidur beku. Cuma kamu yang bangun, dan perjalanan kita masih tiga tahun.', 'Untungnya kubah kebun selamat, dan sekantong benih terakhir dari Bumi ada di tasmu.', 'Keluar lewat pintu di sebelah kanan. Kita mulai dari membersihkan kebunnya.']);
+  await bicara([`${nama}? Syukurlah, kamu sadar. Aku Nara, komputer pesawat ini.`, 'Hantaman batu itu merusak lorong dan gudang makanan. Tabungmu ikut terbuka.', 'Penumpang lain masih tidur beku. Cuma kamu yang bangun, dan perjalanan kita masih tiga tahun.', 'Dari sekantong benih Bumi, yang masih hidup cuma bayam dan cabai. Delapan butir. Tidak ada gantinya.', 'Di kebun ada Lab Benih. Kalau yang delapan ini bertahan, kita bisa mencoba menghidupkan tanaman lain.', 'Keluar lewat pintu di sebelah kanan. Kita mulai dari membersihkan kebunnya.']);
 }
 
 // ---- masukan ----
@@ -192,10 +213,10 @@ function maju(dt) {
   if (tekan) aksi();
   const c = cari(); info = { petak: c.petak, bisa: c.bisa, tuang: info.tuang, panah: petunjuk() };
   const teks = c.teks + '|' + (c.benda ? '' : c.aksi === 'panen' ? 'panen' : k.alat) + '|' + c.bisa; if (teks !== aksiAkhir) { aksiAkhir = teks; const e = $('aksi'); e.lastElementChild.textContent = c.teks; e.firstElementChild.hidden = !!c.benda; e.firstElementChild.src = c.aksi === 'panen' ? IKON.hasil[k.petak[c.petak].tanam] : IKON.alat[k.alat]; e.classList.toggle('redup', !c.bisa); }
-  const malamLama = k.menit; if (P.maju(k, dt * MENIT_PER_DETIK)) { kabar('Kamu terlalu lelah...'); tidur(); } else if (malamLama < 1380 && k.menit >= 1380) kabar('Sudah jam 11 malam. Sebaiknya tidur.'); aturMalam(k.menit > 1130 ? 1 : 0);
+  const malamLama = k.menit; if (P.maju(k, dt * MENIT_PER_DETIK)) { kabar('Kamu terlalu lelah...'); tidur(); } else if (malamLama < 1380 && k.menit >= 1380) kabar('Sudah jam 11 malam. Sebaiknya tidur.'); ganti(k.menit > 1130 ? 'malam' : 'kebun');
 }
 function bingkai(t) {
   requestAnimationFrame(bingkai); const dt = Math.min(0.1, Math.max(0, (t - lalu) / 1000)); lalu = t; maju(dt); if (pembuka) return pembuka.gambar(dt); if (mode === 'main') { hud(); if (memanen && pandang.gaya.ayun <= 0) memanen = false; pandang.pegang(memanen || k.alat === 'tangan' ? null : k.alat); } pandang.gambar(dt, k, orang, info);
 }
-keJudul(); requestAnimationFrame(bingkai);
-if (location.hash === '#uji') window.__uji = { get k() { return k; }, set k(v) { k = v; pandang.ladang(k); }, orang, pandang, P, bicara, tidur, get pembuka() { return pembuka; }, get sibuk() { return sibuk; }, IKON };
+keJudul(); bangunkanSuara(); requestAnimationFrame(bingkai); // di APK lagu langsung bunyi; di browser menunggu sentuhan pertama
+if (location.hash === '#uji') window.__uji = { get k() { return k; }, set k(v) { k = v; pandang.ladang(k); }, orang, pandang, P, bicara, tidur, get pembuka() { return pembuka; }, keadaanLagu, get sibuk() { return sibuk; }, IKON };

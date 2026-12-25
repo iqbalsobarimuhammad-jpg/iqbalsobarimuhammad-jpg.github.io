@@ -34,7 +34,7 @@ android {
 
 // Game-nya sendiri disalin apa adanya ke dalam APK.
 tasks.register('salinWeb', Sync) {
-    from(rootProject.file('..')) { include 'index.html', 'src/**', 'lib/**' }
+    from(rootProject.file('..')) { include 'index.html', 'src/**', 'lib/**', 'musik/**' }
     into layout.buildDirectory.dir('web/www')
 }
 tasks.named('preBuild') { dependsOn 'salinWeb' }

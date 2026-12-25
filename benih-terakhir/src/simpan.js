@@ -1,6 +1,6 @@
 // Tiga slot simpan di HP ini. Simpanan lama selalu disisihkan dulu sebagai cadangan.
 import { VERSI, baru } from './permainan.js';
-import { TANAMAN, ALAT, TENAGA_PENUH, AIR_PENUH, PAGI, PINGSAN } from './data.js';
+import { TANAMAN, ALAT, TENAGA_PENUH, AIR_PENUH, TANDON_PENUH, PAGI, PINGSAN, MISI } from './data.js';
 
 const AWAL = 'benih.', memori = new Map();
 export const SLOT = [1, 2, 3];
@@ -11,7 +11,10 @@ const tulis = (n, v) => { if (tetap) localStorage.setItem(AWAL + n, v); else mem
 const buang = (n) => { if (tetap) localStorage.removeItem(AWAL + n); else memori.delete(n); };
 
 // Naikkan VERSI kalau bentuk simpanan berubah, lalu tambah di sini: PINDAH[1] mengubah versi 1 menjadi 2, dan seterusnya.
-const PINDAH = {};
+const PINDAH = {
+  // 2: benih tidak dijual lagi, ada Lab Benih, air kapal terbatas, tanaman bisa mati kering
+  1: (d) => ({ ...d, tandon: 36, sintesa: null, misi: Math.min(d.misi || 0, 6), gen: { kenal: [...new Set(['bayam', 'cabai', ...Object.keys(d.benih || {}), ...Object.keys(d.hasil || {}), ...(d.petak || []).map((p) => p?.tanam).filter(Boolean)])], coba: {}, jadi: {} } }),
+};
 
 const angka = (v, a, b, bawaan) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : bawaan);
 const tasRapi = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([id, n]) => TANAMAN[id] && Number.isInteger(n) && n > 0));
@@ -24,10 +27,12 @@ export function rapikan(d) {
   return {
     ...b, ...d, nama: String(d.nama || b.nama).slice(0, 14), rupa: d.rupa === 1 ? 1 : 0,
     hari: Math.floor(angka(d.hari, 1, 1e6, 1)), menit: angka(d.menit, PAGI, PINGSAN - 1, PAGI), tenaga: angka(d.tenaga, 0, TENAGA_PENUH, TENAGA_PENUH),
-    kredit: angka(d.kredit, 0, 1e9, 0), pangan: angka(d.pangan, 0, 1e9, 0), air: angka(d.air, 0, AIR_PENUH, AIR_PENUH),
+    kredit: angka(d.kredit, 0, 1e9, 0), pangan: angka(d.pangan, 0, 1e9, 0), air: angka(d.air, 0, AIR_PENUH, AIR_PENUH), tandon: angka(d.tandon, 0, TANDON_PENUH, 36), misi: Math.floor(angka(d.misi, 0, MISI.length, 0)),
+    sintesa: TANAMAN[d.sintesa?.a] && TANAMAN[d.sintesa?.b] ? { a: d.sintesa.a, b: d.sintesa.b } : null,
+    gen: { kenal: [...new Set(['bayam', 'cabai', ...(Array.isArray(d.gen?.kenal) ? d.gen.kenal : [])])].filter((t) => TANAMAN[t]), coba: { ...d.gen?.coba }, jadi: { ...d.gen?.jadi } },
     alat: ALAT[d.alat] ? d.alat : 'tangan', benihPilih: TANAMAN[d.benihPilih] ? d.benihPilih : 'bayam',
     benih: tasRapi(d.benih), hasil: tasRapi(d.hasil), setoran: tasRapi(d.setoran), hitung: { ...(d.hitung || {}) },
-    petak: d.petak.map((p) => { const t = TANAMAN[p?.tanam] ? p.tanam : null; return { isi: ['puing', 'semak'].includes(p?.isi) ? p.isi : null, olah: !!p?.olah, basah: !!p?.basah, tanam: t, umur: angka(p?.umur, 0, 99, 0), siap: !!(t && p.siap), layu: !!(t && p.layu) }; }),
+    petak: d.petak.map((p) => { const t = TANAMAN[p?.tanam] ? p.tanam : null; return { isi: ['puing', 'semak'].includes(p?.isi) ? p.isi : null, olah: !!p?.olah, basah: !!p?.basah, tanam: t, umur: angka(p?.umur, 0, 99, 0), siap: !!(t && p.siap), layu: !!(t && p.layu), haus: angka(p?.haus, 0, 9, 0) }; }),
   };
 }
 

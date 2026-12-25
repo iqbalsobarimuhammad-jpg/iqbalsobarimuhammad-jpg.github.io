@@ -7,12 +7,12 @@ export const PINTU = { z0: -5, z1: -3.2 };
 const AREA = [KEBUN, KAMAR, { x0: -9.6, x1: -7.6, ...PINTU }];
 // Kotak padat [x0, z0, x1, z1]
 const PADAT = [
-  [-6.3, -6.4, -4.7, -5.1], [-1.1, -6.4, 1.1, -5.35], [4.3, -6.4, 6.1, -5.2], // tangki, mesin cetak, bank pangan
+  [-6.3, -6.4, -4.7, -5.1], [-1.1, -6.4, 1.1, -5.35], [4.3, -6.4, 6.1, -5.2], // tangki, lab benih, bank pangan
   [-8.4, 5.3, -7, 6.6], [7, 5.3, 8.4, 6.6], [-3.6, -6.4, -2.2, -5.7], [2.2, -6.4, 3.6, -5.7], [7.2, -6.4, 8.4, -5.5], // pot
   [-16.9, -6.1, -14.9, -2.9], [-13.2, -6.4, -10.6, -5.2], [-17.2, 0.3, -15.6, 1.8], [-9.9, 0.7, -8.8, 1.8], // kasur, meja, peti, pot
 ];
 export const BENDA = [
-  { id: 'air', x: -5.5, z: -4.9, teks: 'Isi air' }, { id: 'cetak', x: 0, z: -5.1, teks: 'Cetak benih' }, { id: 'bank', x: 5.2, z: -4.9, teks: 'Setor hasil' },
+  { id: 'air', x: -5.5, z: -4.9, teks: 'Isi air' }, { id: 'lab', x: 0, z: -5.1, teks: 'Lab benih' }, { id: 'bank', x: 5.2, z: -4.9, teks: 'Setor hasil' },
   { id: 'lorong', x: 8.3, z: -4.1, teks: 'Periksa' }, { id: 'kasur', x: -14.7, z: -4.3, teks: 'Tidur' }, { id: 'meja', x: -11.9, z: -5, teks: 'Catatan' },
 ];
 export const BANGUN = { x: -14.1, z: -3.6, arah: 0.6 };
