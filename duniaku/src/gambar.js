@@ -1,6 +1,6 @@
 // Menggambar dunia 3D: balok digabung per potongan 16x16 supaya ringan di HP.
 import * as THREE from '../lib/three.min.js';
-import { TIPE } from './blok.js';
+import { TIPE, putarTitik } from './blok.js';
 import { UK, TG, tipeSel, warnaSel, rotSel, sinar } from './dunia.js';
 import { rapikanTokoh } from './tokoh.js';
 import { MODEL, siapkanModel, buatAtlas, uvUbin, rgb, warnaBenda, bulat, Cetakan, gembok } from './model.js';
@@ -276,9 +276,20 @@ export class Pandangan {
     // Mengayun senjata: b.pukul naik dari 0 ke 1 selama ayunan, lalu diam di 1 sampai ayunan berikutnya.
     b.pukul = p.ayun > 0 ? Math.min(1, (b.pukul ?? 0) + dt * 4) : 0;
     if (b.bersenjata && b.pukul > 0 && !sorak) { const q = b.pukul, s = q < 0.35 ? q / 0.35 : 1 - (q - 0.35) / 0.65; b.tanganKa.rotation.set(-0.3 - 2.2 * (q < 0.35 ? s : s * s * s), 0, -0.05); }
+    // Diam di atas kursi: duduk menghadap arah kursinya. Hanya gambar, jadi tidak perlu dikirim ke HP lain.
+    const kursi = !sorak && !udara && laju < 0.4 && !(b.pukul > 0 && b.pukul < 1) ? this.kursi(pos) : null; b.duduk = Math.max(0, Math.min(1, (b.duduk || 0) + (kursi ? dt : -dt) * 6)); if (kursi) b.kursi = kursi;
+    if (b.duduk > 0) {
+      const q = b.duduk * b.duduk * (3 - 2 * b.duduk), k = b.kursi, a = k.arah - p.arah; T.position.lerp(k, q); T.position.y = pos.y - 0.36 * q; T.rotation.y = p.arah + Math.atan2(Math.sin(a), Math.cos(a)) * q;
+      b.kakiKi.rotation.x = b.kakiKa.rotation.x = -1.5 * q; b.tanganKi.rotation.x = -0.75 * q; b.tanganKa.rotation.x = -0.75 * q;
+    }
     this.temani(b, t);
     b.tubuh.scale.y = 1 + (laju < 0.5 ? Math.sin(t * 3) * 0.015 : 0);
     b.kepala.position.y = 0.93 + (laju < 0.5 ? Math.sin(t * 3) * 0.012 : Math.abs(ay) * 0.03);
+  }
+  // Kursi di bawah kaki: titik duduk dan arahnya, atau null.
+  kursi(pos) {
+    const x = Math.floor(pos.x), y = Math.floor(pos.y + 0.02), z = Math.floor(pos.z), v = this.dunia.get(x, y, z), t = TIPE[tipeSel(v)]; if (!t?.duduk || Math.abs(pos.y - y - t.duduk) > 0.08) return null;
+    const r = rotSel(v), [a, b] = putarTitik(0.5, 0.52, r); return { x: x + a, y: pos.y, z: z + b, arah: r * Math.PI / 2 };
   }
   temani(b, t) { const h = b.peliharaan; if (!h) return; h.position.set(0.72 + Math.sin(t * 1.3) * 0.05, 1.35 + Math.sin(t * 2.6) * 0.09, -0.1 + Math.cos(t * 1.1) * 0.06); h.rotation.set(0, Math.sin(t * 0.9) * 0.25, Math.sin(t * 2.6) * 0.08); }
   gambarLain(t, dt) {

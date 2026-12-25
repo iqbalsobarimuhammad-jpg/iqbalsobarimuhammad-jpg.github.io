@@ -25,7 +25,7 @@ uji('tiap template punya lagu sendiri, map lama dipilihkan lagu yang sama', () =
   const ada = new Set();
   for (const c of CONTOH) {
     const d = buatContoh(c.id); assert.equal(d.lagu, c.id); ada.add(d.lagu); assert.equal(Dunia.dariKode(d.keKode()).lagu, c.id);
-    if (c.id === 'menara') continue; // belum ada waktu map belum menyimpan lagu
+    if (c.id === 'menara' || c.id === 'istana') continue; // belum ada waktu map belum menyimpan lagu
     const lama = d.keData(); delete lama.lagu; assert.equal(Dunia.dariData(lama).lagu, c.id); // map yang disimpan sebelum ada lagu
     assert.ok(readFileSync(new URL(`../musik/${c.id}.mp3`, import.meta.url)).length > 1e5);
   }
@@ -127,6 +127,9 @@ uji('map versi 3 (dengan soal) tetap bisa dibuka', () => {
 uji('map versi 4 (gerbang ABC dan hewan) tetap bisa dibuka', () => {
   const d = Dunia.dariKode(readFileSync(new URL('map-v4.txt', import.meta.url), 'utf8')), g = new Permainan(d); assert.equal(d.nama, 'Map Inggris'); assert.deepEqual(g.soal.map((s) => [s.mapel, s.peti, s.w]).sort(), [['ing', false, 4], ['ing', true, 11], ['mat', false, 4]]); assert.deepEqual(g.hewan.map((h) => h.t).sort(), [57, 58, 59, 60, 61, 62, 63]);
 });
+uji('map versi 5 (isi istana) tetap bisa dibuka', () => {
+  const d = Dunia.dariKode(readFileSync(new URL('map-v5.txt', import.meta.url), 'utf8')); assert.equal(d.nama, 'Map istana'); assert.equal(d.lagu, 'istana'); for (let t = 30; t <= 37; t++) assert.deepEqual([d.hitung(t), d.get(10 + (t - 30) * 4, 3, 20)], [1, S(t, t % 5, t % 4)], 'benda ' + t);
+});
 uji('aturan kiriman yang aneh dibuang atau dirapikan', () => {
   assert.deepEqual(rapikanAturan('x'), []); assert.deepEqual(rapikanAturan([null, {}, { jika: { t: '__proto__' }, maka: { t: 'menang' } }]), []);
   const [r] = rapikanAturan([{ jika: { t: 'koin', n: 1e9, x: 1 }, maka: { t: 'buka', w: 99 } }]); assert.deepEqual(r, { jika: { t: 'koin', n: 300 }, maka: { t: 'buka', w: 0 } });
@@ -186,7 +189,7 @@ uji('peti soal memberi koin, ikut hitungan semua koin, dan memicu aturan', () =>
   Object.assign(g.p, { x: 10.5, z: 14.5 }); lari(g, 5, {}); assert.equal(ada(k, 'buka'), 1); Object.assign(g.p, { x: 24.5, z: 21.4 }); lari(g, 5, {}); g.jawab(g.menjawab); lari(g, 3, {}); assert.ok(g.menang);
 });
 uji('versi map: tanpa soal tetap versi 2, dengan soal versi 3', () => {
-  for (const c of CONTOH) assert.equal(c.buat().keData().v, c.id === 'angka' ? 3 : c.id === 'inggris' || c.id === 'menara' ? 4 : 2, c.id);
+  for (const c of CONTOH) assert.equal(c.buat().keData().v, c.id === 'angka' ? 3 : c.id === 'istana' ? 5 : c.id === 'inggris' || c.id === 'menara' ? 4 : 2, c.id);
   const d = datar(); d.aturan = [A('jawab', 0, 'menang')]; assert.equal(d.keData().v, 3); d.aturan = []; d.set(5, 3, 5, S(54)); assert.equal(d.keData().v, 3);
   assert.deepEqual(rapikanAturan([{ jika: { t: 'jawab', n: -3 }, maka: { t: 'menang' } }, { jika: { t: 'peti', w: 4 }, maka: { t: 'menang' } }]).map((a) => a.jika), [{ t: 'jawab', n: 0 }, { t: 'peti', w: 4 }]);
 });
@@ -227,6 +230,15 @@ uji('english island bisa ditamatkan robot, semua gerbang wajib', () => {
   const h = new Permainan(buatContoh('inggris')); assert.ok(h.soal.every((s) => s.mapel === 'ing')); assert.deepEqual([h.soal.filter((s) => !s.peti).map((s) => s.isi.length), h.soal.filter((s) => s.peti).length], [[3, 3, 3, 3, 3, 3, 3], 5]); assert.ok(h.kunci.has(6)); assert.ok(h.ajaib.every((b) => !b.ada));
   // tanpa menjawab, tidak ada jalan ke taman berikutnya walau sambil melompat menyusuri tembok
   const q = new Permainan(buatContoh('inggris')); for (let z = 43; z < 59; z += 0.5) { Object.assign(q.p, { x: 20, y: 6.01, z, vy: 0 }); for (let i = 0; i < 90; i++) q.langkah({ x: 1, z: 0, lompat: i % 40 < 5 }); assert.ok(q.p.x < 22.4, `z=${z} x=${q.p.x}`); }
+});
+uji('istana raja: robot menjelajah semua ruangan, 20 koin membuka ruang harta', () => {
+  const [g, k] = ikuti('istana', () => RUTE.istana, 200); assert.equal(g.jatuh, 0); assert.equal(ada(k, 'buka'), 1); assert.ok(g.dapat >= 25, 'koin ' + g.dapat); assert.ok(ada(k, 'pesan') >= 3);
+  const d = buatContoh('istana'), h = new Permainan(d); assert.ok(h.kunci.has(6)); assert.ok(h.koin.filter((c) => !(c.x > 42 && c.z < 21 && c.y < 8)).length >= 32, 'koin di luar ruang harta'); assert.deepEqual([d.hitung(30), d.hitung(31), d.hitung(41)], [1, 1, 1]);
+  // tanpa koin, ruang harta tidak bisa dimasuki walau sambil melompat
+  Object.assign(h.p, { x: 40.5, y: 5.01, z: 19 }); for (let i = 0; i < 400; i++) h.langkah({ x: 1, z: Math.sin(i / 20), lompat: i % 40 < 5 }); assert.ok(h.p.x < 42.3, 'x=' + h.p.x);
+});
+uji('takhta dan bangku bisa dinaiki tanpa melompat dari depan, dan takhta tidak bisa ditembus', () => {
+  for (const t of [28, 30, 31]) for (let r = 0; r < 4; r++) { const a = [[0, 1], [1, 0], [0, -1], [-1, 0]][r], d = datar(); d.set(20, 3, 20, S(t, 0, r)); const [g] = main(d); Object.assign(g.p, { x: 20.5 + a[0] * 1.6, z: 20.5 + a[1] * 1.6, y: 3.01 }); for (let i = 0; i < 60 && Math.hypot(g.p.x - 20.5, g.p.z - 20.5) > 0.25; i++) lari(g, 1, { x: -a[0] * 0.6, z: -a[1] * 0.6 }); lari(g, 20, t === 28 ? {} : { x: -a[0], z: -a[1] }); assert.ok(g.p.diTanah && g.p.y > 3.4 && g.p.y < 3.6, `benda ${t} arah ${r}: y=${g.p.y}`); assert.equal(Math.floor(g.p.x), 20); assert.equal(Math.floor(g.p.z), 20); }
 });
 uji('menara 10 tingkat bisa ditamatkan robot, tiap lantai dibuka oleh misinya', () => {
   const [g, k] = ikuti('menara', () => RUTE.menara, 240); assert.ok(g.jatuh <= 3, 'gagal ' + g.jatuh); assert.equal(ada(k, 'cek'), 8); assert.equal(ada(k, 'buka'), 6); assert.equal(g.injak, 7); assert.equal(g.bintang, 5);

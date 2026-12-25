@@ -13,6 +13,7 @@ export const KATEGORI = [
   { id: 'alam', nama: 'Hiasan' },
   { id: 'ajaib', nama: 'Ajaib' },
   { id: 'belajar', nama: 'Belajar' },
+  { id: 'istana', nama: 'Istana' },
 ];
 
 const PENUH = [[0, 0, 0, 1, 1, 1]];
@@ -26,6 +27,7 @@ for (let i = 0; i < 8; i++) miring.push([0, 0, i / 8, 1, 1 - (i + 0.5) / 8, (i +
 // tinggi : berapa sel ke atas yang ditempati kotaknya
 // gerak  : saat dimainkan digambar terpisah karena bisa berubah
 // balik  : saat ditaruh menghadap menjauhi kamera (arah lari)
+// duduk  : tinggi alas kursi; karakter yang diam di atasnya digambar duduk
 // maks   : batas jumlah per map supaya HP tetap lancar
 const T = {
   1: { nama: 'Rumput', kat: 'balok', ubin: 'rumput', warna: '#62c443', sisi: '#a8703f' },
@@ -53,8 +55,18 @@ const T = {
   25: { nama: 'Batu alam', kat: 'alam', warna: '#9ba6b4', kotak: [[0.1, 0, 0.1, 0.9, 0.7, 0.9]] },
   26: { nama: 'Lampu', kat: 'alam', warna: '#ffe27a', kotak: [[0.4, 0, 0.4, 0.6, 2, 0.6]], tinggi: 3, pilih: [0.2, 0, 0.2, 0.8, 2.4, 0.8] },
   27: { nama: 'Mobil', kat: 'alam', warna: '#f04438', kotak: [[-0.1, 0, -0.6, 1.1, 0.7, 1.6], [0, 0.7, -0.2, 1, 1.2, 0.9]], tinggi: 2, pilih: [-0.1, 0, -0.6, 1.1, 1.2, 1.6] },
-  28: { nama: 'Bangku', kat: 'alam', warna: '#cf9250', kotak: [[0, 0, 0.2, 1, 0.45, 0.8]], pilih: [0, 0, 0.1, 1, 0.9, 0.8] },
+  28: { nama: 'Bangku', kat: 'alam', warna: '#cf9250', kotak: [[0, 0, 0.2, 1, 0.45, 0.8]], pilih: [0, 0, 0.1, 1, 0.9, 0.8], duduk: 0.45 },
   29: { nama: 'Peti', kat: 'alam', warna: '#c98642', kotak: [[0.08, 0, 0.15, 0.92, 0.75, 0.85]] },
+
+  // Isi istana. Takhta sedikit lebih lebar dari selnya, alasnya bisa dinaiki tanpa melompat.
+  30: { nama: 'Takhta raja', kat: 'istana', warna: '#e0322f', kotak: [[0, 0, 0.2, 1, 0.5, 1], [-0.2, 0, 0, 1.2, 2.6, 0.2], [-0.2, 0, 0.2, 0, 0.95, 1], [1, 0, 0.2, 1.2, 0.95, 1]], tinggi: 3, duduk: 0.5, maks: 40 },
+  31: { nama: 'Takhta ratu', kat: 'istana', warna: '#ff7ac0', kotak: [[0, 0, 0.2, 1, 0.5, 1], [-0.15, 0, 0, 1.15, 2.4, 0.2], [-0.15, 0, 0.2, 0, 0.9, 1], [1, 0, 0.2, 1.15, 0.9, 1]], tinggi: 3, duduk: 0.5, maks: 40 },
+  32: { nama: 'Lampu gantung', kat: 'istana', warna: '#ffc93c', kotak: [[-0.2, 0.1, -0.2, 1.2, 1.2, 1.2]], tinggi: 2, tembus: true, maks: 60 },
+  33: { nama: 'Panji', kat: 'istana', warna: '#e0322f', kotak: [[0, 0, 0, 1, 2, 0.25]], tinggi: 2, tembus: true, maks: 120 },
+  34: { nama: 'Baju zirah', kat: 'istana', warna: '#e0322f', kotak: [[0.1, 0, 0.1, 0.9, 1.7, 0.9]], tinggi: 3, maks: 60 },
+  35: { nama: 'Meja makan', kat: 'istana', warna: '#e0322f' },
+  36: { nama: 'Kue raja', kat: 'istana', warna: '#ff9ac6', kotak: [[0.08, 0, 0.08, 0.92, 0.95, 0.92]], maks: 60 },
+  37: { nama: 'Rak buku', kat: 'istana', warna: '#a8703f', kotak: [[0, 0, 0, 1, 2, 0.5]], tinggi: 2, maks: 120 },
 
   40: { nama: 'Mulai', kat: 'ajaib', warna: '#2f74f2', kotak: [[0.05, 0, 0.05, 0.95, 0.1, 0.95]], pilih: [0.05, 0, 0.05, 0.95, 0.4, 0.95], tunggal: true, balik: true },
   41: { nama: 'Finish', kat: 'ajaib', warna: '#ffd02e', kotak: [[0.05, 0, 0.05, 0.95, 0.1, 0.95]], tinggi: 2, pilih: [0.05, 0, 0.05, 0.95, 1.6, 0.95] },

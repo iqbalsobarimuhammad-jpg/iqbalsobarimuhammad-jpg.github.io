@@ -150,6 +150,7 @@ const tanya = (c, y, dz, s, warna = '#ffffff') => { for (const q of [-1, 1]) for
 // Semua bentuk memakai koordinat sel 0..1, menghadap +z.
 // huruf A di sisi depan dan belakang
 const hurufA = (c, y, z, u, w) => { for (const q of [-1, 1]) { for (const s of [-1, 1]) c.tambah(bulat(0.1 * u, 0.56 * u, 0.05, 0.02), w, 0.5 + s * 0.105 * u, y, 0.5 + q * z, { rz: s * 0.36 }); c.tambah(kotak(0.24 * u, 0.085 * u, 0.045), w, 0.5, y - 0.07 * u, 0.5 + q * z); } };
+const EMAS = '#ffc93c', EMAS2 = '#dc9a2c', HATI = '#ff4f8b';
 export const RAKIT = {
   11: (c) => c.tambah(baji(), '*'),
   12: (c) => c.tambah(kotak(1, 0.5, 1), '*', 0.5, 0.25, 0.5).tambah(kotak(1, 0.5, 0.5), '*', 0.5, 0.75, 0.25).tambah(kotak(1.01, 0.06, 0.04), '*0.8', 0.5, 0.47, 0.985).tambah(kotak(1.01, 0.06, 0.04), '*0.8', 0.5, 0.97, 0.485),
@@ -177,6 +178,47 @@ export const RAKIT = {
   },
   28: (c) => { c.tambah(bulat(1, 0.1, 0.5, 0.03), '*', 0.5, 0.42, 0.5).tambah(bulat(1, 0.32, 0.08, 0.03), '*', 0.5, 0.74, 0.22); for (const x of [0.12, 0.88]) c.tambah(kotak(0.08, 0.4, 0.42), '#4a5468', x, 0.2, 0.5).tambah(kotak(0.06, 0.45, 0.05), '#4a5468', x, 0.6, 0.27); },
   29: (c) => c.tambah(bulat(0.84, 0.46, 0.66, 0.05), '*', 0.5, 0.23, 0.5).tambah(bulat(0.88, 0.28, 0.7, 0.1), '*0.85', 0.5, 0.6, 0.5).tambah(kotak(0.9, 0.05, 0.72), '#ffd02e', 0.5, 0.47, 0.5).tambah(bulat(0.18, 0.2, 0.08, 0.03), '#ffd02e', 0.5, 0.46, 0.86),
+  30: (c) => {
+    c.tambah(bulat(1.7, 0.16, 1.3, 0.05), EMAS2, 0.5, 0.08, 0.55).tambah(bulat(1.16, 0.3, 0.9, 0.05), EMAS, 0.5, 0.27, 0.58).tambah(bulat(1.02, 0.16, 0.84, 0.07), '*', 0.5, 0.46, 0.6)
+      .tambah(bulat(1.36, 2.1, 0.2, 0.06), EMAS, 0.5, 1.4, 0.08).tambah(bulat(1.04, 1.6, 0.1, 0.045), '*', 0.5, 1.38, 0.19).tambah(bulat(0.84, 0.22, 0.24, 0.06), EMAS, 0.5, 2.52, 0.08).tambah(bola(0.12, 10, 8), '#2f74f2', 0.5, 2.5, 0.2);
+    for (const [x, y] of [[0.26, 1], [0.74, 1], [0.5, 1.3], [0.26, 1.6], [0.74, 1.6], [0.5, 1.9]]) c.tambah(bola(0.05, 6, 5), EMAS, x, y, 0.24);
+    for (const [x, w] of [[-0.3, '#35b24a'], [0, '#f04438'], [0.3, '#35b24a']]) c.tambah(tabung(0, 0.13, x ? 0.32 : 0.46, 6), EMAS, 0.5 + x, x ? 2.76 : 2.82, 0.08).tambah(bola(0.07, 8, 6), w, 0.5 + x, x ? 2.94 : 3.08, 0.08);
+    for (const s of [-1, 1]) c.tambah(tabung(0.1, 0.12, 2.5, 8), EMAS2, 0.5 + s * 0.7, 1.3, 0.1).tambah(bola(0.16, 10, 8), EMAS, 0.5 + s * 0.7, 2.62, 0.1).tambah(bulat(0.2, 0.16, 0.86, 0.06), EMAS, 0.5 + s * 0.6, 0.88, 0.56).tambah(bulat(0.14, 0.06, 0.6, 0.025), '*', 0.5 + s * 0.6, 0.97, 0.54)
+      .tambah(bulat(0.17, 0.72, 0.17, 0.05), EMAS2, 0.5 + s * 0.6, 0.48, 0.9).tambah(bola(0.13, 10, 8), EMAS, 0.5 + s * 0.6, 0.92, 1.02);
+  },
+  31: (c) => {
+    const P = '#fff6ea'; c.tambah(bulat(1.56, 0.14, 1.24, 0.05), EMAS, 0.5, 0.07, 0.55).tambah(bulat(1.1, 0.3, 0.88, 0.07), P, 0.5, 0.27, 0.58).tambah(bulat(1, 0.16, 0.82, 0.07), '*', 0.5, 0.46, 0.6)
+      .tambah(bulat(1.12, 1.3, 0.16, 0.05), P, 0.5, 1.02, 0.08).tambah(tabung(0.74, 0.74, 0.16, 22), P, 0.5, 1.68, 0.08, { rx: Math.PI / 2 }).tambah(tabung(0.56, 0.56, 0.1, 22), '*', 0.5, 1.68, 0.14, { rx: Math.PI / 2 }).tambah(bulat(0.86, 1.06, 0.08, 0.035), '*', 0.5, 1.05, 0.16);
+    for (let i = 0; i < 9; i++) { const a = (i / 8 - 0.5) * Math.PI * 1.15; if (i !== 4) c.tambah(bola(0.085, 8, 6), EMAS, 0.5 + Math.sin(a) * 0.76, 1.68 + Math.cos(a) * 0.76, 0.1); }
+    for (const s of [-1, 1]) c.tambah(bola(0.15, 10, 8), HATI, 0.5 + s * 0.1, 2.6, 0.1).tambah(bulat(0.16, 0.13, 0.84, 0.055), P, 0.5 + s * 0.575, 0.84, 0.56).tambah(tabung(0.06, 0.08, 0.74, 8), EMAS, 0.5 + s * 0.575, 0.45, 0.9).tambah(bola(0.11, 10, 8), EMAS, 0.5 + s * 0.575, 0.87, 1);
+    c.tambah(kotak(0.25, 0.25, 0.2), HATI, 0.5, 2.5, 0.1, { rz: Math.PI / 4 });
+  },
+  32: (c) => {
+    c.tambah(tabung(0.035, 0.035, 1.6, 6), '*0.85', 0.5, 1.2, 0.5).tambah(bola(0.17, 10, 8), '*', 0.5, 0.36, 0.5).tambah(bola(0.1, 8, 6), '*', 0.5, 1.12, 0.5).tambah(tabung(0, 0.1, 0.2, 6), '#cdeefd', 0.5, 0.13, 0.5, { rx: Math.PI });
+    for (const [n, r, y] of [[10, 0.88, 0.42], [6, 0.44, 0.88]]) for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2, x = 0.5 + Math.sin(a) * r, z = 0.5 + Math.cos(a) * r; if (i % 2 === 0) c.tambah(kotak(0.05, 0.05, r), '*0.85', 0.5 + Math.sin(a) * r / 2, y, 0.5 + Math.cos(a) * r / 2, { ry: a });
+      c.tambah(kotak(2 * r * Math.sin(Math.PI / n) + 0.04, 0.09, 0.07), '*', 0.5 + Math.sin(a + Math.PI / n) * r * Math.cos(Math.PI / n), y, 0.5 + Math.cos(a + Math.PI / n) * r * Math.cos(Math.PI / n), { ry: a + Math.PI / n });
+      c.tambah(tabung(0.05, 0.05, 0.2, 7), '#ffffff', x, y + 0.14, z).tambah(tabung(0, 0.065, 0.17, 7), '#ffe27a', x, y + 0.33, z, { grup: 'nyala' }).tambah(bola(0.05, 6, 5), '#cdeefd', x, y - 0.12, z);
+    }
+  },
+  33: (c) => {
+    c.tambah(tabung(0.045, 0.045, 1.04, 8), EMAS, 0.5, 1.9, 0.12, { rz: Math.PI / 2 }).tambah(kotak(0.86, 1.42, 0.05), '*', 0.5, 1.17, 0.1).tambah(kotak(0.86, 0.08, 0.07), EMAS, 0.5, 1.76, 0.1); for (const s of [-1, 1]) c.tambah(bola(0.08, 8, 6), EMAS, 0.5 + s * 0.52, 1.9, 0.12).tambah(kotak(0.3, 0.32, 0.05), '*', 0.5 + s * 0.28, 0.32, 0.1).tambah(kotak(0.3, 0.06, 0.07), EMAS, 0.5 + s * 0.28, 0.17, 0.1).tambah(kotak(0.04, 1.42, 0.06), EMAS, 0.5 + s * 0.41, 1.17, 0.1);
+    c.tambah(kotak(0.44, 0.13, 0.04), EMAS, 0.5, 0.98, 0.14); for (const x of [-0.17, 0, 0.17]) c.tambah(kotak(0.13, 0.13, 0.04), EMAS, 0.5 + x, 1.1 + (x ? 0 : 0.04), 0.14, { rz: Math.PI / 4 }).tambah(bola(0.045, 6, 5), '#ffffff', 0.5 + x, 1.24 + (x ? 0 : 0.05), 0.14);
+  },
+  34: (c) => {
+    const B = '#c3cede', G = '#8d9ab0'; c.tambah(bulat(0.92, 0.14, 0.92, 0.04), '#4a5468', 0.5, 0.07, 0.5).tambah(bulat(0.5, 0.52, 0.36, 0.11), B, 0.5, 0.92, 0.5).tambah(bulat(0.44, 0.1, 0.38, 0.04), EMAS, 0.5, 0.68, 0.5).tambah(kotak(0.08, 0.3, 0.03), '*', 0.5, 0.96, 0.685).tambah(kotak(0.24, 0.08, 0.03), '*', 0.5, 1, 0.685)
+      .tambah(bulat(0.42, 0.44, 0.44, 0.13), B, 0.5, 1.4, 0.5).tambah(kotak(0.32, 0.06, 0.03), '#1b2340', 0.5, 1.45, 0.715).tambah(kotak(0.05, 0.3, 0.05), EMAS, 0.5, 1.4, 0.715).tambah(bulat(0.1, 0.26, 0.46, 0.045), '*', 0.5, 1.72, 0.42).tambah(tabung(0.03, 0.03, 2.1, 7), '#7d4a28', 0.94, 1.18, 0.62).tambah(tabung(0, 0.09, 0.32, 4), B, 0.94, 2.36, 0.62).tambah(kotak(0.24, 0.05, 0.06), EMAS, 0.94, 2.18, 0.62);
+    for (const s of [-1, 1]) c.tambah(bulat(0.2, 0.46, 0.24, 0.06), G, 0.5 + s * 0.13, 0.4, 0.5).tambah(bulat(0.21, 0.12, 0.32, 0.05), B, 0.5 + s * 0.13, 0.2, 0.54).tambah(bola(0.16, 9, 7), B, 0.5 + s * 0.31, 1.1, 0.5).tambah(bulat(0.15, 0.38, 0.17, 0.06), G, 0.5 + s * 0.36, 0.86, s > 0 ? 0.56 : 0.5, { rx: s > 0 ? -0.35 : 0, rz: s * 0.12 });
+  },
+  35: (c) => { c.tambah(bulat(1, 0.14, 1, 0.02), '#a8703f', 0.5, 0.93, 0.5).tambah(kotak(0.72, 0.012, 1.001), '*', 0.5, 1.002, 0.5); for (const x of [0.14, 0.86]) for (const z of [0.14, 0.86]) c.tambah(bulat(0.14, 0.88, 0.14, 0.03), '#7d4a28', x, 0.44, z); },
+  36: (c) => {
+    c.tambah(tabung(0.46, 0.3, 0.06, 18), EMAS, 0.5, 0.03, 0.5); let y = 0.06; for (const [r, h] of [[0.4, 0.26], [0.29, 0.22], [0.18, 0.18]]) { c.tambah(tabung(r, r, h, 18), '*', 0.5, y + h / 2, 0.5).tambah(tabung(r + 0.02, r + 0.02, 0.05, 18), '#ffffff', 0.5, y + h - 0.02, 0.5); for (let i = 0; i < 8; i++) c.tambah(bola(0.035, 6, 4), i % 2 ? '#ffffff' : '#f04438', 0.5 + Math.sin(i * Math.PI / 4) * r, y + h + 0.015, 0.5 + Math.cos(i * Math.PI / 4) * r); y += h; }
+    c.tambah(tabung(0.1, 0.08, 0.08, 10), EMAS, 0.5, y + 0.05, 0.5); for (let i = 0; i < 5; i++) c.tambah(tabung(0, 0.035, 0.1, 5), EMAS, 0.5 + Math.sin(i * 1.257) * 0.08, y + 0.13, 0.5 + Math.cos(i * 1.257) * 0.08);
+  },
+  37: (c) => {
+    c.tambah(kotak(1, 2, 0.05), '*0.7', 0.5, 1, 0.03); for (const x of [0.03, 0.97]) c.tambah(kotak(0.06, 2, 0.48), '*', x, 1, 0.25); for (const y of [0.04, 0.52, 1, 1.48, 1.96]) c.tambah(kotak(0.98, 0.07, 0.48), '*', 0.5, y, 0.25);
+    const W = ['#e0322f', '#2f74f2', '#ffd02e', '#35b24a', '#8a55ee', '#f6dfb3', '#1fc4b0', '#ff8a1f']; for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) { const h = 0.28 + ((i * 7 + r * 5) % 4) * 0.035; c.tambah(kotak(0.11, h, 0.3), W[(i * 3 + r * 5) % 8], 0.16 + i * 0.136, 0.08 + r * 0.48 + h / 2, 0.25, { rz: (i + r) % 5 === 4 ? 0.12 : 0 }); }
+  },
   40: (c) => alas(c, '*', '#ffffff').tambah(tabung(0, 0.2, 0.32, 3), '*', 0.5, 0.13, 0.56, { rx: Math.PI / 2 }),
   41: (c) => {
     alas(c, '*', '#ffffff');

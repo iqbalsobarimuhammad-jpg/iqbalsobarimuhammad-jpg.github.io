@@ -4,10 +4,10 @@ import { rapikanAturan } from './aturan.js';
 
 export const UK = 64;  // panjang dan lebar
 export const TG = 32;  // tinggi
-export const VERSI = 4; // 1: balok saja, 2: + aturan JIKA-MAKA, 3: + gerbang dan peti soal, 4: + gerbang ABC, peti ABC, hewan
+export const VERSI = 5; // 1: balok saja, 2: + aturan JIKA-MAKA, 3: + gerbang dan peti soal, 4: + gerbang ABC, peti ABC, hewan, 5: + isi istana
 const JUMLAH = UK * UK * TG;
 export const LANGIT = ['siang', 'sore', 'malam'];
-export const LAGU = { padang: 'Santai', pulau: 'Pantai', inggris: 'Riang', menara: 'Menara', angka: 'Petualang', koin: 'Istana', parkour: 'Semangat', balap: 'Ngebut', kejar: 'Kabur', tanpa: 'Tanpa lagu' };
+export const LAGU = { padang: 'Santai', pulau: 'Pantai', inggris: 'Riang', menara: 'Menara', istana: 'Kerajaan', angka: 'Petualang', koin: 'Istana', parkour: 'Semangat', balap: 'Ngebut', kejar: 'Kabur', tanpa: 'Tanpa lagu' };
 
 // Satu sel = tipe (7 bit) | warna (4 bit) | putaran (2 bit)
 export const buatSel = (tipe, warna = 0, rot = 0) => tipe | (warna << 7) | (rot << 11);
@@ -78,7 +78,7 @@ export class Dunia {
     let s = '';
     for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.slice(i, i + 8192));
     // Map ditulis dengan versi serendah mungkin, supaya bisa dibuka aplikasi yang belum diperbarui.
-    const v = this.sel.some((s) => (s & 127) >= 55) ? 4 : this.hitung(53) || this.hitung(54) || this.aturan.some((a) => a.jika.t === 'jawab' || a.jika.t === 'peti') ? 3 : 2;
+    const v = this.sel.some((s) => (s & 127) >= 30 && (s & 127) <= 37) ? 5 : this.sel.some((s) => (s & 127) >= 55) ? 4 : this.hitung(53) || this.hitung(54) || this.aturan.some((a) => a.jika.t === 'jawab' || a.jika.t === 'peti') ? 3 : 2;
     return { v, nama: this.nama, langit: this.langit, lagu: this.lagu, uk: [UK, TG], aturan: this.aturan, sel: btoa(s) };
   }
   // Data bisa datang dari orang lain (kode map), jadi semuanya diperiksa. Gagal = lempar Error.

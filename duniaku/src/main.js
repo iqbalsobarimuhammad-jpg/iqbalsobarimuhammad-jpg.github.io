@@ -151,7 +151,7 @@ function isiPalet() {
   const w = $('benda'); w.replaceChildren();
   for (const q of semua.filter((s) => s.kat === kategori)) {
     const b = el('button', 'item'); b.dataset.k = q.kunci; const i = el('img'); i.src = gambarBenda[q.kunci]; i.alt = ''; i.draggable = false; b.append(i, el('span', '', q.nama));
-    b.addEventListener('click', () => { bikin.benda = BANGUNAN[q.kunci] ? q.kunci : +q.kunci; bikin.alat = 'taruh'; if (q.kat === 'alam' || q.kat === 'ajaib') bikin.warna = 0; bikin.batalSudut(); bunyi('tombol'); segarkanAlat(); }); w.append(b);
+    b.addEventListener('click', () => { bikin.benda = BANGUNAN[q.kunci] ? q.kunci : +q.kunci; bikin.alat = 'taruh'; if (q.kat === 'alam' || q.kat === 'ajaib' || q.kat === 'istana') bikin.warna = 0; bikin.batalSudut(); bunyi('tombol'); segarkanAlat(); }); w.append(b);
   }
   w.scrollLeft = 0; if (bikin) segarkanAlat();
 }

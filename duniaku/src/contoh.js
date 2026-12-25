@@ -410,12 +410,90 @@ function menara() {
   return d;
 }
 
+// Istana Raja: halaman berair mancur, aula singgasana, ruang makan, perpustakaan, kamar tidur, dan ruang harta. Bebas dijelajahi; 20 koin membuka ruang harta.
+// Bangunannya simetris terhadap x = 32, jadi hampir semuanya ditaruh berpasangan lewat `dua`.
+const KACA_RAJA = ['..6666..', '.6bbbb6.', '6b4bb4b6', '6b6446b6', '6b6666b6', '6d6466d6', '6dbbbbd6', '64d44d46', '6b4dd4b6', '66666666'];
+function istana() {
+  const d = new Dunia(), r = RUTE.istana = [], T = (x, y, z, t, w = 0, q = 0) => d.set(x, y, z, S(t, w, q)), ke = (...l) => { for (const [x, z, a] of l) r.push([x + 0.5, z + 0.5, a]); };
+  const TAKHTA = 30, RATU = 31, GANTUNG = 32, PANJI = 33, ZIRAH = 34, MEJA = 35, KUE = 36, RAK = 37, BANGKU = 28, TIANG = 14, PAGAR = 15, KACA = 8, LAMPU = 26, POHON = 20, CEMARA = 21, SEMAK = 23, BUNGA = 24, PETI_BIASA = 29, TANGGA = 12, SETENGAH = 13;
+  const DINDING = S(4, 1), TEMBOK = S(4), EMAS = S(7, 6), PUTIH = S(7, 1), KREM = S(7, 15), ATAP = S(7, 11), KARPET = S(7, 4);
+  const balik = (v) => { const q = v >> 11 & 3; return q & 1 ? v ^ (2 << 11) : v; };
+  const dua = (x0, y0, z0, x1, y1, z1, v) => { d.isi(x0, y0, z0, x1, y1, z1, v); d.isi(63 - x1, y0, z0, 63 - x0, y1, z1, balik(v)); }, dua1 = (x, y, z, t, w = 0, q = 0) => dua(x, y, z, x, y, z, S(t, w, q));
+  const koin = (y, ...l) => { for (const [x, z] of l) T(x, y, z, KOIN); };
+  // Atap runcing bertingkat dengan puncak emas.
+  const runcing = (x0, z0, x1, z1, y, v) => { let k = 0; for (; x0 + k <= x1 - k; k++) for (const x of [x0 + k]) d.isi(x, y + k * 2, z0 + k, x1 - k, y + k * 2 + 1, z1 - k, v); const a = x0 + k - 1; d.isi(a, y + k * 2, z0 + k - 1, x1 - k + 1, y + k * 2, z1 - k + 1, EMAS); };
+  const gerigi = (x0, z0, x1, z1, y, v) => { for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) if ((x === x0 || x === x1 || z === z0 || z === z1) && (Math.min(x - x0, x1 - x) + Math.min(z - z0, z1 - z)) % 2 === 0) d.set(x, y, z, v); };
+
+  // Tanah, parit, jembatan
+  d.isi(1, 0, 1, 62, 1, 62, S(2)); d.isi(1, 2, 1, 62, 2, 62, S(1)); d.isi(4, 1, 3, 59, 2, 51, S(9)); d.isi(9, 0, 7, 54, 1, 46, S(4)); d.isi(9, 2, 7, 54, 2, 46, S(1));
+  d.isi(30, 2, 52, 33, 2, 62, S(4, 15)); d.isi(29, 2, 47, 34, 2, 51, S(5)); dua(29, 3, 46, 29, 3, 52, S(PAGAR, 0, 1)); T(31, 3, 59, MULAI, 0, 2);
+  for (const z of [53, 57, 61]) dua1(28, 3, z, LAMPU); for (const [x, z, t, w] of [[24, 55, POHON], [19, 58, POHON, 7], [13, 55, CEMARA], [8, 58, POHON], [4, 54, CEMARA], [22, 60, BUNGA, 13], [26, 55, BUNGA, 6], [16, 56, SEMAK], [11, 60, BUNGA, 12], [26, 59, SEMAK], [2, 40, CEMARA], [2, 28, POHON], [2, 14, CEMARA]]) dua1(x, 3, z, t, w);
+
+  // Tembok luar, menara sudut, gerbang
+  for (const [x0, z0, x1, z1] of [[10, 8, 53, 9], [10, 44, 53, 45], [10, 8, 11, 45], [52, 8, 53, 45]]) d.isi(x0, 3, z0, x1, 8, z1, TEMBOK); gerigi(10, 8, 53, 45, 9, S(4, 1)); d.isi(10, 7, 45, 53, 7, 45, KREM);
+  for (const z of [7, 40]) { dua(9, 2, z, 14, 13, z + 5, TEMBOK); dua(8, 14, z - 1, 15, 14, z + 6, KREM); for (const x of [8, 48]) gerigi(x, z - 1, x + 7, z + 6, 15, S(4, 1)); dua(9, 15, z, 14, 17, z + 5, DINDING); for (const x of [9, 49]) runcing(x, z, x + 5, z + 5, 18, ATAP); }
+  for (const x of [11, 12]) dua(x, 9, 45, x, 11, 45, S(KACA, 10)); dua1(11, 5, 46, PANJI, 11);
+  dua(25, 3, 43, 28, 12, 46, DINDING); dua(25, 13, 43, 28, 13, 46, EMAS); for (const x of [25, 35]) runcing(x, 43, x + 3, 46, 14, S(7, 4)); d.isi(29, 3, 44, 34, 10, 45, DINDING); d.isi(30, 3, 44, 33, 7, 45, 0); d.isi(29, 11, 44, 34, 11, 45, KREM); for (let x = 29; x < 35; x += 2) d.isi(x, 12, 45, x, 12, 45, S(4, 1));
+  d.isi(29, 2, 44, 34, 2, 46, S(4, 15)); d.isi(30, 7, 45, 33, 7, 45, S(PAGAR, 3)); dua1(26, 8, 47, PANJI, 4); dua1(27, 8, 47, PANJI, 6); dua1(29, 3, 47, ZIRAH, 11); T(28, 3, 50, 0); d.isi(29, 8, 46, 34, 8, 46, 0);
+
+  // Halaman: jalan, dua air mancur, taman
+  d.isi(30, 2, 34, 33, 2, 43, S(4, 15)); d.isi(17, 2, 36, 46, 2, 38, S(4, 15));
+  dua(18, 3, 35, 24, 3, 41, PUTIH); dua(19, 3, 36, 23, 3, 40, S(9)); dua(19, 2, 36, 23, 2, 40, S(7, 10)); dua(20, 3, 37, 22, 4, 39, PUTIH); dua(21, 5, 38, 21, 6, 38, KREM); dua1(21, 7, 38, 9); for (const [x, z] of [[21, 37], [21, 39], [20, 38], [22, 38]]) dua1(x, 5, z, 9);
+  for (const z of [35, 41]) dua1(28, 3, z, LAMPU); for (const [x, z, t, w] of [[27, 36, SEMAK], [27, 38, BUNGA, 4], [27, 40, SEMAK], [16, 39, POHON, 13], [16, 34, BUNGA, 13], [20, 33, BUNGA, 6], [24, 33, BUNGA, 12], [26, 33, SEMAK], [14, 36, BUNGA, 4], [13, 33, POHON, 13], [13, 30, SEMAK], [13, 24, CEMARA], [13, 18, CEMARA], [13, 14, BUNGA, 6], [19, 42, SEMAK], [22, 42, BUNGA, 13]]) dua1(x, 3, z, t, w);
+
+  // Badan istana: alas naik dua balok, dinding, lantai
+  d.isi(14, 3, 11, 49, 4, 31, KREM); d.isi(14, 5, 11, 49, 17, 31, DINDING); d.isi(15, 5, 12, 48, 17, 30, 0); d.isi(14, 11, 31, 49, 11, 31, EMAS); dua(14, 11, 11, 14, 11, 31, EMAS); d.isi(14, 18, 11, 49, 18, 31, KREM); gerigi(14, 11, 49, 31, 19, S(4, 1));
+  for (let x = 15; x < 49; x++) for (let z = 12; z < 31; z++) d.set(x, 4, z, (x + z) & 1 ? PUTIH : S(7, 10));
+  d.isi(28, 3, 32, 35, 3, 32, KREM); d.isi(28, 3, 33, 35, 3, 33, S(TANGGA, 1)); d.isi(28, 4, 32, 35, 4, 32, S(TANGGA, 1)); dua(26, 3, 32, 27, 4, 33, KREM); dua1(27, 5, 33, LAMPU); dua1(26, 5, 32, ZIRAH, 4);
+  // Muka istana: pintu lengkung, jendela mawar, panji
+  d.isi(30, 5, 31, 33, 9, 31, 0); d.isi(31, 10, 31, 32, 10, 31, 0); dua(29, 5, 31, 29, 9, 31, EMAS); dua(30, 10, 31, 30, 10, 31, EMAS); for (const [y, a, b] of [[12, 30, 33], [13, 29, 34], [14, 29, 34], [15, 29, 34], [16, 30, 33]]) for (let x = a; x <= b; x++) T(x, y, 31, KACA, [6, 4, 13, 11, 12][(Math.abs(x - 31.5) + Math.abs(y - 14)) % 5 | 0]);
+  for (const [a, b] of [[16, 17], [19, 20], [23, 24]]) { dua(a, 6, 31, b, 9, 31, S(KACA, 10)); dua(a, 13, 31, b, 15, 31, S(KACA, 10)); dua(a, 16, 31, b, 16, 31, S(KACA, 6)); } dua1(26, 8, 32, PANJI, 4); dua1(27, 13, 32, PANJI, 11); dua1(21, 13, 32, PANJI, 4);
+  for (let z = 14; z <= 28; z += 4) { dua(14, 7, z, 14, 9, z + 1, S(KACA, 10)); dua(14, 13, z, 14, 15, z + 1, S(KACA, 10)); dua(14, 16, z, 14, 16, z + 1, S(KACA, 13)); }
+  // Atap: limas besar di tengah, empat menara kecil
+  runcing(24, 14, 39, 29, 19, ATAP); d.isi(24, 19, 14, 39, 19, 29, EMAS); for (const z of [11, 28]) { dua(14, 18, z, 17, 23, z + 3, DINDING); dua(14, 24, z, 17, 24, z + 3, EMAS); for (const x of [14, 46]) runcing(x, z, x + 3, z + 3, 25, S(7, 4)); } dua(15, 20, 31, 16, 22, 31, S(KACA, 10));
+
+  // Lantai atas di kiri dan kanan, disambung balkon di atas pintu masuk; lengkung terbuka ke aula
+  dua(21, 5, 12, 21, 17, 30, DINDING); dua(15, 11, 12, 20, 11, 30, S(5)); d.isi(22, 11, 28, 41, 11, 30, S(5)); d.isi(22, 11, 28, 41, 11, 28, EMAS); dua(21, 11, 12, 21, 11, 30, EMAS); dua(21, 12, 13, 21, 16, 30, 0); dua(21, 12, 13, 21, 12, 27, S(PAGAR, 6, 1)); for (const z of [16, 20, 24]) dua(21, 12, z, 21, 16, z, PUTIH); d.isi(22, 12, 28, 41, 12, 28, S(PAGAR, 6));
+  // Tangga besar ke lantai atas
+  for (let k = 0; k < 7; k++) { dua(15, 5, 28 - k, 17, 4 + k, 28 - k, KREM); dua(15, 11, 28 - k, 17, 11, 28 - k, 0); dua(15, 5 + k, 28 - k, 17, 5 + k, 28 - k, S(TANGGA, k % 2 ? 1 : 15)); } dua(18, 12, 22, 18, 12, 28, S(PAGAR, 6, 1)); dua(15, 12, 29, 17, 12, 29, S(PAGAR, 6)); dua(15, 5, 21, 20, 10, 21, DINDING); dua(21, 5, 28, 21, 8, 29, 0);
+
+  // Aula singgasana: karpet, tiang, lampu gantung, kaca warna-warni
+  d.isi(30, 4, 17, 33, 4, 31, KARPET); dua(29, 4, 17, 29, 4, 30, EMAS); d.isi(30, 2, 34, 33, 2, 34, KARPET);
+  for (const z of [15, 19, 23, 27]) { dua(24, 5, z, 24, 17, z, PUTIH); dua1(24, 5, z, 7, 6); dua1(24, 16, z, 7, 6); dua1(25, 9, z, PANJI, z % 8 === 7 ? 4 : 11, 1); }
+  d.isi(26, 5, 12, 37, 6, 16, PUTIH); d.isi(26, 6, 16, 37, 6, 16, EMAS); d.isi(26, 5, 17, 37, 5, 17, PUTIH); d.isi(26, 6, 17, 37, 6, 17, S(TANGGA, 1)); d.isi(26, 5, 18, 37, 5, 18, S(TANGGA, 1)); d.isi(30, 6, 12, 33, 6, 16, KARPET); d.isi(30, 6, 17, 33, 6, 17, S(TANGGA, 4)); d.isi(30, 5, 18, 33, 5, 18, S(TANGGA, 4));
+  T(30, 7, 13, TAKHTA); T(33, 7, 13, RATU); dua1(27, 7, 13, ZIRAH, 4); dua1(28, 7, 16, LAMPU); dua1(26, 7, 15, BUNGA, 4);
+  d.isi(27, 7, 10, 36, 18, 10, PUTIH); // dinding di belakang kaca: warnanya terang dan kamera tidak keluar
+  KACA_RAJA.forEach((q, i) => [...q].forEach((c, k) => { if (c !== '.') T(28 + k, 17 - i, 11, KACA, parseInt(c, 16)); })); for (const x of [23, 25, 26]) dua1(x, 11, 12, PANJI, x === 25 ? 6 : 4);
+  for (const z of [17, 21, 25]) { dua1(28, 13, z, GANTUNG); dua(28, 15, z, 28, 17, z, S(TIANG, 6)); } for (let z = 13; z < 30; z += 4) d.isi(22, 17, z, 41, 17, z, KREM); d.isi(28, 17, 17, 28, 17, 17, S(TIANG, 6)); dua(28, 17, 25, 28, 17, 25, S(TIANG, 6)); dua(28, 17, 21, 28, 17, 21, S(TIANG, 6));
+  dua1(30, 5, 29, CEK, 4, 2); dua1(23, 5, 30, ZIRAH, 11, 2); dua1(23, 5, 13, BUNGA, 6);
+
+  // Kiri bawah: ruang makan. Kiri atas: perpustakaan.
+  d.isi(21, 5, 18, 21, 7, 19, 0); d.isi(16, 5, 14, 18, 5, 18, S(MEJA, 4)); for (const z of [14, 16, 18]) { T(15, 5, z, BANGKU, 12, 1); T(19, 5, z, BANGKU, 12, 3); } T(17, 6, 16, KUE); T(16, 6, 14, KUE, 6); T(18, 6, 18, KUE, 10); T(17, 9, 16, GANTUNG); T(15, 5, 12, PETI_BIASA); T(20, 5, 12, BUNGA, 4); T(18, 8, 12, PANJI, 8); T(16, 8, 12, PANJI, 8); T(20, 5, 20, ZIRAH, 8, 3);
+  for (const y of [12, 14]) { for (let x = 15; x <= 20; x++) T(x, y, 12, RAK, x % 2 ? 0 : 14); for (const z of [16, 17, 18, 20]) T(15, y, z, RAK, 0, 1); } T(18, 12, 16, MEJA, 11); T(18, 12, 17, BANGKU, 11, 2); T(18, 12, 15, BANGKU, 11, 0); T(20, 12, 14, LAMPU); d.isi(16, 11, 14, 19, 11, 18, S(7, 9)); T(18, 16, 16, GANTUNG);
+  // Kanan bawah: ruang harta di balik pintu kuning. Kanan atas: kamar tidur raja dan ratu.
+  d.isi(42, 5, 18, 42, 6, 19, 0); d.isi(42, 5, 18, 42, 5, 19, S(PINTU, 6, 1)); d.isi(43, 4, 12, 48, 4, 20, EMAS); d.isi(44, 4, 13, 47, 4, 19, S(7, 12)); T(45, 5, 13, FINISH); for (const [x, z, w] of [[43, 12, 0], [47, 12, 4], [48, 15, 11], [48, 17, 12], [43, 15, 8], [48, 20, 13]]) T(x, 5, z, PETI_BIASA, w, x === 48 ? 3 : x === 43 && z > 12 ? 1 : 0);
+  d.isi(47, 5, 13, 48, 5, 13, EMAS); T(48, 6, 13, 7, 6); T(48, 6, 12, 7, 6); T(48, 5, 12, 7, 6); T(43, 5, 13, 7, 6); T(46, 9, 16, GANTUNG); T(43, 5, 20, ZIRAH, 6, 2); T(47, 5, 20, ZIRAH, 6, 2); koin(5, [45, 16], [46, 16], [45, 17], [46, 17], [47, 14], [44, 14], [47, 18]);
+  d.isi(43, 11, 12, 48, 11, 20, S(7, 13)); d.isi(45, 12, 13, 47, 12, 16, S(SETENGAH, 1)); d.isi(45, 12, 14, 47, 12, 16, S(SETENGAH, 12)); d.isi(44, 12, 12, 48, 13, 12, KREM); for (const x of [44, 48]) for (const z of [13, 17]) d.isi(x, 12, z, x, 15, z, S(TIANG, 6)); d.isi(44, 16, 12, 48, 16, 17, S(7, 13)); T(43, 12, 12, BUNGA, 13); T(48, 12, 19, PETI_BIASA, 13, 3); T(43, 12, 20, LAMPU); T(46, 12, 20, BANGKU, 13, 2);
+
+  // Koin: 34 di luar ruang harta, 20 cukup untuk membukanya
+  koin(3, [31, 55], [32, 50], [31, 47], [32, 42], [31, 38], [26, 37], [37, 37], [16, 37], [47, 37], [13, 27], [50, 27]); koin(5, [32, 27], [31, 25], [31, 23], [32, 20], [23, 25], [40, 25], [23, 17], [40, 17], [19, 25], [44, 25], [20, 16], [16, 20], [19, 13]); koin(7, [29, 14], [34, 14]);
+  koin(12, [19, 21], [44, 21], [19, 14], [44, 19], [27, 29], [36, 29], [31, 30], [20, 26]); T(28, 3, 56, TEMAN, 11, 1); T(41, 5, 21, TEMAN, 6, 3);
+  ke([31, 55], [32, 50], [31, 47], [32, 42], [31, 38], [26, 37], [31, 37], [37, 37], [32, 37], [31.5, 34], [30, 29], [32, 27], [31, 25], [31, 23], [32, 20], [31.5, 17], [29, 15.5], [29, 14], [31.5, 15], [34, 14], [31.5, 16], [31.5, 20], [23, 21], [23, 17], [20, 18.5], [20, 16], [20, 19], [23, 19], [23, 25], [22, 28.5], [19, 28.5], [19, 25], [19, 29.5], [16, 29.5], [16, 21], [19, 21], [20, 26], [20, 29.5], [27, 29], [31, 30], [36, 29], [43, 29.5], [43, 21.5], [44, 21], [47, 21], [47, 29.5], [44, 29.5], [44, 25], [44, 28.5], [40, 28.5], [40, 25], [40, 19], [43, 18.5], [45, 17], [45, 13]);
+  d.aturan = [
+    A('mulai', 0, 'pesan', 'Selamat datang di istana! Ikuti karpet merah ke aula.'), A('teman', 11, 'pesan', 'Raja dan Ratu sedang pergi. Kamu boleh duduk di takhtanya!'),
+    A('cek', 4, 'pesan', 'Ini aula singgasana. Naik tangga di samping ke lantai atas!'), A('teman', 6, 'pesan', 'Kumpulkan 20 koin untuk membuka ruang harta ini.'),
+    A('koin', 20, 'buka', 6), A('koin', 20, 'pesan', '20 koin! Pintu kuning ke ruang harta sudah terbuka.'),
+  ];
+  return d;
+}
+
 export const CONTOH = [
   { id: 'padang', nama: 'Padang rumput', ket: 'Kosong, siap dibangun', buat: padang },
   { id: 'pulau', nama: 'Pulau', ket: 'Pantai, gunung, rumah', buat: pulau },
   { id: 'angka', nama: 'Petualangan Angka', ket: 'Jawab soal, buka gerbang', buat: angka },
   { id: 'inggris', nama: 'English Island', ket: 'Belajar bahasa Inggris', buat: inggris },
   { id: 'menara', nama: 'Menara 10 Tingkat', ket: 'Tiap lantai ada misinya', buat: menara },
+  { id: 'istana', nama: 'Istana Raja', ket: 'Duduk di takhta raja dan ratu', buat: istana },
   { id: 'parkour', nama: 'Parkour lava', ket: 'Lompat sampai istana', buat: parkour },
   { id: 'koin', nama: 'Kumpul koin', ket: 'Buka pintu istana', buat: koin },
   { id: 'balap', nama: 'Balapan', ket: 'Ngebut satu putaran', buat: balap },
