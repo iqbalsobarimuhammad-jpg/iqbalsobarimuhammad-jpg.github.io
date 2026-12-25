@@ -93,3 +93,5 @@ cd android && DUNIAKU_KUNCI=/lokasi/kunci.properties gradle assembleRelease
 `kunci.properties` (`berkas`, `sandi`, `alias`) dan file `.jks` di sebelahnya **tidak boleh masuk repo**. Kunci harus selalu sama: kalau hilang, versi baru tidak bisa dipasang menimpa yang lama.
 Naikkan `versionCode` di `android/app/build.gradle` tiap rilis. Alamat `ASAL` di `LayarUtama.java` jangan diubah, karena map pemain tersimpan di situ.
 Butuh Android System WebView 94 ke atas; di bawah itu muncul pesan untuk memperbaruinya. Di Android 17, Nearby bisa gagal karena izin (google/nearby #4732); jalur WiFi/hotspot tetap jalan.
+
+APK untuk publik ada di `unduh/DuniaKu.apk` (link tetap, dipakai landing page). Setiap rilis, timpa berkas itu dengan APK bertanda tangan yang baru.
