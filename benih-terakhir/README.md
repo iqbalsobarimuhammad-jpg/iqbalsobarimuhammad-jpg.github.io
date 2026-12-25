@@ -30,6 +30,7 @@ Cerita, nama, model, suara, dan musiknya asli. Semua bentuk 3D dan bunyi dibuat 
 | `src/simpan.js` | 3 slot, cadangan, dan perapian simpanan. Bentuk simpanan berubah? Naikkan `VERSI` dan isi `PINDAH` |
 | `src/ruang.js` | Denah, tabrakan, benda yang bisa dipakai |
 | `src/model.js`, `src/gambar.js` | Bentuk 3D dan penggambaran |
+| `src/pembuka.js` | Scene pembuka 3D. Wajib ditonton sekali, lalu bisa dilewati atau ditonton lagi dari layar judul |
 | `src/kendali.js`, `src/suara.js` | Sentuhan dan papan ketik, bunyi dan musik |
 | `src/main.js` | Alur layar dan putaran utama |
 | `android/` | Aplikasi Android: WebView berisi game, tanpa izin internet |

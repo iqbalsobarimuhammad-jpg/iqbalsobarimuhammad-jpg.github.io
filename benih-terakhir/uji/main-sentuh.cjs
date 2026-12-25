@@ -15,7 +15,9 @@ const alamat = (process.argv[2] || 'http://127.0.0.1:8123/') + '#uji';
   const tekan = async () => { await turun(2, 772, 320); await p.waitForTimeout(60); await naik(2); await p.waitForTimeout(480); };
   const ketukAlat = (a) => p.tap(`[data-alat=${a}]`), alat = async (a) => { if ((await k()).alat !== a) await ketukAlat(a); }, pusat = (i) => ({ x: -6 + (i % 10 + 0.5) * 1.2, z: -3.1 + (Math.floor(i / 10) + 0.5) * 1.2 });
 
-  await siapkan(); await p.tap('[data-baru="1"]'); await p.fill('#nama', '<b>Bo'); await p.tap('[data-k=mulai]'); await p.waitForSelector('#obrol:not([hidden])'); await obrolBeres();
+  await siapkan(); await p.tap('[data-baru="1"]'); await p.fill('#nama', '<b>Bo'); await p.tap('[data-k=mulai]');
+  await p.waitForFunction(() => __uji.pembuka); assert.equal(await p.isVisible('#lewati'), false); assert.equal(await u(() => window.__kembali()), true); assert.ok(await u(() => !!__uji.pembuka), 'kali pertama tidak bisa dilewati'); await p.waitForFunction(() => document.getElementById('narasi').textContent.startsWith('Bumi tidak'));
+  await u(() => { const j = setInterval(() => { const f = __uji.pembuka; if (f) f.t += 0.5; else clearInterval(j); }, 40); }); await p.waitForSelector('#obrol:not([hidden])', { timeout: 25000 }); console.log('ok  pembuka diputar utuh lalu bangun di kamar'); await obrolBeres();
   assert.equal((await k()).nama, '<b>Bo'); await u(() => { __uji.k.petak.forEach((q, i) => { if (i >= 40) q.isi = i > 42 && i < 46 ? 'semak' : null; }); __uji.pandang.ladang(__uji.k); }); // jalur uji dibuat tetap
   await ke(-11, -4.1); await ke(-6.5, -4.1); await ke(-6.5, 3.2); console.log('ok  keluar kamar lewat pintu dengan analog');
   const petak = [43, 44, 45, 53, 54, 55];
@@ -33,5 +35,6 @@ const alamat = (process.argv[2] || 'http://127.0.0.1:8123/') + '#uji';
   await ke(0, -4.7); await hadap(0, -1); await tekan(); await p.tap('[data-k=satu][data-v=cabai]'); s = await k(); assert.equal(s.benih.cabai, 1); assert.equal(s.misi, 8); console.log('ok  panen, setor, cetak benih; semua misi pembuka selesai');
   assert.equal(await u(() => window.__kembali()), true); assert.equal(await p.locator('.panel').count(), 0); await u(() => window.__kembali()); await p.waitForSelector('text=Simpan sekarang'); const m1 = (await k()).menit; await p.waitForTimeout(500); assert.equal((await k()).menit, m1); console.log('ok  tombol kembali Android; waktu berhenti saat menu terbuka'); await u(() => window.__kembali());
   await u(() => { __uji.k.menit = 1559.5; }); await p.waitForSelector('text=Kamu ketiduran', { timeout: 8000 }); assert.equal((await k()).tenaga, 50); console.log('ok  begadang sampai jam 2: ambruk, tenaga setengah');
+  await siapkan(); await p.tap('[data-baru="2"]'); await p.tap('[data-k=mulai]'); await p.waitForSelector('#lewati:not([hidden])'); await p.waitForTimeout(700); await p.tap('#lewati'); await p.waitForSelector('#obrol:not([hidden])', { timeout: 8000 }); assert.equal(await u(() => document.body.dataset.mode), 'main'); console.log('ok  kali kedua pembuka bisa dilewati');
   assert.deepEqual(salah, []); await b.close(); console.log('\nsemua lolos');
 })().catch((e) => { console.error('GAGAL', e.message.slice(0, 1500)); process.exit(1); });

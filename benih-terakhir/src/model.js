@@ -118,7 +118,8 @@ export const geoAlat = (id) => simpanan('alat' + id, (r) => {
 
 // ---- astronot ----
 const RUPA = [{ kulit: '#e2a878', rambut: '#33241f', aksen: '#f0803a' }, { kulit: '#edb98f', rambut: '#4a2a22', aksen: '#35a99c' }];
-export function buatAstronot(rupa, mat) {
+export function buatAstronot(rupa, mat, raut = '') { // raut: '' senyum, 'sedih', atau 'tidur'
+  const tidur = raut === 'tidur';
   const c = RUPA[rupa] || RUPA[0], putih = '#f6f1e6', g = new T.Group(), bagian = (buat, x, y, z, induk = g) => { const r = new Rakit(), s = new T.Group(); buat(r); const m = new T.Mesh(r.jadi(), mat.halus); m.castShadow = true; s.add(m); s.position.set(x, y, z); induk.add(s); return s; };
   const badan = bagian((r) => {
     r.t(kotak(0.5, 0.46, 0.36, 0.14), putih, 0, 0.22, 0, { gelap: 0.15 }).t(kotak(0.51, 0.07, 0.37, 0.035), c.aksen, 0, 0.06, 0);
@@ -128,8 +129,9 @@ export function buatAstronot(rupa, mat) {
   }, 0, 0.38, 0);
   const kepala = bagian((r) => {
     r.t(bola(0.29, 20), c.kulit, 0, 0.27, 0, { s: [1, 0.96, 0.94] });
-    for (const s of [-1, 1]) r.t(bola(0.036, 10), '#2a2430', s * 0.1, 0.27, 0.262, { s: [0.85, 1.35, 0.5] }).t(bola(0.011, 6), '#ffffff', s * 0.1 + 0.012, 0.292, 0.282).t(bola(0.045, 8), '#f08f7c', s * 0.165, 0.195, 0.222, { s: [1, 0.6, 0.35] });
-    r.t(cincin(0.04, 0.009, 8, PI), '#8a3f35', 0, 0.2, 0.268, { r: [0.25, 0, PI] });
+    for (const s of [-1, 1]) (tidur ? r.t(cincin(0.036, 0.009, 8, PI), '#2a2430', s * 0.1, 0.275, 0.268, { r: [0.1, 0, PI] }) : r.t(bola(0.036, 10), '#2a2430', s * 0.1, 0.27, 0.262, { s: [0.85, 1.35, 0.5] }).t(bola(0.011, 6), '#ffffff', s * 0.1 + 0.012, 0.292, 0.282)).t(bola(0.045, 8), '#f08f7c', s * 0.165, 0.195, 0.222, { s: [1, 0.6, 0.35] });
+    if (raut) r.t(cincin(0.032, 0.008, 8, PI), '#8a3f35', 0, tidur ? 0.183 : 0.17, 0.262, { r: [-0.25, 0, 0], s: [1, tidur ? 0.25 : 0.6, 1] }); else r.t(cincin(0.04, 0.009, 8, PI), '#8a3f35', 0, 0.2, 0.268, { r: [0.25, 0, PI] });
+    if (raut === 'sedih') for (const s of [-1, 1]) r.t(kotak(0.07, 0.014, 0.014, 0.006), c.rambut, s * 0.1, 0.345, 0.262, { r: [0, 0, -s * 0.38] });
     r.t(bola(0.305, 18), c.rambut, 0, 0.32, -0.045, { s: [1.02, 0.92, 0.96] });
     for (let i = -2; i <= 2; i++) r.t(batu(0.1, 1), c.rambut, i * 0.095, 0.47 - Math.abs(i) * 0.03, 0.17 - Math.abs(i) * 0.025, { s: [1, 0.6, 0.8] });
     if (rupa === 1) { for (const s of [-1, 1]) r.t(kapsul(0.075, 0.2), c.rambut, s * 0.27, 0.16, -0.04, { r: [0, 0, s * 0.12] }); r.t(bola(0.12, 10), c.rambut, 0, 0.47, -0.26).t(cincin(0.07, 0.025, 12), c.aksen, 0, 0.43, -0.2, { r: [0.7, 0, 0] }); }

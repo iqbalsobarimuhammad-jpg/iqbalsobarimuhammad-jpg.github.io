@@ -5,8 +5,9 @@ import * as S from './simpan.js';
 import { Pandangan } from './gambar.js';
 import { geoAlat, geoHasil, buatAstronot } from './model.js';
 import { BENDA, BANGUN, petakDi, pusatPetak, geser, lega } from './ruang.js';
+import { Pembuka } from './pembuka.js';
 import { arah, pasangStik, pasangKetik, tahan, lepasSemua } from './kendali.js';
-import { bunyi, bangunkanSuara, terapkan, aturMalam } from './suara.js';
+import { bunyi, bangunkanSuara, terapkan, aturMalam, heningkan } from './suara.js';
 
 const $ = (id) => document.getElementById(id), aman = (t) => String(t).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), angka = (n) => Math.round(n).toLocaleString('id-ID');
 const X = '<svg viewBox="0 0 24 24" stroke="#2b2440" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>', KOIN = '<i class="koin"></i>';
@@ -141,7 +142,9 @@ function petunjuk() { // panah penunjuk selama misi pembuka
 // ---- judul ----
 function keJudul() { while (tumpuk.length) tutup(true); mode = 'judul'; document.body.dataset.mode = 'judul'; pandang.judul = true; slot = 0; k = contohKebun(); pandang.gantiOrang(0); pandang.pegang('penyiram'); pandang.ladang(k, false); pandang.aturMusim(0); Object.assign(orang, { x: 1.4, z: -0.4, arah: -0.5, laju: 0 }); gambarSlot(); }
 function contohKebun() { const c = P.baru({ benih: 3 }), t = Object.keys(TANAMAN); c.menit = 17 * 60 + 25; c.petak.forEach((p, i) => { p.isi = null; const x = i % 10, y = Math.floor(i / 10); if (y > 5) return; p.olah = true; p.basah = (x + y) % 3 > 0; p.tanam = t[[3, 2, 1, 0, 4, 0][y]]; p.umur = 3 + (i * 7) % 6; p.siap = (i * 5) % 7 > 2; }); return c; }
+$('tonton').addEventListener('click', async () => { if (sibuk || tumpuk.length) return; bunyi('tombol'); await putarPembuka(0); keJudul(); sibuk = false; });
 function gambarSlot() {
+  $('tonton').hidden = !S.setelan.pembuka && S.SLOT.every((n) => S.muat(n).kosong);
   $('slot').innerHTML = S.SLOT.map((n) => { const m = S.muat(n); if (m.kosong) return `<div class="brs"><button class="tbl${n === 1 ? ' utama' : ''}" data-baru="${n}"><span>Mulai baru<small>Slot ${n}</small></span></button></div>`; const s = m.k; return `<div class="brs"><button class="tbl utama" data-buka="${n}" ${m.rusak ? 'disabled' : ''}><span>${m.rusak ? 'Tidak bisa dibuka' : `Lanjut, ${aman(s.nama)}`}<small>${m.rusak ? m.pesan : `Hari ${P.tanggal(s.hari)} ${MUSIM[P.musimKe(s.hari)].nama}, tahun ${P.tahun(s.hari)}`}</small></span></button><button class="tbl buang" data-buang="${n}" aria-label="Hapus slot ${n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></div>`; }).join('');
 }
 $('slot').addEventListener('click', (e) => { const d = e.target.closest('button')?.dataset; if (!d || sibuk) return; bunyi('tombol'); if (d.baru) layarBaru(+d.baru); if (d.buka) lanjutkan(+d.buka); if (d.buang) buka(`<header><h2>Hapus slot ${d.buang}?</h2></header><div class="isi"><p>Kebun di slot ini hilang selamanya.</p><div class="dua"><button class="tbl utama" data-k="tutup">Jangan</button><button class="tbl" data-k="ya">Hapus</button></div></div>`, { ya: () => { S.hapus(+d.buang); tutup(); gambarSlot(); } }, { kelas: 'kecil' }); });
@@ -153,16 +156,24 @@ function fotoRupa(r) { const a = buatAstronot(r, pandang.mat); return pandang.fo
 function masuk(n, keadaan) { slot = n; k = keadaan; hudAkhir = ''; mode = 'main'; document.body.dataset.mode = 'main'; pandang.judul = false; pandang.gantiOrang(k.rupa); pandang.ladang(k, false); pandang.aturMusim(P.musimKe(k.hari)); const t = k.tempat; Object.assign(orang, t && lega(t.x, t.z, k.petak) ? { x: t.x, z: t.z, arah: +t.arah || 0 } : { x: BANGUN.x, z: BANGUN.z, arah: BANGUN.arah }); orang.laju = 0; loncatKamera(); }
 async function gantiLayar(f) { sibuk = true; $('gelap').classList.add('ya'); await tunggu(560); f(); await tunggu(150); $('gelap').classList.remove('ya'); await tunggu(350); sibuk = false; }
 async function lanjutkan(n) { const m = S.muat(n); if (!m.k) return; await gantiLayar(() => { const { waktu, ...isi } = m.k; masuk(n, isi); }); if (m.cadangan) kabar('Simpanan terakhir rusak, jadi dipakai cadangan sebelumnya.'); }
+// Pembuka diputar utuh pada kali pertama. Setelah itu ada tombol Lewati.
+let pembuka = null;
+async function putarPembuka(rupa) {
+  sibuk = true; heningkan(true); $('gelap').classList.add('ya'); await tunggu(560); document.body.dataset.mode = 'pembuka'; $('tirai').style.opacity = 1; $('lewati').hidden = !S.setelan.pembuka; pembuka = new Pembuka(pandang, rupa, { teks: $('narasi'), tirai: $('tirai') }); const habis = pembuka.putar(); $('gelap').classList.remove('ya');
+  await habis; pembuka = null; S.setelan.pembuka = true; S.simpanSetelan(); heningkan(false);
+}
+const lewati = () => { if (pembuka && S.setelan.pembuka) pembuka.tamat(); };
+$('lewati').addEventListener('click', lewati);
 async function mulaiBaru(n, nama, rupa) {
-  await gantiLayar(() => { const b = P.baru({ nama, rupa }); masuk(n, b); simpan(false); });
-  await bicara([`Selamat pagi, ${nama}. Aku Nara, komputer pesawat ini.`, 'Kamu orang pertama yang bangun. Penumpang lain masih tidur beku.', 'Perjalanan kita masih tiga tahun, dan persediaan makanan hampir habis.', 'Untungnya kita masih punya kubah kebun dan sekantong benih terakhir dari Bumi.', 'Keluar lewat pintu di sebelah kanan. Kita mulai dari membersihkan kebunnya.']);
+  await putarPembuka(rupa); const b = P.baru({ nama, rupa }); masuk(n, b); simpan(false); $('kelopak').classList.add('ya'); await tunggu(2700); $('kelopak').classList.remove('ya'); sibuk = false;
+  await bicara([`${nama}? Syukurlah, kamu sadar. Aku Nara, komputer pesawat ini.`, 'Hantaman batu itu merusak lorong dan gudang makanan. Tabungmu ikut terbuka.', 'Penumpang lain masih tidur beku. Cuma kamu yang bangun, dan perjalanan kita masih tiga tahun.', 'Untungnya kubah kebun selamat, dan sekantong benih terakhir dari Bumi ada di tasmu.', 'Keluar lewat pintu di sebelah kanan. Kita mulai dari membersihkan kebunnya.']);
 }
 
 // ---- masukan ----
 pasangStik($('daerah'), $('stik')); tahan($('aksi'), (t) => { tekan = t; if (t) aksi(); });
 const buatTas = () => { if (!sibuk && !tumpuk.length && !obrolan) layarTas(); }, buatMenu = () => { if (!sibuk && !tumpuk.length && !obrolan) layarMenu(); };
 $('tTas').addEventListener('click', buatTas); $('tMenu').addEventListener('click', buatMenu);
-window.__kembali = () => { if (obrolan) { lanjutObrol(); return true; } if (tumpuk.length) { if (!tumpuk.at(-1).wajib) tutup(); return true; } if (mode === 'main') { buatMenu(); return true; } return false; };
+window.__kembali = () => { if (pembuka) { lewati(); return true; } if (obrolan) { lanjutObrol(); return true; } if (tumpuk.length) { if (!tumpuk.at(-1).wajib) tutup(); return true; } if (mode === 'main') { buatMenu(); return true; } return false; };
 pasangKetik({
   tekan: (c, e) => { if (c === 'Escape') { e.preventDefault(); return window.__kembali(); } if (c === 'Enter' && e.target.id === 'nama') return e.target.closest('.panel').querySelector('.utama').click(); if (mode !== 'main' || tumpuk.length || obrolan) return; if (c === 'Space' || c === 'KeyE' || c === 'Enter') { e.preventDefault(); tekan = true; aksi(); } else if (c === 'KeyQ') alatBerikut(); else if (c === 'KeyB') buatTas(); else if (/^Digit[1-6]$/.test(c)) pilihAlat(URUT_ALAT[c.at(-1) - 1]); },
   lepas: (c) => { if (c === 'Space' || c === 'KeyE' || c === 'Enter') tekan = false; },
@@ -184,7 +195,7 @@ function maju(dt) {
   const malamLama = k.menit; if (P.maju(k, dt * MENIT_PER_DETIK)) { kabar('Kamu terlalu lelah...'); tidur(); } else if (malamLama < 1380 && k.menit >= 1380) kabar('Sudah jam 11 malam. Sebaiknya tidur.'); aturMalam(k.menit > 1130 ? 1 : 0);
 }
 function bingkai(t) {
-  requestAnimationFrame(bingkai); const dt = Math.min(0.1, Math.max(0, (t - lalu) / 1000)); lalu = t; maju(dt); if (mode === 'main') { hud(); if (memanen && pandang.gaya.ayun <= 0) memanen = false; pandang.pegang(memanen || k.alat === 'tangan' ? null : k.alat); } pandang.gambar(dt, k, orang, info);
+  requestAnimationFrame(bingkai); const dt = Math.min(0.1, Math.max(0, (t - lalu) / 1000)); lalu = t; maju(dt); if (pembuka) return pembuka.gambar(dt); if (mode === 'main') { hud(); if (memanen && pandang.gaya.ayun <= 0) memanen = false; pandang.pegang(memanen || k.alat === 'tangan' ? null : k.alat); } pandang.gambar(dt, k, orang, info);
 }
 keJudul(); requestAnimationFrame(bingkai);
-if (location.hash === '#uji') window.__uji = { get k() { return k; }, set k(v) { k = v; pandang.ladang(k); }, orang, pandang, P, bicara, tidur, get sibuk() { return sibuk; }, IKON };
+if (location.hash === '#uji') window.__uji = { get k() { return k; }, set k(v) { k = v; pandang.ladang(k); }, orang, pandang, P, bicara, tidur, get pembuka() { return pembuka; }, get sibuk() { return sibuk; }, IKON };

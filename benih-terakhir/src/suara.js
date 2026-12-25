@@ -14,13 +14,17 @@ const BUNYI = {
   isi: () => { desis(0.7, 500, 0.16, 0, 1.5, 1500); for (let i = 0; i < 6; i++) nada(300 + i * 90, 420 + i * 100, 0.09, 'sine', 0.07, i * 0.1); }, gagal: () => { nada(260, 210, 0.1, 'triangle', 0.13); nada(210, 170, 0.12, 'triangle', 0.12, 0.09); },
   beli: () => { nada(988, 988, 0.08, 'square', 0.035); nada(1319, 1319, 0.2, 'square', 0.035, 0.07); }, setor: () => { desis(0.2, 300, 0.25, 0, 0.7, 900); nada(330, 495, 0.16, 'triangle', 0.13, 0.05); }, makan: () => [0, 0.11, 0.22].forEach((t) => desis(0.06, 1500, 0.2, t, 1, 700)),
   misi: () => [523, 659, 784, 1047].forEach((f, i) => nada(f, f, 0.26, 'triangle', 0.14, i * 0.09)), tidur: () => [659, 523, 440, 330].forEach((f, i) => nada(f, f, 0.6, 'sine', 0.12, i * 0.24)), pagi: () => [392, 523, 587, 784].forEach((f, i) => nada(f, f, 0.5, 'triangle', 0.11, i * 0.13)),
+  // pembuka
+  angin: () => { desis(5.5, 260, 0.32, 0, 0.7, 520); desis(5, 900, 0.05, 0.4, 2.5, 500); }, gemuruh: () => { desis(5, 70, 1.3, 0, 0.5, 130); desis(4.2, 320, 0.3, 0.2, 0.6, 180); nada(46, 62, 4.5, 'sawtooth', 0.13); }, harap: () => [262, 330, 392, 523].forEach((f, i) => nada(f, f, 2.4, 'sine', 0.08, i * 0.5)),
+  sepi: () => [[98, 0], [147, 0.3], [220, 1.2], [294, 2.6], [262, 4.2]].forEach(([f, t]) => nada(f, f, 5, 'sine', 0.075, t)), hantam: () => { nada(95, 28, 1.6, 'sawtooth', 0.42); desis(1.7, 200, 1.3, 0, 0.5, 60); desis(0.4, 2400, 0.35, 0.05, 0.7, 700); }, alarm: () => [0, 0.55, 1.1].forEach((t) => { nada(620, 620, 0.22, 'square', 0.045, t); nada(470, 470, 0.24, 'square', 0.045, t + 0.24); }), buang: () => desis(2.3, 3600, 0.32, 0, 0.6, 900), sadar: () => { desis(0.8, 900, 0.16, 0, 0.9, 2200); nada(330, 392, 1.6, 'sine', 0.08, 0.3); },
   langkah: () => desis(0.05, 500 + Math.random() * 200, 0.05, 0, 0.8), nara: () => nada(620 + Math.random() * 260, 700, 0.045, 'sine', 0.045), pintu: () => desis(0.3, 500, 0.12, 0, 1, 1800),
 };
 // Musik: petikan seperti kalimba di atas nada panjang yang lembut. Disusun acak tiap birama, jadi tidak berulang persis.
 const AKOR = [[130.8, 196, 329.6], [110, 164.8, 261.6], [87.3, 174.6, 261.6], [98, 146.8, 293.7]], TANGGA = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3, 784];
+let hening = false; export const heningkan = (v) => { hening = v; }; // musik kebun berhenti selama pembuka
 let birama = 0, berikut = 0, posisi = 4;
 function putar() {
-  if (!ac || ac.state !== 'running' || !setelan.musik) return; if (berikut < ac.currentTime) berikut = ac.currentTime + 0.1; if (berikut > ac.currentTime + 1) return;
+  if (!ac || ac.state !== 'running' || !setelan.musik || hening) return; if (berikut < ac.currentTime) berikut = ac.currentTime + 0.1; if (berikut > ac.currentTime + 1) return;
   const t0 = berikut - ac.currentTime, k = malam > 0.5 ? 0.42 : 0.33, akor = AKOR[Math.floor(birama / 2) % 4];
   if (birama % 2 === 0) for (const f of akor) { const o = ac.createOscillator(), g = ac.createGain(), t = berikut, l = k * 16; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + l * 0.3); g.gain.linearRampToValueAtTime(0.0001, t + l * 1.12); o.connect(g).connect(gMusik); o.start(t); o.stop(t + l * 1.15); }
   for (let i = 0; i < 8; i++) if (Math.random() < (i % 4 === 0 ? 0.85 : i % 2 ? 0.28 : 0.55) * (malam > 0.5 ? 0.6 : 1)) { posisi = Math.max(0, Math.min(8, posisi + Math.floor(Math.random() * 5) - 2)); const f = TANGGA[posisi]; nada(f, f, 1.1, 'triangle', 0.1, t0 + i * k, gMusik); nada(f * 3, f * 3, 0.12, 'sine', 0.018, t0 + i * k, gMusik); }
