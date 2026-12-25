@@ -1,18 +1,13 @@
-// Pembuat soal matematika SD kelas 1-4 dan pemilih soal yang menyesuaikan kemampuan anak. Tanpa layar, supaya bisa dites.
+// Pembuat soal matematika SD kelas 1-4 dan pemilih soal (semua pelajaran) yang menyesuaikan kemampuan anak. Tanpa layar, supaya bisa dites.
 // Satu soal selalu bisa dibuat ulang dari (topik, tingkat, benih), jadi soal yang salah cukup dicatat tiga angka itu.
 //
 // buat(r, lv) -> { tanya, besar?, gambar?, benar, salah: [...], hanya?, petunjuk, gambarPetunjuk? }
 //   besar: hitungan yang ditulis besar; hanya: pilihannya cukup benar + salah, jangan ditambah angka lain.
 //   gambar dilukis oleh src/panel-soal.js. Tulisan "3/4" ditampilkan sebagai pecahan.
 
-export function acak(benih) { // mulberry32: benih sama, hasil sama
-  let a = benih >>> 0;
-  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
-const int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
-const ambil = (r, l) => l[int(r, 0, l.length - 1)];
-const kocok = (r, l) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = int(r, 0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const beda = (r, n, f) => { const s = new Set(); for (let i = 0; s.size < n && i < 500; i++) s.add(f()); return [...s]; };
+import { acak, int, ambil, kocok, beda } from './acak.js';
+import { TOPIK_INGGRIS } from './soal-inggris.js';
+export { acak };
 export const angka = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 const rp = (n) => `Rp${angka(n)}`;
 const fpb = (a, b) => (b ? fpb(b, a % b) : a);
@@ -133,8 +128,11 @@ export const TOPIK = [
     return { tanya: `${n} ${a} sama dengan berapa ${b}?`, benar: f(n * k), salah: k === 60 ? [f(n * 100), f(n * 10), f(n * 60 + 60)] : [f(n * k * 10), f(n * k / 10), f((n + 1) * k)], petunjuk: `1 ${a} = ${angka(k)} ${b}.` };
   } },
 ];
+for (const t of TOPIK) t.mapel = 'mat';
+TOPIK.push(...TOPIK_INGGRIS);
 const PETA = new Map(TOPIK.map((t) => [t.id, t]));
 export const KELAS = [1, 2, 3, 4];
+export const topik = (id) => PETA.get(id);
 
 export function buatSoal(id, lv, benih) {
   const r = acak(benih), s = PETA.get(id).buat(r, lv), benar = String(s.benar), pilih = [benar];
@@ -144,20 +142,23 @@ export function buatSoal(id, lv, benih) {
 }
 
 // ---- pemilih soal ----
-// Data yang disimpan: { kelas, t: { topik: [tingkat, beruntun, benar, jumlah] }, u: [[topik, tingkat, benih, sisa]] }
+// Data yang disimpan: { kelas, ing (kelas untuk bahasa Inggris, kalau beda), t: { topik: [tingkat, beruntun, benar, jumlah] }, u: [[topik, tingkat, benih, sisa]] }
 export class Pelajaran {
   constructor(data) { this.data = Pelajaran.rapikan(data); this.lalu = null; this.ulang = false; }
   static rapikan(d) {
-    const h = { kelas: KELAS.includes(d?.kelas) ? d.kelas : null, t: {}, u: [] };
+    const h = { kelas: KELAS.includes(d?.kelas) ? d.kelas : null, ...(KELAS.includes(d?.ing) ? { ing: d.ing } : {}), t: {}, u: [] };
     for (const { id } of TOPIK) { const a = d?.t?.[id]; if (Array.isArray(a) && a.length === 4 && a.every(Number.isFinite)) h.t[id] = [Math.max(1, Math.min(3, Math.round(a[0]))), a[1], Math.max(0, a[2]), Math.max(0, a[3])]; }
     if (Array.isArray(d?.u)) h.u = d.u.filter((q) => Array.isArray(q) && PETA.has(q[0]) && [1, 2, 3].includes(q[1]) && Number.isFinite(q[2]) && Number.isFinite(q[3])).slice(-12);
     return h;
   }
   keadaan(id) { return this.data.t[id] || [1, 0, 0, 0]; }
-  soal(r = Math.random) {
-    const milik = TOPIK.filter((t) => t.kelas === this.data.kelas), u = this.data.u;
-    for (const q of u) q[3]--;
-    const i = this.ulang ? -1 : u.findIndex((q) => q[3] <= 0 && PETA.get(q[0]).kelas === this.data.kelas);
+  // Kelas bahasa Inggris boleh berbeda dari kelas matematika; awalnya sama.
+  kelas(mapel = 'mat') { return (mapel === 'ing' && this.data.ing) || this.data.kelas; }
+  aturKelas(n, mapel = 'mat') { if (mapel === 'ing' && this.data.kelas) this.data.ing = n; else { if (mapel === 'mat' && this.data.kelas && !this.data.ing) this.data.ing = this.data.kelas; this.data.kelas = n; } }
+  soal(r = Math.random, mapel = 'mat') {
+    const kelas = this.kelas(mapel), cocok = (t) => t.kelas === kelas && t.mapel === mapel, milik = TOPIK.filter(cocok), u = this.data.u;
+    for (const q of u) if (PETA.get(q[0]).mapel === mapel) q[3]--;
+    const i = this.ulang ? -1 : u.findIndex((q) => q[3] <= 0 && cocok(PETA.get(q[0])));
     // Yang dulu salah muncul lagi, tapi selalu diselingi soal baru supaya anak tidak berputar di soal yang sama.
     if (i >= 0) { const [[id, lv, benih]] = u.splice(i, 1); this.lalu = id; this.ulang = true; return { ...buatSoal(id, lv, benih), ulang: true }; }
     this.ulang = false;

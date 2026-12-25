@@ -4,6 +4,8 @@
 // Main bareng: tiap HP menggerakkan pemainnya sendiri (jadi tetap responsif), sedangkan koin, musuh,
 // aturan, dan menang/kalah dipegang HP tuan rumah. Tamu melapor lewat lapor(), tuan rumah memutuskan
 // di tangani(), lalu hasilnya disiarkan dan dipasang tamu di terima().
+import { SEBUT } from './soal-inggris.js';
+import { GERBANG_SOAL, PETI_SOAL } from './blok.js';
 import { tabrak, posisi, rotSel, tipeSel, warnaSel } from './dunia.js';
 
 export const LANGKAH = 1 / 60;
@@ -21,7 +23,8 @@ export class Permainan {
     this.lain = new Map(); // pemain di HP lain
     this.jatuhTim = 0; this.pemenang = null;
     this.koin = []; this.musuh = []; this.pintu = []; this.cek = []; this.tombol = []; this.ajaib = []; this.rapuh = []; this.teman = [];
-    this.soal = []; // { i, w, peti, isi: [sel], buka, dekat, a }: gerbang sewarna yang menempel dihitung satu gerbang
+    this.hewan = []; // { t, dekat }
+    this.soal = []; // { i, w, mapel, peti, isi: [sel], buka, dekat, a }: gerbang sewarna yang menempel dihitung satu gerbang
     const gerbang = new Map();
     dunia.sel.forEach((v, i) => {
       const t = tipeSel(v);
@@ -35,17 +38,18 @@ export class Permainan {
       if (t === 48) this.tombol.push({ ...dasar, tekan: 0 });
       if (t === 49) this.ajaib.push({ ...dasar, ada: true });
       if (t === 50) this.rapuh.push({ ...dasar, ada: true, jam: 0 });
+      if (SEBUT[t]) this.hewan.push({ ...dasar, t, dekat: false });
       if (t === 52) this.teman.push({ ...dasar, dekat: false });
-      if (t === 53) gerbang.set([x, y, z].join(), { ...dasar, k: [x, y, z] });
-      if (t === 54) this.soal.push({ i, w, peti: true, isi: [dasar], buka: false, dekat: false, a: 0 });
+      if (GERBANG_SOAL.includes(t)) gerbang.set([x, y, z].join(), { ...dasar, k: [x, y, z], mapel: t === 55 ? 'ing' : 'mat' });
+      if (PETI_SOAL.includes(t)) this.soal.push({ i, w, mapel: t === 56 ? 'ing' : 'mat', peti: true, isi: [dasar], buka: false, dekat: false, a: 0 });
     });
     for (const awal of gerbang.values()) {
       if (awal.sudah) continue;
       const isi = [awal]; awal.sudah = true;
       for (const { k: [x, y, z] } of isi) for (const [a, b, c] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 2, 0], [0, -2, 0], [0, 0, 1], [0, 0, -1]]) {
-        const q = gerbang.get([x + a, y + b, z + c].join()); if (q && !q.sudah && q.w === awal.w) { q.sudah = true; isi.push(q); }
+        const q = gerbang.get([x + a, y + b, z + c].join()); if (q && !q.sudah && q.w === awal.w && q.mapel === awal.mapel) { q.sudah = true; isi.push(q); }
       }
-      this.soal.push({ i: awal.i, w: awal.w, peti: false, isi, buka: false, dekat: false, a: 0 });
+      this.soal.push({ i: awal.i, w: awal.w, mapel: awal.mapel, peti: false, isi, buka: false, dekat: false, a: 0 });
     }
     this.soalIdx = new Map(this.soal.map((k) => [k.i, k]));
     this.terjawab = new Set(); this.bintang = 0; this.menjawab = null; // terjawab: oleh siapa saja (di tuan rumah), bintang: oleh pemain ini
@@ -169,7 +173,7 @@ export class Permainan {
       else { if (jatuhVy < -8) this.kabar('mendarat'); p.vy = 0; }
     }
     this.sentuhan();
-    this.gerakSoal(dt);
+    this.gerakSoal(dt); this.gerakHewan();
     if (p.y < -2) this.kalah('jatuh');
   }
 
@@ -304,6 +308,14 @@ export class Permainan {
       const jauh = Math.min(...s.isi.map((k) => (k.y - p.y < 1.5 && p.y - k.y < 2 ? Math.hypot(k.x - p.x, k.z - p.z) : 9)));
       if (jauh > 1.7) s.dekat = false;
       else if (jauh < 1.3 && !s.dekat && p.diTanah && !this.menjawab && !this.selesai) { s.dekat = true; this.menjawab = s; this.kabar('soal', s); }
+    }
+  }
+  // Hewan menyebut namanya kepada anak yang mendekat, tidak perlu diketahui HP lain.
+  gerakHewan() {
+    const p = this.p;
+    for (const h of this.hewan) {
+      const jauh = Math.abs(h.y - p.y) < 2 ? Math.hypot(h.x - p.x, h.z - p.z) : 9;
+      if (jauh > 3.2) h.dekat = false; else if (jauh < 2.3 && !h.dekat && !this.menjawab && !this.selesai) { h.dekat = true; this.kabar('hewan', h); }
     }
   }
   bukaSoal(s) { s.buka = true; for (const k of s.isi) this.terbuka.add(k.i); }

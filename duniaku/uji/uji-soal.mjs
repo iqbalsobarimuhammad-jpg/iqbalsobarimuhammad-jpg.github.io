@@ -1,5 +1,6 @@
 // Jalankan: node uji/uji-soal.mjs. Jawaban diperiksa dengan cara hitung terpisah dari pembuat soalnya.
-import assert from 'node:assert/strict'; import { TOPIK, KELAS, buatSoal, Pelajaran, acak } from '../src/soal.js';
+import assert from 'node:assert/strict'; import { TOPIK as SEMUA, KELAS, buatSoal, Pelajaran, acak } from '../src/soal.js';
+const TOPIK = SEMUA.filter((t) => t.mapel === 'mat');
 let gagal = 0; const uji = (n, f) => { try { f(); console.log('ok  ' + n); } catch (e) { gagal++; console.log('GAGAL ' + n + ': ' + e.message.slice(0, 500)); } };
 const n = (s) => +String(s).replace(/Rp|\.| cm²?| (mm|cm|m|gram|menit|detik)$/g, ''), nilai = (p) => { const [a, b] = p.split('/'); return a / b; };
 const bilangan = (t) => (t.match(/Rp[\d.]*\d|\d+(\.\d{3})*/g) || []).map(n);
@@ -46,4 +47,11 @@ uji('soal yang salah muncul lagi sesudah beberapa soal, topik tidak berturut-tur
 });
 uji('yang masih sulit lebih sering keluar', () => { const r = acak(9), p = new Pelajaran({ kelas: 3 }), h = {}; for (let i = 0; i < 2000; i++) { const s = p.soal(r); h[s.id] = (h[s.id] || 0) + 1; p.catat(s, s.id === 'bagi3' ? 1 : 0); p.data.u = []; } assert.ok(h.bagi3 > 1.5 * h.kali3, JSON.stringify(h)); });
 uji('data simpanan yang rusak dirapikan', () => { for (const d of [null, 5, { kelas: 9, t: { kali3: 'x', hitung: [9, 0, -4, 2], __proto__: 1 }, u: [1, ['x', 1, 1, 1], ['jam', 9, 1, 1]] }]) { const p = new Pelajaran(d); assert.equal(p.data.kelas, null); assert.deepEqual(p.data.u, []); } });
+uji('kelas bahasa Inggris boleh beda, dan soalnya tidak tercampur', () => {
+  const r = acak(3), p = new Pelajaran({ kelas: 3 }); assert.equal(p.kelas('ing'), 3); p.aturKelas(1, 'ing'); assert.deepEqual([p.kelas(), p.kelas('ing')], [3, 1]);
+  for (let i = 0; i < 400; i++) for (const m of ['mat', 'ing']) { const s = p.soal(r, m), t = SEMUA.find((q) => q.id === s.id); assert.deepEqual([t.mapel, t.kelas], [m, p.kelas(m)]); p.catat(s, i % 3 ? 0 : 1); }
+  assert.deepEqual(new Pelajaran(JSON.parse(JSON.stringify(p.data))).data, p.data);
+  const q = new Pelajaran({ kelas: 2 }); q.aturKelas(4); assert.deepEqual([q.kelas(), q.kelas('ing')], [4, 2]); const n = new Pelajaran(null); n.aturKelas(2, 'ing'); assert.deepEqual([n.kelas(), n.kelas('ing')], [2, 2]);
+  assert.deepEqual(new Pelajaran({ kelas: 3, t: { kali3: [2, 1, 5, 7] }, u: [['jam', 2, 9, 1]] }).data, { kelas: 3, t: { kali3: [2, 1, 5, 7] }, u: [['jam', 2, 9, 1]] }); // data dari 0.6.0
+});
 console.log(gagal ? `${gagal} tes gagal.` : 'Semua lolos.'); process.exitCode = gagal ? 1 : 0;

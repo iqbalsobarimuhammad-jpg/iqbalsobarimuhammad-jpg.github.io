@@ -70,9 +70,20 @@ const T = {
   51: { nama: 'Pad cepat', kat: 'ajaib', warna: '#1fc4b0', kotak: [[0.02, 0, 0.02, 0.98, 0.08, 0.98]], pilih: [0.02, 0, 0.02, 0.98, 0.2, 0.98], balik: true },
   52: { nama: 'Teman', kat: 'ajaib', warna: '#2f74f2', kotak: [[0.2, 0, 0.2, 0.8, 1.45, 0.8]], tinggi: 2, gerak: true, maks: 30 },
 
-  53: { nama: 'Gerbang', kat: 'belajar', warna: '#ff8a1f', kotak: [[0, 0, 0.3, 1, 2, 0.7]], tinggi: 2, gerak: true, maks: 60 },
-  54: { nama: 'Peti soal', kat: 'belajar', warna: '#8a55ee', kotak: [[0.08, 0, 0.12, 0.92, 0.85, 0.88]], gerak: true, maks: 40 },
+  53: { nama: 'Gerbang 123', kat: 'belajar', warna: '#ff8a1f', kotak: [[0, 0, 0.3, 1, 2, 0.7]], tinggi: 2, gerak: true, maks: 60 },
+  54: { nama: 'Peti 123', kat: 'belajar', warna: '#8a55ee', kotak: [[0.08, 0, 0.12, 0.92, 0.85, 0.88]], gerak: true, maks: 40 },
+  55: { nama: 'Gerbang ABC', kat: 'belajar', warna: '#2f74f2', kotak: [[0, 0, 0.3, 1, 2, 0.7]], tinggi: 2, gerak: true, maks: 60 },
+  56: { nama: 'Peti ABC', kat: 'belajar', warna: '#35b24a', kotak: [[0.08, 0, 0.12, 0.92, 0.85, 0.88]], gerak: true, maks: 40 },
+  // Hewan yang menyebut namanya dalam bahasa Inggris kalau didekati.
+  57: { nama: 'Kucing', kat: 'belajar', warna: '#f5a044', kotak: [[0.2, 0, 0.05, 0.8, 0.9, 0.95]], maks: 60 },
+  58: { nama: 'Anjing', kat: 'belajar', warna: '#c98642', kotak: [[0.2, 0, 0, 0.8, 0.95, 1]], maks: 60 },
+  59: { nama: 'Sapi', kat: 'belajar', warna: '#ffffff', kotak: [[0.12, 0, 0, 0.88, 1, 1]], maks: 60 },
+  60: { nama: 'Ayam', kat: 'belajar', warna: '#ffffff', kotak: [[0.2, 0, 0.1, 0.8, 0.95, 0.9]], maks: 60 },
+  61: { nama: 'Kelinci', kat: 'belajar', warna: '#f3ece4', kotak: [[0.22, 0, 0.1, 0.78, 0.85, 0.9]], maks: 60 },
+  62: { nama: 'Gajah', kat: 'belajar', warna: '#9fb0c6', kotak: [[0.05, 0, 0, 0.95, 1.4, 1]], tinggi: 2, maks: 60 },
+  63: { nama: 'Bebek', kat: 'belajar', warna: '#ffd02e', kotak: [[0.22, 0, 0.05, 0.78, 0.9, 0.9]], maks: 60 },
 };
+export const GERBANG_SOAL = [53, 55], PETI_SOAL = [54, 56]; // yang kedua bahasa Inggris
 
 export const TIPE = [];
 for (const [id, t] of Object.entries(T)) {

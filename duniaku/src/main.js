@@ -10,6 +10,8 @@ import { ikon, pasangIkon } from './ikon.js';
 import { PanelAturan } from './panel-aturan.js';
 import { PanelTokoh } from './panel-tokoh.js';
 import { PanelSoal } from './panel-soal.js';
+import { SEBUT } from './soal-inggris.js';
+import { suara } from './bicara.js';
 import { Bareng } from './bareng.js';
 import { PanelAkun } from './panel-akun.js';
 import * as simpan from './simpan.js';
@@ -31,10 +33,10 @@ let jamPesan = 0;
 function pesan(s, lama = 2200) { const e = $('pesan'); e.textContent = s; e.classList.add('ada'); clearTimeout(jamPesan); jamPesan = setTimeout(() => e.classList.remove('ada'), lama); }
 
 // ---- soal ----
-const panelSoal = new PanelSoal({ data: simpan.setelan.belajar, bunyi, simpan: (d) => { simpan.setelan.belajar = d; simpan.simpanSetelan(); } });
+const panelSoal = new PanelSoal({ data: simpan.setelan.belajar, bunyi, foto: (k) => v.fotoKata(k), simpan: (d) => { simpan.setelan.belajar = d; simpan.simpanSetelan(); } });
 function tanyaSoal(s) {
   const ini = g; if (!bareng.aktif) jeda = true; stik.lepas(); lompat = false; tombol.clear();
-  panelSoal.buka((benar) => { if (g !== ini) return; jeda = false; if (g.selesai) return; if (benar) g.jawab(s); else g.batalJawab(); isiHud(); });
+  panelSoal.buka((benar) => { if (g !== ini) return; jeda = false; if (g.selesai) return; if (benar) g.jawab(s); else g.batalJawab(); isiHud(); }, s.mapel);
 }
 
 // ---- pindah layar ----
@@ -201,6 +203,7 @@ function mulaiMain(d, dari = 'rumah', opsi = undefined) {
   bikin.tutup(); dunia = d; asal = dari; jeda = false; clearTimeout(jamMenang); v.lepasPermainan(); v.pasang(d, true);
   g = new Permainan(d, kabar, opsi); v.pasangPermainan(g); sisa = 0; lalu = { x: g.p.x, y: g.p.y, z: g.p.z };
   Object.assign(kam, { yaw: g.p.arah + Math.PI, pitch: 0.42, y: g.p.y }); $('tulisan').classList.remove('ada'); ke('main'); isiHud(); bunyi('cek');
+  if (g.hewan.length || g.soal.some((s) => s.mapel === 'ing')) suara.siapkan();
   if (!g.adaTujuan) pesan('Jelajah bebas: map ini belum punya Finish', 3000);
   return g;
 }
@@ -210,8 +213,9 @@ function kabar(j, x) {
   if (j === 'koinLain') { v.percik(x.x, x.y, x.z, ['#ffc400', '#fff3b0'], 5, 1.6); isiHud(); }
   if (j === 'hud') isiHud();
   if (j === 'soal') tanyaSoal(x);
-  if (j === 'gerbang') for (const k of x.isi) v.percik(k.x, k.y + 1, k.z, ['#ffd02e', '#ffffff', warnaBenda(53, x.w)], 10, 3);
-  if (j === 'peti' || j === 'petiLain') { v.percik(x.isi[0].x, x.isi[0].y + 0.6, x.isi[0].z, ['#ffc400', '#fff3b0', warnaBenda(54, x.w)], 22, 3.6); isiHud(); if (j === 'peti') pesan(`Dapat ${ISI_PETI} koin!`); }
+  if (j === 'hewan') { const [k, a] = SEBUT[x.t]; tulisan(`${k} = ${a}`); suara.ucap(k); }
+  if (j === 'gerbang') for (const k of x.isi) v.percik(k.x, k.y + 1, k.z, ['#ffd02e', '#ffffff', warnaBenda(x.mapel === 'ing' ? 55 : 53, x.w)], 10, 3);
+  if (j === 'peti' || j === 'petiLain') { v.percik(x.isi[0].x, x.isi[0].y + 0.6, x.isi[0].z, ['#ffc400', '#fff3b0', warnaBenda(x.mapel === 'ing' ? 56 : 54, x.w)], 22, 3.6); isiHud(); if (j === 'peti') pesan(`Dapat ${ISI_PETI} koin!`); }
   if (j === 'cek') { v.percik(x.x, x.y + 1, x.z, ['#35b24a', '#ffffff', '#ffd02e'], 18, 3); pesan('Checkpoint!'); }
   if (j === 'injak' || j === 'injakLain') v.percik(x.x, x.y + 0.4, x.z, ['#8a55ee', '#ffffff'], 14, 3);
   if (j === 'pantul') v.percik(p.x, p.y, p.z, '#ff7ac0', 8, 2);

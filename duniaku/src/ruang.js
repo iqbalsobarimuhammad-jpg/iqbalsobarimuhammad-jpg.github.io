@@ -2,7 +2,7 @@
 // Tanpa layar dan tanpa Android, supaya bisa dites di komputer.
 import { Dunia, rapikanNama } from './dunia.js';
 
-export const VERSI_JALA = 2; // naikkan kalau isi pesan berubah; HP beda versi ditolak dengan sopan
+export const VERSI_JALA = 3; // naikkan kalau isi pesan berubah; HP beda versi ditolak dengan sopan
 export const MAKS_PEMAIN = 8;
 export const rapikanPanggilan = (n) => rapikanNama(n).slice(0, 12).trim();
 const DENYUT = 1 / 12;

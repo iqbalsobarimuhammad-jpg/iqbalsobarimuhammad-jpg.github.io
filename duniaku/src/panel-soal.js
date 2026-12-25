@@ -1,6 +1,7 @@
-// Layar soal: pertanyaan, gambar, empat jawaban, petunjuk kalau salah, dan pilihan kelas.
+// Layar soal: pertanyaan, gambar, suara, jawaban, kamus kecil, petunjuk kalau salah, dan pilihan kelas.
 // Salah tidak pernah dihukum: pertama kali diberi petunjuk, kedua kali ditunjukkan jawabannya lalu mencoba soal yang mirip.
-import { Pelajaran, TOPIK, KELAS, angka } from './soal.js';
+import { Pelajaran, KELAS, angka, topik } from './soal.js';
+import { suara } from './bicara.js';
 
 const $ = (id) => document.getElementById(id);
 const PUJIAN = ['Benar!', 'Hebat!', 'Mantap!', 'Pintar!', 'Keren!'];
@@ -25,7 +26,10 @@ const svg = (w, h, isi) => `<svg viewBox="0 0 ${w} ${h}" style="aspect-ratio:${w
 const teks = (x, y, s, u = 14, w = TUA, o = '') => `<text x="${x}" y="${y}" font-size="${u}" fill="${w}" text-anchor="middle" font-weight="700" ${o}>${s}</text>`;
 const batang = (x, y, l, t, [a, b], w = BIRU) => Array.from({ length: b }, (_, i) => `<rect x="${x + (i * l) / b}" y="${y}" width="${l / b}" height="${t}" fill="${i < a ? w : '#fff'}" stroke="${TUA}" stroke-width="1.500"/>`).join('');
 const susun = (x, y, [a, b]) => `${teks(x, y - 4, a, 15)}<path d="M${x - 9} ${y}h18" stroke="${TUA}" stroke-width="2"/>${teks(x, y + 14, b, 15)}`;
+let fotoKata = () => ''; // gambar 3D dari src/gambar.js
 const LUKIS = {
+  foto: ({ k }) => `<img src="${fotoKata(k)}" alt="" draggable="false">`,
+  warna: ({ w }) => svg(100, 100, `<path d="M50 7c18-5 23 12 36 17 14 6 7 20 6 30-1 13 4 25-12 30-12 4-19 11-33 9-15-2-28 0-35-13C5 67 13 58 11 47 9 33 12 27 26 23 38 19 37 11 50 7z" fill="${w}" stroke="${TUA}" stroke-width="3"/><path d="M30 38c5-8 12-10 19-11" stroke="${w === '#ffffff' ? '#dfe6ee' : '#ffffffaa'}" stroke-width="6" stroke-linecap="round" fill="none"/>`),
   // nomor: diberi angka 1, 2, 3...; beda: mulai urutan itu dibedakan; coret: sekian yang terakhir dicoret
   benda({ n, b, nomor, beda, coret }) {
     const per = n > 10 ? 10 : 5, T = nomor ? 46 : 32, baris = Math.ceil(n / per), lb = Math.min(n, per) * 32 + (per === 10 ? 10 : 0); let s = '';
@@ -67,30 +71,54 @@ function dua(l) { const t = Math.ceil(l.length / 2), a = LUKIS.uang({ l: l.slice
 
 export class PanelSoal {
   // simpan(data) dipanggil tiap kemajuan berubah
-  constructor({ data, simpan, bunyi }) {
+  constructor({ data, simpan, bunyi, foto }) {
+    fotoKata = foto; this.mapel = 'mat'; this.kenal = new Set();
     this.pel = new Pelajaran(data); this.simpan = simpan; this.bunyi = bunyi; this.selesai = null;
     this.d = $('dSoal'); this.k = $('dKelas');
-    for (const n of KELAS) { const b = document.createElement('button'); b.type = 'button'; b.className = 'kelas'; b.innerHTML = `<small>Kelas</small><b>${n}</b>`; b.addEventListener('click', () => { this.pel.data.kelas = n; this.simpan(this.pel.data); this.bunyi('cek'); this.k.close(); }); $('isiKelas').append(b); }
-    this.k.addEventListener('close', () => { if (!this.selesai) return; if (!this.pel.data.kelas) this.akhir(false); else if (this.soal?.kelas !== this.pel.data.kelas) this.baru(); });
+    for (const n of KELAS) { const b = document.createElement('button'); b.type = 'button'; b.className = 'kelas'; b.innerHTML = `<small>Kelas</small><b>${n}</b>`; b.addEventListener('click', () => { this.pel.aturKelas(n, this.mapel); this.simpan(this.pel.data); this.bunyi('cek'); this.k.close(); }); $('isiKelas').append(b); }
+    this.k.addEventListener('close', () => { if (!this.selesai) return; if (!this.pel.kelas(this.mapel)) this.akhir(false); else if (this.soal?.kelas !== this.pel.kelas(this.mapel)) this.baru(); });
     this.d.addEventListener('close', () => this.akhir(false));
     $('gantiKelas').addEventListener('click', () => { this.bunyi('tombol'); this.pilihKelas(); }); $('nantiSoal').addEventListener('click', () => { this.bunyi('tombol'); this.d.close(); });
     $('miripSoal').addEventListener('click', () => { this.bunyi('tombol'); this.pasang(this.pel.serupa(this.soal), true); });
+    $('dengarSoal').addEventListener('click', () => suara.ucap(this.soal.suara, true));
+    $('bukaKamus').addEventListener('click', () => { this.bunyi('tombol'); this.kamus(true); }); $('siapSoal').addEventListener('click', () => { this.bunyi('tombol'); this.kamus(false); this.bacakan(); });
+    $('pasangSuara').addEventListener('click', () => suara.pasang());
+    suara.saatBerubah(() => { if (this.soal && this.d.open) this.cekSuara(); });
   }
-  pilihKelas() { for (const [i, b] of [...$('isiKelas').children].entries()) b.setAttribute('aria-pressed', this.pel.data.kelas === i + 1); this.k.showModal(); }
-  buka(selesai) { this.selesai = selesai; this.soal = null; this.salah = 0; if (this.pel.data.kelas) this.baru(); else this.pilihKelas(); }
-  tutup() { this.selesai = null; clearTimeout(this.jeda); if (this.k.open) this.k.close(); if (this.d.open) this.d.close(); }
+  // Tanpa suara Inggris, soal dengar menjadi soal baca.
+  cekSuara() {
+    const s = this.soal, ing = this.mapel === 'ing', bisu = !!s.dengar && suara.bisa;
+    $('dengarSoal').hidden = !s.suara || suara.status === 'tidak'; $('dengarSoal').classList.toggle('besar', bisu); $('besarSoal').hidden = !s.besar || bisu;
+    if (ing) tulis($('tanyaSoal'), suara.bisa ? s.tanya : s.tanya.replace(/^Dengar, lalu/, 'Baca, lalu').replace('Baca dan dengar', 'Baca'));
+    $('tanpaSuara').hidden = !ing || suara.bisa || !this.diKamus; $('pasangSuara').hidden = !suara.bisaPasang;
+  }
+  bacakan() { if (this.soal?.suara) suara.ucap(this.soal.suara); }
+  kamus(ya) {
+    const t = topik(this.soal.id); this.diKamus = ya; $('kamus').hidden = !ya; $('badanSoal').hidden = ya; $('nantiSoal').hidden = this.beres || ya; $('bukaKamus').hidden = ya || !t.kamus || this.beres;
+    if (this.salah) $('petunjukSoal').hidden = ya; suara.diam(); this.cekSuara(); if (!ya) return;
+    $('isiKamus').replaceChildren(...t.kamus.map(({ k, a, g }) => { const b = document.createElement('button'), h = document.createElement('b'), i = document.createElement('span'); b.type = 'button'; if (g) b.innerHTML = LUKIS[g.j](g); else b.className = 'polos'; if (/^\S{10,}$/.test(k)) b.classList.add('rapat'); h.textContent = k; i.textContent = a; b.append(h, i); b.addEventListener('click', () => { suara.ucap(k, true); for (const q of $('isiKamus').children) q.classList.toggle('dipilih', q === b); }); return b; }));
+    $('isiKamus').classList.toggle('melebar', t.kamus.some((q) => q.k.length > 16)); $('isiKamus').scrollTop = 0; this.d.scrollTop = 0;
+  }
+  pilihKelas() { for (const [i, b] of [...$('isiKelas').children].entries()) b.setAttribute('aria-pressed', this.pel.kelas(this.mapel) === i + 1); this.k.showModal(); }
+  buka(selesai, mapel = 'mat') { this.selesai = selesai; this.mapel = mapel; this.soal = null; this.salah = 0; if (mapel === 'ing') suara.siapkan(); if (this.pel.kelas(mapel)) this.baru(); else this.pilihKelas(); }
+  tutup() { this.selesai = null; suara.diam(); clearTimeout(this.jeda); if (this.k.open) this.k.close(); if (this.d.open) this.d.close(); }
   catatSekali() { if (!this.soal || this.mirip || this.beres) return; this.beres = true; this.pel.catat(this.soal, this.salah); this.simpan(this.pel.data); }
   akhir(ok) {
     const f = this.selesai; this.selesai = null; if (f && !ok && this.salah) this.catatSekali(); // salah lalu pergi: soalnya tetap muncul lagi nanti
-    clearTimeout(this.jeda); if (this.d.open) this.d.close(); f?.(ok); }
-  baru() { this.pasang(this.pel.soal(), false); if (!this.d.open) this.d.showModal(); }
+    clearTimeout(this.jeda); if (this.d.open) this.d.close(); if (f && !ok) suara.diam(); f?.(ok); }
+  baru() {
+    const s = this.pel.soal(Math.random, this.mapel), baruKenal = topik(s.id).kamus && !this.pel.keadaan(s.id)[3] && !this.kenal.has(s.id);
+    this.pasang(s, false); if (!this.d.open) this.d.showModal();
+    if (baruKenal) { this.kenal.add(s.id); this.kamus(true); } else this.bacakan(); // topik yang belum pernah dicoba: kenalan dulu dengan kata-katanya
+  }
   lukis(e, g) { e.innerHTML = g ? LUKIS[g.j](g) : ''; e.hidden = !g; }
   pasang(s, mirip) {
-    this.soal = { ...s, kelas: this.pel.data.kelas }; this.salah = 0; this.mirip = mirip; this.beres = false;
-    $('gantiKelas').firstChild.textContent = `Kelas ${this.pel.data.kelas}`; $('topikSoal').textContent = TOPIK.find((t) => t.id === s.id).nama;
-    tulis($('tanyaSoal'), s.tanya); tulis($('besarSoal'), s.besar || ''); $('besarSoal').hidden = !s.besar; this.lukis($('gambarSoal'), s.gambar);
+    this.soal = { ...s, kelas: this.pel.kelas(this.mapel) }; this.salah = 0; this.mirip = mirip; this.beres = false;
+    $('gantiKelas').firstChild.textContent = `Kelas ${this.pel.kelas(this.mapel)}`; $('topikSoal').textContent = topik(s.id).nama;
+    tulis($('tanyaSoal'), s.tanya); tulis($('besarSoal'), s.besar || ''); $('besarSoal').className = (s.besar || '').length > 14 ? 'kalimat' : s.besar?.length > 10 && /[a-z]{6}/.test(s.besar) ? 'sedang' : ''; this.lukis($('gambarSoal'), s.gambar);
     $('petunjukSoal').hidden = $('miripSoal').hidden = true; $('petunjukSoal').className = ''; $('nantiSoal').hidden = false;
-    $('jawabSoal').replaceChildren(...s.pilihan.map((q) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.q = q; tulis(b, q); b.addEventListener('click', () => this.jawab(b, q)); return b; }));
+    $('jawabSoal').replaceChildren(...s.pilihan.map((q) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.q = q; const g = s.lihat?.[q]; if (g) { b.innerHTML = LUKIS[g.j](g); b.setAttribute('aria-label', `Gambar ${s.pilihan.indexOf(q) + 1}`); } else tulis(b, q); b.addEventListener('click', () => this.jawab(b, q)); return b; }));
+    $('jawabSoal').className = s.lihat ? `bergambar${s.pilihan.length === 3 ? ' bertiga' : ''}` : s.panjang ? 'panjang' : s.pilihan.some((q) => q.length > 8) ? 'rapat' : ''; this.cekSuara(); this.kamus(false); if (mirip) this.bacakan();
     this.d.scrollTop = 0;
   }
   petunjuk(judul, isi, g, kelas = '') { $('judulPetunjuk').textContent = judul; tulis($('isiPetunjuk'), isi); this.lukis($('gambarPetunjuk'), g); $('petunjukSoal').className = kelas; $('petunjukSoal').hidden = false; }
@@ -98,13 +126,13 @@ export class PanelSoal {
     if (this.beres) return; const s = this.soal, semua = [...$('jawabSoal').children];
     if (q === s.benar) {
       this.catatSekali(); this.beres = true; b.classList.add('benar'); semua.forEach((x) => { x.disabled = true; }); this.bunyi('benar');
-      this.petunjuk(PUJIAN[Math.floor(Math.random() * PUJIAN.length)], '', null, 'hore'); $('nantiSoal').hidden = true; this.jeda = setTimeout(() => this.akhir(true), 1000); return;
+      this.petunjuk(PUJIAN[Math.floor(Math.random() * PUJIAN.length)], s.jelas || '', null, 'hore'); $('nantiSoal').hidden = $('bukaKamus').hidden = true; $('petunjukSoal').scrollIntoView({ block: 'nearest' }); if (s.ucap) setTimeout(() => suara.ucap(s.ucap), 450); this.jeda = setTimeout(() => this.akhir(true), s.ucap ? 2300 : 1000); return;
     }
     this.salah++; b.classList.add('salah'); b.disabled = true; this.bunyi('salah');
-    if (this.salah < 2) this.petunjuk('Belum tepat. Coba lihat ini:', s.petunjuk, s.gambarPetunjuk);
+    if (this.salah < 2) this.petunjuk('Belum tepat. Coba lihat ini:', s.petunjuk, s.gambarPetunjuk), s.bunyiPetunjuk && setTimeout(() => suara.ucap(s.bunyiPetunjuk), 350);
     else {
       this.catatSekali(); this.beres = true;
-      semua.forEach((x) => { x.disabled = true; if (x.dataset.q === s.benar) x.classList.add('benar'); }); this.petunjuk('Ini jawabannya. Yuk coba yang mirip!', s.petunjuk, s.gambarPetunjuk); $('miripSoal').hidden = false; $('nantiSoal').hidden = true;
+      semua.forEach((x) => { x.disabled = true; if (x.dataset.q === s.benar) x.classList.add('benar'); }); this.petunjuk('Ini jawabannya. Yuk coba yang mirip!', s.jelas || s.petunjuk, s.jelas ? null : s.gambarPetunjuk); if (s.ucap) setTimeout(() => suara.ucap(s.ucap), 350); $('miripSoal').hidden = false; $('nantiSoal').hidden = $('bukaKamus').hidden = true;
     }
     $('petunjukSoal').scrollIntoView({ block: 'nearest' }); if (!$('miripSoal').hidden) $('miripSoal').scrollIntoView({ block: 'nearest' });
   }

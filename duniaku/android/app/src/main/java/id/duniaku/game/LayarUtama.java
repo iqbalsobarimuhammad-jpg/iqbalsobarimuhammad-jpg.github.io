@@ -42,6 +42,7 @@ public final class LayarUtama extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (Build.VERSION.SDK_INT >= 28) getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         jembatan = new Jembatan(this);
         pasangWeb();
         layarPenuh();
@@ -117,9 +118,9 @@ public final class LayarUtama extends Activity {
     }
 
     @Override public void onWindowFocusChanged(boolean fokus) { super.onWindowFocusChanged(fokus); if (fokus) layarPenuh(); }
-    @Override protected void onPause() { super.onPause(); if (web != null) web.onPause(); }
-    @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); }
-    @Override protected void onDestroy() { jembatan.tutupSemua(); if (web != null) web.destroy(); web = null; super.onDestroy(); }
+    @Override protected void onPause() { super.onPause(); jembatan.suara.diam(); if (web != null) web.onPause(); }
+    @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); jembatan.suara.periksaLagi(); }
+    @Override protected void onDestroy() { jembatan.suara.tutup(); jembatan.tutupSemua(); if (web != null) web.destroy(); web = null; super.onDestroy(); }
     @Override public void onRequestPermissionsResult(int kode, String[] izin, int[] hasil) { super.onRequestPermissionsResult(kode, izin, hasil); if (kode == Jembatan.MINTA_IZIN) jembatan.hasilIzin(); }
 
     @SuppressWarnings("deprecation")

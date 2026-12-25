@@ -58,7 +58,7 @@ h1{margin:0;font-size:clamp(52px,14vw,92px);line-height:.9;font-weight:800;color
 #kategori button{flex:1;min-height:36px;padding:0 10px;border-radius:12px;background:none;color:var(--redup);font-weight:700}
 #kategori button[aria-selected=true]{background:#dcebff;color:#174fb8}
 #benda{display:flex;gap:4px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
-.item{flex:0 0 70px;height:76px;padding:2px;border-radius:14px;background:none;display:grid;justify-items:center;align-content:center;font-size:13px;line-height:1.1;touch-action:pan-x}
+.item{flex:0 0 auto;min-width:70px;height:76px;padding:2px 3px;border-radius:14px;background:none;display:grid;justify-items:center;align-content:center;font-size:13px;line-height:1.1;touch-action:pan-x}
 .item img{width:50px;height:50px;pointer-events:none}.item span{white-space:nowrap}
 .item[aria-pressed=true]{background:#fff3c4;box-shadow:inset 0 0 0 3px var(--kuning)}
 #bWarna{width:52px;height:60px;border-radius:16px;background:var(--w);box-shadow:inset 0 0 0 4px #fff,0 0 0 3px var(--garis)}
@@ -148,6 +148,16 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
 .pec{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.05;margin:0 3px}.pec b{padding:0 5px;font-weight:800}.pec b:first-child{border-bottom:3px solid currentColor}
 .kosongan{display:inline-grid;place-items:center;width:1.2em;height:1.15em;border-radius:10px;background:#fff3c4;box-shadow:inset 0 0 0 3px var(--kuning2);font-style:normal;vertical-align:middle}
 #petunjukSoal{background:#fff3c4;color:#5a3c00;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:18px;line-height:1.3}#petunjukSoal b{display:block}#petunjukSoal .pec b{display:block}#isiPetunjuk{font-weight:600}#petunjukSoal.hore{background:#d8f5de;color:#11602a;text-align:center;font-size:26px}
+#dSoal [hidden]{display:none}#dengarSoal{display:flex;width:max-content;margin:0 auto 10px;min-height:48px;background:#dcebff;color:#174aa8}#dengarSoal svg{width:24px;height:24px}#dengarSoal.besar{min-height:84px;padding:0 34px;font-size:26px;border-radius:26px;background:var(--biru);color:#fff;box-shadow:0 5px 0 #1b53bd}#dengarSoal.besar svg{width:42px;height:42px}
+#besarSoal.kalimat{font-size:26px;line-height:1.3;white-space:normal;text-wrap:balance}#gambarSoal img{height:min(190px,26vh);width:auto}#gambarPetunjuk img{height:110px}
+#jawabSoal.bergambar button{padding:4px;min-height:0;aspect-ratio:1.25;display:grid;place-items:center}#jawabSoal.bergambar button{overflow:hidden;grid-template:minmax(0,1fr)/minmax(0,1fr)}#jawabSoal.bergambar img,#jawabSoal.bergambar svg{height:100%;width:100%;max-width:100%!important;max-height:118px;pointer-events:none;object-fit:contain;aspect-ratio:auto!important}#jawabSoal.bergambar button:disabled:not(.benar){opacity:.45}
+#jawabSoal.bertiga{grid-template-columns:repeat(3,minmax(0,1fr))}#jawabSoal.bertiga button{aspect-ratio:.9}#jawabSoal.bertiga button:last-child:nth-child(odd){grid-column:auto}#jawabSoal.rapat button{font-size:20px}#besarSoal.sedang{font-size:34px}#isiKamus .rapat b{font-size:15.500px}
+#jawabSoal.panjang{grid-template-columns:1fr;gap:9px}#jawabSoal.panjang button{min-height:54px;font-size:20px;font-weight:700}
+#kamus{text-align:center}#kamus h2{margin-bottom:2px}#kamus p{margin:0 0 10px;font-size:17px}#isiKamus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:min(430px,54vh);overflow-y:auto;padding:4px;margin-bottom:12px}
+#isiKamus button{border-radius:16px;background:#eaf2fd;padding:6px 4px 8px;display:grid;justify-items:center;align-content:center;line-height:1.1;color:var(--tinta)}#isiKamus button.polos{min-height:64px}#isiKamus button.dipilih{background:#fff3c4;box-shadow:inset 0 0 0 3px var(--kuning)}#isiKamus img,#isiKamus svg{width:76px;height:76px;pointer-events:none}#isiKamus b{font-size:19px}#isiKamus span{font-size:15px;color:var(--redup)}
+#isiKamus.melebar{grid-template-columns:1fr}#isiKamus.melebar button{grid-template-columns:auto 1fr;justify-items:start;text-align:left;column-gap:12px;padding:8px 12px}#isiKamus.melebar button.polos{grid-template-columns:1fr}#isiKamus.melebar img,#isiKamus.melebar svg{grid-row:1/3;width:60px;height:60px}#siapSoal{width:100%}
+#tanpaSuara{display:flex;gap:10px;align-items:center;background:#eaf2fd;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:15px;line-height:1.25}#tanpaSuara span{flex:1}#pasangSuara{flex:none;min-height:44px;font-size:16px;padding:0 12px}
+#dSoal .dua{display:flex}#dSoal .dua .tbl{flex:1}#petunjukSoal.hore #isiPetunjuk{font-size:20px}
 #isiKelas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.kelas{min-height:92px;border-radius:18px;background:#eaf2fd;box-shadow:0 4px 0 #b9cbe4;line-height:1}.kelas small{display:block;font-size:15px;font-weight:600}.kelas b{font-size:42px;font-weight:800}.kelas[aria-pressed=true]{background:var(--kuning);box-shadow:0 4px 0 var(--kuning2)}
 .nilai.empat{grid-template-columns:1fr 1fr}
 @media (max-width:400px){#main .atas{gap:4px}.hud{padding:0 8px;gap:4px;font-size:16px}.hud svg{width:20px;height:20px}#hudKuat{position:absolute;right:0;top:50px}}
@@ -155,13 +165,16 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
 @media (orientation:landscape){#panelTokoh{left:auto;top:0;width:min(400px,52vw);border-radius:24px 0 0 24px;padding-top:calc(60px + var(--at));overflow-y:auto;touch-action:pan-y}#warnaTokoh{min-height:0}}
 @media (max-height:480px){
  #palet{grid-template-columns:auto minmax(0,1fr) auto;padding-top:4px}#kategori{grid-column:auto;display:grid;grid-template-columns:repeat(3,auto);gap:2px}#kategori button{min-height:32px;padding:0 8px;font-size:14px}
- .item{height:66px;flex-basis:64px}.item img{width:42px;height:42px}#bWarna{height:52px}
+ .item{height:66px;min-width:64px}.item img{width:42px;height:42px}#bWarna{height:52px}
  #alat{top:calc(58px + var(--at));grid-template-columns:1fr 1fr}#alat button{height:46px}#gayaTokoh .item{height:92px;flex-basis:76px}#gayaTokoh img{width:64px;height:64px}
  #warna{bottom:calc(84px + var(--ba));grid-template-columns:repeat(8,40px)}#warna button{height:40px}
  [data-layar=bikin] #stik{bottom:calc(88px + var(--ba))}#tegak{bottom:calc(92px + var(--ba))}
  #rumah{padding-top:calc(14px + var(--at))}#rumah>div{gap:10px}h1{font-size:50px}.ajak{display:none}.foto{height:78px}
 }
-@media (max-height:480px) and (min-width:600px){#dSoal{width:min(720px,calc(100vw - 28px))}#badanSoal{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}#jawabSoal button{min-height:62px}.nilai.empat{grid-template-columns:repeat(4,1fr)}#gambarSoal svg{max-height:150px}.kepala{margin-bottom:4px}}
+@media (max-height:480px) and (min-width:600px){#dSoal{width:min(720px,calc(100vw - 28px))}#badanSoal{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}#jawabSoal button{min-height:62px}.nilai.empat{grid-template-columns:repeat(4,1fr)}#gambarSoal svg{max-height:128px}.kepala{margin-bottom:4px}
+ #dSoal .tumpuk .tbl{min-height:46px}#dSoal #dengarSoal{margin-bottom:4px;min-height:44px}#dSoal #dengarSoal.besar{min-height:76px}#jawabSoal{margin-bottom:8px}#jawabSoal.panjang{gap:7px}#jawabSoal.panjang button{min-height:46px;font-size:18px}#jawabSoal.bergambar button{aspect-ratio:auto;height:calc(50vh - 82px)}#jawabSoal.bertiga button{height:120px}#gambarSoal{margin:4px 0}#gambarSoal img{height:min(150px,34vh)}#dSoal #besarSoal{margin:2px 0 4px}#dSoal #besarSoal:not(.kalimat){font-size:36px}
+ #kamus h2,#kamus p{display:inline;font-size:17px}#kamus p{margin-left:6px}#isiKamus{grid-template-columns:repeat(6,minmax(0,1fr));max-height:calc(100vh - 176px);margin-top:6px;margin-bottom:8px}#isiKamus.melebar{grid-template-columns:1fr 1fr}#isiKamus img,#isiKamus svg{width:60px;height:60px}#tanpaSuara{margin-bottom:0;padding:6px 12px}#petunjukSoal{padding:8px 12px;margin-bottom:8px}#petunjukSoal.hore{padding:5px 12px;margin:0}#petunjukSoal.hore b,#petunjukSoal.hore span{display:inline;font-size:20px!important;margin:0 5px}}
+@media (max-height:640px) and (max-width:599px){#gambarSoal img,#gambarSoal svg{height:130px}#gambarSoal{margin:2px 0 6px}#jawabSoal.panjang button{min-height:46px;font-size:18px}#dSoal #dengarSoal{min-height:44px;margin-bottom:4px}#jawabSoal.rapat button{font-size:17px}#isiKamus{max-height:42vh}#besarSoal.sedang{font-size:28px}#isiKamus .rapat b{font-size:13.500px}#isiKamus img,#isiKamus svg{width:62px;height:62px}#jawabSoal.bergambar button{aspect-ratio:1.4}#jawabSoal.bertiga button{aspect-ratio:1}}
 @media (max-width:355px){h1{font-size:42px}}
 @media (max-height:480px) and (min-width:600px){dialog{width:min(640px,calc(100vw - 28px));padding:14px 18px}dialog h2{margin-bottom:6px;font-size:23px}#dBaru input{margin-bottom:8px}#dasar{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}#dBaru{width:min(640px,calc(100vw - 28px))}}
 @media (max-width:379px){#bAtur svg{display:none}}
@@ -283,9 +296,11 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
 
 <dialog id="dSoal">
   <div class="kepala"><button class="tbl" id="gantiKelas" aria-label="Ganti kelas"><span></span><i data-ikon="ubah"></i></button><span id="topikSoal"></span></div>
-  <div id="badanSoal"><div><h2 id="tanyaSoal"></h2><p id="besarSoal"></p><div id="gambarSoal"></div></div><div id="jawabSoal"></div></div>
+  <div id="badanSoal"><div><h2 id="tanyaSoal"></h2><button class="tbl" id="dengarSoal" hidden><i data-ikon="suara"></i><span>Dengar</span></button><p id="besarSoal"></p><div id="gambarSoal"></div></div><div id="jawabSoal"></div></div>
+  <div id="kamus" hidden><h2>Kenalan dulu, yuk!</h2><p>Ketuk satu per satu untuk mendengar bahasa Inggrisnya.</p><div id="isiKamus"></div><button class="tbl utama" id="siapSoal">Aku siap!</button></div>
+  <div id="tanpaSuara" hidden><span>Suara bahasa Inggris belum ada di HP ini, jadi soalnya dibaca dulu.</span><button class="tbl" id="pasangSuara">Pasang suara</button></div>
   <div id="petunjukSoal" role="status" hidden><b id="judulPetunjuk"></b><span id="isiPetunjuk"></span><div id="gambarPetunjuk"></div></div>
-  <div class="tumpuk"><button class="tbl utama" id="miripSoal" hidden>Coba yang mirip</button><button class="tbl" id="nantiSoal">Nanti saja</button></div></dialog>
+  <div class="tumpuk"><button class="tbl utama" id="miripSoal" hidden>Coba yang mirip</button><div class="dua"><button class="tbl" id="bukaKamus" hidden>Lihat kata</button><button class="tbl" id="nantiSoal">Nanti saja</button></div></div></dialog>
 <dialog id="dKelas"><h2>Kamu kelas berapa?</h2><p>Soalnya akan disesuaikan. Bisa diganti kapan saja.</p><div id="isiKelas"></div></dialog>
 
 <div id="muat">Memuat DuniaKu...</div>

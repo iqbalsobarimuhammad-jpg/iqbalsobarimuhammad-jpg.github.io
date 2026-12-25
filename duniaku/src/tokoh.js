@@ -4,7 +4,7 @@ import { WARNA } from './blok.js';
 import { Cetakan, bulat, kotak, tabung, bola } from './model.js';
 
 const KULIT = ['#fbd7b5', '#f2b98a', '#d99a66', '#b87443', '#8a5230', '#5d3822'];
-const RAMBUT = ['#3a2a22', '#15151c', '#7a4526', '#c98a3c', '#f3d27a', '#e2543c', '#2f74f2', '#ff7ac0'];
+const RAMBUT = ['#3a2a22', '#15151c', '#7a4526', '#c98a3c', '#f3d27a', '#e2543c', '#2f74f2', '#ff7ac0', '#c9d0da'];
 const KAIN = WARNA.slice(1);
 export const BAGIAN = [
   { id: 'wajah', nama: 'Wajah', gaya: ['Senyum', 'Kacamata', 'Kedip', 'Keren'], warna: KULIT },

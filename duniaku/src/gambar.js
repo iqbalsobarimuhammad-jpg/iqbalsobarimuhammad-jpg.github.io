@@ -4,6 +4,7 @@ import { TIPE } from './blok.js';
 import { UK, TG, tipeSel, warnaSel, rotSel, sinar } from './dunia.js';
 import { rapikanTokoh } from './tokoh.js';
 import { MODEL, siapkanModel, buatAtlas, uvUbin, rgb, warnaBenda, bulat, Cetakan, gembok } from './model.js';
+import { gambarKata, letakKamera } from './model-kata.js';
 import { buatTokoh } from './tokoh.js';
 
 const P = 16, NP = UK / P;
@@ -403,6 +404,21 @@ export class Pandangan {
       s.remove(T); T.traverse((o) => o.geometry?.dispose()); return c.toDataURL('image/png');
     });
     this.ukuran(); return hasil;
+  }
+  // Gambar kosakata, dibuat saat pertama kali dibutuhkan lalu disimpan.
+  fotoKata(kata, px = 200) {
+    const c0 = this.kata || (this.kata = new Map()); if (c0.has(kata)) return c0.get(kata);
+    const s = new THREE.Scene(), k = new THREE.PerspectiveCamera(24, 1, 0.1, 100), l = new THREE.DirectionalLight('#fff6e4', 2.2); l.position.set(0.5, 1, 0.9); s.add(new THREE.HemisphereLight('#ffffff', '#b8b0a8', 2.1), l);
+    const { grup, bingkai, arah = [0.42, 0.32, 0.85] } = gambarKata(kata, this.mat.padat); s.add(grup); let m = new THREE.Vector3(), jari;
+    if (bingkai) { m.set(bingkai[0], bingkai[1], bingkai[2]); jari = bingkai[3]; } else {
+      const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], q = new THREE.Vector3(); grup.updateMatrixWorld(true);
+      grup.traverse((o) => { const p = o.geometry?.attributes.position; if (p) for (let i = 0; i < p.count; i++) q.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).toArray().forEach((v, n) => { lo[n] = Math.min(lo[n], v); hi[n] = Math.max(hi[n], v); }); });
+      m.set(...lo.map((v, i) => (v + hi[i]) / 2)); jari = Math.hypot(...lo.map((v, i) => hi[i] - v)) / 2;
+    }
+    k.position.set(...letakKamera([m.x, m.y, m.z, jari], arah)); k.lookAt(m);
+    this.r.setPixelRatio(1); this.r.setSize(px, px, false); this.r.render(s, k);
+    const c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(this.kanvas, 0, 0); const u = c.toDataURL('image/png');
+    grup.traverse((o) => o.geometry?.dispose()); this.ukuran(); c0.set(kata, u); return u;
   }
   // Gambar kecil tiap benda untuk tombol
   ikonBenda(daftar, px = 112) {

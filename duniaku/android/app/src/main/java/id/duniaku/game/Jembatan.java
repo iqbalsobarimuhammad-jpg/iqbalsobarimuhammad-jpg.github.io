@@ -37,6 +37,7 @@ final class Jembatan implements Jala {
 
     Jembatan(LayarUtama layar) {
         this.layar = layar;
+        suara = new Suara(layar);
         wifi = new JalaWifi(this, new JalaWifi.Pengikat() {
             @Override public void ikat(Socket s) throws IOException { Network n = jaringanWifi(); if (n != null) n.bindSocket(s); }
             @Override public void ikat(DatagramSocket s) throws IOException { Network n = jaringanWifi(); if (n != null) n.bindSocket(s); }
@@ -129,6 +130,13 @@ final class Jembatan implements Jala {
             }
         }));
     }
+
+    // ---- suara bahasa Inggris, lihat src/bicara.js ----
+    final Suara suara;
+    @JavascriptInterface public void siapkanSuara() { utama.post(suara::siapkan); }
+    @JavascriptInterface public void bicara(String teks) { utama.post(() -> suara.ucap(teks)); }
+    @JavascriptInterface public void diamSuara() { utama.post(suara::diam); }
+    @JavascriptInterface public void pasangSuara() { utama.post(suara::pasang); }
 
     void tutupSemua() { sesudahIzin = null; siaran(false); latar(wifi::tutup); nearby.tutup(); }
 
