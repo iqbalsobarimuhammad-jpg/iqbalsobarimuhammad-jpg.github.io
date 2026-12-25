@@ -1,0 +1,8 @@
+<resources>
+    <color name="malam">#1D1636</color>
+    <style name="Layar" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/malam</item>
+        <item name="android:statusBarColor">@color/malam</item>
+        <item name="android:navigationBarColor">@color/malam</item>
+    </style>
+</resources>

@@ -1,0 +1,51 @@
+// Tiga slot simpan di HP ini. Simpanan lama selalu disisihkan dulu sebagai cadangan.
+import { VERSI, baru } from './permainan.js';
+import { TANAMAN, ALAT, TENAGA_PENUH, AIR_PENUH, PAGI, PINGSAN } from './data.js';
+
+const AWAL = 'benih.', memori = new Map();
+export const SLOT = [1, 2, 3];
+export let tetap = true;
+try { localStorage.setItem(AWAL + 'tes', '1'); localStorage.removeItem(AWAL + 'tes'); } catch { tetap = false; }
+const baca = (n) => (tetap ? localStorage.getItem(AWAL + n) : memori.get(n) ?? null);
+const tulis = (n, v) => { if (tetap) localStorage.setItem(AWAL + n, v); else memori.set(n, v); };
+const buang = (n) => { if (tetap) localStorage.removeItem(AWAL + n); else memori.delete(n); };
+
+// Naikkan VERSI kalau bentuk simpanan berubah, lalu tambah di sini: PINDAH[1] mengubah versi 1 menjadi 2, dan seterusnya.
+const PINDAH = {};
+
+const angka = (v, a, b, bawaan) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : bawaan);
+const tasRapi = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([id, n]) => TANAMAN[id] && Number.isInteger(n) && n > 0));
+export function rapikan(d) {
+  if (!d || typeof d !== 'object' || !Number.isInteger(d.versi)) throw new Error('rusak');
+  if (d.versi > VERSI) throw Object.assign(new Error('Simpanan ini dari versi game yang lebih baru.'), { lebihBaru: true });
+  while (d.versi < VERSI) { d = PINDAH[d.versi](d); d.versi++; }
+  const b = baru({ benih: 1 });
+  if (!Array.isArray(d.petak) || d.petak.length !== b.petak.length) throw new Error('rusak');
+  return {
+    ...b, ...d, nama: String(d.nama || b.nama).slice(0, 14), rupa: d.rupa === 1 ? 1 : 0,
+    hari: Math.floor(angka(d.hari, 1, 1e6, 1)), menit: angka(d.menit, PAGI, PINGSAN - 1, PAGI), tenaga: angka(d.tenaga, 0, TENAGA_PENUH, TENAGA_PENUH),
+    kredit: angka(d.kredit, 0, 1e9, 0), pangan: angka(d.pangan, 0, 1e9, 0), air: angka(d.air, 0, AIR_PENUH, AIR_PENUH),
+    alat: ALAT[d.alat] ? d.alat : 'sabit', benihPilih: TANAMAN[d.benihPilih] ? d.benihPilih : 'bayam',
+    benih: tasRapi(d.benih), hasil: tasRapi(d.hasil), setoran: tasRapi(d.setoran), hitung: { ...(d.hitung || {}) },
+    petak: d.petak.map((p) => { const t = TANAMAN[p?.tanam] ? p.tanam : null; return { isi: ['puing', 'semak'].includes(p?.isi) ? p.isi : null, olah: !!p?.olah, basah: !!p?.basah, tanam: t, umur: angka(p?.umur, 0, 99, 0), siap: !!(t && p.siap), layu: !!(t && p.layu) }; }),
+  };
+}
+
+// false kalau gagal, misalnya memori HP penuh
+export function simpan(slot, k) {
+  try {
+    const isi = JSON.stringify({ ...k, waktu: Date.now() }), lama = baca('slot' + slot);
+    if (lama) { try { rapikan(JSON.parse(lama)); tulis('cadang' + slot, lama); } catch { /* yang rusak tidak menimpa cadangan */ } }
+    tulis('slot' + slot, isi); return true;
+  } catch { return false; }
+}
+// { k } | { k, cadangan: true } | { kosong } | { rusak, pesan }
+export function muat(slot) {
+  const ada = ['slot', 'cadang'].map((n) => baca(n + slot)); if (!ada[0] && !ada[1]) return { kosong: true };
+  for (const [i, isi] of ada.entries()) if (isi) try { const k = rapikan(JSON.parse(isi)); return i ? { k, cadangan: true } : { k }; } catch (e) { if (e.lebihBaru) return { rusak: true, pesan: e.message }; }
+  return { rusak: true, pesan: 'Simpanan ini rusak dan tidak bisa dibuka.' };
+}
+export function hapus(slot) { buang('slot' + slot); buang('cadang' + slot); }
+
+export const setelan = (() => { try { return { suara: true, musik: true, ...JSON.parse(baca('setelan')) }; } catch { return { suara: true, musik: true }; } })();
+export function simpanSetelan() { try { tulis('setelan', JSON.stringify(setelan)); } catch { /* tidak apa-apa */ } }

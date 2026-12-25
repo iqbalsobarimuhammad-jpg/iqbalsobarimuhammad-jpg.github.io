@@ -1,0 +1,33 @@
+// Denah pesawat: ukuran ruangan, tabrakan, dan benda yang bisa dipakai. Tanpa gambar.
+import { LEBAR, DALAM } from './data.js';
+export const PETAK = 1.2;
+export const KEBUN = { x0: -8.4, x1: 8.4, z0: -6.4, z1: 6.6 }, KAMAR = { x0: -17.2, x1: -8.8, z0: -6.4, z1: 1.8 };
+export const LADANG = { x0: -LEBAR * PETAK / 2, z0: -3.1, x1: LEBAR * PETAK / 2, z1: -3.1 + DALAM * PETAK };
+export const PINTU = { z0: -5, z1: -3.2 };
+const AREA = [KEBUN, KAMAR, { x0: -9.6, x1: -7.6, ...PINTU }];
+// Kotak padat [x0, z0, x1, z1]
+const PADAT = [
+  [-6.3, -6.4, -4.7, -5.1], [-1.1, -6.4, 1.1, -5.35], [4.3, -6.4, 6.1, -5.2], // tangki, mesin cetak, bank pangan
+  [-8.4, 5.3, -7, 6.6], [7, 5.3, 8.4, 6.6], [-3.6, -6.4, -2.2, -5.7], [2.2, -6.4, 3.6, -5.7], [7.2, -6.4, 8.4, -5.5], // pot
+  [-16.9, -6.1, -14.9, -2.9], [-13.2, -6.4, -10.6, -5.2], [-17.2, 0.3, -15.6, 1.8], [-9.9, 0.7, -8.8, 1.8], // kasur, meja, peti, pot
+];
+export const BENDA = [
+  { id: 'air', x: -5.5, z: -4.9, teks: 'Isi air' }, { id: 'cetak', x: 0, z: -5.1, teks: 'Cetak benih' }, { id: 'bank', x: 5.2, z: -4.9, teks: 'Setor hasil' },
+  { id: 'lorong', x: 8.3, z: -4.1, teks: 'Periksa' }, { id: 'kasur', x: -14.7, z: -4.3, teks: 'Tidur' }, { id: 'meja', x: -11.9, z: -5, teks: 'Catatan' },
+];
+export const BANGUN = { x: -14.1, z: -3.6, arah: 0.6 };
+export const petakDi = (x, z) => { const a = Math.floor((x - LADANG.x0) / PETAK), b = Math.floor((z - LADANG.z0) / PETAK); return a < 0 || b < 0 || a >= LEBAR || b >= DALAM ? -1 : a + b * LEBAR; };
+export const pusatPetak = (i) => ({ x: LADANG.x0 + (i % LEBAR + 0.5) * PETAK, z: LADANG.z0 + (Math.floor(i / LEBAR) + 0.5) * PETAK });
+
+const R = 0.28;
+export function lega(x, z, petak) {
+  if (!AREA.some((a) => x >= a.x0 + (a === AREA[2] ? 0 : R) && x <= a.x1 - (a === AREA[2] ? 0 : R) && z >= a.z0 + R && z <= a.z1 - R)) return false;
+  if (PADAT.some(([a, b, c, d]) => x > a - R && x < c + R && z > b - R && z < d + R)) return false;
+  if (petak) for (const dx of [-R, R]) for (const dz of [-R, R]) { const i = petakDi(x + dx, z + dz); if (i >= 0 && petak[i].isi === 'puing') { const p = pusatPetak(i); if (Math.abs(x - p.x) < 0.42 + R && Math.abs(z - p.z) < 0.42 + R) return false; } }
+  return true;
+}
+// Geser per sumbu supaya pemain meluncur di sepanjang dinding
+export function geser(o, dx, dz, petak) {
+  const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.15)); dx /= n; dz /= n;
+  for (let i = 0; i < n; i++) { if (lega(o.x + dx, o.z, petak)) o.x += dx; if (lega(o.x, o.z + dz, petak)) o.z += dz; }
+}
