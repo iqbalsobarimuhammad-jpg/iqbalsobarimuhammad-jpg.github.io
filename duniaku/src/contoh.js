@@ -339,11 +339,83 @@ function inggris() {
   return d;
 }
 
+// Menara 10 Tingkat: delapan lantai naik melingkari menara, lantai 9 di atas menara, dan puncaknya di tengah lantai 9.
+// Tiap lantai punya satu misi, dan pintu ke lantai berikutnya baru terbuka kalau misinya selesai. Di lantai soal, gerbangnya yang jadi pintu.
+const LANTAI = [ // x, z: sudut; y: tinggi berdiri; w: warna; atas: permukaan
+  { x: 5, z: 41, y: 3, w: 4, atas: S(1) }, { x: 23, z: 41, y: 6, w: 5, atas: S(4, 2) }, { x: 41, z: 41, y: 9, w: 6, atas: S(7, 10) }, { x: 41, z: 23, y: 12, w: 8, atas: S(3) }, { x: 41, z: 5, y: 15, w: 9, atas: S(5) },
+  { x: 23, z: 5, y: 18, w: 11, atas: S(1) }, { x: 5, z: 5, y: 21, w: 12, atas: S(1, 7) }, { x: 5, z: 23, y: 24, w: 13, atas: S(7, 15) }, { x: 23, z: 23, y: 27, w: 10, atas: S(4) },
+];
+function menara() {
+  const d = new Dunia(), r = RUTE.menara = [], T = (x, y, z, t, w = 0, q = 0) => d.set(x, y, z, S(t, w, q));
+  const koin = (y, ...l) => { for (const [x, z, a] of l) d.set(x, y + (a || 0), z, S(KOIN)); }, hias = (y, l) => { for (const [x, z, t, w, q] of l) T(x, y, z, t, w, q); }, ke = (...l) => { for (const [x, z, a] of l) r.push([x + 0.5, z + 0.5, a]); };
+  // Badan tiap lantai pejal sampai bawah, dengan tembok tepi dua balok (lompatan biasa tidak sampai) supaya tidak ada yang jatuh keluar.
+  for (const { x, z, y, w, atas } of LANTAI) {
+    const inti = y === 27; d.isi(x, 0, z, x + 17, y - 3, z + 17, inti ? S(4, 1) : S(6, 15)); d.isi(x, y - 2, z, x + 17, y - 2, z + 17, S(7, w)); d.isi(x, y - 1, z, x + 17, y - 1, z + 17, atas);
+    for (let k = 0; k < 18; k++) for (const [a, b] of [[x + k, z], [x + k, z + 17], [x, z + k], [x + 17, z + k]]) { d.isi(a, y, b, a, y + 1, b, S(4, 1)); if (k % 4 < 2) T(a, y + 1, b, 7, w); }
+  }
+  for (let y = 9; y < 24; y += 5) for (let k = 26; k <= 38; k += 4) for (const [a, b] of [[k, 40], [k, 23], [23, k], [40, k]]) { d.isi(a, y, b, a, y + 1, b, S(7, 11)); T(a, y - 1, b, 7, 14); } // jendela
+  // Nomor lantai di permukaannya, terbaca dari arah datang (0: +x, 1: -z, 2: -x, 3: +z). x, z: pojok kiri atas angkanya.
+  const nomor = (n, x, z, w, arah) => [...ANGKA[n]].forEach((q, i) => { if (+q) { const a = i % 3, b = Math.floor(i / 3), [p, s] = [[-b, a], [a, b], [b, -a], [-a, -b]][arah]; T(x + p, LANTAI[n - 1].y - 1, z + s, 7, w); } });
+  // Jalan naik dari tembok lantai ini ke lantai berikutnya: pintu (kalau w diisi), tiga bidang miring, lalu checkpoint sewarna lantai barunya.
+  const naik = (x, z, ax, az, n, w) => {
+    const y = LANTAI[n - 1].y, q = ax > 0 ? 3 : ax < 0 ? 1 : az > 0 ? 2 : 0; d.isi(x, y + 3, z, x, y + 5, z, S(7, LANTAI[n].w)); d.isi(x, y, z, x, y + 2, z, 0); if (w) T(x, y, z, PINTU, w, ax ? 1 : 0); // balok di atas pintu: tidak bisa dilompati dari tembok
+    for (let k = 1; k <= 3; k++) { d.isi(x + ax * k, y + k - 1, z + az * k, x + ax * k, y + 5, z + az * k, 0); T(x + ax * k, y + k - 1, z + az * k, 11, 0, q); }
+    T(x + ax * 4, y + 3, z + az * 4, CEK, LANTAI[n].w, ax ? 1 : 0); ke([x - ax, z - az], [x + ax * 4, z + az * 4]);
+  };
+  let y = 3; // 1. kumpulkan 10 koin
+  T(10, y, 55, MULAI, 0, 1); nomor(1, 16, 51, 4, 0); T(18, y, 47, TEMAN, 4, 3); d.isi(12, y, 48, 13, y, 49, S(7, 6)); koin(y, [12, 55], [15, 56], [18, 55], [19, 45], [15, 44], [11, 45], [8, 45], [8, 49], [10, 52], [13, 48, 1]);
+  hias(y, [[6, 57, 20], [21, 57, 20], [6, 42, 21], [20, 42, 23], [13, 42, 24, 6], [6, 47, 24, 12], [16, 57, 24, 13], [20, 53, 24, 4], [10, 47, 23], [21, 44, 26]]);
+  ke([12, 55], [15, 56], [18, 55], [14, 53], [10, 52], [8, 49], [8, 45], [11, 45], [11, 47], [13, 48, 1], [15, 46], [15, 44], [19, 45], [20, 48]); naik(22, 50, 1, 0, 1, 4);
+  y = 6; // 2. menyeberangi lava, tombolnya di seberang
+  nomor(2, 28, 53, 5, 0); d.isi(29, y - 1, 42, 36, y - 1, 57, S(LAVA)); for (const [x, z, h] of [[30, 49, 0], [33, 47, 1], [33, 52, 0], [30, 54, 0]]) d.isi(x, y, z, x + 1, y + h, z + 1, S(7, 5)); T(38, y, 44, TOMBOL, 5);
+  koin(y, [31, 50, 1], [34, 48, 2], [34, 53, 1], [31, 55, 1]); hias(y, [[24, 43, 26], [39, 56, 26], [25, 46, 25], [39, 42, 25], [24, 57, 25]]); ke([28, 50], [30.5, 49.5, 1], [33.5, 47.5, 1], [37.5, 47, 1], [38, 44]); naik(40, 51, 1, 0, 2, 5);
+  y = 9; // 3. dua gerbang matematika
+  nomor(3, 48, 54, 12, 0); for (const [a, b, c, e] of [[49, 42, 49, 57], [50, 48, 57, 48]]) { d.isi(a, y, b, c, y + 2, e, S(6, 5)); d.isi(a, y + 3, b, c, y + 3, e, S(7, 1)); }
+  d.isi(49, y, 50, 49, y + 1, 52, 0); d.isi(49, y, 50, 49, y, 52, S(GERBANG, 6, 1)); d.isi(52, y, 48, 54, y + 1, 48, 0); d.isi(52, y, 48, 54, y, 48, S(GERBANG, 4)); T(56, y, 56, PETI, 13, 2);
+  koin(y, [46, 44], [43, 47], [55, 53], [51, 55], [51, 44], [57, 43]); hias(y, [[42, 42, 26], [42, 57, 26], [51, 57, 26], [57, 46, 26], [57, 50, 24, 6], [48, 43, 24, 4]]); ke([47, 51], [51, 51], [53, 50], [53, 46]); naik(53, 41, 0, -1, 3, 0);
+  y = 12; // 4. kalahkan 3 monster
+  nomor(4, 47, 35, 8, 1); for (const [x, z, q, w] of [[44, 33, 1, 12], [50, 30, 0, 4], [55, 26, 3, 11]]) T(x, y, z, MUSUH, w, q); d.isi(45, y, 28, 46, y, 29, S(5)); d.isi(53, y, 29, 54, y, 30, S(5)); koin(y, [45, 28, 1], [46, 29, 1], [53, 29, 1], [54, 30, 1], [42, 25], [57, 38]);
+  hias(y, [[42, 39, 22], [57, 24, 22], [42, 30, 25], [57, 31, 25], [44, 38, 24, 5]]); ke([53, 34]); r.push('injak'); naik(46, 23, 0, -1, 4, 8);
+  y = 15; // 5. jembatan balok rapuh di atas jurang lava
+  nomor(5, 50, 17, 9, 1); d.isi(42, y - 3, 9, 57, y - 1, 15, 0); d.isi(42, y - 3, 9, 57, y - 3, 15, S(LAVA)); for (const [a, b, c, e, w] of [[46, 14, 47, 15, 9], [46, 12, 47, 13, 6], [48, 12, 50, 13, 9], [51, 12, 52, 13, 6], [51, 9, 52, 11, 9]]) d.isi(a, y - 1, b, c, y - 1, e, S(RAPUH, w));
+  T(55, y, 7, TOMBOL, 9); koin(y, [46, 14], [49, 13], [51, 11], [47, 7], [44, 7]); hias(y, [[43, 18, 26], [56, 20, 20], [57, 16, 24, 6], [43, 21, 20], [57, 6, 26]]); ke([46.5, 17], [46.5, 12.5], [51.5, 12.5], [51.5, 7.5], [55, 7], [45, 7]); naik(41, 7, -1, 0, 5, 9);
+  y = 18; // 6. kenalan dengan hewan, dua gerbang bahasa Inggris
+  nomor(6, 35, 21, 11, 2); for (const x of [34, 29]) { d.isi(x, y, 6, x, y + 2, 21, S(6, 11)); d.isi(x, y + 3, 6, x, y + 3, 21, S(1)); } d.isi(34, y, 12, 34, y + 1, 14, 0); d.isi(34, y, 12, 34, y, 14, S(GERBANG_ABC, 11, 1)); d.isi(29, y, 8, 29, y + 1, 10, 0); d.isi(29, y, 8, 29, y, 10, S(GERBANG_ABC, 13, 1));
+  hias(y, [[38, 11, KUCING, 0, 0], [35, 9, SAPI, 0, 1], [32, 17, GAJAH, 0, 2], [31, 6, BEBEK, 0, 0], [26, 7, KELINCI, 0, 0], [38, 16, 24, 6], [32, 20, 21], [24, 20, 20], [28, 20, 24, 4], [24, 13, 24, 13], [28, 14, 23]]); T(24, y, 7, PETI_ABC, 4, 1);
+  koin(y, [36, 14], [32, 9], [31, 15], [27, 13], [25, 10], [27, 18]); ke([36, 10], [36, 13], [32, 13], [31, 9], [27, 9], [26, 16]); naik(23, 17, -1, 0, 6, 0);
+  y = 21; // 7. teman yang tersesat di tengah labirin
+  nomor(7, 13, 20, 12, 2); for (const [a, b, c, e] of [[8, 8, 18, 8], [8, 17, 18, 17], [8, 8, 8, 17], [18, 8, 18, 17], [11, 11, 15, 11], [11, 14, 15, 14], [11, 11, 11, 14], [15, 11, 15, 14], [13, 15, 13, 16]]) d.isi(a, y, b, c, y + 1, e, S(1, 8));
+  for (const x of [8, 15]) d.isi(x, y, 12, x, y + 1, 13, 0); T(12, y, 12, TEMAN, 12, 1); koin(y, [20, 7], [13, 6], [6, 7], [6, 12], [9, 15], [10, 9], [17, 15], [16, 20], [14, 13]); hias(y, [[21, 6, 26], [6, 6, 21], [21, 21, 24, 13], [6, 21, 24, 6]]);
+  ke([19, 20], [7, 20], [6.5, 12.5], [9.5, 12.5], [9.5, 9.5], [16.5, 9.5], [16.5, 12.5], [12.03, 12], [16.5, 12.5], [16.5, 9.5], [9.5, 9.5], [9.5, 12.5], [6.5, 12.5], [7, 20], [9, 20]); naik(9, 22, 0, 1, 7, 12);
+  y = 24; // 8. trampolin ke tombol di atas panggung
+  nomor(8, 13, 31, 13, 3); d.isi(14, y, 33, 17, y + 2, 36, S(7, 13)); d.isi(14, y + 3, 33, 17, y + 3, 36, S(7, 6)); T(12, y, 34, TRAMPOLIN); T(16, y + 4, 35, TOMBOL, 13); koin(y, [12, 34, 3], [14, 33, 4], [17, 36, 4], [8, 37], [19, 38], [19, 27]);
+  hias(y, [[6, 25, 24, 13], [21, 24, 24, 6], [6, 39, 20], [21, 39, 20], [21, 28, 26], [6, 33, 26]]); ke([10, 33.5], [12, 34], [14.6, 34], [16, 35], [19, 33]); naik(22, 31, 1, 0, 8, 13);
+  y = 27; // 9. kalahkan semua monster, lalu tangga ajaib ke puncak muncul
+  nomor(9, 24, 25, 10, 1); for (const [x, z, q, w] of [[31, 25, 1, 4], [32, 38, 3, 12], [38, 28, 0, 5], [36, 36, 2, 11]]) T(x, y, z, MUSUH, w, q); koin(y, [30, 26], [34, 24], [39, 33], [37, 25], [33, 37], [28, 39], [25, 37]); hias(y, [[39, 24, 26], [39, 39, 26], [24, 39, 26]]);
+  // 10. puncak: satu soal terakhir, lalu Finish
+  d.isi(28, y, 28, 35, y + 1, 35, S(4, 15)); d.isi(28, y + 1, 28, 35, y + 1, 35, S(7, 6)); d.isi(29, y + 1, 29, 34, y + 1, 34, S(7, 1)); for (let k = 28; k <= 35; k++) for (const [a, b] of [[k, 28], [k, 35], [28, k], [35, k]]) T(a, y + 2, b, 7, k % 2 ? 6 : 4);
+  d.isi(35, y + 2, 31, 35, y + 2, 32, S(GERBANG, 13, 1)); d.isi(36, y, 31, 37, y, 32, S(AJAIB, 6)); T(30, y + 2, 31, FINISH, 0, 3); hias(y + 2, [[29, 29, 26], [29, 34, 26], [34, 29, 24, 13], [34, 34, 24, 12]]); koin(y + 2, [32, 30], [32, 33], [30, 33], [30, 29]);
+  ke([26, 26]); r.push('pukul'); ke([38, 26], [39, 31.5], [36.5, 31.5, 1], [34, 31.5, 1], [30, 31]);
+  d.aturan = [
+    A('mulai', 0, 'pesan', 'Lantai 1: kumpulkan 10 koin untuk membuka pintu merah!'), A('koin', 10, 'buka', 4), A('koin', 10, 'pesan', '10 koin! Pintu merah terbuka. Ayo naik!'),
+    A('cek', 5, 'pesan', 'Lantai 2: lompati lava, lalu injak tombol di seberang!'), A('tombol', 5, 'buka', 5),
+    A('cek', 6, 'pesan', 'Lantai 3: jawab soal hitungan di dua gerbang!'),
+    A('cek', 8, 'pesan', 'Lantai 4: kalahkan 3 monster! Lompat ke atas kepalanya.'), A('musuh', 3, 'buka', 8),
+    A('cek', 9, 'pesan', 'Lantai 5: baloknya rapuh! Lari terus sampai ke tombol.'), A('tombol', 9, 'buka', 9),
+    A('cek', 11, 'pesan', 'Lantai 6: dengarkan hewannya, lalu jawab soal Inggris!'),
+    A('cek', 12, 'pesan', 'Lantai 7: temukan teman yang tersesat di labirin!'), A('teman', 12, 'buka', 12),
+    A('cek', 13, 'pesan', 'Lantai 8: naik trampolin, injak tombol di atas panggung!'), A('tombol', 13, 'buka', 13),
+    A('cek', 10, 'pesan', 'Lantai 9: kalahkan semua monster penjaga puncak!'), A('musuh', 0, 'muncul', 6), A('musuh', 0, 'pesan', 'Tangga ajaib muncul! Lantai 10: soal terakhir, lalu Finish.'),
+  ];
+  return d;
+}
+
 export const CONTOH = [
   { id: 'padang', nama: 'Padang rumput', ket: 'Kosong, siap dibangun', buat: padang },
   { id: 'pulau', nama: 'Pulau', ket: 'Pantai, gunung, rumah', buat: pulau },
   { id: 'angka', nama: 'Petualangan Angka', ket: 'Jawab soal, buka gerbang', buat: angka },
   { id: 'inggris', nama: 'English Island', ket: 'Belajar bahasa Inggris', buat: inggris },
+  { id: 'menara', nama: 'Menara 10 Tingkat', ket: 'Tiap lantai ada misinya', buat: menara },
   { id: 'parkour', nama: 'Parkour lava', ket: 'Lompat sampai istana', buat: parkour },
   { id: 'koin', nama: 'Kumpul koin', ket: 'Buka pintu istana', buat: koin },
   { id: 'balap', nama: 'Balapan', ket: 'Ngebut satu putaran', buat: balap },

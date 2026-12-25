@@ -84,6 +84,11 @@ h1{margin:0;font-size:clamp(52px,14vw,92px);line-height:.9;font-weight:800;color
 #tegak{bottom:calc(150px + var(--ba));left:calc(138px + var(--ki))}[data-layar=main] #tegak{display:none}
 #bLompat{position:absolute;right:calc(22px + var(--ka));bottom:calc(30px + var(--ba));width:96px;height:96px;border-radius:50%;background:var(--kuning);box-shadow:0 5px 0 var(--kuning2);display:grid;place-items:center;touch-action:none}
 #bLompat svg{width:46px;height:46px;pointer-events:none}#bLompat.tekan{box-shadow:0 1px 0 var(--kuning2);transform:translateY(4px)}
+#bPukul{position:absolute;right:calc(34px + var(--ka));bottom:calc(142px + var(--ba));width:72px;height:72px;border-radius:50%;background:#fff;color:#a81e15;box-shadow:0 4px 0 #b9cbe4;display:grid;place-items:center;touch-action:none}#bPukul:active{transform:translateY(3px);box-shadow:0 1px 0 #b9cbe4}#bPukul svg{width:36px;height:36px;pointer-events:none}
+.saldo{display:inline-flex;align-items:center;gap:3px;padding:0 9px 0 5px;height:32px;border-radius:16px;background:#fff3c4;font-size:17px;font-variant-numeric:tabular-nums}.saldo svg{width:22px;height:22px}
+#gayaTokoh .item{align-content:start}#gayaTokoh em{display:inline-flex;margin-top:3px;align-items:center;gap:2px;padding:0 7px 0 3px;height:24px;border-radius:12px;background:#14284b;color:#fff;font:700 14px/1 "Baloo 2",sans-serif}#gayaTokoh em svg{width:17px;height:17px}#gayaTokoh em.kurang{background:#dfe6f0;color:#33415e}
+#beliTokoh{display:flex;align-items:center;gap:12px;min-height:96px}#beliTokoh p{flex:1;margin:0;line-height:1.2}#beliTokoh b{display:block;font-size:21px}#beliTokoh p span{font-size:16px;font-weight:500;color:var(--redup)}#beliTokoh .tbl{min-height:56px;font-size:18px}
+#hDompet,#hDompetB{background:#fff3c4;border-radius:14px;padding:8px 14px;text-align:center;font-weight:700}
 .hud{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:14px;background:#14284bd9;color:#fff;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
 #pesan{position:fixed;left:50%;top:calc(68px + var(--at));transform:translate(-50%,-12px);max-width:min(340px,calc(100vw - 160px));padding:8px 16px;border-radius:14px;background:#14284bee;color:#fff;text-align:center;opacity:0;transition:.18s;pointer-events:none;z-index:5}
 #pesan.ada{opacity:1;transform:translate(-50%,0)}
@@ -116,7 +121,7 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
 #tokoh .atas{z-index:1}
 #panelTokoh{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:10px calc(10px + var(--ka)) calc(14px + var(--ba)) calc(10px + var(--ki));box-shadow:0 -6px 24px #0a2a6430}
 .tab{display:flex;gap:4px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}.tab button{flex:1 0 auto;min-height:44px;padding:0 13px;border-radius:12px;background:none;color:var(--redup);font-weight:700}.tab button[aria-selected=true]{background:#dcebff;color:#174fb8}
-#gayaTokoh{display:flex;gap:4px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;margin:8px 0}#gayaTokoh .item{flex:0 0 88px;height:104px;font-size:14px}#gayaTokoh img{width:76px;height:76px}
+#gayaTokoh{display:flex;gap:4px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;margin:8px 0}#gayaTokoh .item{flex:0 0 88px;height:128px;font-size:14px}#gayaTokoh img{width:76px;height:76px}
 #warnaTokoh{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;min-height:96px;align-content:start}#warnaTokoh button{height:44px;border-radius:13px;box-shadow:inset 0 0 0 2px #14284b26}#warnaTokoh button[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--biru)}
 #dBaru{width:min(560px,calc(100vw - 28px))}
 #dasar .pilih{padding:0 0 10px;overflow:hidden}#dasar img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:6px;pointer-events:none}#dasar b,#dasar span{padding:0 12px;line-height:1.2}#dasar span{display:block;font-size:14px;margin-top:2px}#dasar .pilih[aria-pressed=true]{box-shadow:0 0 0 4px var(--kuning)}
@@ -176,7 +181,7 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
 @media (max-height:480px){
  #palet{grid-template-columns:auto minmax(0,1fr) auto;padding-top:4px}#kategori{grid-column:auto;display:grid;grid-template-columns:repeat(3,auto);gap:2px}#kategori button{min-height:32px;padding:0 8px;font-size:14px}
  .item{height:66px;min-width:64px}.item img{width:42px;height:42px}#bWarna{height:52px}
- #alat{top:calc(58px + var(--at));grid-template-columns:1fr 1fr}#alat button{height:46px}#gayaTokoh .item{height:92px;flex-basis:76px}#gayaTokoh img{width:64px;height:64px}
+ #alat{top:calc(58px + var(--at));grid-template-columns:1fr 1fr}#alat button{height:46px}#gayaTokoh .item{height:114px;flex-basis:76px}#beliTokoh{min-height:70px}#hDompet,#hDompetB,#hRekor{padding:4px 12px;margin-bottom:8px}#dMenang .nilai{margin-bottom:8px}#dMenang .tumpuk{gap:8px}#gayaTokoh img{width:64px;height:64px}
  #warna{bottom:calc(84px + var(--ba));grid-template-columns:repeat(8,40px)}#warna button{height:40px}
  [data-layar=bikin] #stik{bottom:calc(88px + var(--ba))}#tegak{bottom:calc(92px + var(--ba))}
  #rumah{padding-top:calc(14px + var(--at))}#rumah>div{gap:10px}h1{font-size:50px}.ajak{display:none}.foto{height:78px}
@@ -186,7 +191,7 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
  #kamus h2,#kamus p{display:inline;font-size:17px}#kamus p{margin-left:6px}#isiKamus{grid-template-columns:repeat(6,minmax(0,1fr));max-height:calc(100vh - 176px);margin-top:6px;margin-bottom:8px}#isiKamus.melebar{grid-template-columns:1fr 1fr}#isiKamus img,#isiKamus svg{width:60px;height:60px}#tanpaSuara{margin-bottom:0;padding:6px 12px}#petunjukSoal{padding:8px 12px;margin-bottom:8px}#petunjukSoal.hore{padding:5px 12px;margin:0}#petunjukSoal.hore b,#petunjukSoal.hore span{display:inline;font-size:20px!important;margin:0 5px}}
 @media (max-height:640px) and (max-width:599px){#gambarSoal img,#gambarSoal svg{height:130px}#gambarSoal{margin:2px 0 6px}#jawabSoal.panjang button{min-height:46px;font-size:18px}#dSoal #dengarSoal{min-height:44px;margin-bottom:4px}#jawabSoal.rapat button{font-size:17px}#isiKamus{max-height:42vh}#besarSoal.sedang{font-size:28px}#isiKamus .rapat b{font-size:13.500px}#isiKamus img,#isiKamus svg{width:62px;height:62px}#jawabSoal.bergambar button{aspect-ratio:1.4}#jawabSoal.bertiga button{aspect-ratio:1}}
 @media (max-width:355px){h1{font-size:42px}}
-@media (max-width:340px){#besarSoal{font-size:36px}}@media (max-width:680px) and (max-height:340px){#dSoal #besarSoal:not(.kalimat){font-size:34px}#dSoal #jawabSoal button{font-size:21px}#dSoal #jawabSoal.rapat button,#dSoal #jawabSoal.panjang button{font-size:18px}}
+@media (max-width:340px){#besarSoal{font-size:36px}}@media (max-width:680px) and (max-height:340px){#dMenang{padding:10px 18px}#dMenang .nilai div{padding:6px}#dSoal #besarSoal:not(.kalimat){font-size:34px}#dSoal #jawabSoal button{font-size:21px}#dSoal #jawabSoal.rapat button,#dSoal #jawabSoal.panjang button{font-size:18px}}
 @media (max-height:480px) and (min-width:600px){dialog{width:min(640px,calc(100vw - 28px));padding:14px 18px}dialog h2{margin-bottom:6px;font-size:23px}#dBaru input{margin-bottom:8px}#dasar{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}#dBaru{width:min(640px,calc(100vw - 28px))}}
 @media (max-width:379px){#bAtur svg{display:none}}
 @media (min-width:600px){#dasar{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -205,6 +210,7 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
     <button class="tbl utama" id="bBaru" data-ikon="tambah">Bikin map</button>
     <button class="tbl" id="bBareng" data-ikon="bareng">Main bareng</button>
     <button class="tbl" id="bTokoh" data-ikon="orang">Karakter</button>
+    <button class="tbl" id="bToko" data-ikon="toko">Toko <span class="saldo" data-ikon="koin"><span id="saldoRumah">0</span></span></button>
     <button class="tbl" id="bKode" data-ikon="kode">Pakai kode</button>
   </div>
   <div class="bawah"><div class="kepalaMap"><h2>Map kamu</h2><button class="tbl" id="bOrtu">Orang tua</button></div><p id="kosong">Belum ada map. Tekan <b>Bikin map</b>, lalu pilih salah satu permainan untuk dimainkan atau diubah.</p><div id="daftar"></div></div>
@@ -249,12 +255,13 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
   <div id="papanSapa" hidden></div>
   <p id="tulisan" role="status"></p>
   <p id="macet" role="status" hidden></p>
+  <button id="bPukul" aria-label="Pukul" data-ikon="pukul" hidden></button>
   <button id="bLompat" aria-label="Lompat" data-ikon="lompat"></button>
 </section>
 
 <section class="lapis" id="tokoh">
-  <div class="atas"><button class="tbl" id="acakTokoh" data-ikon="acak">Acak</button><span class="renggang"></span><button class="tbl utama" id="selesaiTokoh" data-ikon="cek">Selesai</button></div>
-  <div id="panelTokoh"><div id="tabTokoh" class="tab" role="tablist"></div><div id="gayaTokoh"></div><div id="warnaTokoh"></div></div>
+  <div class="atas"><button class="tbl" id="acakTokoh" data-ikon="acak">Acak</button><span class="hud" data-ikon="koin" aria-label="Koinmu"><span id="saldoToko"></span></span><span class="renggang"></span><button class="tbl utama" id="selesaiTokoh" data-ikon="cek">Selesai</button></div>
+  <div id="panelTokoh"><div id="tabTokoh" class="tab" role="tablist"></div><div id="gayaTokoh"></div><div id="warnaTokoh"></div><div id="beliTokoh" hidden><p><b id="namaBarang"></b><span id="ketBarang" role="status"></span></p><button class="tbl utama" id="beliBarang" data-ikon="koin"><span id="hargaBarang"></span></button></div></div>
 </section>
 
 <section class="lapis" id="bareng"><div>
@@ -294,7 +301,7 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
   <div class="tumpuk"><button class="tbl utama" id="masukAkun">Masuk pakai Google</button></div></div>
   <div id="akunMasuk" hidden><p><b id="namaAkun"></b></p><p id="kabarAkun" role="status"></p><div class="tumpuk"><button class="tbl utama" id="samakanAkun">Samakan sekarang</button><div class="dua"><button class="tbl" id="keluarAkun">Keluar</button><button class="tbl bahaya" id="musnahAkun">Hapus data</button></div></div></div>
   <p id="gagalAkun" role="alert"></p><button class="tbl" id="tutupAkun">Tutup</button></dialog>
-<dialog id="dMusnah"><h2>Hapus data di server?</h2><p>Semua map, karakter, dan catatan belajar yang tersimpan di akun dihapus dan tidak bisa dikembalikan. Yang ada di HP ini dan akun Google kamu tetap ada.</p><div class="dua"><button class="tbl" id="tidakMusnah">Jangan</button><button class="tbl bahaya" id="yaMusnah">Hapus</button></div></dialog>
+<dialog id="dMusnah"><h2>Hapus data di server?</h2><p>Semua map, karakter, koin, aksesoris, dan catatan belajar yang tersimpan di akun dihapus dan tidak bisa dikembalikan. Yang ada di HP ini dan akun Google kamu tetap ada.</p><div class="dua"><button class="tbl" id="tidakMusnah">Jangan</button><button class="tbl bahaya" id="yaMusnah">Hapus</button></div></dialog>
 <dialog id="dOrtu"><h2>Halaman orang tua</h2>
   <form id="fOrtu"><p>Bagian ini untuk orang dewasa. Jawab dulu:</p><label id="tanyaOrtu" for="jawabOrtu"></label><input id="jawabOrtu" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><p id="salahOrtu" role="alert"></p><div class="dua"><button type="button" class="tbl" id="batalOrtu">Kembali</button><button class="tbl utama">Buka</button></div><p class="kecil privasi"><a href="privasi.html" target="_blank" rel="noopener">Kebijakan privasi</a></p></form>
   <div id="isiOrtu" hidden>
@@ -312,12 +319,12 @@ dialog .tbl{min-height:50px;font-size:17px}dialog .tbl:not(.utama):not(.bahaya){
 <dialog id="dUlangOrtu"><h2>Hapus catatan belajar?</h2><p>Semua hasil soal dihapus dan tingkat kesulitan mulai lagi dari yang termudah. Pilihan kelas tetap. Ini tidak bisa dikembalikan.</p><div class="dua"><button class="tbl" id="tidakUlangOrtu">Jangan</button><button class="tbl bahaya" id="yaUlangOrtu">Hapus</button></div></dialog>
 <dialog id="dPetunjuk"><h2>Cara bikin map</h2><dl class="cara"><dt>Ketuk</dt><dd>menaruh benda yang dipilih di bawah</dd><dt>Geser</dt><dd>memutar pandangan</dd><dt>Cubit</dt><dd>mendekat atau menjauh</dd><dt>Bulatan kiri</dt><dd>berpindah tempat</dd><dt>Kotak</dt><dd>ketuk dua sudut untuk mengisi banyak balok</dd><dt>Aturan</dt><dd>bikin permainan: JIKA koin terkumpul, MAKA pintu terbuka</dd></dl><button class="tbl utama" id="tutupPetunjuk" style="width:100%">Mulai bikin</button></dialog>
 <dialog id="dJeda"><h2>Jeda</h2><div class="tumpuk"><button class="tbl utama" id="lanjut">Lanjut main</button><button class="tbl" id="ulangJeda">Ulang dari awal</button><button class="tbl" id="ubahJeda">Ubah map</button><div style="display:flex;gap:10px"><button class="tbl" id="keluarJeda" style="flex:1">Ke halaman depan</button><button class="tbl bulat bMusik" style="width:50px"></button><button class="tbl bulat bBisu" style="width:50px"></button></div></div></dialog>
-<dialog id="dMenang"><h2>Hore, sampai finish!</h2><p id="hRekor">Rekor baru</p><div class="nilai"><div><b id="hWaktu"></b><span>Waktu</span></div><div><b id="hKoin"></b><span>Koin</span></div><div id="kotakSoal"><b id="hSoal"></b><span>Soal benar</span></div><div><b id="hJatuh"></b><span>Gagal</span></div></div><div class="tumpuk"><button class="tbl utama" id="ulangMenang">Main lagi</button><div class="dua"><button class="tbl" id="ubahMenang">Ubah map</button><button class="tbl" id="keluarMenang">Selesai</button></div></div></dialog>
+<dialog id="dMenang"><h2>Hore, sampai finish!</h2><p id="hRekor">Rekor baru</p><div class="nilai"><div><b id="hWaktu"></b><span>Waktu</span></div><div><b id="hKoin"></b><span>Koin</span></div><div id="kotakSoal"><b id="hSoal"></b><span>Soal benar</span></div><div><b id="hJatuh"></b><span>Gagal</span></div></div><p id="hDompet"></p><div class="tumpuk"><button class="tbl utama" id="ulangMenang">Main lagi</button><div class="dua"><button class="tbl" id="ubahMenang">Ubah map</button><button class="tbl" id="keluarMenang">Selesai</button></div></div></dialog>
 
 <dialog id="dKalah"><h2>Yah, belum berhasil</h2><p id="kKoin"></p><div class="tumpuk"><button class="tbl utama" id="ulangKalah">Coba lagi</button><div class="dua"><button class="tbl" id="ubahKalah">Ubah map</button><button class="tbl" id="keluarKalah">Selesai</button></div></div></dialog>
 <dialog id="dIzin"><h2>Ada yang datang</h2><p id="tanyaIzin"></p><div class="dua"><button class="tbl" id="tolakIzin">Tolak</button><button class="tbl utama" id="bolehIzin">Izinkan</button></div></dialog>
 <dialog id="dJedaB"><h2>Main bareng</h2><p>Permainan tetap berjalan untuk temanmu.</p><div class="tumpuk"><button class="tbl utama" id="lanjutB">Lanjut main</button><button class="tbl" id="ulangB">Ulang untuk semua</button><button class="tbl" id="ruangB">Kembali ke ruang</button><button class="tbl" id="simpanB">Simpan map ini</button><div style="display:flex;gap:10px"><button class="tbl bahaya" id="keluarB" style="flex:1">Keluar dari ruang</button><button class="tbl bulat bMusik" style="width:50px"></button><button class="tbl bulat bBisu" style="width:50px"></button></div></div></dialog>
-<dialog id="dHasil"><h2 id="judulHasil"></h2><div class="nilai"><div><b id="bWaktu"></b><span>Waktu</span></div><div><b id="bKoin"></b><span>Koin bareng</span></div><div><b id="bJatuh"></b><span>Gagal kamu</span></div></div><p id="tungguHasil"></p><div class="tumpuk"><button class="tbl utama" id="lagiHasil">Main lagi</button><button class="tbl" id="ruangHasil">Pilih map lain</button><button class="tbl" id="simpanHasil">Simpan map ini</button><button class="tbl" id="keluarHasil">Keluar dari ruang</button></div></dialog>
+<dialog id="dHasil"><h2 id="judulHasil"></h2><div class="nilai"><div><b id="bWaktu"></b><span>Waktu</span></div><div><b id="bKoin"></b><span>Koin bareng</span></div><div><b id="bJatuh"></b><span>Gagal kamu</span></div></div><p id="hDompetB"></p><p id="tungguHasil"></p><div class="tumpuk"><button class="tbl utama" id="lagiHasil">Main lagi</button><button class="tbl" id="ruangHasil">Pilih map lain</button><button class="tbl" id="simpanHasil">Simpan map ini</button><button class="tbl" id="keluarHasil">Keluar dari ruang</button></div></dialog>
 <dialog id="dAturan"><h2>Aturan permainan</h2><div id="isiAturan"></div><div class="dua kaki"><button class="tbl" id="tambahAturan" data-ikon="tambah">Aturan</button><button class="tbl utama" id="tutupAturan">Selesai</button></div></dialog>
 <dialog id="dPilih"><h2 id="judulPilih"></h2><div id="isiPilih"></div><button class="tbl" id="tutupPilih" style="width:100%">Batal</button></dialog>
 

@@ -7,7 +7,7 @@ export const TG = 32;  // tinggi
 export const VERSI = 4; // 1: balok saja, 2: + aturan JIKA-MAKA, 3: + gerbang dan peti soal, 4: + gerbang ABC, peti ABC, hewan
 const JUMLAH = UK * UK * TG;
 export const LANGIT = ['siang', 'sore', 'malam'];
-export const LAGU = { padang: 'Santai', pulau: 'Pantai', inggris: 'Riang', angka: 'Petualang', koin: 'Istana', parkour: 'Semangat', balap: 'Ngebut', kejar: 'Kabur', tanpa: 'Tanpa lagu' };
+export const LAGU = { padang: 'Santai', pulau: 'Pantai', inggris: 'Riang', menara: 'Menara', angka: 'Petualang', koin: 'Istana', parkour: 'Semangat', balap: 'Ngebut', kejar: 'Kabur', tanpa: 'Tanpa lagu' };
 
 // Satu sel = tipe (7 bit) | warna (4 bit) | putaran (2 bit)
 export const buatSel = (tipe, warna = 0, rot = 0) => tipe | (warna << 7) | (rot << 11);

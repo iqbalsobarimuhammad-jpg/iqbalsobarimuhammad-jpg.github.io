@@ -172,6 +172,24 @@ LAGU = {
    E5/2 G5/2 C6/4 G5/4 E5/4
    A5/2 C6/2 A5/2 F5/2 C5/2 F5/2 A5/2 G5/2
    F5/4 C5/4 F5/4 -/4''')),
+ 'menara': dict(bpm=124, akor='Gm Eb F Gm Gm Eb F D Bb F Gm Eb Cm Eb F D', lead='terompet', lead2='gigi', iring='pizi', pola=(0, 3, 6, 8, 11, 14), bas='bas', basPola=((0, 0), (3, 0), (6, 7), (8, 0), (11, 0), (14, 7)), petik='marimba',
+   drum=['K..k..K.K..k..K.', '....S.......S.ss', 'h.hhh.hhh.hhh.hh', 'T.......T.....t.'], melodi=B('''
+   G4/2 Bb4/2 D5/4 G5/6 D5/2
+   Eb5/2 F5/2 G5/4 Bb5/8
+   A5/3 G5/3 F5/2 C5/4 F5/4
+   G5/6 D5/2 Bb4/4 D5/4
+   G4/2 Bb4/2 D5/4 G5/6 A5/2
+   Bb5/2 A5/2 G5/4 Eb5/4 G5/4
+   F5/2 G5/2 A5/4 C6/6 A5/2
+   D6/6 C6/2 A5/4 F#5/4
+   D6/4 Bb5/2 F5/2 Bb5/4 D6/4
+   C6/4 A5/2 F5/2 A5/4 C6/4
+   Bb5/4 G5/2 D5/2 G5/4 Bb5/4
+   G5/6 F5/2 Eb5/4 Bb5/4
+   C5/2 Eb5/2 G5/4 C6/4 G5/4
+   Eb5/2 G5/2 Bb5/4 Eb6/4 Bb5/4
+   F5/2 A5/2 C6/4 F6/4 C6/4
+   D6/4 A5/4 F#5/4 D5/4''')),
  'parkour': dict(bpm=142, akor='Am F G Em Am F G G Dm F G Am Dm F E E', lead='kotak', lead2='gigi', iring='tusuk', pola=(0, 3, 6, 8, 11, 14), bas='basGigi', basPola=tuple((s, 12 if s % 4 == 2 else 0) for s in range(0, 16, 2)), petik='pizi',
    drum=['K...K...K...K.k.', '....S.......S..s', 'h.Hhh.Hhh.Hhh.Hh'], pompa=.35, melodi=B('''
    A5/3 E5/3 A5/2 B5/2 C6/2 A5/4

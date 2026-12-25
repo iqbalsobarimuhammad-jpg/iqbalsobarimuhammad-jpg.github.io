@@ -75,6 +75,11 @@ uji('musuh terlihat di tempat yang sama, bisa diinjak tamu, dan mengejar yang te
   const u = siapkan(datar(null, (d) => { d.set(30, 3, 30, S(47)); d.isi(29, 3, 29, 31, 3, 29, S(4)); d.isi(29, 3, 31, 31, 3, 31, S(4)); d.set(29, 3, 30, S(4)); d.set(31, 3, 30, S(4)); }), 2);
   const m = u.t[0].g; Object.assign(m.p, { x: 30.5, y: 6, z: 30.5, vy: 0 }); u.lari(1.2); for (const r of [u.h, ...u.t]) assert.ok(!r.g.musuh[0].hidup); assert.equal(u.h.g.injak, 1);
 });
+uji('tamu memukul monster: kalah di semua HP, ayunannya terlihat, dan dihitung satu kali', () => {
+  const u = siapkan(datar(null, (d) => { d.set(30, 3, 30, S(47)); d.isi(29, 3, 29, 31, 3, 29, S(4)); d.set(29, 3, 30, S(4)); d.set(31, 3, 30, S(4)); d.isi(29, 3, 31, 31, 3, 31, S(4)); }), 2), g = u.t[0].g;
+  Object.assign(g.p, { x: 30.5, y: 4.01, z: 28.6, vy: 0, arah: 0, kebal: 9 }); u.lari(0.4); Object.assign(g.p, { x: 30.5, z: 29.2 }); u.lari(0.2); assert.ok(g.pukul()); assert.equal(g.pukul(), false); const lihat = new Set();
+  for (let i = 0; i < 20; i++) { u.lari(0.05); for (const r of [u.h, u.t[1]]) if (r.g.lain.get(1).ayun) lihat.add(r); } assert.equal(lihat.size, 2, 'ayunan terlihat di dua HP lain'); for (const r of [u.h, ...u.t]) assert.ok(!r.g.musuh[0].hidup); assert.equal(u.h.g.injak, 1); assert.ok(!u.h.g.lain.get(1).ayun);
+});
 uji('aturan gagal dihitung per tim', () => {
   const s = siapkan(datar([A('gagal', 2, 'kalah')], (d) => d.isi(14, 2, 4, 15, 2, 40, S(44))), 1), l = ke(14.9, 10.5);
   s.lari(3.6, { tamu1: l }); assert.ok(!s.h.g.selesai); s.lari(6, { tamu1: l, tuan: l }); assert.ok(s.h.g.selesai && !s.h.g.menang && s.t[0].g.selesai);

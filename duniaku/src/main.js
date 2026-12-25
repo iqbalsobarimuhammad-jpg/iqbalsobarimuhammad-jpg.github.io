@@ -9,6 +9,7 @@ import { pasangSentuh, Stik, tahan } from './sentuh.js';
 import { ikon, pasangIkon } from './ikon.js';
 import { PanelAturan } from './panel-aturan.js';
 import { PanelTokoh } from './panel-tokoh.js';
+import { rapikanDompet, tambahKoin, saldo, Tabungan, BONUS_MENANG, BONUS_SOAL } from './dompet.js';
 import { PanelSoal } from './panel-soal.js';
 import { SEBUT } from './soal-inggris.js';
 import { suara } from './bicara.js';
@@ -45,6 +46,7 @@ function tanyaSoal(s) {
 
 // ---- pindah layar ----
 function ke(l) {
+  if (jamDompet) catatDompet(true);
   panelSoal.tutup();
   layar = l; document.body.dataset.layar = l; stik.lepas(); lompat = false; naik = 0; tombol.clear(); $('papanSapa').hidden = true; $('bSapa').hidden = !(l === 'main' && bareng.aktif); window.DuniaKuAndroid?.layarNyala(l === 'main' || l === 'bareng'); aturMusik();
 }
@@ -171,11 +173,20 @@ klik('bAturan', () => { bunyi('tombol'); bikin.batalSudut(); bukaWarna(false); p
 klik('tutupAturan', () => $('dAturan').close());
 
 // ---- karakter ----
-const panelTokoh = new PanelTokoh(v, { bunyi, simpan: (d) => { simpan.setelan.tokoh = d; simpan.simpanSetelan(); } });
+// Dompet: koin dari semua permainan, ditukar aksesoris di layar Karakter. Tiap HP punya nama acak sendiri supaya koinnya bisa digabung di akun.
+let dompet = rapikanDompet(simpan.setelan.dompet), tabungan = new Tabungan(), jamDompet = 0;
+if (!/^[a-z0-9]{1,6}$/.test(simpan.setelan.hp || '')) { simpan.setelan.hp = Math.random().toString(36).slice(2, 6) || 'hp1'; simpan.simpanSetelan(); }
+function tampilSaldo() { $('saldoRumah').textContent = saldo(dompet); $('bToko').setAttribute('aria-label', `Toko aksesoris. Koinmu ${saldo(dompet)}`); }
+function catatDompet(segera) { clearTimeout(jamDompet); const f = () => { jamDompet = 0; simpan.setelan.dompet = dompet; simpan.simpanSetelan(); }; if (segera) f(); else jamDompet = setTimeout(f, 800); }
+function pasangDompet(d) { dompet = rapikanDompet(d); catatDompet(true); tampilSaldo(); }
+function dapatKoin(n) { const m = tabungan.isi(n); if (!m) return; dompet = tambahKoin(dompet, simpan.setelan.hp, m); catatDompet(false); tampilSaldo(); }
+tampilSaldo();
+const panelTokoh = new PanelTokoh(v, { bunyi, simpan: (d) => { simpan.setelan.tokoh = d; simpan.simpanSetelan(); }, dompet: () => dompet, pasangDompet });
 panelTokoh.muat(simpan.setelan.tokoh);
 let putarTokoh = 0.35;
-klik('bTokoh', () => { bunyi('tombol'); putarTokoh = 0.35; ke('tokoh'); panelTokoh.buka(); aturGeser(); });
-klik('selesaiTokoh', () => { bunyi('cek'); bukaRumah(); });
+const bukaTokoh = (tab) => { bunyi('tombol'); putarTokoh = 0.35; ke('tokoh'); panelTokoh.buka(tab); aturGeser(); };
+klik('bTokoh', () => bukaTokoh('rambut')); klik('bToko', () => bukaTokoh('topeng'));
+klik('selesaiTokoh', () => { bunyi('cek'); panelTokoh.lepasCoba(); bukaRumah(); });
 function aturGeser() {
   if (layar !== 'tokoh') return; const k = $('panelTokoh').getBoundingClientRect();
   if (innerWidth > innerHeight) v.geserLayar(k.width / 2, 0); else v.geserLayar(0, k.height / 2);
@@ -210,7 +221,7 @@ klik('tutupPetunjuk', () => $('dPetunjuk').close());
 let sisa = 0, lalu = { x: 0, y: 0, z: 0 }, jeda = false, jamMenang = 0;
 function mulaiMain(d, dari = 'rumah', opsi = undefined) {
   bikin.tutup(); dunia = d; asal = dari; jeda = false; clearTimeout(jamMenang); v.lepasPermainan(); v.pasang(d, true);
-  g = new Permainan(d, kabar, opsi); v.pasangPermainan(g); sisa = 0; lalu = { x: g.p.x, y: g.p.y, z: g.p.z };
+  g = new Permainan(d, kabar, opsi); v.pasangPermainan(g); sisa = 0; lalu = { x: g.p.x, y: g.p.y, z: g.p.z }; tabungan = new Tabungan(); $('bPukul').hidden = !v.tokoh.userData.bersenjata;
   Object.assign(kam, { yaw: g.p.arah + Math.PI, pitch: 0.42, y: g.p.y }); $('tulisan').classList.remove('ada'); ke('main'); isiHud(); bunyi('cek');
   if (g.hewan.length || g.soal.some((s) => s.mapel === 'ing')) suara.siapkan();
   if (!g.adaTujuan) pesan('Jelajah bebas: map ini belum punya Finish', 3000);
@@ -218,6 +229,7 @@ function mulaiMain(d, dari = 'rumah', opsi = undefined) {
 }
 function kabar(j, x) {
   const p = g.p; bunyi(j);
+  if (j === 'koin') dapatKoin(1); else if (j === 'peti') dapatKoin(ISI_PETI); else if (j === 'gerbang') dapatKoin(BONUS_SOAL);
   if (j === 'koin') { v.percik(x.x, x.y, x.z, ['#ffc400', '#fff3b0'], 8, 2.4); isiHud(); }
   if (j === 'koinLain') { v.percik(x.x, x.y, x.z, ['#ffc400', '#fff3b0'], 5, 1.6); isiHud(); }
   if (j === 'hud') isiHud();
@@ -232,6 +244,7 @@ function kabar(j, x) {
   if (j === 'kalah') { v.percik(p.x, Math.max(0, p.y) + 0.7, p.z, x === 'lava' ? ['#ff6a1a', '#ffd02e'] : x === 'jatuh' ? ['#bfe8ff', '#ffffff'] : ['#ff5a4f', '#f2b98a', '#2b4d9e'], 22, 3.4); navigator.vibrate?.(60); }
   if (j === 'muncul') { lalu = { x: p.x, y: p.y, z: p.z }; kam.y = p.y; }
   if (j === 'menang') {
+    if (g.waktu > 15) dapatKoin(BONUS_MENANG); // map yang langsung finish tidak dapat hadiah
     for (let i = 0; i < 4; i++) v.percik(p.x, p.y + 1.6, p.z, ['#ffd02e', '#f04438', '#2f74f2', '#35b24a', '#ff7ac0'], 22, 4.5);
     if (bareng.aktif) return akhiri(null);
     const rekor = dunia.id && g.waktu < g.batas && simpan.catatRekor(dunia.id, g.waktu);
@@ -239,7 +252,7 @@ function kabar(j, x) {
     akhiri('dMenang');
   }
   if (j === 'tamat' && bareng.aktif) return akhiri(null);
-  if (j === 'tamat') { $('kKoin').textContent = g.total ? `Koin terkumpul ${g.dapat} dari ${g.total}.` : 'Ayo coba sekali lagi.'; akhiri('dKalah'); }
+  if (j === 'tamat') { $('kKoin').textContent = g.total ? `Koin terkumpul ${g.dapat} dari ${g.total}.` : 'Ayo coba sekali lagi.'; if (tabungan.masuk) $('kKoin').textContent += ` ${tabungan.masuk} koin sudah masuk dompetmu.`; akhiri('dKalah'); }
   if (j === 'pesan') tulisan(x);
   if (j === 'kunci') pesan('Pintu ini masih terkunci');
   if (j === 'buka') for (const k of g.pintu) if (k.w === x) v.percik(k.x, k.y + 1.2, k.z, ['#ffd02e', '#ffffff'], 14, 3);
@@ -250,6 +263,7 @@ function kabar(j, x) {
   if (j === 'kuat') { v.percik(p.x, p.y + 0.8, p.z, x === 'cepat' ? ['#1fc4b0', '#ffffff'] : ['#ff7ac0', '#ffffff'], 18, 3); pesan(x === 'cepat' ? 'Lari super cepat!' : 'Lompat super tinggi!'); }
 }
 function akhiri(dialog) {
+  for (const id of ['hDompet', 'hDompetB']) { $(id).textContent = `+${tabungan.masuk} koin masuk dompet. Sekarang ${saldo(dompet)}.`; $(id).hidden = !tabungan.masuk; }
   const ini = g; clearTimeout(jamMenang); panelSoal.tutup(); jeda = false;
   jamMenang = setTimeout(() => { if (g === ini && layar === 'main') { jeda = true; if ($('dJeda').open) $('dJeda').close(); if (dialog) $(dialog).showModal(); else bareng.hasil(g); } }, 1400);
 }
@@ -280,7 +294,8 @@ pasangSentuh($('kanvas'), {
   ketuk(x, y, j) { if (layar === 'bikin') { if (!$('warna').hidden) return bukaWarna(false); bikin.ketuk(x, y, j); } },
   arah(x, y) { if (layar === 'bikin') bikin.arah(x, y); },
 });
-tahan($('bLompat'), (y) => { lompat = y; }); tahan($('bNaik'), (y) => { naik = y ? 1 : 0; }); tahan($('bTurun'), (y) => { naik = y ? -1 : 0; });
+tahan($('bLompat'), (y) => { lompat = y; }); $('bPukul').addEventListener('pointerdown', (e) => { e.preventDefault(); pukul(); });
+tahan($('bNaik'), (y) => { naik = y ? 1 : 0; }); tahan($('bTurun'), (y) => { naik = y ? -1 : 0; });
 // Browser baru mengizinkan suara setelah layar disentuh; aplikasi Android boleh langsung.
 for (const e of ['pointerdown', 'pointerup', 'click', 'keydown']) addEventListener(e, bangunkanSuara, true); bangunkanSuara();
 addEventListener('keydown', (e) => {
@@ -288,17 +303,19 @@ addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && layar === 'bikin') { const k = e.key.toLowerCase(); if (k === 'z' || k === 'y') { e.preventDefault(); if (k === 'y' || e.shiftKey) bikin.ulangi(); else bikin.urungkan(); } return; }
   if (e.key === 'Escape' && layar === 'main') return jedakan();
   if ((layar === 'bikin' || layar === 'main') && (e.code.startsWith('Arrow') || e.code === 'Space')) e.preventDefault();
+  if (e.code === 'KeyF' && !e.repeat) pukul();
   tombol.add(e.code);
 });
 addEventListener('keyup', (e) => tombol.delete(e.code)); addEventListener('blur', () => tombol.clear());
+function pukul() { if (layar === 'main' && !(jeda && !bareng.aktif) && v.tokoh.userData.bersenjata && !document.querySelector('dialog[open]')) g.pukul(); }
 function arahInput() {
   const a = (...k) => (k.some((q) => tombol.has(q)) ? 1 : 0);
   let x = stik.x + a('KeyD', 'ArrowRight') - a('KeyA', 'ArrowLeft'), y = stik.y + a('KeyW', 'ArrowUp') - a('KeyS', 'ArrowDown');
   const j = Math.hypot(x, y); if (j > 1) { x /= j; y /= j; } return { x, y, naik: naik + a('KeyE', 'Space') - a('KeyQ', 'ShiftLeft') };
 }
 addEventListener('resize', () => { v.ukuran(); aturGeser(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (layar === 'bikin') simpanSekarang(); if (!bareng.aktif) jedakan(); } });
-addEventListener('pagehide', () => { if (layar === 'bikin') simpanSekarang(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (jamDompet) catatDompet(true); if (layar === 'bikin') simpanSekarang(); if (!bareng.aktif) jedakan(); } });
+addEventListener('pagehide', () => { if (jamDompet) catatDompet(true); if (layar === 'bikin') simpanSekarang(); });
 
 // ---- putaran utama ----
 let akhir = performance.now();
@@ -338,12 +355,12 @@ window.__kembali = () => {
   return true;
 };
 function pakaiBelajar(d) { panelSoal.muat(d); simpan.setelan.belajar = panelSoal.pel.data; simpan.simpanSetelan(); }
-const panelAkun = new PanelAkun({ pakaiBelajar, simpan, pesan, bunyi, diRumah: () => layar === 'rumah', segarkan: () => { if (layar === 'rumah' && kartuLama !== isiKartu()) isiDaftar(); },
-  pakaiProfil: (p) => { if (p?.tokoh) { panelTokoh.muat(p.tokoh); simpan.setelan.tokoh = panelTokoh.data; } if (typeof p?.panggilan === 'string') simpan.setelan.panggilan = p.panggilan.slice(0, 12); if (p?.belajar) pakaiBelajar({ ...p.belajar, u: panelSoal.pel.data.u }); else simpan.simpanSetelan(); } });
+const panelAkun = new PanelAkun({ pakaiBelajar, pakaiDompet: (d) => { pasangDompet(d); panelTokoh.muat(panelTokoh.data); simpan.setelan.tokoh = panelTokoh.data; simpan.simpanSetelan(); }, simpan, pesan, bunyi, diRumah: () => layar === 'rumah', segarkan: () => { if (layar === 'rumah' && kartuLama !== isiKartu()) isiDaftar(); },
+  pakaiProfil: (p) => { if (p?.dompet) pasangDompet(p.dompet); if (p?.tokoh) { panelTokoh.muat(p.tokoh); simpan.setelan.tokoh = panelTokoh.data; } if (typeof p?.panggilan === 'string') simpan.setelan.panggilan = p.panggilan.slice(0, 12); if (p?.belajar) pakaiBelajar({ ...p.belajar, u: panelSoal.pel.data.u }); else simpan.simpanSetelan(); } });
 // Aplikasi Android tidak membuka situs lain, jadi di sana alamatnya ditulis saja.
 if (diAplikasi) for (const e of document.querySelectorAll('.privasi')) e.textContent = 'Kebijakan privasi: iqbalsobarimuhammad-jpg.github.io/duniaku/privasi.html';
 new PanelOrtu({ bunyi, pel: () => panelSoal.pel, simpan: () => panelSoal.simpan(panelSoal.pel.data), akun: () => ({ bisa: bisaAkun, masuk: panelAkun.akun.masukkah }), bukaAkun: () => $('bAkun').click(), tutup: () => panelAkun.jadwal() });
 setInterval(() => { if (layar === 'bikin') panelAkun.jadwal(0); }, 90_000); // map yang lama dibangun ikut tersimpan sebelum selesai
 bukaRumah(); $('muat').remove(); requestAnimationFrame(bingkai);
 // Untuk penguji otomatis
-window.__uji = { v, musik, panelSoal, bareng, panelAkun, buatContoh, panelTokoh, bikin, kam, simpan, get g() { return g; }, get dunia() { return dunia; }, get layar() { return layar; } };
+window.__uji = { get dompet() { return dompet; }, pasangDompet, v, musik, panelSoal, bareng, panelAkun, buatContoh, panelTokoh, bikin, kam, simpan, get g() { return g; }, get dunia() { return dunia; }, get layar() { return layar; } };

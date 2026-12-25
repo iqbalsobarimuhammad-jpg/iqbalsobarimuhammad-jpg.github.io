@@ -6,6 +6,7 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 - Coba di komputer: `python3 -m http.server` di folder ini, lalu buka alamatnya.
 - Tes soal pelajaran: `node uji/uji-soal.mjs` dan `node uji/uji-inggris.mjs` (jawaban tiap soal dihitung ulang dengan cara terpisah).
 - Tes aturan main: `node uji/uji.mjs` (termasuk robot yang menamatkan map contoh).
+- Tes dompet koin dan aksesoris: `node uji/uji-dompet.mjs` (belanja, gabungan dua HP, harga).
 - Tes kemajuan belajar: `node uji/uji-kemajuan.mjs` (status topik, catatan harian, gabungan dua HP).
 - Tes main bareng: `node uji/uji-bareng.mjs`, dan `bash android/uji/jalan.sh` untuk jalur WiFi.
 - Tes akun: `WRANGLER=/lokasi/wrangler node uji/uji-akun.mjs` (beberapa HP tiruan, server menyala sendiri).
@@ -44,7 +45,8 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 | `src/panel-soal.js` | Layar soal: gambar, kenalan kata, dengar, petunjuk, pilih kelas |
 | `src/kemajuan.js`, `src/panel-ortu.js` | Status tiap topik, gabungan catatan belajar dari beberapa HP, dan halaman orang tua |
 | `src/contoh.js` | Map awal dan template (`gambar/` berisi fotonya) |
-| `src/tokoh.js`, `src/panel-tokoh.js` | Bentuk karakter dan layar Karakter |
+| `src/tokoh.js`, `src/panel-tokoh.js` | Bentuk karakter dan aksesoris, layar Karakter yang sekaligus Toko |
+| `src/dompet.js` | Dompet koin: harga aksesoris, belanja, dan gabungan dompet beberapa HP |
 | `src/model.js`, `src/gambar.js` | Bentuk 3D dan penggambaran |
 | `src/bikin.js`, `src/main.js`, `src/sentuh.js` | Mode bikin, alur layar, sentuhan |
 | `src/ruang.js`, `src/jala.js`, `src/bareng.js` | Main bareng: aturan ruang dan pesan, sambungan antar HP, layarnya |
@@ -58,6 +60,13 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 Map menyimpan `lagu` (id di `LAGU`, `src/dunia.js`). Map lama tanpa `lagu` dipilihkan dari isinya, dan aplikasi lama mengabaikannya, jadi versi format tidak naik.
 
 Format map: versi 4 (1: balok saja, 2: + aturan, 3: + gerbang dan peti soal, 4: + gerbang dan peti ABC, hewan). Map tanpa soal tetap ditulis sebagai versi 2 supaya aplikasi lama bisa membukanya. `uji/map-v1.txt`, `uji/map-v3.txt`, dan `uji/map-v4.txt` menjaga supaya map lama selalu bisa dibuka; tambah contoh baru tiap format berubah.
+
+## Koin dan aksesoris
+
+- Koin dari permainan masuk dompet anak yang mengambilnya (juga saat main bareng): 1 per koin, 5 per peti, 2 per gerbang soal, 10 kalau menang (main lebih dari 15 detik). Paling banyak 100 sekali main. Tidak ada pembelian dengan uang.
+- Dompet (`setelan.dompet`) menyimpan jumlah koin yang pernah didapat **per HP** dan huruf barang yang dimiliki. Saldo = jumlah koin dikurangi harga barang. Karena itu dompet dua HP bisa digabung kapan saja tanpa koin dobel.
+- Huruf dan harga di `BARANG` tidak boleh diganti: saldo anak dihitung ulang dari situ. Barang baru memakai huruf baru.
+- Senjata berupa mainan. Mengayunnya hanya mengalahkan monster, tidak berpengaruh ke pemain lain.
 
 ## Main bareng
 - Tiap HP menggerakkan pemainnya sendiri. HP tuan rumah memegang koin, musuh, aturan, dan menang/kalah, lalu menyiarkan hasilnya 12 kali per detik.

@@ -74,7 +74,7 @@ export class Permainan {
     this.waktu = 0; this.dapat = 0; this.jatuh = 0; this.selesai = false;
     const m = dunia.mulai();
     this.muncul = this.tempatMulai(m);
-    this.p = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, hw: 0.3, t: 1.5, arah: m.rot * Math.PI / 2, diTanah: false, diAir: false, lantai: 0, mati: 0, kojot: 0, antre: 0, lantaiI: -1, kebal: 0, cepat: 0, tinggi: 0, dorong: 0, dx: 0, dz: 0 };
+    this.p = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, hw: 0.3, t: 1.5, arah: m.rot * Math.PI / 2, diTanah: false, diAir: false, lantai: 0, mati: 0, kojot: 0, antre: 0, lantaiI: -1, kebal: 0, cepat: 0, tinggi: 0, dorong: 0, dx: 0, dz: 0, ayun: 0 };
     this.hidupkan();
   }
   // Pemain main bareng berdiri berjajar di sekitar Mulai, asal di situ ada lantai yang aman.
@@ -139,7 +139,7 @@ export class Permainan {
     }
     p.kebal = this.menjawab ? 1.5 : Math.max(0, p.kebal - dt); // sedang menjawab soal: musuh tidak bisa mengganggu
     this.gerakRapuh(dt);
-    p.cepat = Math.max(0, p.cepat - dt); p.tinggi = Math.max(0, p.tinggi - dt); p.dorong = Math.max(0, p.dorong - dt);
+    p.cepat = Math.max(0, p.cepat - dt); p.tinggi = Math.max(0, p.tinggi - dt); p.dorong = Math.max(0, p.dorong - dt); p.ayun = Math.max(0, p.ayun - dt);
 
     const air = tipeSel(this.d.get(Math.floor(p.x), Math.floor(p.y + 0.6), Math.floor(p.z))) === 9;
     if (air && !p.diAir) this.kabar('cebur');
@@ -268,7 +268,7 @@ export class Permainan {
   // Paket kecil yang dikirim belasan kali per detik. Angka dibulatkan supaya pendek.
   paketAku() {
     const p = this.p, b = (v, k) => Math.round(v * k);
-    return [b(p.x, 100), b(p.y, 100), b(p.z, 100), b(p.vx, 10), b(p.vy, 10), b(p.vz, 10), b(Math.atan2(Math.sin(p.arah), Math.cos(p.arah)), 100), (p.diTanah ? 1 : 0) | (p.diAir ? 2 : 0) | (p.mati > 0 ? 4 : 0) | (p.kebal > 0 ? 8 : 0) | (p.cepat > 0 ? 16 : 0)];
+    return [b(p.x, 100), b(p.y, 100), b(p.z, 100), b(p.vx, 10), b(p.vy, 10), b(p.vz, 10), b(Math.atan2(Math.sin(p.arah), Math.cos(p.arah)), 100), (p.diTanah ? 1 : 0) | (p.diAir ? 2 : 0) | (p.mati > 0 ? 4 : 0) | (p.kebal > 0 ? 8 : 0) | (p.cepat > 0 ? 16 : 0) | (p.ayun > 0.15 ? 32 : 0)];
   }
   pasangLain(id, a, info) {
     if (!Array.isArray(a) || a.length !== 8 || !a.every(Number.isFinite)) return;
@@ -276,7 +276,7 @@ export class Permainan {
     if (!o) { o = { id, x, y, z, arah: a[6] / 100, mati: 0 }; this.lain.set(id, o); }
     if (info) Object.assign(o, info);
     if (Math.hypot(x - o.x, y - o.y, z - o.z) > 4) Object.assign(o, { x, y, z }); // pindah tempat, jangan meluncur
-    Object.assign(o, { tx: x, ty: y, tz: z, vx: a[3] / 10, vy: a[4] / 10, vz: a[5] / 10, mauArah: a[6] / 100, umur: 0, paket: a, diTanah: !!(f & 1), diAir: !!(f & 2), mati: f & 4 ? 1 : 0, kebal: f & 8 ? 1 : 0, cepat: f & 16 ? 1 : 0 });
+    Object.assign(o, { tx: x, ty: y, tz: z, vx: a[3] / 10, vy: a[4] / 10, vz: a[5] / 10, mauArah: a[6] / 100, umur: 0, paket: a, diTanah: !!(f & 1), diAir: !!(f & 2), mati: f & 4 ? 1 : 0, kebal: f & 8 ? 1 : 0, cepat: f & 16 ? 1 : 0, ayun: f & 32 ? 1 : 0 });
   }
   gerakLain(dt) {
     for (const o of this.lain.values()) {
@@ -464,6 +464,17 @@ export class Permainan {
       if (p.vy < 0 && p.y > m.y + 0.35) { p.vy = 9; p.diTanah = false; if (this.tamu) { m.hidup = false; m.tahan = 0.7; } this.lapor('s', this.musuh.indexOf(m)); this.kabar('injak', m); }
       else if (p.kebal <= 0) this.kalah('musuh');
     }
+  }
+  // Mengayun mainan di tangan: monster di depan yang terjangkau langsung kalah, sama seperti diinjak. Mengembalikan false kalau masih mengayun.
+  pukul() {
+    const p = this.p; if (p.ayun > 0 || p.mati > 0 || this.selesai || this.menjawab) return false;
+    p.ayun = 0.45; this.kabar('ayun');
+    for (const m of this.musuh) {
+      const x = m.x - p.x, z = m.z - p.z, j = Math.hypot(x, z); if (!m.hidup || j > 2.1 || Math.abs(m.y - p.y) > 1.2) continue;
+      if (j > 0.8 && (x * Math.sin(p.arah) + z * Math.cos(p.arah)) / j < 0.35) continue;
+      if (this.tamu) { m.hidup = false; m.tahan = 0.7; } this.lapor('s', this.musuh.indexOf(m)); this.kabar('injak', m);
+    }
+    return true;
   }
   // Tinggi permukaan di bawah pemain, untuk bayangan.
   dasar(p = this.p) {

@@ -49,6 +49,12 @@ await uji('kemajuan belajar dari dua HP digabung di akun', async () => {
   const lama = await hp(); lama.profil = kosong; await lama.masuk('belajar'); lama.profil = { ...kosong, panggilan: 'Versi lama' }; await lama.akun.selaras(); await a.akun.selaras(); assert.deepEqual([a.profil.panggilan, isi(a)], ['Versi lama', 10]);
   const rev = a.akun.data.profil.rev; await a.akun.selaras(); await c.akun.selaras(); await a.akun.selaras(); assert.ok(a.akun.data.profil.rev <= rev + 1, 'tidak saling mengirim terus'); kerja(c, 1); c.boleh = false; await c.akun.selaras(); await a.akun.selaras(); c.boleh = true; await c.akun.selaras(); await a.akun.selaras(); assert.deepEqual([isi(a), isi(c)], [11, 11]);
 });
+await uji('dompet dua HP digabung di akun, barang yang dibeli muncul di HP lain', async () => {
+  const { tambahKoin, beli, saldo, rapikanDompet } = await import('../src/dompet.js'), a = await hp(), c = await hp(), d = (n, k) => tambahKoin(rapikanDompet(null), k, n);
+  a.profil = { tokoh: null, panggilan: '', dompet: d(60, 'aa') }; c.profil = { tokoh: null, panggilan: '', dompet: d(50, 'bb') }; await a.masuk('dompet'); await c.masuk('dompet'); await a.akun.selaras(); assert.deepEqual([saldo(a.profil.dompet), saldo(c.profil.dompet)], [110, 110]);
+  a.profil = { ...a.profil, dompet: beli(a.profil.dompet, 'topeng', 5) }; c.profil = { ...c.profil, dompet: tambahKoin(c.profil.dompet, 'bb', 7) }; await a.akun.selaras(); await c.akun.selaras(); await a.akun.selaras(); assert.deepEqual(a.profil, c.profil); assert.deepEqual([saldo(a.profil.dompet), a.profil.dompet.b], [17, 'e']);
+  const rev = a.akun.data.profil.rev; await a.akun.selaras(); await c.akun.selaras(); assert.equal(a.akun.data.profil.rev, rev, 'tidak saling mengirim terus');
+});
 await uji('diubah di dua HP: keduanya disimpan; dihapus di satu HP: hilang di yang lain', async () => {
   const a = await hp(), c = await hp(), id = a.map('Kota'); await a.masuk('dua'); await c.masuk('dua'); await a.ubah(id, 7); await c.ubah(id, 8); await a.akun.selaras(); await c.akun.selaras(); assert.deepEqual(c.nama(), ['Kota', 'Kota (HP ini)']); assert.ok(c.ada(id, 7) && !c.ada(id, 8)); assert.equal(c.pesan.length, 1);
   await a.akun.selaras(); assert.deepEqual(a.nama(), c.nama()); const s = a.simpan.daftarMap().find((m) => m.nama !== 'Kota').id; assert.ok(a.ada(s, 8));

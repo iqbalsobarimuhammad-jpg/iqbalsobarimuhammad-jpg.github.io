@@ -2,6 +2,7 @@
 import { Akun, bisaAkun, tokenGoogle } from './akun.js';
 import { Dunia } from './dunia.js';
 import { ringkas } from './kemajuan.js';
+import { rapikanDompet, kosong } from './dompet.js';
 
 const $ = (id) => document.getElementById(id);
 const KABAR = {
@@ -13,13 +14,13 @@ const GAGAL = {
   layanan: 'Google Play Services di HP ini tidak ada atau perlu diperbarui.', google: 'Google belum bisa memastikan akun ini. Coba lagi sebentar.',
 };
 export class PanelAkun {
-  // alat: { simpan, pesan, bunyi, diRumah(), segarkan(), pakaiProfil(isi), pakaiBelajar(data) }
+  // alat: { simpan, pesan, bunyi, diRumah(), segarkan(), pakaiProfil(isi), pakaiBelajar(data), pakaiDompet(data) }
   constructor(alat) {
     Object.assign(this, alat); this.jam = 0; this.jeda = this.jedaAwal = 20_000; this.sibuk = false; const { simpan } = alat;
     this.akun = new Akun({
       simpan, pesan: (t) => alat.pesan(t, 5000), periksa: (d) => Dunia.dariData(d), berubah: (k) => { this.susun(); if (k !== 'jalan') this.segarkan(); this.cobaLagi(k); },
       boleh: () => alat.diRumah() && !document.querySelector('dialog[open]:not(#dAkun)'),
-      profil: () => ({ tokoh: simpan.setelan.tokoh ?? null, panggilan: simpan.setelan.panggilan ?? '', belajar: ringkas(simpan.setelan.belajar) }), pasangProfil: alat.pakaiProfil, ganti: (a) => this.gantiAnak(a),
+      profil: () => ({ tokoh: simpan.setelan.tokoh ?? null, panggilan: simpan.setelan.panggilan ?? '', belajar: ringkas(simpan.setelan.belajar), dompet: ((d) => (kosong(d) ? null : d))(rapikanDompet(simpan.setelan.dompet)) }), pasangProfil: alat.pakaiProfil, ganti: (a) => this.gantiAnak(a),
     });
     if (this.akun.masukkah) simpan.setelan.belajarAkun ||= this.akun.data.akun;
     $('bAkun').hidden = !bisaAkun; this.susun(); if (!bisaAkun) return;
@@ -31,10 +32,11 @@ export class PanelAkun {
     klik('yaMusnah', async () => { $('dMusnah').close(); try { await this.akun.musnah(); $('dAkun').close(); alat.pesan('Data di akun sudah dihapus. Map tetap ada di HP ini.', 4000); } catch (e) { $('gagalAkun').textContent = GAGAL[e.kode] || 'Belum berhasil dihapus. Coba lagi.'; } });
     addEventListener('online', () => this.jadwal(500)); document.addEventListener('visibilitychange', () => { if (!document.hidden) this.jadwal(1500); });
   }
-  // Satu HP dipakai bergantian (kakak lalu adik): catatan belajar milik akun lama disisihkan, tidak tercampur ke akun baru.
+  // Satu HP dipakai bergantian (kakak lalu adik): catatan belajar dan dompet milik akun lama disisihkan, tidak tercampur ke akun baru.
   gantiAnak(a) {
     const s = this.simpan.setelan, lama = s.belajarAkun; if (lama === a) return;
-    if (lama) { const { [a]: punya, ...sisa } = s.belajarLain || {}; s.belajarLain = Object.fromEntries([...Object.entries(sisa), [lama, s.belajar]].slice(-5)); this.pakaiBelajar(punya ?? null); }
+    if (lama) { const { [a]: punya, ...sisa } = s.belajarLain || {}; s.belajarLain = Object.fromEntries([...Object.entries(sisa), [lama, s.belajar]].slice(-5)); this.pakaiBelajar(punya ?? null);
+      const { [a]: isi, ...lain } = s.dompetLain || {}; s.dompetLain = Object.fromEntries([...Object.entries(lain), [lama, s.dompet]].slice(-5)); this.pakaiDompet(isi ?? null); }
     s.belajarAkun = a; this.simpan.simpanSetelan();
   }
   // Dipanggil tiap ada kemungkinan berubah; beberapa panggilan berdekatan jadi satu.

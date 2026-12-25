@@ -14,6 +14,7 @@ const BUNYI = {
   koin: () => { nada(988, 988, 0.07, 'square', 0.06); nada(1319, 1319, 0.22, 'square', 0.06, 0.07); },
   cek: () => [523, 659, 784].forEach((f, i) => nada(f, f, 0.16, 'triangle', 0.18, i * 0.08)),
   kalah: () => nada(420, 80, 0.4, 'sawtooth', 0.09), injak: () => nada(180, 520, 0.12, 'square', 0.09),
+  ayun: () => nada(620, 210, 0.13, 'sine', 0.13),
   pintu: () => nada(170, 230, 0.12, 'triangle', 0.14), cebur: () => nada(700, 180, 0.2, 'sine', 0.16),
   kunci: () => { nada(220, 200, 0.07, 'square', 0.07); nada(180, 160, 0.09, 'square', 0.07, 0.09); }, buka: () => [392, 523, 784].forEach((f, i) => nada(f, f, 0.18, 'triangle', 0.18, i * 0.09)),
   ajaib: () => [660, 880, 1175, 1568].forEach((f, i) => nada(f, f, 0.12, 'sine', 0.12, i * 0.05)), dorong: () => nada(240, 1100, 0.22, 'sawtooth', 0.06), kuat: () => nada(330, 1320, 0.35, 'triangle', 0.18),

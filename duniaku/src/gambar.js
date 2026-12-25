@@ -272,10 +272,15 @@ export class Pandangan {
     T.position.set(pos.x, pos.y, pos.z); T.rotation.y = p.arah;
     if (sorak) { T.position.y += Math.abs(Math.sin(t * 7)) * 0.35; b.tanganKi.rotation.set(0, 0, 2.7); b.tanganKa.rotation.set(0, 0, -2.7); b.kakiKi.rotation.x = b.kakiKa.rotation.x = 0; }
     else if (udara) { b.tanganKi.rotation.set(-0.3, 0, 1.9); b.tanganKa.rotation.set(-0.3, 0, -1.9); b.kakiKi.rotation.x = -0.6; b.kakiKa.rotation.x = 0.45; }
-    else { b.tanganKi.rotation.set(-ay, 0, 0.12); b.tanganKa.rotation.set(ay, 0, -0.12); b.kakiKi.rotation.x = ay; b.kakiKa.rotation.x = -ay; }
+    else { b.tanganKi.rotation.set(-ay, 0, 0.12); b.tanganKa.rotation.set(b.bersenjata ? ay * 0.35 - 0.3 : ay, 0, -0.12); b.kakiKi.rotation.x = ay; b.kakiKa.rotation.x = -ay; }
+    // Mengayun senjata: b.pukul naik dari 0 ke 1 selama ayunan, lalu diam di 1 sampai ayunan berikutnya.
+    b.pukul = p.ayun > 0 ? Math.min(1, (b.pukul ?? 0) + dt * 4) : 0;
+    if (b.bersenjata && b.pukul > 0 && !sorak) { const q = b.pukul, s = q < 0.35 ? q / 0.35 : 1 - (q - 0.35) / 0.65; b.tanganKa.rotation.set(-0.3 - 2.2 * (q < 0.35 ? s : s * s * s), 0, -0.05); }
+    this.temani(b, t);
     b.tubuh.scale.y = 1 + (laju < 0.5 ? Math.sin(t * 3) * 0.015 : 0);
     b.kepala.position.y = 0.93 + (laju < 0.5 ? Math.sin(t * 3) * 0.012 : Math.abs(ay) * 0.03);
   }
+  temani(b, t) { const h = b.peliharaan; if (!h) return; h.position.set(0.72 + Math.sin(t * 1.3) * 0.05, 1.35 + Math.sin(t * 2.6) * 0.09, -0.1 + Math.cos(t * 1.1) * 0.06); h.rotation.set(0, Math.sin(t * 0.9) * 0.25, Math.sin(t * 2.6) * 0.08); }
   gambarLain(t, dt) {
     const g = this.g; for (const id of this.lain.keys()) if (!g.lain.has(id)) this.lepasLain(id);
     for (const [id, o] of g.lain) {
@@ -389,7 +394,7 @@ export class Pandangan {
   // Karakter saja, berdiri di tempat (layar karakter)
   pose(t, x, y, z, arah) {
     const T = this.tokoh, b = T.userData; T.visible = true; T.scale.setScalar(1); T.position.set(x, y, z); T.rotation.y = arah;
-    const s = Math.sin(t * 2.4); b.tanganKi.rotation.set(0, 0, 0.14 + s * 0.04); b.tanganKa.rotation.set(0, 0, -0.14 - s * 0.04); b.kakiKi.rotation.x = b.kakiKa.rotation.x = 0; b.kepala.position.y = 0.93 + s * 0.012;
+    const s = Math.sin(t * 2.4); b.tanganKi.rotation.set(0, 0, 0.14 + s * 0.04); b.tanganKa.rotation.set(0, 0, -0.14 - s * 0.04); b.kakiKi.rotation.x = b.kakiKa.rotation.x = 0; b.kepala.position.y = 0.93 + s * 0.012; if (b.bersenjata) b.tanganKa.rotation.x = -0.35; this.temani(b, t);
     this.bayangan.visible = true; this.bayangan.scale.setScalar(1); this.bayangan.position.set(x, y + 0.02, z);
   }
   // Geser gambar supaya tokoh tidak tertutup panel (piksel CSS)
@@ -399,8 +404,8 @@ export class Pandangan {
     const s = new THREE.Scene(), k = new THREE.PerspectiveCamera(24, 1, 0.1, 50); s.add(new THREE.HemisphereLight('#ffffff', '#b8b0a8', 2.1)); const l = new THREE.DirectionalLight('#fff6e4', 2.2); l.position.set(0.7, 1, 1); s.add(l);
     this.r.setPixelRatio(1); this.r.setSize(px, px, false); const c = document.createElement('canvas'); c.width = c.height = px; const g = c.getContext('2d');
     const hasil = daftar.map((d) => {
-      const T = buatTokoh(d, this.mat.padat); T.rotation.y = sudut.belakang ? Math.PI + 0.5 : 0.35; s.add(T);
-      k.position.set(0, sudut.y + 0.15, sudut.jarak); k.lookAt(0, sudut.y, 0); this.r.render(s, k); g.clearRect(0, 0, px, px); g.drawImage(this.kanvas, 0, 0);
+      const T = buatTokoh(d, this.mat.padat); T.rotation.y = sudut.belakang ? Math.PI + 0.5 : sudut.putar ?? 0.35; s.add(T); const x = sudut.x || 0; if (T.userData.bersenjata) T.userData.tanganKa.rotation.x = -0.35;
+      k.position.set(x, sudut.y + 0.15, sudut.jarak); k.lookAt(x, sudut.y, 0); this.r.render(s, k); g.clearRect(0, 0, px, px); g.drawImage(this.kanvas, 0, 0);
       s.remove(T); T.traverse((o) => o.geometry?.dispose()); return c.toDataURL('image/png');
     });
     this.ukuran(); return hasil;

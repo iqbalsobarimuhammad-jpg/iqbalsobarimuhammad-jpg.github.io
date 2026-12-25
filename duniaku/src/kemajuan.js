@@ -3,6 +3,7 @@
 //   { kelas, ing?, kunci?, t: { topik: [tingkat, runtun, benar, total, ingat, hari] }, h: { hari: [benar, total] }, u: [...] }
 //   "benar" berarti langsung benar tanpa salah dulu; ingat: 8 jawaban terakhir sebagai bit, diawali satu bit 1.
 import { TOPIK, Pelajaran, hariIni, HARI_DISIMPAN } from './soal.js';
+import { gabungDompet } from './dompet.js';
 
 const KOSONG = [1, 0, 0, 0, 1, 0];
 export function terakhir(ingat) { const s = ingat.toString(2).slice(1); return { n: s.length, benar: [...s].filter((q) => q === '1').length }; }
@@ -43,9 +44,9 @@ export function gabungBelajar(dasar, sini, sana) {
   }
   return ringkas(h);
 }
-// Isi profil akun: { tokoh, panggilan, belajar }. Selain belajar: yang diubah di HP ini menang, kalau tidak ikut akun.
+// Isi profil akun: { tokoh, panggilan, belajar, dompet }. Selain belajar dan dompet: yang diubah di HP ini menang, kalau tidak ikut akun.
 export function gabungProfil(dasar, sini, sana) {
   const hasil = {}, teks = JSON.stringify;
-  for (const k of Object.keys(sini)) hasil[k] = k === 'belajar' ? gabungBelajar(dasar?.belajar ? dasar.belajar : null, sini.belajar, sana?.belajar) : sana?.[k] === undefined || (dasar && teks(sini[k]) !== teks(dasar[k])) ? sini[k] : sana[k];
+  for (const k of Object.keys(sini)) hasil[k] = k === 'dompet' ? (sini.dompet || sana?.dompet ? gabungDompet(sini.dompet, sana?.dompet) : null) : k === 'belajar' ? gabungBelajar(dasar?.belajar ? dasar.belajar : null, sini.belajar, sana?.belajar) : sana?.[k] === undefined || (dasar && teks(sini[k]) !== teks(dasar[k])) ? sini[k] : sana[k];
   return hasil;
 }

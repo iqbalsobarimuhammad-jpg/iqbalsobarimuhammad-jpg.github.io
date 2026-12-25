@@ -33,7 +33,7 @@ async function segarkan() {
 saatSuaraSiap(segarkan);
 
 // Panjang satu putaran dalam detik, dicetak oleh alat/lagu.py. Tidak bisa dibaca dari mp3 karena ujungnya ditambah kekosongan.
-export const PANJANG = { tema: 60, padang: 55.3846, pulau: 52.3636, angka: 64, inggris: 65.0847, parkour: 54.0845, koin: 54.3396, balap: 49.2308, kejar: 55.6522 };
+export const PANJANG = { tema: 60, padang: 55.3846, pulau: 52.3636, angka: 64, inggris: 65.0847, parkour: 54.0845, koin: 54.3396, balap: 49.2308, kejar: 55.6522, menara: 61.9355 };
 
 export const musik = {
   putar(id, k) { mau = PANJANG[id] ? id : null; keras = k; if (boleh()) ambil(id).catch(() => {}); segarkan(); },
