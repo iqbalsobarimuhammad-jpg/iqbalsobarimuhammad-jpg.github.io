@@ -25,7 +25,7 @@ export function rapikan(d) {
     ...b, ...d, nama: String(d.nama || b.nama).slice(0, 14), rupa: d.rupa === 1 ? 1 : 0,
     hari: Math.floor(angka(d.hari, 1, 1e6, 1)), menit: angka(d.menit, PAGI, PINGSAN - 1, PAGI), tenaga: angka(d.tenaga, 0, TENAGA_PENUH, TENAGA_PENUH),
     kredit: angka(d.kredit, 0, 1e9, 0), pangan: angka(d.pangan, 0, 1e9, 0), air: angka(d.air, 0, AIR_PENUH, AIR_PENUH),
-    alat: ALAT[d.alat] ? d.alat : 'sabit', benihPilih: TANAMAN[d.benihPilih] ? d.benihPilih : 'bayam',
+    alat: ALAT[d.alat] ? d.alat : 'tangan', benihPilih: TANAMAN[d.benihPilih] ? d.benihPilih : 'bayam',
     benih: tasRapi(d.benih), hasil: tasRapi(d.hasil), setoran: tasRapi(d.setoran), hitung: { ...(d.hitung || {}) },
     petak: d.petak.map((p) => { const t = TANAMAN[p?.tanam] ? p.tanam : null; return { isi: ['puing', 'semak'].includes(p?.isi) ? p.isi : null, olah: !!p?.olah, basah: !!p?.basah, tanam: t, umur: angka(p?.umur, 0, 99, 0), siap: !!(t && p.siap), layu: !!(t && p.layu) }; }),
   };

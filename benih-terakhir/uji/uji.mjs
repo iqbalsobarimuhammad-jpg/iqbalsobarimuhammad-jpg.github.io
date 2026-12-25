@@ -30,8 +30,12 @@ uji('ganti musim: yang tidak cocok layu, yang cocok bertahan', () => {
   assert.equal(P.sempat('semangka', 17), true); assert.equal(P.sempat('semangka', 18), false); assert.equal(P.sempat('jagung', 29), true); assert.equal(P.sempat('jagung', 55), false);
 });
 uji('alat salah atau tenaga habis: tidak ada yang berubah', () => {
-  const k = P.baru({ benih: 1 }), i = k.petak.findIndex((p) => p.isi === 'puing'), a = JSON.stringify(k); k.alat = 'sabit'; P.kerjakan(k, i); assert.equal(JSON.stringify(k), a);
+  const k = P.baru({ benih: 1 }), i = k.petak.findIndex((p) => p.isi === 'puing'), a = JSON.stringify({ ...k, alat: 'sabit' }); k.alat = 'sabit'; assert.ok(P.kerjakan(k, i).gagal); assert.equal(JSON.stringify(k), a);
   k.tenaga = 4; k.alat = 'palu'; assert.ok(P.kerjakan(k, i).lelah); assert.equal(k.petak[i].isi, 'puing'); assert.equal(k.tenaga, 4);
+});
+uji('tangan kosong: bisa memanen, tidak bisa kerja lain, dan ikut tersimpan', () => {
+  const k = kosongkan(P.baru({ benih: 1 })); assert.ok(pakai(k, 'tangan', 0).gagal); assert.equal(k.tenaga, 100); pakai(k, 'cangkul', 0); pakai(k, 'benih', 0); assert.ok(pakai(k, 'tangan', 0).gagal); k.petak[0].siap = true; assert.equal(pakai(k, 'tangan', 0).dapat, 'bayam');
+  S.simpan(3, k); assert.equal(S.muat(3).k.alat, 'tangan'); S.hapus(3);
 });
 uji('air terbatas dan bisa diisi', () => {
   const k = kosongkan(P.baru({ benih: 1 })); k.air = 1; for (const i of [0, 1]) pakai(k, 'cangkul', i); assert.equal(pakai(k, 'penyiram', 0).aksi, 'siram'); assert.ok(pakai(k, 'penyiram', 1).gagal); assert.ok(P.isiAir(k)); assert.equal(P.isiAir(k), false); assert.equal(pakai(k, 'penyiram', 1).aksi, 'siram');

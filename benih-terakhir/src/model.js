@@ -108,6 +108,7 @@ export const geoGundukan = () => simpanan('gundukan', (r) => { for (const z of [
 // ---- alat ----
 export const geoAlat = (id) => simpanan('alat' + id, (r) => {
   const kayu = '#c98d4f', besi = '#d5dde6';
+  if (id === 'tangan') { r.t(kotak(0.36, 0.36, 0.15, 0.07), '#f08a3c', 0, 0, 0, { gelap: 0.15 }).t(kotak(0.34, 0.15, 0.2, 0.07), '#f6f1e6', 0, -0.25, 0); for (let i = 0; i < 4; i++) r.t(kapsul(0.046, 0.15 + (i % 3 ? 0.05 : 0)), '#f08a3c', -0.132 + i * 0.088, 0.25 + (i % 3 ? 0.025 : 0), 0, { r: [0, 0, (1.5 - i) * 0.07] }); r.t(kapsul(0.052, 0.14), '#f08a3c', 0.235, 0.03, 0.02, { r: [0, 0, -0.75] }); }
   if (id === 'cangkul') r.t(tabung(0.028, 0.032, 0.95, 8), kayu, 0, 0.3, 0).t(kotak(0.24, 0.045, 0.2, 0.015), besi, 0, 0.74, 0.12, { r: [0.35, 0, 0] }).t(kotak(0.09, 0.09, 0.09, 0.02), '#f08a3c', 0, 0.75, 0);
   if (id === 'sabit') { r.t(tabung(0.032, 0.036, 0.34, 8), kayu, 0, 0, 0); r.t(cincin(0.22, 0.026, 16, PI * 1.05), besi, 0, 0.34, 0.18, { r: [0, PI / 2, 0], s: [1, 1, 1.4] }); r.t(tabung(0.04, 0.04, 0.06, 8), '#f08a3c', 0, 0.17, 0); }
   if (id === 'palu') r.t(tabung(0.03, 0.036, 0.75, 8), kayu, 0, 0.2, 0).t(kotak(0.2, 0.2, 0.42, 0.04), '#8a96a5', 0, 0.62, 0).t(kotak(0.21, 0.21, 0.08, 0.02), '#f08a3c', 0, 0.62, 0.1);

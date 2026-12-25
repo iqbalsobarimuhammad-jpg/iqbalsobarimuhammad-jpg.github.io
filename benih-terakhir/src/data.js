@@ -21,6 +21,7 @@ export const TANAMAN = {
 };
 
 export const ALAT = {
+  tangan: { nama: 'Tangan kosong', tenaga: 0 },
   cangkul: { nama: 'Cangkul', tenaga: 3 },
   penyiram: { nama: 'Penyiram', tenaga: 2 },
   benih: { nama: 'Benih', tenaga: 1 },

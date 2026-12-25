@@ -15,7 +15,7 @@ export function baru({ nama = 'Astronot', rupa = 0, benih = Date.now() } = {}) {
   const k = {
     versi: VERSI, nama, rupa, acak: benih >>> 0,
     hari: 1, menit: PAGI, tenaga: TENAGA_PENUH, kredit: 150, pangan: 0, air: AIR_PENUH,
-    alat: 'sabit', benihPilih: 'bayam', benih: { bayam: 9 }, hasil: {}, setoran: {},
+    alat: 'tangan', benihPilih: 'bayam', benih: { bayam: 9 }, hasil: {}, setoran: {},
     petak: Array.from({ length: LEBAR * DALAM }, petakKosong),
     hitung: {}, misi: 0, tamat1: false, tempat: null,
   };
@@ -60,6 +60,7 @@ export function tawaran(k, i) {
   if (p.isi === 'puing') return a === 'palu' ? bisa('palu', 'Hancurkan') : tidak('Puing ini perlu Palu.');
   if (p.isi === 'semak') return a === 'sabit' ? bisa('sabit', 'Babat') : tidak('Semak ini perlu Sabit.');
   if (p.layu) return a === 'sabit' ? bisa('sabit', 'Babat') : tidak('Tanaman ini sudah layu. Bersihkan pakai Sabit.');
+  if (a === 'tangan') return tidak(p.tanam ? 'Belum siap dipanen.' : 'Tanganmu kosong. Pilih alat dulu.');
   if (a === 'cangkul') return p.olah ? tidak(p.tanam ? 'Sudah ada tanamannya.' : 'Petak ini sudah dicangkul.') : bisa('cangkul', 'Cangkul');
   if (a === 'penyiram') {
     if (!p.olah) return tidak('Cangkul dulu petaknya.');

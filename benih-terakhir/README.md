@@ -4,7 +4,7 @@ Game bertani 3D di pesawat luar angkasa untuk Android, dengan irama seperti Harv
 Cerita, nama, model, suara, dan musiknya asli. Semua bentuk 3D dan bunyi dibuat lewat kode, tanpa berkas gambar atau lagu.
 
 - Coba di komputer: `python3 -m http.server 8123` di folder ini, lalu buka http://127.0.0.1:8123.
-- Tombol: WASD jalan, Spasi/E aksi (bisa ditahan), 1-5 atau Q ganti alat, B tas, Esc menu.
+- Tombol: WASD jalan, Spasi/E aksi (bisa ditahan), 1-6 atau Q ganti alat (pilih alat yang sama lagi untuk menyimpannya), B tas, Esc menu.
 - Tes aturan: `node uji/uji.mjs` (termasuk robot yang mengukur berapa hari sampai target).
 - Tes main lewat sentuhan: `node uji/main-sentuh.cjs` (butuh Playwright dan server di atas).
 
