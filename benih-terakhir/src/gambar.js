@@ -1,6 +1,6 @@
 // Menggambar pesawat, kebun, astronot, dan antariksa di luarnya.
 import * as T from '../lib/three.min.js';
-import { TANAMAN, LEBAR, DALAM } from './data.js';
+import { TANAMAN, LEBAR, DALAM, ALGA_PENUH } from './data.js';
 import { Rakit, kotak, tabung, bola, batu, kerucut, cincin, kapsul, pengacak, geoTanaman, tahapTanaman, geoSemak, geoPuing, geoGundukan, geoAlat, buatAstronot } from './model.js';
 import { PETAK, KEBUN, KAMAR, LADANG, PINTU, pusatPetak } from './ruang.js';
 
@@ -44,6 +44,7 @@ export class Pandangan {
       layu: new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, color: '#8d6a48', emissive: '#4d3218' }), nyala: new T.MeshBasicMaterial({ vertexColors: true }), haus: new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, color: '#e8c987', emissive: '#2c220a' }),
       kaca: new T.MeshLambertMaterial({ color: '#bfeaff', transparent: true, opacity: 0.13, depthWrite: false, side: T.DoubleSide }),
       helm: new T.MeshLambertMaterial({ color: '#dff6ff', transparent: true, opacity: 0.22, depthWrite: false }),
+      alga: new T.MeshLambertMaterial({ color: '#5fce3a', transparent: true, opacity: 0.8, emissive: '#1f6a14' }), buih: new T.MeshBasicMaterial({ color: '#d9ffb8' }),
       air: new T.MeshLambertMaterial({ color: '#46b6ee', transparent: true, opacity: 0.75, emissive: '#0c4a78' }),
     };
     this.buatPesawat(); this.buatLadang(); this.buatAntariksa(); this.buatPercik();
@@ -124,6 +125,11 @@ export class Pandangan {
     for (const s of [-1, 1]) r.t(kotak(lw + 0.5, 0.17, 0.2, 0.06), kayu, lx, 0.06, lz + s * (ll / 2 + 0.13)).t(kotak(0.2, 0.17, ll + 0.5, 0.06), kayu, lx + s * (lw / 2 + 0.13), 0.06, lz);
     // kamar: kasur, meja, karpet, peti
     r.t(kotak(2, 0.4, 3.2, 0.12), krem2, -15.9, 0.24, -4.5).t(kotak(1.84, 0.26, 3, 0.12), '#fffaf0', -15.9, 0.52, -4.5).t(kotak(1.92, 0.24, 1.95, 0.11), oranye, -15.9, 0.6, -3.95).t(kotak(1.94, 0.25, 0.3, 0.1), '#fff1d6', -15.9, 0.605, -4.8).t(kotak(1.2, 0.24, 0.55, 0.11), '#ffffff', -15.9, 0.72, -5.55, { r: [0.15, 0, 0] }).t(kotak(2.1, 1.1, 0.2, 0.09), teal, -15.9, 0.6, -6.1);
+    // bioreaktor alga: tabung hijau bergelembung di antara kasur dan meja
+    const ax = -14.05, az = -5.9; r.t(tabung(0.42, 0.46, 0.5, 20), krem2, ax, 0.25, az).t(tabung(0.45, 0.45, 0.07, 20), oranye, ax, 0.52, az).t(tabung(0.42, 0.42, 0.26, 20), krem2, ax, 2.02, az).t(tabung(0.44, 0.44, 0.07, 20), teal, ax, 1.88, az).t(kotak(0.34, 0.12, 0.2, 0.04), gelap, ax, 0.33, az + 0.46).t(tabung(0.05, 0.05, 0.16, 8), oranye, ax, 0.47, az + 0.5).t(tabung(0.035, 0.035, 1.9, 6), gelap, ax + 0.47, 1.1, az - 0.1);
+    n.t(kotak(0.05, 1.28, 0.05, 0.02), '#f4ffd0', ax, 1.2, az - 0.36); for (let i = 0; i < 3; i++) n.t(bola(0.035, 6), '#8ff0a0', ax - 0.12 + i * 0.12, 2.03, az + 0.42);
+    const alga = this.tambah(tabung(0.36, 0.36, 1.3, 20), this.mat.alga, false); alga.geometry.translate(0, 0.65, 0); alga.position.set(ax, 0.55, az); this.alga = alga; const kacaAlga = this.tambah(tabung(0.4, 0.4, 1.34, 20), this.mat.helm, false); kacaAlga.position.set(ax, 1.2, az);
+    this.gelembung = Array.from({ length: 9 }, (_, i) => { const m = this.tambah(bola(0.028 + (i % 3) * 0.012, 6), this.mat.buih, false); m.userData = { x: ax + Math.sin(i * 2.4) * 0.22, z: az + 0.2 + Math.cos(i * 2.4) * 0.12, f: i / 9 }; return m; });
     r.t(kotak(2.4, 0.1, 0.95, 0.04), kayu, -11.9, 0.92, -5.85); for (const x of [-13, -10.8]) r.t(kotak(0.12, 0.9, 0.8, 0.03), gelap, x, 0.45, -5.85);
     r.t(kotak(1.05, 0.68, 0.09, 0.05), gelap, -11.9, 1.42, -6.0, { r: [-0.08, 0, 0] }).t(kotak(0.16, 0.18, 0.1, 0.03), gelap, -11.9, 1.03, -6).t(tabung(0.07, 0.06, 0.15, 10), '#e5533a', -11.05, 1.04, -5.7).t(kotak(0.36, 0.05, 0.26, 0.02), '#7a5bc0', -12.75, 1, -5.7, { r: [0, 0.3, 0] }).t(kotak(0.32, 0.05, 0.24, 0.02), '#e9c46a', -12.73, 1.05, -5.7, { r: [0, 0.1, 0] });
     n.t(kotak(0.95, 0.57, 0.05, 0.03), '#1d5c6e', -11.9, 1.42, -5.955, { r: [-0.08, 0, 0] }); for (let i = 0; i < 4; i++) n.t(kotak(0.3 + (i * 37 % 40) / 100, 0.045, 0.02, 0.01), i ? '#8ff0e0' : '#ffd766', -12.1, 1.6 - i * 0.11, -5.92);
@@ -229,6 +235,7 @@ export class Pandangan {
     for (let i = 0; i < N; i++) { const u = this.isi[i]; if (!u.o.visible) continue; if (u.tumbuh < 1) { u.tumbuh = Math.min(1, u.tumbuh + dt * 3.2); const t = u.tumbuh, e = 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2; u.o.scale.setScalar(Math.max(0.01, e)); } else if (u.o.scale.x !== 1) u.o.scale.setScalar(1); const dx = o.x - u.o.position.x, dz = o.z - u.o.position.z, dekat = k.petak[i].tanam ? Math.max(0, 1 - Math.hypot(dx, dz) / 0.8) * 0.35 : 0; u.o.rotation.x = Math.sin(w * 1.6 + i) * (k.petak[i].tanam ? 0.035 : 0) - Math.sign(dz) * dekat; u.o.rotation.z = Math.cos(w * 1.3 + i * 2) * (k.petak[i].tanam ? 0.03 : 0) + Math.sign(dx) * dekat; }
     // penanda petak dan benda
     this.tanda.visible = info.petak >= 0; if (this.tanda.visible) { const q = pusatPetak(info.petak); this.tanda.position.set(q.x, 0.16, q.z); this.tanda.scale.setScalar(0.96 + Math.sin(w * 5) * 0.025); this.tanda.material.color.set(info.bisa ? '#ffffff' : '#ff9d86'); this.tanda.material.opacity = info.bisa ? 0.95 : 0.55; }
+    const ta = 0.12 + 0.88 * Math.min(1, (k.alga ?? ALGA_PENUH) / ALGA_PENUH); this.alga.scale.y = lerp(this.alga.scale.y, ta, Math.min(1, dt * 3)); for (const m of this.gelembung) { const e = (w * 0.3 + m.userData.f) % 1; m.position.set(m.userData.x + Math.sin(w * 2 + m.userData.f * 9) * 0.02, 0.6 + e * 1.22 * this.alga.scale.y, m.userData.z); }
     this.air.scale.y = lerp(this.air.scale.y, Math.max(0.03, (k.tandon ?? 60) / 60), Math.min(1, dt * 3)); this.sel.rotation.y = w * (k.sintesa ? 3.2 : 0.7);
     this.panah.visible = !!info.panah; if (info.panah) { this.panah.position.set(info.panah.x, info.panah.y + Math.sin(w * 4) * 0.09, info.panah.z); this.panah.rotation.y = w * 2; }
     // percikan

@@ -30,7 +30,7 @@ img{display:block;pointer-events:none}svg{display:block;width:24px;height:24px}
 .kartu{background:#1d1636d9;color:#fff8ea;border-radius:16px;padding:7px 12px 9px}
 #waktu{display:grid;grid-template-columns:1fr auto;align-items:baseline;line-height:1.15}#jam{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums}#hari{font-size:15px;font-weight:700}#musim{font-size:13px;color:#ffd9a3}
 .bar{grid-column:1/-1;height:13px;border-radius:7px;background:#ffffff2e;margin-top:6px;overflow:hidden;position:relative}.bar i{display:block;height:100%;border-radius:7px;background:#8fdc5c;transition:width .25s}.bar.tipis i{background:#ffb03a}.bar.kritis i{background:#ff6a4d}
-.barket{grid-column:1/-1;display:flex;justify-content:space-between;font-size:13px;margin-top:2px;color:#efe4f5}
+.ukur{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr 24px;gap:2px 8px;align-items:center;font-size:13px;line-height:1.25;margin-top:5px;color:#efe4f5}.ukur .bar{grid-column:auto;margin:0;height:11px}.ukur span:nth-child(3n){text-align:right}#kenyang i{background:#ffc46b}#kenyang.tipis i,#kenyang.kritis i{background:#ff6a4d}
 #misi b{display:flex;justify-content:space-between;gap:8px;font-size:15px;line-height:1.2}#misi span{font-size:13px;line-height:1.25;color:#e2d6ee;display:block;margin-top:2px}#misi em{font-style:normal;color:#ffd34d;white-space:nowrap}
 #misi.baru{animation:denyut .5s}@keyframes denyut{40%{transform:scale(1.05);background:#1f7f7a}}
 #kanan{right:var(--ka);top:var(--at);display:flex;gap:8px;pointer-events:auto;align-items:center}
@@ -89,7 +89,7 @@ img{display:block;pointer-events:none}svg{display:block;width:24px;height:24px}
   <div id="daerah"></div>
   <div id="stik" aria-hidden="true"><i></i></div>
   <div id="atas">
-    <div class="kartu" id="waktu"><div><div id="hari"></div><div id="musim"></div></div><div id="jam"></div><div class="bar" id="tenaga"><i></i></div><div class="barket"><span>Tenaga</span><span id="tenagaN"></span></div></div>
+    <div class="kartu" id="waktu"><div><div id="hari"></div><div id="musim"></div></div><div id="jam"></div><div class="ukur"><span>Tenaga</span><div class="bar" id="tenaga"><i></i></div><span id="tenagaN"></span><span>Kenyang</span><div class="bar" id="kenyang"><i></i></div><span id="kenyangN"></span></div></div>
     <div class="kartu" id="misi"></div>
   </div>
   <div id="kabar" role="status"></div>

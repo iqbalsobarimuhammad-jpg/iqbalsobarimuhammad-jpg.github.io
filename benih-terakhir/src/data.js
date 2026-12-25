@@ -11,13 +11,13 @@ export const MUSIM = [
   { id: 'gelap', nama: 'Ruang Gelap', ket: 'Jauh dari bintang mana pun. Hemat tenaga.' },
 ];
 
-// hari: jumlah hari disiram sampai panen. lagi: berbuah lagi setelah sekian hari (0 = sekali panen). buah: hasil sekali panen dari satu benih. biji: benih dari satu buah. jual dan tenaga dihitung per buah.
+// hari: jumlah hari disiram sampai panen. lagi: berbuah lagi setelah sekian hari (0 = sekali panen). buah: hasil sekali panen dari satu benih. biji: benih dari satu buah. jual, tenaga, dan kenyang dihitung per buah.
 export const TANAMAN = {
-  bayam: { nama: 'Bayam', hari: 4, lagi: 0, buah: 3, biji: 2, jual: 10, tenaga: 6, musim: [0, 1, 2, 3], ket: 'Cepat dan tahan di mana saja.' },
-  cabai: { nama: 'Cabai', hari: 6, lagi: 3, buah: 3, biji: 2, jual: 6, tenaga: 2, musim: [0, 2], ket: 'Berbuah terus tiap 3 hari.' },
-  tomat: { nama: 'Tomat', hari: 8, lagi: 3, buah: 3, biji: 2, jual: 11, tenaga: 7, musim: [0, 2], ket: 'Lama di awal, lalu berbuah terus.' },
-  jagung: { nama: 'Jagung', hari: 10, lagi: 0, buah: 4, biji: 2, jual: 28, tenaga: 10, musim: [0, 1, 3], ket: 'Tahan dingin dan gelap.' },
-  semangka: { nama: 'Semangka', hari: 13, lagi: 0, buah: 3, biji: 2, jual: 65, tenaga: 20, musim: [0, 2], ket: 'Paling berharga, paling butuh sabar.' },
+  bayam: { nama: 'Bayam', hari: 4, lagi: 0, buah: 3, biji: 2, jual: 10, tenaga: 6, kenyang: 12, musim: [0, 1, 2, 3], ket: 'Cepat dan tahan di mana saja.' },
+  cabai: { nama: 'Cabai', hari: 6, lagi: 3, buah: 3, biji: 2, jual: 6, tenaga: 2, kenyang: 5, musim: [0, 2], ket: 'Berbuah terus tiap 3 hari.' },
+  tomat: { nama: 'Tomat', hari: 8, lagi: 3, buah: 3, biji: 2, jual: 11, tenaga: 7, kenyang: 15, musim: [0, 2], ket: 'Lama di awal, lalu berbuah terus.' },
+  jagung: { nama: 'Jagung', hari: 10, lagi: 0, buah: 4, biji: 2, jual: 28, tenaga: 10, kenyang: 22, musim: [0, 1, 3], ket: 'Tahan dingin dan gelap.' },
+  semangka: { nama: 'Semangka', hari: 13, lagi: 0, buah: 3, biji: 2, jual: 65, tenaga: 20, kenyang: 35, musim: [0, 2], ket: 'Paling berharga, paling butuh sabar.' },
 };
 export const BENIH_AWAL = { bayam: 6, cabai: 2 };
 
@@ -44,7 +44,11 @@ export const PAGI = 6 * 60, TENGAH_MALAM = 24 * 60, PINGSAN = 26 * 60;
 export const TARGET_PANGAN = 1500;
 
 // Misi pembuka sekaligus tutorial. hitung = penghitung di keadaan.hitung
+// Makan: kenyang turun LAPAR_HARIAN tiap 24 jam. Bioreaktor memberi 1 porsi alga tiap pagi, belum cukup untuk sehari penuh, sisanya dari kebun.
+export const KENYANG_PENUH = 100, LAPAR_HARIAN = 60, LAPAR = 20, ALGA_KENYANG = 40, ALGA_PENUH = 4; // stok awal cukup sampai panen pertama
+
 export const MISI = [
+  { hitung: 'makan', target: 1, judul: 'Sarapan dulu', ket: 'Ambil alga di tabung hijau sebelah kasur.' },
   { hitung: 'bersih', target: 3, judul: 'Bersihkan 3 petak', ket: 'Semak pakai Sabit, puing pakai Palu.' },
   { hitung: 'olah', target: 6, judul: 'Cangkul 6 petak', ket: 'Berdiri di kebun, pilih Cangkul, tekan tombol besar.' },
   { hitung: 'tanam', target: 6, judul: 'Tanam 6 benih', ket: 'Pilih Benih, lalu tekan di tanah yang sudah dicangkul.' },

@@ -20,7 +20,7 @@ Cerita, nama, model, suara, dan musiknya asli. Semua bentuk 3D dan bunyi dibuat 
 - Satu musim 30 hari, empat wilayah antariksa: Dekat Bintang, Sabuk Es, Kabut Nebula, Ruang Gelap.
 - Tanaman tumbuh hanya kalau disiram hari itu. Lupa menyiram tidak mematikan. Ganti musim melayukan yang tidak cocok.
 - Satu jam di game = 38 detik. Tidur lewat tengah malam: tenaga 75. Sampai jam 2: ambruk, tenaga 50.
-- Setoran ke Bank Pangan dibayar besok paginya. Target Tahap 1: 1.500 pangan, sekitar hari ke-23 kalau rajin dan ke-30 kalau santai menurut robot uji.
+- Setoran ke Bank Pangan dibayar besok paginya. Target Tahap 1: 1.500 pangan, sekitar hari ke-23 kalau rajin dan ke-42 kalau santai menurut robot uji.
 
 ## Isi kode
 | File | Isi |
@@ -47,6 +47,10 @@ cd android && BENIH_KUNCI=/lokasi/kunci.properties gradle assembleRelease
 
 `kunci.properties` (`berkas`, `sandi`, `alias`) dan file `.jks` di sebelahnya **tidak boleh masuk repo**. Kalau kuncinya hilang, versi baru tidak bisa dipasang menimpa yang lama.
 Naikkan `versionCode` tiap rilis. Alamat `ASAL` di `LayarUtama.java` jangan diubah, karena simpanan pemain ada di situ. Butuh Android 7+ dan WebView 102+.
+
+## Makan
+
+Kenyang turun 60 tiap 24 jam (`LAPAR_HARIAN`). Bioreaktor alga di kamar menumbuhkan 1 porsi (+40) tiap pagi, jadi sisanya harus dari hasil kebun. Bangun dengan kenyang di bawah 20 memberi 75% tenaga, dan 50% kalau kosong sama sekali. Lapar tidak pernah mematikan. Setor ke Bank Pangan memberi kredit dan mengisi target untuk membangunkan penumpang.
 
 ## Benih dan sintesa
 

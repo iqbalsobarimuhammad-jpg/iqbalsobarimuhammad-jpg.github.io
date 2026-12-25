@@ -1,7 +1,7 @@
 // Aturan main tanpa gambar. Semua fungsi mengubah "k" (keadaan) dan mengembalikan hasil untuk ditampilkan.
-import { HARI_MUSIM, LEBAR, DALAM, MUSIM, TANAMAN, ALAT, TENAGA_PENUH, AIR_PENUH, PAGI, TENGAH_MALAM, PINGSAN, TARGET_PANGAN, MISI, BENIH_AWAL, RAMUAN, DAYA_COBA, TANDON_PENUH, DAUR_AIR } from './data.js';
+import { HARI_MUSIM, LEBAR, DALAM, MUSIM, TANAMAN, ALAT, TENAGA_PENUH, AIR_PENUH, PAGI, TENGAH_MALAM, PINGSAN, TARGET_PANGAN, MISI, BENIH_AWAL, RAMUAN, DAYA_COBA, TANDON_PENUH, DAUR_AIR, KENYANG_PENUH, LAPAR_HARIAN, LAPAR, ALGA_KENYANG, ALGA_PENUH } from './data.js';
 
-export const VERSI = 3;
+export const VERSI = 4;
 
 // Pengacak yang benihnya ikut disimpan, supaya muat ulang tidak mengubah nasib.
 function acak(k) {
@@ -14,7 +14,7 @@ const petakKosong = () => ({ isi: null, olah: false, basah: false, tanam: null, 
 export function baru({ nama = 'Astronot', rupa = 0, benih = Date.now() } = {}) {
   const k = {
     versi: VERSI, nama, rupa, acak: benih >>> 0,
-    hari: 1, menit: PAGI, tenaga: TENAGA_PENUH, kredit: 60, pangan: 0, air: AIR_PENUH, tandon: 36,
+    hari: 1, menit: PAGI, tenaga: TENAGA_PENUH, kredit: 60, pangan: 0, air: AIR_PENUH, tandon: 36, kenyang: 35, alga: ALGA_PENUH,
     alat: 'tangan', benihPilih: 'bayam', benih: { ...BENIH_AWAL }, hasil: {}, setoran: {},
     petak: Array.from({ length: LEBAR * DALAM }, petakKosong),
     sintesa: null, gen: { kenal: Object.keys(BENIH_AWAL), coba: {}, jadi: {} }, // coba: gagal per pasangan, jadi: berhasil per pasangan
@@ -145,13 +145,21 @@ export function setor(k, id, n = 1) {
 }
 export function makan(k, id) {
   if (!(k.hasil[id] > 0)) return { gagal: 'Tidak punya.' };
-  if (k.tenaga >= TENAGA_PENUH) return { gagal: 'Tenagamu masih penuh.' };
+  if (k.kenyang >= KENYANG_PENUH && k.tenaga >= TENAGA_PENUH) return { gagal: 'Kamu masih kenyang.' };
   if (!--k.hasil[id]) delete k.hasil[id];
   k.tenaga = Math.min(TENAGA_PENUH, k.tenaga + TANAMAN[id].tenaga);
-  return { tenaga: TANAMAN[id].tenaga };
+  k.kenyang = Math.min(KENYANG_PENUH, k.kenyang + TANAMAN[id].kenyang);
+  return { tenaga: TANAMAN[id].tenaga, kenyang: TANAMAN[id].kenyang, misi: catat(k, 'makan') };
 }
+export function makanAlga(k) {
+  if (!(k.alga > 0)) return { gagal: 'Alga habis. Tumbuh satu porsi lagi besok pagi.' };
+  if (k.kenyang > KENYANG_PENUH - 15) return { gagal: 'Kamu masih kenyang. Simpan alganya.' };
+  k.alga--; k.kenyang = Math.min(KENYANG_PENUH, k.kenyang + ALGA_KENYANG); return { kenyang: ALGA_KENYANG, misi: catat(k, 'makan') };
+}
+export const kenyangBesok = (k) => Math.max(0, k.kenyang - (1440 + PAGI - k.menit) * LAPAR_HARIAN / 1440);
+const lapar = (k, menit) => { k.kenyang = Math.max(0, k.kenyang - menit * LAPAR_HARIAN / 1440); };
 // true kalau sudah terlalu larut dan pemain ambruk
-export function maju(k, menit) { k.menit = Math.min(PINGSAN, k.menit + menit); return k.menit >= PINGSAN; }
+export function maju(k, menit) { lapar(k, Math.min(menit, PINGSAN - k.menit)); k.menit = Math.min(PINGSAN, k.menit + menit); return k.menit >= PINGSAN; }
 
 // Pergantian hari. Mengembalikan ringkasan untuk layar pagi.
 export function tidur(k) {
@@ -159,7 +167,8 @@ export function tidur(k) {
   const larut = k.menit > TENGAH_MALAM;
   for (const [id, n] of Object.entries(k.setoran)) { const nilai = TANAMAN[id].jual * n; r.setoran.push({ id, n, nilai }); r.kredit += nilai; }
   k.kredit += r.kredit; k.pangan += r.kredit; k.setoran = {};
-  k.hari++; k.menit = PAGI;
+  lapar(k, 1440 + PAGI - k.menit); // tidur cepat tidak menghemat makanan
+  k.hari++; k.menit = PAGI; k.alga = Math.min(ALGA_PENUH, k.alga + 1);
   for (const p of k.petak) {
     if (p.tanam && !p.layu) {
       if (p.siap) { /* menunggu dipanen */ }
@@ -171,7 +180,9 @@ export function tidur(k) {
     else if (!p.isi && !p.tanam && acak(k) < 0.012) p.isi = 'semak';
     p.basah = false;
   }
-  k.tenaga = r.pingsan ? TENAGA_PENUH * 0.5 : larut ? TENAGA_PENUH * 0.75 : TENAGA_PENUH;
+  // Perut kosong membuat tidur tidak memulihkan tenaga. Tidak pernah mematikan, supaya selalu bisa bangkit.
+  r.larut = larut; r.lapar = k.kenyang <= 0 ? 2 : k.kenyang < LAPAR ? 1 : 0;
+  k.tenaga = Math.round(TENAGA_PENUH * Math.max(0.35, (r.pingsan ? 0.5 : larut ? 0.75 : 1) * [1, 0.75, 0.5][r.lapar]));
   k.tandon = Math.min(TANDON_PENUH, k.tandon + DAUR_AIR); k.tempat = null;
   if (k.sintesa) r.sintesa = hasilSintesa(k);
   // Jangan sampai buntu: benih, hasil, dan tanaman habis semua
