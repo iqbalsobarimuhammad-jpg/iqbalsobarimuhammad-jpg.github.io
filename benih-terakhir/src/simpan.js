@@ -1,6 +1,6 @@
 // Tiga slot simpan di HP ini. Simpanan lama selalu disisihkan dulu sebagai cadangan.
 import { VERSI, baru } from './permainan.js';
-import { TANAMAN, ALAT, TENAGA_PENUH, AIR_PENUH, TANDON_PENUH, KENYANG_PENUH, ALGA_PENUH, PAGI, PINGSAN, MISI } from './data.js';
+import { TANAMAN, ALAT, TENAGA_PENUH, AIR_PENUH, TANDON_PENUH, KENYANG_PENUH, ALGA_PENUH, MASAKAN, RUANGAN, PAGI, PINGSAN, MISI } from './data.js';
 
 const AWAL = 'benih.', memori = new Map();
 export const SLOT = [1, 2, 3];
@@ -18,10 +18,12 @@ const PINDAH = {
   2: (d) => { const kali = (o) => Object.fromEntries(Object.entries(o || {}).filter(([id]) => TANAMAN[id]).map(([id, n]) => [id, n * TANAMAN[id].buah])); return { ...d, hasil: kali(d.hasil), setoran: kali(d.setoran) }; },
   // 4: rasa lapar dan bioreaktor alga, dengan misi makan di urutan pertama
   3: (d) => ({ ...d, kenyang: 70, alga: 3, misi: (d.misi || 0) + 1 }),
+  // 5: dapur dan logam. Puing yang sudah dihancurkan sebelum ada logam tetap dihitung
+  4: (d) => ({ ...d, masakan: {}, ruang: { dapur: false }, logam: 2 * Math.max(0, 12 - (d.petak || []).filter((p) => p?.isi === 'puing').length) }),
 };
 
 const angka = (v, a, b, bawaan) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : bawaan);
-const tasRapi = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([id, n]) => TANAMAN[id] && Number.isInteger(n) && n > 0));
+const tasRapi = (o, daftar = TANAMAN) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([id, n]) => Object.hasOwn(daftar, id) && Number.isInteger(n) && n > 0));
 export function rapikan(d) {
   if (!d || typeof d !== 'object' || !Number.isInteger(d.versi)) throw new Error('rusak');
   if (d.versi > VERSI) throw Object.assign(new Error('Simpanan ini dari versi game yang lebih baru.'), { lebihBaru: true });
@@ -35,7 +37,7 @@ export function rapikan(d) {
     sintesa: TANAMAN[d.sintesa?.a] && TANAMAN[d.sintesa?.b] ? { a: d.sintesa.a, b: d.sintesa.b } : null,
     gen: { kenal: [...new Set(['bayam', 'cabai', ...(Array.isArray(d.gen?.kenal) ? d.gen.kenal : [])])].filter((t) => TANAMAN[t]), coba: { ...d.gen?.coba }, jadi: { ...d.gen?.jadi } },
     alat: ALAT[d.alat] ? d.alat : 'tangan', benihPilih: TANAMAN[d.benihPilih] ? d.benihPilih : 'bayam',
-    benih: tasRapi(d.benih), hasil: tasRapi(d.hasil), setoran: tasRapi(d.setoran), hitung: { ...(d.hitung || {}) },
+    benih: tasRapi(d.benih), hasil: tasRapi(d.hasil), masakan: tasRapi(d.masakan, MASAKAN), logam: Math.floor(angka(d.logam, 0, 1e6, 0)), ruang: Object.fromEntries(Object.keys(RUANGAN).map((r) => [r, d.ruang?.[r] === true])), setoran: tasRapi(d.setoran), hitung: { ...(d.hitung || {}) },
     petak: d.petak.map((p) => { const t = TANAMAN[p?.tanam] ? p.tanam : null; return { isi: ['puing', 'semak'].includes(p?.isi) ? p.isi : null, olah: !!p?.olah, basah: !!p?.basah, tanam: t, umur: angka(p?.umur, 0, 99, 0), siap: !!(t && p.siap), layu: !!(t && p.layu), haus: angka(p?.haus, 0, 9, 0) }; }),
   };
 }

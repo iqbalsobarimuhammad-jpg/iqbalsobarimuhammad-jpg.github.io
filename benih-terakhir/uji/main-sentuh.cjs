@@ -1,7 +1,8 @@
-// Main sungguhan lewat sentuhan di browser: node uji/main-sentuh.cjs [alamat]. Butuh Playwright dan server berkas di folder game.
+// Main sungguhan lewat sentuhan di browser: node uji/main-sentuh.cjs [alamat] [1|2]. Tanpa angka, kedua bagian dijalankan bersamaan. Butuh Playwright dan server berkas di folder game.
 const { chromium } = require('playwright'), assert = require('node:assert/strict');
-const alamat = (process.argv[2] || 'http://127.0.0.1:8123/') + '#uji';
-(async () => {
+const alamat = (process.argv[2] || 'http://127.0.0.1:8123/') + '#uji', bagian = process.argv[3];
+if (!bagian) { const { spawn } = require('node:child_process'); for (const n of ['1', '2']) spawn(process.execPath, [__filename, process.argv[2] || 'http://127.0.0.1:8123/', n], { stdio: 'inherit' }).on('exit', (c) => { process.exitCode ||= c; }); }
+else (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), c = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }), p = await c.newPage(), salah = [];
   p.on('pageerror', (e) => salah.push(e.stack)); p.on('console', (m) => m.type() === 'error' && salah.push(m.text()));
   const cdp = await c.newCDPSession(p), jari = new Map(), kirim = (type) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...jari].map(([id, [x, y]]) => ({ id, x, y })) });
@@ -15,6 +16,14 @@ const alamat = (process.argv[2] || 'http://127.0.0.1:8123/') + '#uji';
   const tekan = async () => { await turun(2, 772, 320); await p.waitForTimeout(60); await naik(2); await p.waitForTimeout(480); };
   const ketukAlat = (a) => p.tap(`[data-alat=${a}]`), alat = async (a) => { if ((await k()).alat !== a) await ketukAlat(a); }, pusat = (i) => ({ x: -6 + (i % 10 + 0.5) * 1.2, z: -3.1 + (Math.floor(i / 10) + 0.5) * 1.2 });
 
+  if (bagian === '2') {
+  let s;
+  await siapkan(); await u(() => localStorage.setItem('benih.setelan', '{"pembuka":true}')); await siapkan(); await p.tap('[data-baru="1"]'); await p.tap('[data-k=mulai]'); await p.waitForSelector('#lewati:not([hidden])'); await p.waitForTimeout(700); await p.tap('#lewati'); await p.waitForSelector('#obrol:not([hidden])', { timeout: 8000 }); assert.equal(await u(() => document.body.dataset.mode), 'main'); console.log('ok  kali kedua pembuka bisa dilewati'); await obrolBeres(); await u(() => { __uji.k.petak.forEach((q) => { q.isi = null; }); __uji.pandang.ladang(__uji.k); });
+  await ke(-11, -4.1); await ke(-6.5, -4.1); await ke(7.7, -4.1); await hadap(1, 0); await turun(1, 110, 290); await geser(1, 162, 290); await p.waitForTimeout(500); await naik(1); assert.ok((await ori()).x < 8.6, 'dapur rusak masih tertutup'); await tekan(); assert.equal(await p.isDisabled('[data-k=ya]'), true); await p.tap('.tutup');
+  await u(() => Object.assign(__uji.k, { logam: 11, kredit: 130, hasil: { bayam: 4, cabai: 1 }, masakan: {}, tandon: 30, kenyang: 20, misi: 10 })); await tekan(); await p.tap('[data-k=ya]'); await p.waitForSelector('#obrol:not([hidden])', { timeout: 8000 }); await obrolBeres(); s = await k(); assert.equal(s.ruang.dapur, true); assert.equal(s.logam, 1); assert.equal(s.kredit, 20); assert.equal(s.misi, 11);
+  await ke(12.6, -4.7); await hadap(0, -1); assert.equal(await p.textContent('#aksi span'), 'Masak'); await tekan(); await p.tap('[data-k=masak][data-v=sup_bayam]'); s = await k(); assert.deepEqual(s.masakan, { sup_bayam: 1 }); assert.deepEqual(s.hasil, { bayam: 2, cabai: 1 }); assert.equal(s.misi, 12); await p.tap('[data-k=tas]'); await p.tap('[data-k=santap]'); s = await k(); assert.deepEqual(s.masakan, {}); assert.ok(s.kenyang > 58); await p.tap('.tutup');
+  await ke(16.7, -4.1); await hadap(1, 0); await tekan(); await p.waitForSelector('#obrol:not([hidden])'); await obrolBeres(); await u(() => window.__simpan()); const di = await ori(); await siapkan(); await p.tap('[data-buka="1"]'); await p.waitForFunction(() => document.body.dataset.mode === 'main' && !__uji.sibuk); assert.ok(Math.abs((await ori()).x - di.x) < 0.05); await ke(9.6, -4.1); await ke(7.4, -4.1); console.log('ok  dapur: perbaiki, masak, makan, simpan di dalam dapur, jalan balik ke kebun');
+  } else {
   await siapkan(); await p.tap('[data-baru="1"]'); await p.fill('#nama', '<b>Bo'); await p.tap('[data-k=mulai]');
   await p.waitForFunction(() => __uji.pembuka); assert.equal(await p.isVisible('#lewati'), false); assert.equal(await u(() => window.__kembali()), true); assert.ok(await u(() => !!__uji.pembuka), 'kali pertama tidak bisa dilewati'); await p.waitForFunction(() => document.getElementById('narasi').textContent.startsWith('Bumi tidak')); const lagu = (id) => p.waitForFunction((x) => __uji.keadaanLagu().kini === x, id, { timeout: 15000 }); await lagu('pembuka');
   await u(() => { const j = setInterval(() => { const f = __uji.pembuka; if (f) f.t += 0.5; else clearInterval(j); }, 40); }); await p.waitForSelector('#obrol:not([hidden])', { timeout: 25000 }); console.log('ok  pembuka diputar utuh lalu bangun di kamar'); await obrolBeres(); await lagu('kebun'); console.log('ok  lagu berganti: pembuka lalu kebun');
@@ -39,6 +48,6 @@ const alamat = (process.argv[2] || 'http://127.0.0.1:8123/') + '#uji';
   assert.equal(await u(() => window.__kembali()), true); assert.equal(await p.locator('.panel').count(), 0); await u(() => window.__kembali()); await p.waitForSelector('text=Simpan sekarang'); const m1 = (await k()).menit; await p.waitForTimeout(500); assert.equal((await k()).menit, m1); console.log('ok  tombol kembali Android; waktu berhenti saat menu terbuka'); await u(() => window.__kembali());
   await u(() => { __uji.k.menit = 1200; }); await lagu('malam'); await u(() => { __uji.k.menit = 1559.5; }); await p.waitForSelector('text=Kamu ketiduran', { timeout: 8000 }); { const t = await k(); assert.equal(t.tenaga, t.kenyang <= 0 ? 35 : t.kenyang < 20 ? 38 : 50); } console.log('ok  lagu malam; begadang sampai jam 2: ambruk, tenaga setengah');
   await p.tap('.panel .utama'); await p.waitForSelector('#obrol:not([hidden])'); s = await k(); assert.equal(s.sintesa, null); assert.equal((s.gen.coba['bayam+cabai'] || 0) + (s.gen.jadi['bayam+cabai'] || 0), 1); await obrolBeres(); console.log('ok  Nara melaporkan hasil sintesa');
-  await siapkan(); await p.tap('[data-baru="2"]'); await p.tap('[data-k=mulai]'); await p.waitForSelector('#lewati:not([hidden])'); await p.waitForTimeout(700); await p.tap('#lewati'); await p.waitForSelector('#obrol:not([hidden])', { timeout: 8000 }); assert.equal(await u(() => document.body.dataset.mode), 'main'); console.log('ok  kali kedua pembuka bisa dilewati');
-  assert.deepEqual(salah, []); await b.close(); console.log('\nsemua lolos');
+  }
+  assert.deepEqual(salah, []); await b.close(); console.log(`bagian ${bagian} lolos`);
 })().catch((e) => { console.error('GAGAL', e.message.slice(0, 1500)); process.exit(1); });

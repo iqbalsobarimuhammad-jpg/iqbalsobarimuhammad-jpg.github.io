@@ -91,6 +91,22 @@ export const geoHasil = (id) => (id === 'bayam' ? geoTanaman('bayam', 4) : simpa
   if (id === 'jagung') { r.t(kapsul(0.115, 0.36), '#f2b41c', 0, 0.36, 0); for (let b = 0; b < 9; b++) for (let i = 0; i < 10; i++) { const s = (i + (b % 2) / 2) * 0.628; r.t(batu(0.034, 1), '#ffd84a', Math.cos(s) * 0.11, 0.2 + b * 0.042, Math.sin(s) * 0.11); } for (let i = 0; i < 4; i++) r.t(kerucut(0.13, 0.42, 5), HIJAU[i], Math.cos(i * 1.57 + 0.6) * 0.1, 0.13, Math.sin(i * 1.57 + 0.6) * 0.1, { s: [0.9, 1, 0.9], r: [Math.sin(i * 1.57 + 0.6) * 0.35, 0, -Math.cos(i * 1.57 + 0.6) * 0.35] }); }
   if (id === 'semangka') { r.t(bola(0.31, 20), '#2f8f3e', 0, 0.28, 0, { s: [1.12, 0.92, 1], gelap: 0.25 }); for (let i = 0; i < 6; i++) r.t(cincin(0.302, 0.02, 16, PI), '#a5dc6b', 0, 0.28, 0, { r: [0, i * PI / 6, 0], s: [1.12, 0.95, 1] }); r.t(tabung(0.018, 0.025, 0.12, 5), '#6b8f3a', 0, 0.6, 0, { r: [0.3, 0, 0.2] }); }
 }));
+// Masakan di mangkuk atau piring, untuk ikon dan meja makan
+const KUAH = { sup_bayam: '#7fae3c', tumis_pedas: '#5a8f34', mi_alga: '#6fbf4a', sup_tomat: '#e2532f', jagung_bakar: '#8a5a36', sayur_kebun: '#c98a3a', es_semangka: '#ffd9dc' };
+export const geoMasakan = (id) => simpanan('masakan' + id, (r) => {
+  const a = pengacak(id.length * 31 + 7), sebar = (n, f) => { for (let i = 0; i < n; i++) { const s = a() * 6.3, j = Math.sqrt(a()) * 0.2; f(Math.cos(s) * j, Math.sin(s) * j, i); } }, putih = id === 'jagung_bakar' ? '#e9e3d6' : ['#2f8f8a', '#ee8840', '#f4efe6'][id.length % 3];
+  r.t(tabung(0.33, 0.17, 0.2, 24), putih, 0, 0.12, 0, { gelap: 0.2 }).t(cincin(0.325, 0.022, 28), '#fff6e4', 0, 0.22, 0, { r: [PI / 2, 0, 0] }).t(tabung(0.3, 0.3, 0.02, 24), KUAH[id], 0, 0.215, 0);
+  if (/bayam|tumis|sayur|tomat/.test(id)) sebar(9, (x, z, i) => r.t(batu(0.075, 1), HIJAU[i % 4], x, 0.24, z, { s: [1.3, 0.35, 0.8], r: [a() - 0.5, a() * 3, a() - 0.5] }));
+  if (/pedas|mi_/.test(id)) sebar(6, (x, z) => r.t(cincin(0.04, 0.016, 8), '#e02a1e', x, 0.27, z, { r: [PI / 2 + a() - 0.5, a(), 0] }));
+  if (id === 'mi_alga') for (let i = 0; i < 8; i++) r.t(cincin(0.08 + i * 0.022, 0.014, 18, PI * 1.6), i % 2 ? '#a9d85a' : '#86c440', (a() - 0.5) * 0.08, 0.24 + i % 3 * 0.012, (a() - 0.5) * 0.08, { r: [PI / 2, 0, a() * 6] });
+  if (/tomat|sayur/.test(id)) sebar(5, (x, z) => r.t(bola(0.06, 10), '#e8382b', x, 0.25, z, { s: [1, 0.7, 1] }));
+  if (id === 'sayur_kebun') sebar(14, (x, z) => r.t(batu(0.028, 1), '#ffd84a', x, 0.29, z));
+  if (id === 'jagung_bakar') for (const q of [-0.09, 0.09]) { r.t(kapsul(0.08, 0.36), '#f2b41c', q, 0.3, 0, { r: [PI / 2, 0, 0.2] }); for (let i = 0; i < 16; i++) r.t(batu(0.027, 1), i % 5 ? '#ffd84a' : '#8a4a1c', q + (i % 3 - 1) * 0.045, 0.365 - Math.abs(i % 3 - 1) * 0.02, -0.17 + Math.floor(i / 3) * 0.07); }
+  if (id === 'es_semangka') { sebar(8, (x, z) => r.t(kotak(0.09, 0.09, 0.09, 0.02), '#ff5a62', x, 0.27, z, { r: [a(), a(), a()] })); sebar(6, (x, z) => r.t(kotak(0.07, 0.07, 0.07, 0.015), '#dff6ff', x, 0.3, z, { r: [a(), a(), a()] })); }
+});
+export const geoLogam = () => simpanan('logam', (r) => {
+  r.t(kotak(0.5, 0.07, 0.34, 0.02), '#aab4bf', 0, 0.05, 0, { r: [0, 0.3, 0] }).t(kotak(0.42, 0.07, 0.3, 0.02), '#8a95a2', 0.03, 0.13, 0.02, { r: [0.08, -0.35, 0] }).t(cincin(0.13, 0.05, 14), '#ee8840', -0.05, 0.24, 0.02, { r: [PI / 2 - 0.2, 0, 0] }); for (let i = 0; i < 8; i++) r.t(kotak(0.06, 0.08, 0.06, 0.01), '#ee8840', -0.05 + Math.cos(i * PI / 4) * 0.19, 0.24, 0.02 + Math.sin(i * PI / 4) * 0.19, { r: [0, -i * PI / 4, 0] }); r.t(tabung(0.035, 0.035, 0.34, 8), '#cfd6dd', 0.2, 0.22, -0.02, { r: [0.4, 0, 1.2] });
+});
 export const tahapTanaman = (p, hari) => (p.siap ? 4 : p.umur <= 0 ? 0 : Math.min(3, 1 + Math.floor((p.umur / hari) * 3)));
 
 export const geoSemak = (n) => simpanan('semak' + n, (r) => {

@@ -52,6 +52,12 @@ Naikkan `versionCode` tiap rilis. Alamat `ASAL` di `LayarUtama.java` jangan diub
 
 Kenyang turun 60 tiap 24 jam (`LAPAR_HARIAN`). Bioreaktor alga di kamar menumbuhkan 1 porsi (+40) tiap pagi, jadi sisanya harus dari hasil kebun. Bangun dengan kenyang di bawah 20 memberi 75% tenaga, dan 50% kalau kosong sama sekali. Lapar tidak pernah mematikan. Setor ke Bank Pangan memberi kredit dan mengisi target untuk membangunkan penumpang.
 
+## Ruangan dan dapur
+
+Puing yang dihancurkan palu memberi logam (`LOGAM_PUING`). Ruangan diperbaiki dengan logam dan kredit (`RUANGAN` di `src/data.js`), statusnya di `k.ruang`, dan denahnya dibuka oleh `aturDenah` di `src/ruang.js`. Setiap permainan baru dijamin punya cukup puing untuk memperbaiki dapur. Masakan (`MASAKAN`) memakai hasil kebun dan air kapal, dan lebih mengenyangkan daripada bahannya dimakan mentah.
+
+Simpanan contoh `uji/simpan-v4.json` berasal dari APK 0.2.2.
+
 ## Benih dan sintesa
 
 Tidak ada toko benih. Pemain mulai dengan 6 bayam dan 2 cabai. Satu benih memberi beberapa buah sekali panen (`buah` di `src/data.js`, bayam 3), dan satu buah bisa dijadikan 2 benih di Lab Benih, dan jenis baru didapat dengan melebur dua benih berbeda semalaman (`RAMUAN` di `src/data.js`). Kedua benih habis dipakai walau gagal, tapi tiap kegagalan pada pasangan yang cocok menaikkan peluang berikutnya. Air kapal terbatas (`TANDON_PENUH`, `DAUR_AIR`), dan tanaman mati setelah dua hari kering. Kalau benih, hasil panen, dan tanaman habis semua, Nara menemukan 2 benih bayam supaya permainan tidak buntu.

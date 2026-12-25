@@ -47,6 +47,22 @@ export const TARGET_PANGAN = 1500;
 // Makan: kenyang turun LAPAR_HARIAN tiap 24 jam. Bioreaktor memberi 1 porsi alga tiap pagi, belum cukup untuk sehari penuh, sisanya dari kebun.
 export const KENYANG_PENUH = 100, LAPAR_HARIAN = 60, LAPAR = 20, ALGA_KENYANG = 40, ALGA_PENUH = 4; // stok awal cukup sampai panen pertama
 
+// Ruangan yang bisa diperbaiki. Logam didapat dari puing yang dihancurkan palu.
+export const LOGAM_PUING = 2;
+export const RUANGAN = { dapur: { nama: 'Dapur', logam: 10, kredit: 120 } };
+
+// Masakan: jauh lebih mengenyangkan daripada bahannya dimakan mentah. alga: porsi dari bioreaktor.
+export const AIR_MASAK = 2, LAMA_MASAK = 20;
+export const MASAKAN = {
+  sup_bayam: { nama: 'Sup Bayam', bahan: { bayam: 2 }, kenyang: 42, tenaga: 20 },
+  tumis_pedas: { nama: 'Tumis Bayam Pedas', bahan: { bayam: 2, cabai: 1 }, kenyang: 50, tenaga: 35 },
+  mi_alga: { nama: 'Mi Alga Pedas', bahan: { cabai: 1 }, alga: 1, kenyang: 62, tenaga: 20 },
+  sup_tomat: { nama: 'Sup Tomat', bahan: { tomat: 2, bayam: 1 }, kenyang: 68, tenaga: 40 },
+  jagung_bakar: { nama: 'Jagung Bakar', bahan: { jagung: 1, cabai: 1 }, kenyang: 50, tenaga: 45 },
+  sayur_kebun: { nama: 'Sayur Kebun', bahan: { bayam: 1, tomat: 1, jagung: 1 }, kenyang: 85, tenaga: 60 },
+  es_semangka: { nama: 'Es Semangka', bahan: { semangka: 1 }, kenyang: 60, tenaga: 60 },
+};
+
 export const MISI = [
   { hitung: 'makan', target: 1, judul: 'Sarapan dulu', ket: 'Ambil alga di tabung hijau sebelah kasur.' },
   { hitung: 'bersih', target: 3, judul: 'Bersihkan 3 petak', ket: 'Semak pakai Sabit, puing pakai Palu.' },
@@ -58,4 +74,6 @@ export const MISI = [
   { hitung: 'ambil', target: 1, judul: 'Ambil benih dari hasil panen', ket: 'Bawa hasil panen ke Lab Benih dekat jendela.' },
   { hitung: 'kirim', target: 3, judul: 'Setor 3 hasil ke Bank Pangan', ket: 'Kreditnya masuk besok pagi.' },
   { hitung: 'sintesa', target: 1, judul: 'Gabungkan dua benih', ket: 'Lebur dua benih berbeda di Lab Benih. Hasilnya besok pagi.' },
+  { hitung: 'perbaiki', target: 1, judul: 'Perbaiki dapur', ket: 'Palu puing untuk dapat logam, lalu periksa pintu kanan.' },
+  { hitung: 'masak', target: 1, judul: 'Masak sesuatu', ket: 'Kompornya di dapur, sebelah kanan kebun.' },
 ];
