@@ -1,5 +1,6 @@
 // Suara bahasa Inggris. Di aplikasi memakai mesin suara Android (jalan tanpa internet), di browser memakai suara browser.
 import { setelan } from './simpan.js';
+import { musik } from './musik.js';
 const A = window.DuniaKuAndroid?.bicara ? window.DuniaKuAndroid : null, S = A ? null : window.speechSynthesis;
 let status = 'belum', tunggu = 0, dengar = () => {}; // belum | siap | kurang (suara Inggris belum terpasang) | tidak (tidak ada mesin suara)
 const jadi = (s) => { clearTimeout(tunggu); if (s === status) return; status = s; dengar(s); };
@@ -18,7 +19,7 @@ export const suara = {
   },
   // paksa: anak menekan tombol dengar, jadi tetap berbunyi walau suara game dimatikan
   ucap(teks, paksa) {
-    if (!teks || (setelan.bisu && !paksa)) return; this.siapkan(); if (status === 'tidak') return;
+    if (!teks || (setelan.bisu && !paksa)) return; this.siapkan(); if (status === 'tidak') return; musik.selaBicara();
     if (A) return A.bicara(teks); S.cancel(); const u = new SpeechSynthesisUtterance(teks); u.lang = 'en-US'; u.rate = 0.8; const v = suaraInggris(); if (v) u.voice = v; S.speak(u);
   },
   diam() { if (A) A.diamSuara(); else S?.cancel(); },

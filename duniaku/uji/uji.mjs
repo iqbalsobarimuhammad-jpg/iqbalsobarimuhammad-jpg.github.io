@@ -21,6 +21,18 @@ uji('simpan lalu muat menghasilkan map yang sama', () => {
     console.log(`    ${c.id}: kode ${(d.keKode().length / 1024).toFixed(1)} KB`);
   }
 });
+uji('tiap template punya lagu sendiri, map lama dipilihkan lagu yang sama', () => {
+  const ada = new Set();
+  for (const c of CONTOH) {
+    const d = buatContoh(c.id); assert.equal(d.lagu, c.id); ada.add(d.lagu); assert.equal(Dunia.dariKode(d.keKode()).lagu, c.id);
+    const lama = d.keData(); delete lama.lagu; assert.equal(Dunia.dariData(lama).lagu, c.id); // map yang disimpan sebelum ada lagu
+    assert.ok(readFileSync(new URL(`../musik/${c.id}.mp3`, import.meta.url)).length > 1e5);
+  }
+  assert.equal(ada.size, CONTOH.length); readFileSync(new URL('../musik/tema.mp3', import.meta.url));
+  const d = buatContoh('balap').keData();
+  for (const l of ['../rahasia', 'constructor', 7, null, {}]) assert.equal(Dunia.dariData({ ...d, lagu: l }).lagu, 'balap');
+  assert.equal(Dunia.dariData({ ...d, lagu: 'tanpa' }).lagu, 'tanpa');
+});
 uji('kode rusak ditolak, tidak bikin macet', () => {
   const k = buatContoh('padang').keKode();
   for (const s of ['', 'halo', 'DK1.', 'DK1.%%%', k.slice(0, 60), k.slice(0, -20)]) assert.throws(() => Dunia.dariKode(s), Error);

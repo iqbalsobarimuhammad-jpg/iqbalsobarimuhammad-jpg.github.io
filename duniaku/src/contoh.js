@@ -349,4 +349,4 @@ export const CONTOH = [
   { id: 'balap', nama: 'Balapan', ket: 'Ngebut satu putaran', buat: balap },
   { id: 'kejar', nama: 'Kejar-kejaran', ket: 'Bertahan 60 detik', buat: kejar },
 ];
-export const buatContoh = (id) => (CONTOH.find((c) => c.id === id) || CONTOH[0]).buat();
+export const buatContoh = (id) => { const c = CONTOH.find((q) => q.id === id) || CONTOH[0], d = c.buat(); d.lagu = c.id; return d; }; // tiap template punya lagu sendiri

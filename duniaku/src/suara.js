@@ -1,6 +1,6 @@
 // Efek suara dibuat langsung oleh kode, tanpa file.
 import { setelan, simpanSetelan } from './simpan.js';
-let ac = null;
+let ac = null, siap = () => {};
 const nada = (f0, f1, lama, jenis = 'square', keras = 0.12, tunda = 0) => {
   const t = ac.currentTime + tunda, o = ac.createOscillator(), g = ac.createGain();
   o.type = jenis; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + lama);
@@ -24,8 +24,13 @@ const BUNYI = {
   menang: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => nada(f, f, 0.24, 'triangle', 0.2, i * 0.12)),
 };
 export function bangunkanSuara() {
-  if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
-  if (ac.state === 'suspended') ac.resume().catch(() => {});
+  if (document.hidden) return;
+  if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.addEventListener('statechange', () => { if (ac.state === 'running') siap(); }); if (ac.state === 'running') siap(); } catch { return; }
+  if (ac.state !== 'running') ac.resume().catch(() => {});
 }
+export const konteks = () => ac;
+export const saatSuaraSiap = (f) => { siap = f; };
+// Aplikasi di belakang layar tidak boleh terus berbunyi.
+globalThis.document?.addEventListener('visibilitychange', () => { if (document.hidden) ac?.suspend().catch(() => {}); else if (ac) bangunkanSuara(); });
 export function bunyi(n) { if (setelan.bisu || !ac || ac.state !== 'running' || !BUNYI[n]) return; BUNYI[n](); }
 export function gantiBisu() { setelan.bisu = !setelan.bisu; simpanSetelan(); return setelan.bisu; }

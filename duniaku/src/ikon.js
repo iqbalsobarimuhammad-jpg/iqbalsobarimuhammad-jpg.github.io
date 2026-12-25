@@ -13,6 +13,8 @@ const I = {
   jeda: '<rect x="6" y="5" width="4.500" height="14" rx="1.500" fill="currentColor"/><rect x="13.500" y="5" width="4.500" height="14" rx="1.500" fill="currentColor"/>',
   atur: `<path ${G} d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500" ${G}/><circle cx="8.500" cy="17" r="2.500" ${G}/>`,
   tambah: `<path ${G} stroke-width="3.200" d="M12 5v14M5 12h14"/>`, suara: `<path ${G} d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9a4.500 4.500 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>`,
+  musik: `<path ${G} d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500" ${G}/><circle cx="16.500" cy="15.500" r="2.500" ${G}/>`,
+  tanpaMusik: `<path ${G} d="M9 17.500V11M9 6l10-2v8M4 4l16 16"/><circle cx="6.500" cy="17.500" r="2.500" ${G}/>`,
   bisu: `<path ${G} d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>`,
   ubah: `<path ${G} d="m4 20 1-4.500L16 4.500a2 2 0 0 1 2.800 0l.700.700a2 2 0 0 1 0 2.800L8.500 19z"/>`,
   lain: '<circle cx="5.500" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="18.500" cy="12" r="2" fill="currentColor"/>',

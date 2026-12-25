@@ -102,6 +102,7 @@ export class PanelSoal {
   }
   pilihKelas() { for (const [i, b] of [...$('isiKelas').children].entries()) b.setAttribute('aria-pressed', this.pel.kelas(this.mapel) === i + 1); this.k.showModal(); }
   buka(selesai, mapel = 'mat') { this.selesai = selesai; this.mapel = mapel; this.soal = null; this.salah = 0; if (mapel === 'ing') suara.siapkan(); if (this.pel.kelas(mapel)) this.baru(); else this.pilihKelas(); }
+  get terbuka() { return this.d.open || this.k.open; }
   tutup() { this.selesai = null; suara.diam(); clearTimeout(this.jeda); if (this.k.open) this.k.close(); if (this.d.open) this.d.close(); }
   catatSekali() { if (!this.soal || this.mirip || this.beres) return; this.beres = true; this.pel.catat(this.soal, this.salah); this.simpan(this.pel.data); }
   akhir(ok) {

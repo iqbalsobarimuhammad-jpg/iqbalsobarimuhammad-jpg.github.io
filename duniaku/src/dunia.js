@@ -7,6 +7,7 @@ export const TG = 32;  // tinggi
 export const VERSI = 4; // 1: balok saja, 2: + aturan JIKA-MAKA, 3: + gerbang dan peti soal, 4: + gerbang ABC, peti ABC, hewan
 const JUMLAH = UK * UK * TG;
 export const LANGIT = ['siang', 'sore', 'malam'];
+export const LAGU = { padang: 'Santai', pulau: 'Pantai', inggris: 'Riang', angka: 'Petualang', koin: 'Istana', parkour: 'Semangat', balap: 'Ngebut', kejar: 'Kabur', tanpa: 'Tanpa lagu' };
 
 // Satu sel = tipe (7 bit) | warna (4 bit) | putaran (2 bit)
 export const buatSel = (tipe, warna = 0, rot = 0) => tipe | (warna << 7) | (rot << 11);
@@ -23,6 +24,7 @@ export class Dunia {
     this.id = null;
     this.nama = nama;
     this.langit = 'siang';
+    this.lagu = 'padang';
     this.aturan = [];
     this.sel = new Uint16Array(JUMLAH);
   }
@@ -39,6 +41,11 @@ export class Dunia {
   cari(tipe) {
     for (let i = 0; i < JUMLAH; i++) if ((this.sel[i] & 127) === tipe) return i;
     return -1;
+  }
+  // Map lama belum menyimpan lagu, jadi dipilihkan dari isinya. Hasilnya sama di semua HP.
+  tebakLagu() {
+    const n = new Uint32Array(128); for (let i = 0; i < JUMLAH; i++) n[this.sel[i] & 127]++;
+    return n[55] || n[56] ? 'inggris' : n[53] || n[54] ? 'angka' : n[51] > 3 ? 'balap' : n[47] && !n[41] ? 'kejar' : n[44] > 40 ? 'parkour' : n[43] >= 12 ? 'koin' : n[9] > 300 ? 'pulau' : 'padang';
   }
   // Warna apa saja yang dipakai benda ini di map (untuk pilihan di aturan).
   warnaDipakai(tipe) {
@@ -72,7 +79,7 @@ export class Dunia {
     for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.slice(i, i + 8192));
     // Map ditulis dengan versi serendah mungkin, supaya bisa dibuka aplikasi yang belum diperbarui.
     const v = this.sel.some((s) => (s & 127) >= 55) ? 4 : this.hitung(53) || this.hitung(54) || this.aturan.some((a) => a.jika.t === 'jawab' || a.jika.t === 'peti') ? 3 : 2;
-    return { v, nama: this.nama, langit: this.langit, uk: [UK, TG], aturan: this.aturan, sel: btoa(s) };
+    return { v, nama: this.nama, langit: this.langit, lagu: this.lagu, uk: [UK, TG], aturan: this.aturan, sel: btoa(s) };
   }
   // Data bisa datang dari orang lain (kode map), jadi semuanya diperiksa. Gagal = lempar Error.
   static dariData(d) {
@@ -110,6 +117,7 @@ export class Dunia {
       n[t.id] = (n[t.id] || 0) + 1;
       if (n[t.id] > (t.tunggal ? 1 : t.maks)) w.sel[k] = 0;
     }
+    w.lagu = Object.hasOwn(LAGU, d.lagu) ? d.lagu : w.tebakLagu();
     return w;
   }
   keKode() { return 'DK1.' + btoa(unescape(encodeURIComponent(JSON.stringify(this.keData())))); }

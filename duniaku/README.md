@@ -39,6 +39,7 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 | `src/soal-inggris.js` | Topik, kamus, dan pembuat soal bahasa Inggris kelas 1-4 |
 | `src/acak.js` | Pengacak bersama untuk pembuat soal |
 | `src/model-kata.js` | Gambar 3D untuk kata bahasa Inggris, dan hewan yang bisa ditaruh di map |
+| `src/musik.js`, `musik/`, `alat/lagu.py` | Lagu latar: tema dan satu lagu per template. Semua lagu asli, dibuat dari rumus oleh `python3 alat/lagu.py` (butuh numpy dan ffmpeg). Kalau panjang lagu berubah, sesuaikan `PANJANG` di `src/musik.js` |
 | `src/bicara.js` | Suara bahasa Inggris: mesin suara HP lewat `Suara.java`, atau suara browser |
 | `src/panel-soal.js` | Layar soal: gambar, kenalan kata, dengar, petunjuk, pilih kelas |
 | `src/kemajuan.js`, `src/panel-ortu.js` | Status tiap topik, gabungan catatan belajar dari beberapa HP, dan halaman orang tua |
@@ -53,6 +54,8 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 | `src/simpan.js`, `src/suara.js`, `src/ikon.js` | Penyimpanan, suara, ikon |
 
 `lib/three.min.js` adalah three.js 0.186.1 (MIT) yang sudah dipangkas; `lib/baloo2.woff2` font Baloo 2 (OFL).
+
+Map menyimpan `lagu` (id di `LAGU`, `src/dunia.js`). Map lama tanpa `lagu` dipilihkan dari isinya, dan aplikasi lama mengabaikannya, jadi versi format tidak naik.
 
 Format map: versi 4 (1: balok saja, 2: + aturan, 3: + gerbang dan peti soal, 4: + gerbang dan peti ABC, hewan). Map tanpa soal tetap ditulis sebagai versi 2 supaya aplikasi lama bisa membukanya. `uji/map-v1.txt`, `uji/map-v3.txt`, dan `uji/map-v4.txt` menjaga supaya map lama selalu bisa dibuka; tambah contoh baru tiap format berubah.
 

@@ -13,8 +13,8 @@ android {
         applicationId 'id.duniaku.game'
         minSdk 24
         targetSdk 36
-        versionCode 8
-        versionName '0.8.1'
+        versionCode 9
+        versionName '0.9.0'
     }
     signingConfigs {
         if (berkasKunci) rilis {
@@ -34,7 +34,7 @@ android {
 
 // Game-nya sendiri ada di folder duniaku/, disalin apa adanya ke dalam APK.
 tasks.register('salinWeb', Sync) {
-    from(rootProject.file('..')) { include 'index.html', 'src/**', 'lib/**', 'gambar/**' }
+    from(rootProject.file('..')) { include 'index.html', 'src/**', 'lib/**', 'gambar/**', 'musik/**' }
     into layout.buildDirectory.dir('web/www')
 }
 tasks.named('preBuild') { dependsOn 'salinWeb' }

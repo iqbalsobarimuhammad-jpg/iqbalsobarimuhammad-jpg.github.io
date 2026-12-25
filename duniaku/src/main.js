@@ -1,6 +1,6 @@
 // Alur aplikasi: rumah (daftar map) -> bikin -> main.
 import { TIPE, KATEGORI, BANGUNAN, WARNA, NAMA_WARNA } from './blok.js';
-import { Dunia, buatSel, bangunan, rapikanNama, LANGIT } from './dunia.js';
+import { Dunia, buatSel, bangunan, rapikanNama, LANGIT, LAGU } from './dunia.js';
 import { CONTOH, buatContoh } from './contoh.js';
 import { Permainan, LANGKAH, ISI_PETI } from './permainan.js';
 import { Pandangan } from './gambar.js';
@@ -20,6 +20,7 @@ import { diAplikasi } from './jala.js';
 import * as simpan from './simpan.js';
 import { warnaBenda } from './model.js';
 import { bunyi, bangunkanSuara, gantiBisu } from './suara.js';
+import { musik } from './musik.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, kelas, teks) => { const e = document.createElement(tag); if (kelas) e.className = kelas; if (teks !== undefined) e.textContent = teks; return e; };
@@ -45,8 +46,10 @@ function tanyaSoal(s) {
 // ---- pindah layar ----
 function ke(l) {
   panelSoal.tutup();
-  layar = l; document.body.dataset.layar = l; stik.lepas(); lompat = false; naik = 0; tombol.clear(); $('papanSapa').hidden = true; $('bSapa').hidden = !(l === 'main' && bareng.aktif); window.DuniaKuAndroid?.layarNyala(l === 'main' || l === 'bareng');
+  layar = l; document.body.dataset.layar = l; stik.lepas(); lompat = false; naik = 0; tombol.clear(); $('papanSapa').hidden = true; $('bSapa').hidden = !(l === 'main' && bareng.aktif); window.DuniaKuAndroid?.layarNyala(l === 'main' || l === 'bareng'); aturMusik();
 }
+// Halaman depan, karakter, dan ruang tunggu memakai lagu tema. Saat membangun, lagu map diputar lebih pelan.
+function aturMusik() { const m = dunia && (layar === 'bikin' || layar === 'main'); musik.redam(1); musik.putar(m ? dunia.lagu : 'tema', layar === 'main' ? 0.5 : m ? 0.28 : 0.55); }
 
 // ---- rumah ----
 let duniaRumah = null;
@@ -90,7 +93,8 @@ klik('bBaru', () => {
 });
 $('fBaru').addEventListener('submit', (e) => {
   e.preventDefault(); $('dBaru').close(); bunyi('cek');
-  const d = buatContoh(pilihan); d.nama = rapikanNama($('nama').value || namaOtomatis()); mulaiBikin(d); kotor = true; simpanSekarang(true);
+  const d = buatContoh(pilihan); if (pilihan === 'padang') { const l = ['padang', 'pulau', 'inggris', 'angka', 'koin'], n = simpan.setelan.urutLagu || 0; d.lagu = l[n % l.length]; simpan.setelan.urutLagu = n + 1; simpan.simpanSetelan(); } // map kosong bergantian lagunya
+  d.nama = rapikanNama($('nama').value || namaOtomatis()); mulaiBikin(d); kotor = true; simpanSekarang(true);
 });
 
 // ---- kode map ----
@@ -181,11 +185,13 @@ function aturGeser() {
 let diatur = null;
 function bukaPengaturan(d) {
   diatur = d; $('namaUbah').value = d.nama; $('salin').textContent = 'Salin kode map'; $('kodeKeluar').hidden = true;
-  $('langit').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === d.langit)); $('dMap').showModal();
+  for (const k of ['langit', 'lagu']) $(k).querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === d[k])); $('dMap').showModal();
 }
 for (const l of LANGIT) { const b = el('button', 'pilih', l[0].toUpperCase() + l.slice(1)); b.type = 'button'; b.dataset.k = l; b.addEventListener('click', () => { diatur.langit = l; bunyi('tombol'); $('langit').querySelectorAll('button').forEach((q) => q.setAttribute('aria-pressed', q === b)); if (diatur === dunia) v.aturLangit(l); }); $('langit').append(b); }
+for (const [k, nama] of Object.entries(LAGU)) { const b = el('button', 'pilih', nama); b.type = 'button'; b.dataset.k = k; b.addEventListener('click', () => { diatur.lagu = k; bunyi('tombol'); $('lagu').querySelectorAll('button').forEach((q) => q.setAttribute('aria-pressed', q === b)); musik.putar(k, 0.5); }); $('lagu').append(b); }
 $('fMap').addEventListener('submit', (e) => { e.preventDefault(); $('dMap').close(); });
 $('dMap').addEventListener('close', () => {
+  aturMusik();
   if (!diatur) return; const d = diatur; diatur = null; d.nama = rapikanNama($('namaUbah').value || d.nama);
   if (!simpan.simpanMap(d)) pesan('Gagal menyimpan: memori penuh'); if (d === dunia) $('namaMap').textContent = d.nama; else isiDaftar(); panelAkun.jadwal();
 });
@@ -262,7 +268,9 @@ for (const [a, d] of [['ubahJeda', 'dJeda'], ['ubahMenang', 'dMenang'], ['ubahKa
 for (const d of ['dMenang', 'dKalah']) $(d).addEventListener('cancel', (e) => e.preventDefault());
 
 const segarkanBisu = () => document.querySelectorAll('.bBisu').forEach((b) => { b.innerHTML = ikon(simpan.setelan.bisu ? 'bisu' : 'suara'); b.setAttribute('aria-label', simpan.setelan.bisu ? 'Nyalakan suara' : 'Matikan suara'); });
-document.querySelectorAll('.bBisu').forEach((b) => b.addEventListener('click', () => { gantiBisu(); segarkanBisu(); bunyi('tombol'); })); segarkanBisu();
+document.querySelectorAll('.bBisu').forEach((b) => b.addEventListener('click', () => { gantiBisu(); segarkanBisu(); musik.segarkan(); bunyi('tombol'); })); segarkanBisu();
+const segarkanMusik = () => document.querySelectorAll('.bMusik').forEach((b) => { const m = simpan.setelan.tanpaMusik; b.innerHTML = ikon(m ? 'tanpaMusik' : 'musik'); if (b.dataset.teks) b.append(m ? 'Nyalakan musik' : 'Matikan musik'); b.setAttribute('aria-label', m ? 'Nyalakan musik' : 'Matikan musik'); });
+document.querySelectorAll('.bMusik').forEach((b) => b.addEventListener('click', () => { musik.ganti(); segarkanMusik(); bunyi('tombol'); })); segarkanMusik();
 
 // ---- kendali ----
 pasangSentuh($('kanvas'), {
@@ -273,7 +281,8 @@ pasangSentuh($('kanvas'), {
   arah(x, y) { if (layar === 'bikin') bikin.arah(x, y); },
 });
 tahan($('bLompat'), (y) => { lompat = y; }); tahan($('bNaik'), (y) => { naik = y ? 1 : 0; }); tahan($('bTurun'), (y) => { naik = y ? -1 : 0; });
-addEventListener('pointerdown', bangunkanSuara, true); addEventListener('keydown', bangunkanSuara, true);
+// Browser baru mengizinkan suara setelah layar disentuh; aplikasi Android boleh langsung.
+for (const e of ['pointerdown', 'pointerup', 'click', 'keydown']) addEventListener(e, bangunkanSuara, true); bangunkanSuara();
 addEventListener('keydown', (e) => {
   if (e.target.closest?.('input,textarea') || document.querySelector('dialog[open]')) return;
   if ((e.ctrlKey || e.metaKey) && layar === 'bikin') { const k = e.key.toLowerCase(); if (k === 'z' || k === 'y') { e.preventDefault(); if (k === 'y' || e.shiftKey) bikin.ulangi(); else bikin.urungkan(); } return; }
@@ -317,6 +326,7 @@ function bingkai(kini) {
     const k = p.cepat > 0 ? `Cepat ${Math.ceil(p.cepat)}` : p.tinggi > 0 ? `Tinggi ${Math.ceil(p.tinggi)}` : ''; $('hudKuat').hidden = !k; if (k) $('hudKuat').textContent = k;
     if (!jeda && (p.cepat > 0 || p.dorong > 0) && Math.random() < dt * 40) v.percik(pos.x, pos.y + 0.3, pos.z, ['#1fc4b0', '#ffffff'], 1, 0.6);
   }
+  if (layar === 'main') musik.redam(panelSoal.terbuka ? 0.35 : g.selesai || document.querySelector('dialog[open]') ? 0.5 : 1);
   v.gambar(t, dt);
 }
 const bareng = new Bareng({ v, pesan, bunyi, ke, bukaRumah, mulaiMain, simpan, jam, latar: latarRumah, segarkanHud: isiHud, tokoh: () => panelTokoh.data });
@@ -336,4 +346,4 @@ new PanelOrtu({ bunyi, pel: () => panelSoal.pel, simpan: () => panelSoal.simpan(
 setInterval(() => { if (layar === 'bikin') panelAkun.jadwal(0); }, 90_000); // map yang lama dibangun ikut tersimpan sebelum selesai
 bukaRumah(); $('muat').remove(); requestAnimationFrame(bingkai);
 // Untuk penguji otomatis
-window.__uji = { v, panelSoal, bareng, panelAkun, buatContoh, panelTokoh, bikin, kam, simpan, get g() { return g; }, get dunia() { return dunia; }, get layar() { return layar; } };
+window.__uji = { v, musik, panelSoal, bareng, panelAkun, buatContoh, panelTokoh, bikin, kam, simpan, get g() { return g; }, get dunia() { return dunia; }, get layar() { return layar; } };

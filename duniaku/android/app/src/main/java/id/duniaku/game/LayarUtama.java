@@ -32,7 +32,7 @@ public final class LayarUtama extends Activity {
     private static final String SERVER = "https://duniaku.asterix13.workers.dev/";
     private static final Map<String, String> JENIS = new HashMap<>();
     static {
-        JENIS.put("html", "text/html"); JENIS.put("js", "text/javascript"); JENIS.put("jpg", "image/jpeg"); JENIS.put("woff2", "font/woff2");
+        JENIS.put("html", "text/html"); JENIS.put("js", "text/javascript"); JENIS.put("jpg", "image/jpeg"); JENIS.put("mp3", "audio/mpeg"); JENIS.put("woff2", "font/woff2");
     }
     private WebView web;
     private Jembatan jembatan;
