@@ -24,13 +24,14 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Satu layar berisi game. Semua berkas ada di dalam APK dan tidak ada sambungan internet. */
+/** Satu layar berisi game. Semua berkas ada di dalam APK; internet hanya dipakai WebSocket main bareng (src/awan.js), permintaan lain ditolak. */
 public final class LayarUtama extends Activity {
     // Jangan diubah: simpanan pemain ada di localStorage untuk alamat ini.
     private static final String ASAL = "https://warungcilik.invalid/";
     private static final Map<String, String> JENIS = new HashMap<>();
     static { JENIS.put("html", "text/html"); JENIS.put("js", "text/javascript"); JENIS.put("woff2", "font/woff2"); JENIS.put("mp3", "audio/mpeg"); }
     private WebView web;
+    private Jembatan jembatan;
     private long matiTerakhir;
     private int matiBeruntun;
 
@@ -39,6 +40,7 @@ public final class LayarUtama extends Activity {
         if (Build.VERSION.SDK_INT >= 28) getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
+        jembatan = new Jembatan(this);
         pasangWeb();
         layarPenuh();
     }
@@ -60,6 +62,7 @@ public final class LayarUtama extends Activity {
             @Override public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r) { return berkas(r.getUrl().toString()); }
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) { return !r.getUrl().toString().startsWith(ASAL); }
             @Override public boolean onRenderProcessGone(WebView w, RenderProcessGoneDetail d) { // memori HP habis: muat ulang dari simpanan terakhir
+                jembatan.tutupSemua();
                 w.destroy();
                 web = null;
                 long kini = SystemClock.elapsedRealtime();
@@ -69,6 +72,7 @@ public final class LayarUtama extends Activity {
                 return true;
             }
         });
+        web.addJavascriptInterface(jembatan, "WarungAndroid");
         setContentView(web);
         web.loadUrl(ASAL + "index.html");
     }
@@ -94,6 +98,8 @@ public final class LayarUtama extends Activity {
         }
     }
 
+    void jalankan(String js) { if (web != null) web.evaluateJavascript(js, null); }
+
     @SuppressWarnings("deprecation")
     private void layarPenuh() {
         if (Build.VERSION.SDK_INT >= 30) {
@@ -107,9 +113,10 @@ public final class LayarUtama extends Activity {
     }
 
     @Override public void onWindowFocusChanged(boolean fokus) { super.onWindowFocusChanged(fokus); if (fokus) layarPenuh(); }
-    @Override protected void onPause() { super.onPause(); if (web != null) { web.evaluateJavascript("window.__simpan&&__simpan()", null); web.onPause(); } }
+    @Override protected void onPause() { super.onPause(); if (web != null) { web.onPause(); } }
     @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); }
-    @Override protected void onDestroy() { if (web != null) web.destroy(); web = null; super.onDestroy(); }
+    @Override protected void onDestroy() { jembatan.tutupSemua(); if (web != null) web.destroy(); web = null; super.onDestroy(); }
+    @Override public void onRequestPermissionsResult(int kode, String[] izin, int[] hasil) { super.onRequestPermissionsResult(kode, izin, hasil); if (kode == Jembatan.MINTA_IZIN) jembatan.hasilIzin(); }
 
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {

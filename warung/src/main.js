@@ -1,5 +1,5 @@
 // Menyambungkan permainan, gambar, dan layar.
-import { Warung, MENU, TOKO, PECAHAN, MATANG, MUAT, MI_MATANG, SATE_SISI, MEJA_ALAT, BONUS_UNTUNG, rp, harga, kenalan, caraTotal, caraKali, caraKembalian } from './warung.js';
+import { Warung, buatHari, MENU, TOKO, PECAHAN, MATANG, MUAT, MI_MATANG, SATE_SISI, MEJA_ALAT, BONUS_UNTUNG, rp, harga, kenalan, caraTotal, caraKali, caraKembalian } from './warung.js';
 import { baca, tulis, beli, keKode, dariKode } from './simpan.js';
 import { RUMAH, barang, terbuka, lanjutan, sekarang, tingkatkan } from './omah.js';
 import { DATA } from './orang.js';
@@ -7,6 +7,8 @@ import { bunyi, bangunkan, aturBisu } from './suara.js';
 import { musik } from './musik.js';
 import { Pandang } from './pandang.js';
 import { Omah } from './omah3d.js';
+import { PanelBareng } from './panel-bareng.js';
+import { kabarMasak, kabarKasir, pasangAlat } from './bareng.js';
 
 const $ = (id) => document.getElementById(id), data = baca(), simpan = () => tulis(data), besar = (t) => t[0].toUpperCase() + t.slice(1);
 const G = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
@@ -14,6 +16,7 @@ const SUARA = 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z', LAGU = 'M9 17.500V5
 await Promise.race([document.fonts.load('800 40px "Baloo 2"'), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
 const v = new Pandang($('kanvas')), GAMBAR = Object.fromEntries(Object.keys(MENU).map((id) => [id, v.foto(id)])); let omah = null;
 let w = null, layar = 'rumah', menuang = false, diam = 0, siap = false, ketik = '', meja = 0, siapTadi = 0, urut = 0, sedangGerak = true;
+let hb = null; // hari main bareng: { nomor, peran, rekan (null kalau sudah terputus), setor: yang sudah ditabung, lawan: kabar terakhir dari teman }
 const gambar = (id) => (GAMBAR[id] ||= v.foto(id)), img = (id) => `<img src="${gambar(id)}" alt="">`, uang = (n, x = '') => `<button class="uang" data-u="${n}" aria-label="${rp(n)}" ${x}>${rp(n).slice(2)}</button>`, kertasUang = (n) => `<span class="uang" data-u="${n}">${rp(n).slice(2)}</span>`;
 const nanti = (d, f) => { const n = urut; setTimeout(() => { if (n === urut) f(); }, d); }; // batal kalau anak sudah keluar dari warung
 
@@ -49,7 +52,7 @@ addEventListener('contextmenu', (e) => { if (e.target.id !== 'kode') e.preventDe
 function kembalikan(i) { const b = w?.nampan[i]; if (layar === 'masak' && siap && b && w.buang(b.u)) { diam = 0; bunyi('ketuk'); segarkanMasak(); } }
 
 // ---- dua meja ----
-const menuDua = () => ['mi', 'sate', 'campur'].filter((id) => data.punya.includes(id));
+const menuDua = () => ['mi', 'sate', 'campur'].filter((id) => w.punya.includes(id));
 function keMejaAlat(n) { meja = n; menuang = false; v.keMejaAlat(n); const l = n ? ['teh', 'pisang', ...(w.hari > 1 ? ['telur'] : [])] : menuDua(); $('bMeja').ariaLabel = n ? 'Ke meja depan' : 'Ke meja kedua'; $('isiMeja').innerHTML = l.map(img).join(''); }
 $('bMeja').onclick = () => { if (layar !== 'masak' || !siap) return; bangunkan(); bunyi('pindah'); diam = 0; pesanSementara = 0; keMejaAlat(1 - meja); segarkanMasak(); };
 
@@ -64,7 +67,7 @@ function segarkanPetunjuk() {
   const e = sebelah ? null : titik[tujuan] || (tujuan?.[0] === 'n' ? laci[w.nampan.findIndex((b) => b.u === +tujuan.slice(1))] : null); tunjuk.hidden = !e; if (e) for (const k of ['left', 'top', 'width', 'height']) tunjuk.style[k] = e.style[k];
 }
 function segarkanMasak() {
-  for (const id in titik) titik[id].hidden = MEJA_ALAT[id] !== meja || (id === 'kertas' && !w.nasi) || (MILIK[id] && !data.punya.includes(MILIK[id])); $('bMeja').hidden = !menuDua().length;
+  for (const id in titik) titik[id].hidden = MEJA_ALAT[id] !== meja || (id === 'kertas' && !w.nasi) || (MILIK[id] && !w.punya.includes(MILIK[id])); $('bMeja').hidden = !menuDua().length;
   laci.forEach((b, i) => { b.hidden = !w.nampan[i]; if (w.nampan[i]) b.ariaLabel = `Kembalikan ${MENU[w.nampan[i].id].nama}`; }); segarkanPetunjuk();
 }
 
@@ -72,15 +75,15 @@ function segarkanMasak() {
 function tampil(n) {
   layar = n; document.body.dataset.layar = n; const dalam = n !== 'rumah' && n !== 'omah';
   $('rumah').hidden = n !== 'rumah'; $('bawah').hidden = n !== 'masak' || !siap; $('balon').hidden = n !== 'masak' || !siap; $('kasir').hidden = n !== 'kasir'; $('sentuh').hidden = n !== 'masak'; $('omah').hidden = $('slot').hidden = n !== 'omah'; $('bPulang').hidden = n === 'rumah'; $('hari').hidden = !dalam; $('bMusik').hidden = $('bSimpan').hidden = n !== 'rumah';
-  if (w && dalam) { $('namaHari').textContent = `Hari ${w.hari}`; $('titik').innerHTML = w.antre.map((_, i) => `<i class="${i < w.ke + (w.tahap === 'pamit') ? 'sudah' : i === w.ke ? 'kini' : ''}"></i>`).join(''); }
-  $('duit').textContent = rp(w && dalam ? w.masuk + w.tip : data.uang); $('duit').ariaLabel = (w && dalam ? 'Uang masuk hari ini ' : 'Tabungan ') + $('duit').textContent; musik.redam(n === 'kasir' ? 0.45 : 1); // lebih pelan selagi menghitung
+  if (w && dalam) { $('namaHari').textContent = hb ? `Bareng ${hb.nomor}` : `Hari ${w.hari}`; $('titik').innerHTML = w.antre.map((_, i) => `<i class="${i < w.ke + (w.tahap === 'pamit') ? 'sudah' : i === w.ke ? 'kini' : ''}"></i>`).join(''); }
+  $('duit').textContent = rp(w && dalam ? w.masuk + w.tip : data.uang); $('duit').ariaLabel = (w && dalam ? 'Uang masuk hari ini ' : 'Tabungan ') + $('duit').textContent; musik.redam(n === 'kasir' ? 0.45 : 1); /* lebih pelan selagi menghitung */ kataTeman();
 }
 function pilihan() { // tombol kelas dan mode di halaman depan
   document.querySelectorAll('.kelas [data-kelas]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.kelas === data.kelas)); document.querySelectorAll('[data-ramai]').forEach((b) => b.setAttribute('aria-pressed', !!+b.dataset.ramai === data.ramai));
   $('ketMode').textContent = data.ramai ? '8 pembeli mengantre, ada bonus cepat' : '5 pembeli, tidak buru-buru'; $('bBuka').textContent = data.jalan ? `Lanjut hari ${data.hari}` : `Buka warung hari ${data.hari}`;
 }
 function keRumah() {
-  urut++; w = null; siap = menuang = false; v.bubar(); v.waktu(0.15); v.keMejaAlat(0); v.keLuar(); tampil('rumah'); pilihan(); musik.putar('depan', 0.5); if (!data.kelas && !$('dKelas').open) $('dKelas').showModal();
+  urut++; if (hb) { hb = null; pb.tutup(); v.hiasi(data.punya); } w = null; siap = menuang = false; v.bubar(); v.waktu(0.15); v.keMejaAlat(0); v.keLuar(); tampil('rumah'); pilihan(); musik.putar('depan', 0.5); if (!data.kelas && !$('dKelas').open) $('dKelas').showModal();
 }
 function buka() { urut++; w = new Warung({ ...data, lanjut: data.jalan }); siap = false; v.keMeja(); keMejaAlat(0); tampil('masak'); musik.putar(w.hari % 2 ? 'pagi' : 'sore', 0.32); nanti(v.kam.luar > 0.5 ? 900 : 200, panggil); }
 function panggil() { // pembeli berikutnya masuk
@@ -93,7 +96,9 @@ function panggil() { // pembeli berikutnya masuk
 $('sajikan').onclick = () => {
   if (!siap || layar !== 'masak') return; bangunkan(); diam = 0; const s = w.sajikan(); if (!s) return;
   if (s.kurang.length || s.lebih.length) { const a = s.lebih[0] || s.kurang[0]; bunyi('belum'); v.bingung(); $('sapa').textContent = s.lebih.length ? `Aku nggak pesan ${MENU[a.id].nama} sebanyak itu. Lebih ${a.n}.` : `${besar(MENU[a.id].nama)}nya kurang ${a.n}.`; const l = $('isiPesan').querySelector(`[data-id=${a.id}]`); if (l) { l.classList.remove('kurang'); void l.offsetWidth; l.classList.add('kurang'); } return; }
-  bunyi('bel'); ketik = ''; siap = false; kasirTotal();
+  bunyi('bel'); ketik = ''; siap = false; if (w.peran !== 'masak') return kasirTotal();
+  data.kenal = [...new Set([...data.kenal, ...w.pembeli.pesanan.map((b) => kenalan(b.id))])]; simpan(); v.senang(); $('sapa').textContent = `Terima kasih! Aku bayar ke ${hb.rekan.nama}, ya.`; $('isiPesan').innerHTML = ''; $('sabar').hidden = $('bawah').hidden = true; segarkanPetunjuk();
+  nanti(1300, () => { tampil('jeda'); w.berikutnya(); v.pulang(); if (w.tahap === 'masak') nanti(500, panggil); else nanti(500, tungguKasir); });
 };
 // Panel kasir naik dari bawah; kamera menyisakan tempat untuk pembeli di atasnya.
 function panel(html, dekat = true) { $('kasir').innerHTML = html; if (layar !== 'kasir') tampil('kasir'); segarkanPetunjuk(); if (dekat) v.keKasir(Math.min(0.75, $('kasir').offsetHeight / innerHeight)); else v.keMeja(); }
@@ -111,7 +116,7 @@ function tulisAngka() { $('angka').innerHTML = w.kelas === 4 ? `Rp<i>${ketik ? r
 function tekan(a) {
   if (a === 'ok') {
     if (!ketik) return; const n = isian(), u = w.tahap === 'untung'; ketik = '';
-    if (u ? w.jawabUntung(n) : w.jawabTotal(n)) { bunyi('benar'); v.senang(); return u ? selesaiUntung() : kasirBayar(); } bunyi('belum'); v.bingung(); return u ? bantuUntung() : bantuTotal();
+    if (u ? w.jawabUntung(n) : w.jawabTotal(n)) { bunyi('benar'); v.senang(); return u ? selesaiUntung() : w.tahap === 'antar' ? kasirAntar() : kasirBayar(); } bunyi('belum'); v.bingung(); return u ? bantuUntung() : bantuTotal();
   }
   bunyi('ketuk'); if (a === 'h') ketik = ketik.slice(0, -1); else if (ketik.length < (w.kelas === 4 ? 6 : 2) && (ketik || a !== '0')) ketik += a; tulisAngka();
 }
@@ -139,15 +144,58 @@ function bantuBayar() {
 }
 function serah() {
   if (!w.tangan.length) return; if (!w.serahkan()) { bunyi('belum'); v.bingung(); return bantuBayar(); }
-  const akhir = w.ke === w.antre.length - 1; bunyi('laci'); nanti(250, () => bunyi('benar')); v.senang(); data.kenal = [...new Set([...data.kenal, ...w.pembeli.pesanan.map((b) => kenalan(b.id))])];
-  if (akhir) { data.uang = Math.max(0, data.uang + w.tabungan); data.hari++; data.jalan = null; navigator.storage?.persist?.().catch(() => {}); } else data.jalan = { ...w.catatan, ke: w.ke + 1 }; simpan(); // disimpan tiap pembeli, jadi aman kalau game tertutup
+  const akhir = w.ke === w.antre.length - 1; bunyi('laci'); nanti(250, () => bunyi('benar')); v.senang(); if (w.peran !== 'kasir') data.kenal = [...new Set([...data.kenal, ...w.pembeli.pesanan.map((b) => kenalan(b.id))])];
+  if (hb) setor(); else if (akhir) { data.uang = Math.max(0, data.uang + w.tabungan); data.hari++; data.jalan = null; navigator.storage?.persist?.().catch(() => {}); } else data.jalan = { ...w.catatan, ke: w.ke + 1 }; if (!hb) simpan(); // disimpan tiap pembeli, jadi aman kalau game tertutup
   const b = []; if (!w.pernahSalah) b.push(`Bonus teliti ${rp(w.bonus)}.`); if (w.cepat) b.push('Bonus cepat Rp1.000.');
   panel(`<h2>Pas! Terima kasih.</h2><p>${w.pernahSalah ? '' : 'Kamu langsung tepat. '}${b.join(' ') || `${rp(w.pembeli.total)} masuk ke laci.`}</p>`); tampil('kasir');
-  nanti(1700, () => { v.keMeja(); tampil('jeda'); w.berikutnya(); v.pulang(); if (w.tahap === 'tutup') nanti(1300, tutup); else if (w.tahap === 'untung') nanti(1300, kasirUntung); else nanti(700, panggil); });
+  nanti(1700, () => { v.keMeja(); tampil('jeda'); w.berikutnya(); v.pulang(); if (w.tahap === 'tutup') nanti(1300, tutup); else if (w.tahap === 'untung') nanti(1300, kasirUntung); else nanti(700, w.peran === 'kasir' ? panggilKasir : panggil); });
 }
 
+// ---- main bareng: satu juru masak, satu kasir ----
+const setor = () => { const n = w.setoran; data.uang = Math.max(0, data.uang + n - hb.setor); hb.setor = n; simpan(); }; // tiap pembeli yang selesai langsung ditabung di dua HP
+function mulaiBareng(a, peran, rekan) {
+  urut++; if ($('dTutup').open) $('dTutup').close(); hb = { nomor: a.nomor, peran, rekan, setor: 0, lawan: null }; w = new Warung({ ...a, peran }); siap = false; v.bubar(); v.hiasi(w.punya); v.keMeja(); keMejaAlat(0); tampil('jeda'); musik.putar(a.nomor % 2 ? 'pagi' : 'sore', 0.32); nanti(v.kam.luar > 0.5 ? 1300 : 300, peran === 'kasir' ? panggilKasir : panggil);
+}
+function panggilKasir() { siap = false; v.waktu(w.ke / (w.antre.length - 1)); v.datang(w.pembeli.orang); lihatMeja(); tampil('jeda'); nanti(1200, () => { ketik = ''; bunyi('datang'); kasirTotal(); }); }
+function kasirAntar() { panel(`<h2>Benar, ${rp(w.pembeli.total)}!</h2><p id="kataAntar"></p>`, false); lihatMeja(); kataTeman(); }
+function tungguKasir() { if (hb.lawan?.tahap === 'tutup') return tutupMasak(); v.keMejaAlat(0); panel(`<h2>Semua pesanan sudah kamu sajikan!</h2><p id="kataAntar"></p>`, false); kataTeman(); }
+function tutupMasak() { w.tahap = 'tutup'; tampil('jeda'); tutup(); }
+const lihatMeja = () => { const l = hb?.lawan; v.keMejaAlat(pasangAlat(w, l && l.ke === w.ke ? l.alat : null)); }; // kasir melihat makanan yang sedang dibuat untuk pembelinya
+function kabarTeman(d) {
+  if (!hb?.rekan || !w) return; hb.lawan = d;
+  if (hb.peran === 'masak') { Object.assign(w, { masuk: d.masuk, tip: d.tip, tepat: d.tepat, modal: d.modal, tambahan: d.tambahan }); if (w.setoran !== hb.setor && w.tahap !== 'tutup') setor(); if (d.tahap === 'tutup' && w.tahap === 'tunggu' && layar === 'kasir') return tutupMasak(); if (layar !== 'rumah') $('duit').textContent = rp(w.masuk + w.tip); }
+  else if (w.tahap !== 'tutup') { w.gosong = d.gosong; const tiba = w.terimaSaji(d.saji); lihatMeja(); if (tiba) { bunyi('bel'); kasirBayar(); } }
+  kataTeman();
+}
+function kataTeman() {
+  if (!hb?.rekan || !w || layar === 'rumah' || layar === 'omah') return pb.teman(null); const l = hb.lawan, n = hb.rekan.nama, p = w.antre.length; let t = `${n} sedang bersiap`;
+  if (l) t = hb.peran === 'masak' ? { total: `${n} menghitung belanja pembeli ${l.ke + 1}`, antar: `${n} menunggu makananmu`, bayar: `${n} mengurus uang pembeli ${l.ke + 1}`, pamit: `${n} selesai dengan pembeli ${l.ke + 1}`, untung: `${n} menghitung untung hari ini`, tutup: `${n} sudah selesai` }[l.tahap] : l.saji.length >= p ? `${n} sudah selesai memasak` : `${n} memasak untuk pembeli ${Math.min(p, l.saji.length + 1)}`;
+  pb.teman(t); const e = $('kataAntar'); if (e) { const s = hb.peran === 'masak' ? `${t}. Beri semangat, yuk!` : `Makanannya masih dibuat ${n}. Tunggu sebentar, ya.`; if (e.textContent !== s) e.textContent = s; }
+}
+// Lewat internet, tempat teman yang sinyalnya hilang dijaga dua menit. Anak yang menunggu boleh memilih lebih cepat.
+let tawar = 15;
+function cekHilang() {
+  const r = pb.r, n = hb?.rekan?.nama; if (!r?.atur || r.akhir || w.tahap === 'tutup') return; if (r.diam < 5) { tawar = 15; if (pb.menunggu) pb.batalTanya(); return; }
+  if (r.diam < tawar || $('dTanya').open) return; pb.menunggu = true; const usai = () => { pb.menunggu = false; }, tunggu = () => { usai(); tawar = r.diam + 25; };
+  pb.tanya(`${n} belum tersambung`, 'Mungkin sinyalnya hilang, atau game di HP-nya tertutup.', 'Tunggu', 'Lanjut sendiri', tunggu, () => { usai(); pb.tutup(); putusBareng(''); }, tunggu);
+}
+function putusBareng(nama) {
+  if (!hb) return; hb.rekan = null; kataTeman(); if (w.tahap === 'tutup') return tombolTutup(); const n = hb.peran === 'masak' ? hb.lawan?.tahap === 'pamit' ? hb.lawan.ke + 1 : hb.lawan?.ke || 0 : w.ke + (w.tahap === 'pamit'); urut++; siap = menuang = false; if (!nama) return lanjutSendiri(n); pb.menunggu = false;
+  pb.tanya(`${nama} terputus`, 'Uang dari pembeli yang sudah selesai sudah masuk ke tabunganmu.', 'Lanjut sendiri', 'Pulang', () => lanjutSendiri(n), keRumah);
+}
+function lanjutSendiri(ke) { // sisa hari ini dikerjakan sendiri, dengan hitungan kelas sendiri
+  const kelas = data.kelas, { hari, benih, punya, ramai } = w, kenal = data.kenal, antre = [...w.antre.slice(0, ke), ...buatHari(kelas, hari, benih, { punya, kenal, mulai: ke, banyak: w.antre.length }).slice(ke)], beda = kelas === 4 && w.kelas !== 4;
+  w = new Warung({ kelas, hari, benih, punya, kenal, ramai, antre, lanjut: { ke, masuk: w.masuk, tip: w.tip, tepat: w.tepat, modal: beda ? 0 : w.bahan } }); hb.peran = ''; hb.setor = w.setoran; v.bubar(); v.keMeja(); if (w.tahap === 'untung') return nanti(400, kasirUntung); if (w.tahap === 'tutup') return tutup(); panggil();
+}
+function tutupBareng() { setor(); data.bareng++; simpan(); if (hb.peran === 'kasir') pb.r?.selesai(kabarKasir(w)); }
+const kataTutupBareng = () => { const n = w.antre.length, k = hb.peran === 'kasir'; return `${k ? hb.rekan.nama : 'Kamu'} menyajikan ${n} pesanan, dan ${k ? 'kamu' : hb.rekan.nama} langsung tepat ${w.tepat} dari ${n}. Kerja sama yang hebat!`; };
+function tombolTutup() { // tuan rumah yang membuka hari berikutnya, dengan tugas ditukar
+  const b = $('bBesok'); b.hidden = !!hb && !hb.rekan; b.disabled = !!hb?.rekan && !pb.r?.tuan; if (hb?.rekan) b.textContent = pb.r?.tuan ? 'Main lagi, tukar tugas' : `Menunggu ${hb.rekan.nama}...`;
+}
+const pb = new PanelBareng({ data, simpan, bunyi: (n) => { bangunkan(); bunyi(n); }, gambar, mulai: mulaiBareng, kabar: kabarTeman, putus: putusBareng, buatKabar: () => (hb.peran === 'masak' ? kabarMasak(w, meja) : kabarKasir(w)) });
+
 // ---- kelas 4: untung atau rugi ----
-const rincian = () => [['Uang dari pembeli', rp(w.masuk)], ['Belanja bahan', rp(w.modal)], ...(w.sewa ? [['Bayar sewa warung', rp(w.sewa)]] : [])];
+const rincian = () => [['Uang dari pembeli', rp(w.masuk)], ['Belanja bahan', rp(w.bahan)], ...(w.sewa ? [['Bayar sewa warung', rp(w.sewa)]] : [])];
 function kasirUntung() {
   ketik = ''; if (w.arah) { panel(`<h2>${w.arah === 'untung' ? 'Untungnya' : 'Ruginya'} berapa?</h2>${baris(rincian())}${PAPAN(besar(w.arah))}`, false); return tulisAngka(); }
   panel(`<h2>${w.salah ? 'Coba bandingkan dulu.' : 'Hari ini untung atau rugi?'}</h2>${w.salah ? '<p>Untung kalau uang dari pembeli lebih besar dari semua pengeluaran.</p>' : ''}${baris([...rincian(), ...(w.salah && w.sewa ? [['Semua pengeluaran', rp(w.keluar)]] : [])])}<div class="dua sama"><button class="tbl" data-a="untung">Untung</button><button class="tbl" data-a="rugi">Rugi</button></div>`, false);
@@ -155,10 +203,10 @@ function kasirUntung() {
 function bantuUntung() {
   const a = Math.max(w.masuk, w.keluar), b = Math.min(w.masuk, w.keluar), u = w.arah === 'untung'; panel(`<h2>Belum pas. Kurangkan, yuk.</h2>${baris([[u ? 'Uang dari pembeli' : 'Semua pengeluaran', rp(a)], [u ? 'Semua pengeluaran' : 'Uang dari pembeli', '− ' + rp(b)], [besar(w.arah), w.salah > 1 ? rp(a - b) : 'berapa?', 1]])}<button class="tbl utama" data-a="lagiUntung">Coba lagi</button>`, false);
 }
-function selesaiUntung() { data.uang += w.tambahan; simpan(); panel(`<h2>Tepat!</h2><p>${w.tambahan ? `Bonus pintar hitung ${rp(BONUS_UNTUNG)}. ` : ''}${w.arah === 'untung' ? 'Untungnya masuk ke tabungan.' : 'Hari sewa memang berat. Besok untung lagi!'}</p>`, false); nanti(1900, () => { tampil('jeda'); tutup(); }); }
+function selesaiUntung() { if (hb) setor(); else { data.uang += w.tambahan; simpan(); } panel(`<h2>Tepat!</h2><p>${w.tambahan ? `Bonus pintar hitung ${rp(BONUS_UNTUNG)}. ` : ''}${w.arah === 'untung' ? 'Untungnya masuk ke tabungan.' : 'Hari sewa memang berat. Besok untung lagi!'}</p>`, false); nanti(1900, () => { tampil('jeda'); tutup(); }); }
 function tutup() {
-  const n = w.antre.length; bunyi('tutup'); $('judulTutup').textContent = `Hari ${w.hari} selesai!`; $('pujian').textContent = w.tepat === n ? 'Semua hitunganmu langsung tepat. Hebat!' : `${w.tepat} dari ${n} pembeli langsung tepat. Besok lebih banyak lagi, ya.`;
-  $('lapor').innerHTML = baris([['Uang dari pembeli', rp(w.masuk)], ...(w.kelas === 4 ? [['Pengeluaran', '− ' + rp(w.keluar)]] : []), ['Bonus', rp(w.tip + w.tambahan)], ['Tabungan', rp(data.uang), 1]]); $('bBesok').textContent = `Buka warung hari ${data.hari}`; $('dTutup').showModal();
+  const n = w.antre.length; bunyi('tutup'); if (hb) tutupBareng(); $('judulTutup').textContent = hb ? `Hari bareng ${hb.nomor} selesai!` : `Hari ${w.hari} selesai!`; $('pujian').textContent = hb?.rekan ? kataTutupBareng() : w.tepat === n ? 'Semua hitunganmu langsung tepat. Hebat!' : `${w.tepat} dari ${n} pembeli langsung tepat. Besok lebih banyak lagi, ya.`;
+  $('lapor').innerHTML = baris([['Uang dari pembeli', rp(w.masuk)], ...(w.kelas === 4 ? [['Pengeluaran', '− ' + rp(w.keluar)]] : []), ['Bonus', rp(w.tip + w.tambahan)], [hb ? 'Tabunganmu' : 'Tabungan', rp(data.uang), 1]]); $('bBesok').textContent = `Buka warung hari ${data.hari}`; tombolTutup(); $('dTutup').showModal();
 }
 $('kasir').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; bangunkan(); const { a, k, i, u } = b.dataset;
@@ -184,7 +232,7 @@ function segarkanOmah() {
   const r = data.rumah; omah.isikan(r); for (const id in slot) { const l = terbuka(r, id) ? lanjutan(r, id) : null, k = sekarang(r, id); slot[id].hidden = !l; if (l) { slot[id].className = r[id] || barang(id).awal ? 'naik' : 'kosong'; slot[id].ariaLabel = k ? `Ganti ${k}` : `Beli ${l.nama}`; slot[id].classList.toggle('cukup', data.uang >= l.harga); } }
   const l = lanjutan(r, 'rumah'); $('namaRumah').textContent = sekarang(r, 'rumah'); $('bNaik').hidden = !l; if (l) $('bNaik').textContent = `Jadikan ${l.nama.toLowerCase()}`; $('kataRumah').textContent = RUMAH.every((b) => !lanjutan(r, b.id)) ? 'Rumahmu sudah lengkap. Hebat!' : 'Ketuk tanda plus untuk membeli barang'; $('duit').textContent = rp(data.uang); letakSlot();
 }
-function keOmah() { urut++; w = null; siap = menuang = false; v.bubar(); omah ||= new Omah(v); v.waktu(0.92); tampil('omah'); omah.r = data.rumah; omah.ukuran(innerWidth, innerHeight); segarkanOmah(); musik.putar('depan', 0.4); }
+function keOmah() { urut++; if (hb) { hb = null; pb.tutup(); v.hiasi(data.punya); } w = null; siap = menuang = false; v.bubar(); omah ||= new Omah(v); v.waktu(0.92); tampil('omah'); omah.r = data.rumah; omah.ukuran(innerWidth, innerHeight); segarkanOmah(); musik.putar('depan', 0.4); }
 let dilihat = null;
 function lihatBarang(id) {
   const l = lanjutan(data.rumah, id), k = sekarang(data.rumah, id); if (!l) return; dilihat = id; bangunkan(); bunyi('ketuk'); $('fotoBarang').src = omah.foto(id, data.rumah[id] + 1); $('namaBarang').textContent = l.nama; $('ketBarang').textContent = l.ket || (k ? `Menggantikan ${k.toLowerCase()}` : barang(id).nama === l.nama ? 'Barang baru untuk rumahmu' : barang(id).nama);
@@ -208,28 +256,30 @@ $('bTutupSimpan').onclick = () => { bunyi('ketuk'); $('dSimpan').close(); }; $('
 // ---- tombol lain ----
 const gambarSuara = () => { $('bBisu').innerHTML = G(SUARA + (data.bisu ? 'M16 9.500l5 5M21 9.500l-5 5' : 'M16 9a4.500 4.500 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11')); $('bBisu').ariaLabel = data.bisu ? 'Nyalakan suara' : 'Matikan suara'; $('bMusik').innerHTML = G(LAGU + (data.tanpaMusik ? CORET : '')); $('bMusik').ariaLabel = data.tanpaMusik ? 'Nyalakan musik' : 'Matikan musik'; aturBisu(data.bisu); musik.matikan(data.bisu || data.tanpaMusik); }; gambarSuara();
 $('bBisu').onclick = () => { data.bisu = !data.bisu; simpan(); bangunkan(); gambarSuara(); bunyi('ketuk'); }; $('bMusik').onclick = () => { data.tanpaMusik = !data.tanpaMusik; simpan(); bangunkan(); gambarSuara(); bunyi('ketuk'); };
-$('bPulang').onclick = () => { bunyi('ketuk'); keRumah(); }; $('bBuka').onclick = () => { bangunkan(); bunyi('ketuk'); buka(); };
-$('bBesok').onclick = () => { $('dTutup').close(); buka(); }; $('bSelesai').onclick = () => { $('dTutup').close(); bunyi('ketuk'); keOmah(); };
+const pulang = () => { if (hb?.rekan && w && w.tahap !== 'tutup') pb.tanya('Keluar dari warung?', `${hb.rekan.nama} harus melanjutkan sendiri.`, 'Tetap di warung', 'Keluar', () => {}, keRumah, () => {}); else keRumah(); };
+$('bPulang').onclick = () => { bunyi('ketuk'); pulang(); }; $('bBuka').onclick = () => { bangunkan(); bunyi('ketuk'); buka(); };
+$('bBesok').onclick = () => { if (hb) { bunyi('ketuk'); return pb.mulaiHari(true); } $('dTutup').close(); buka(); }; $('bSelesai').onclick = () => { $('dTutup').close(); bunyi('ketuk'); keOmah(); };
 $('dKelas').addEventListener('cancel', (e) => e.preventDefault()); $('dTutup').addEventListener('cancel', (e) => e.preventDefault());
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-kelas],[data-ramai]'); if (!b) return; bangunkan(); bunyi('ketuk'); const k = b.dataset.kelas ? { kelas: +b.dataset.kelas } : { ramai: !!+b.dataset.ramai }, n = Object.keys(k)[0];
-  if (data[n] !== k[n]) { Object.assign(data, k); data.jalan = null; simpan(); } if ($('dKelas').open) $('dKelas').close(); pilihan(); // ganti kelas atau mode: harinya mulai dari pembeli pertama lagi
+  if (data[n] !== k[n]) { Object.assign(data, k); data.jalan = null; simpan(); } if ($('dKelas').open) { $('dKelas').close(); pb.dariTautan(); } pilihan(); // ganti kelas atau mode: harinya mulai dari pembeli pertama lagi
 });
 // Tombol kembali di aplikasi Android. Benar berarti sudah diurus di sini.
-globalThis.__kembali = () => { for (const id of ['dToko', 'dBarang', 'dSimpan']) if ($(id).open) { $(id).close(); return true; } if ($('dTutup').open) { $('bSelesai').click(); return true; } if (layar === 'rumah') return false; keRumah(); return true; };
+globalThis.__kembali = () => { for (const id of ['dToko', 'dBarang', 'dSimpan']) if ($(id).open) { $(id).close(); return true; } if ($('dTanya').open) { pb.batalTanya(); return true; } if ($('dBareng').open) { $('bMundur').click(); return true; } if ($('dTutup').open) { $('bSelesai').click(); return true; } if (layar === 'rumah') return false; pulang(); return true; };
 
 // ---- putaran ----
 const ukur = () => { v.ukuran(innerWidth, innerHeight); if (layar === 'kasir') isiKasir(); letakkan(); segarkanPetunjuk(); omah?.ukuran(innerWidth, innerHeight); letakSlot(); }; addEventListener('resize', ukur);
-let lalu = 0, bunyiTuang = 0, cekPetunjuk = 0;
+let lalu = 0, bunyiTuang = 0, cekPetunjuk = 0, cekTeman = 0;
 function putar(t) {
-  requestAnimationFrame(putar); const dt = Math.min(0.05, (t - lalu) / 1000 || 0); lalu = t; if (layar === 'omah') return omah.langkah(dt);
+  requestAnimationFrame(putar); const asli = Math.min(1, (t - lalu) / 1000 || 0), dt = Math.min(0.05, asli); lalu = t; pb.detak(asli); if (hb?.rekan && (cekTeman -= dt) <= 0) { cekTeman = 0.5; kataTeman(); cekHilang(); } if (layar === 'omah') return omah.langkah(dt);
   if (layar === 'masak' && siap) {
     w.langkah(dt); diam += dt; if (pesanSementara > 0) pesanSementara -= dt;
     if (menuang) { if (!w.tuang(dt)) menuang = false; diam = 0; if ((bunyiTuang -= dt) <= 0) { bunyi('tuang'); bunyiTuang = 0.12; } }
     const m = w.siap(0) + w.siap(1); if (m > siapTadi) bunyi('matang'); siapTadi = m; if ((cekPetunjuk -= dt) <= 0) { cekPetunjuk = 0.15; segarkanPetunjuk(); if (w.ramai) { const q = w.sabar / w.sabarAwal; $('sabar').firstElementChild.style.width = q * 100 + '%'; $('sabar').className = q > 0.5 ? '' : q > 0 ? 'cepat' : 'habis'; } }
   }
-  const g = v.langkah(dt, w, menuang); if (sedangGerak && !g) { letakkan(); segarkanPetunjuk(); } sedangGerak = g;
+  if (w?.tahap === 'antar') w.langkah(dt); const g = v.langkah(dt, w, menuang); if (sedangGerak && !g) { letakkan(); segarkanPetunjuk(); } sedangGerak = g;
 }
 const APLIKASI = location.hostname.endsWith('.invalid'); $('bUnduh').hidden = APLIKASI; // sudah di dalam aplikasi Android
 v.hiasi(data.punya); keRumah(); v.kam = { luar: 1, kasir: 0 }; ukur(); requestAnimationFrame(putar); $('muat').remove(); if (APLIKASI) bangunkan(); // di aplikasi Android, lagu boleh mulai tanpa sentuhan
-globalThis.__uji = { v, data, musik, get omah() { return omah; }, get w() { return w; }, get layar() { return layar; }, get siap() { return siap; }, get meja() { return meja; }, titik, slot };
+globalThis.__uji = { v, data, musik, get omah() { return omah; }, get w() { return w; }, get layar() { return layar; }, get siap() { return siap; }, get meja() { return meja; }, get hb() { return hb; }, pb, titik, slot };
+if (data.kelas) pb.dariTautan();

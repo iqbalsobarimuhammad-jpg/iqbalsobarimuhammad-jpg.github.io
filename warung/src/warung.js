@@ -81,20 +81,22 @@ export function caraKembalian(total, uang) { // hitung maju lewat angka yang gam
 
 let nomor = 0;
 export class Warung {
-  constructor({ kelas, hari, benih, lanjut, punya = [], kenal = [], ramai = false }) {
-    Object.assign(this, { kelas, hari, punya, ramai, benih, tambahan: 0, ke: lanjut?.ke || 0, masuk: lanjut?.masuk || 0, tip: lanjut?.tip || 0, tepat: lanjut?.tepat || 0, modal: lanjut?.modal || 0 });
-    this.antre = buatHari(kelas, hari, benih, { punya, kenal, mulai: this.ke, banyak: ramai ? SEHARI_RAMAI : SEHARI }); this.bonus = TIP + TIP_HIASAN * TOKO.filter((t) => t.jenis === 'hiasan' && punya.includes(t.id)).length; this.siapkan();
+  // peran (main bareng): 'masak' hanya memasak, 'kasir' hanya menghitung; keduanya mengerjakan pembeli yang sama berbarengan. Kosong berarti satu anak mengerjakan semuanya.
+  constructor({ kelas, hari, benih, lanjut, punya = [], kenal = [], ramai = false, peran = '', antre }) {
+    Object.assign(this, { kelas, hari, punya, ramai, benih, peran, saji: [], gosong: 0, tambahan: 0, ke: lanjut?.ke || 0, masuk: lanjut?.masuk || 0, tip: lanjut?.tip || 0, tepat: lanjut?.tepat || 0, modal: lanjut?.modal || 0 });
+    this.antre = antre || buatHari(kelas, hari, benih, { punya, kenal, mulai: this.ke, banyak: ramai ? SEHARI_RAMAI : SEHARI }); this.bonus = TIP + TIP_HIASAN * TOKO.filter((t) => t.jenis === 'hiasan' && punya.includes(t.id)).length; this.siapkan();
   }
   siapkan() { this.bersih(); this.nampan = []; this.tangan = []; this.salah = 0; this.pernahSalah = false; this.cepat = false; this.arah = null;
-    this.tahap = this.ke < this.antre.length ? 'masak' : this.kelas === 4 ? 'untung' : 'tutup'; if (this.pembeli) this.sabar = this.sabarAwal = 18 + jumlah(this.pembeli.pesanan.map((b) => 6 + b.n * 8)); } // detik, mode ramai
+    this.tahap = this.ke < this.antre.length ? (this.peran === 'kasir' ? 'total' : 'masak') : this.peran === 'masak' ? 'tunggu' : this.kelas === 4 ? 'untung' : 'tutup'; if (this.pembeli) this.sabar = this.sabarAwal = 18 + jumlah(this.pembeli.pesanan.map((b) => 6 + b.n * 8)); } // detik, mode ramai
   bersih() { this.gelas = this.nasi = this.panci = this.mangkukMi = this.campur = null; this.wajan = [null, null, null]; this.bakaran = [null, null, null]; }
   get pembeli() { return this.antre[this.ke]; }
   get dibayar() { return jumlah(this.pembeli.uang); }
   get kembalian() { return this.dibayar - this.pembeli.total; }
   get harusnya() { return this.kelas === 1 ? this.pembeli.total : this.kembalian; } // jumlah uang yang harus diambil anak
   // Kelas 4: tiap hari kelima membayar sewa yang lebih besar dari untungnya, supaya anak bertemu rugi juga.
-  get sewa() { return this.kelas === 4 && this.hari % 5 === 0 ? Math.max(0, this.masuk - this.modal) + 5000 * int(acak((this.benih >>> 0) + this.hari), 2, 6) : 0; }
-  get keluar() { return this.modal + this.sewa; }
+  get sewa() { return this.kelas === 4 && this.hari % 5 === 0 ? Math.max(0, this.masuk - this.bahan) + 5000 * int(acak((this.benih >>> 0) + this.hari), 2, 6) : 0; }
+  get bahan() { return this.modal + this.gosong; }
+  get keluar() { return this.bahan + this.sewa; }
   get untung() { return this.masuk - this.keluar; } // minus berarti rugi
   bisa(id) { return this.tahap === 'masak' && (!MENU[id].beli || this.punya.includes(id)); }
   get penuh() { return this.nampan.length >= MUAT; }
@@ -112,7 +114,7 @@ export class Warung {
   beriEs() { if (!this.gelas || this.gelas.isi < CUKUP) return false; this.gelas = null; return this.jadi('teh', 'gelas'); }
   goreng() { const i = this.wajan.indexOf(null); if (!this.bisa('pisang') || i < 0) return false; this.wajan[i] = { t: 0 }; return true; }
   angkat() { // yang gosong dibuang dulu
-    const g = this.wajan.findIndex((p) => p?.t >= GOSONG); if (g >= 0) { this.wajan[g] = null; this.modal += MENU.pisang.modal; return 'buang'; }
+    const g = this.wajan.findIndex((p) => p?.t >= GOSONG); if (g >= 0) { this.wajan[g] = null; this.gosong += MENU.pisang.modal; return 'buang'; }
     const m = this.wajan.findIndex((p) => p?.t >= MATANG); if (m < 0 || this.penuh) return false; this.wajan[m] = null; this.jadi('pisang', 'wajan'); return 'angkat';
   }
   ambilNasi() { if (!this.bisa('telur') || this.nasi || this.penuh) return false; this.nasi = { lauk: null }; return true; }
@@ -126,7 +128,7 @@ export class Warung {
   beriSirup() { if (!this.campur?.buah) return false; this.campur = null; return this.jadi('campur', 'kerjaCampur'); }
   bakar() { const i = this.bakaran.indexOf(null); if (!this.bisa('sate') || i < 0) return false; this.bakaran[i] = { t: 0, sisi: 0 }; return true; }
   urusSate() { // buang yang gosong, angkat yang matang dua sisi, lalu balik
-    const b = this.bakaran, g = b.findIndex((s) => s?.t >= SATE_GOSONG); if (g >= 0) { b[g] = null; this.modal += MENU.sate.modal; return 'buang'; }
+    const b = this.bakaran, g = b.findIndex((s) => s?.t >= SATE_GOSONG); if (g >= 0) { b[g] = null; this.gosong += MENU.sate.modal; return 'buang'; }
     const m = b.findIndex((s) => s?.sisi && s.t >= SATE_SISI); if (m >= 0 && !this.penuh) { b[m] = null; this.jadi('sate', 'bakar'); return 'angkat'; }
     const q = b.find((s) => s && !s.sisi && s.t >= SATE_SISI); if (!q) return false; q.sisi = 1; q.t = 0; return 'balik';
   }
@@ -142,12 +144,14 @@ export class Warung {
   }
   sajikan() {
     if (this.tahap !== 'masak') return null; const s = this.selisih(); if (s.kurang.length || s.lebih.length) return s;
-    this.cepat = this.ramai && this.sabar > 0; this.tahap = 'total'; this.salah = 0; this.bersih(); return s;
+    this.cepat = this.ramai && this.sabar > 0; this.tahap = 'total'; this.salah = 0; this.bersih(); if (this.peran === 'masak') { this.saji.push(this.cepat); this.tahap = 'pamit'; } return s;
   }
   jawabTotal(n) {
     if (this.tahap !== 'total') return false; if (n !== this.pembeli.total) { this.salah++; this.pernahSalah = true; return false; }
-    this.tahap = 'bayar'; this.salah = 0; this.tangan = []; return true;
+    this.tahap = this.peran === 'kasir' && this.saji.length <= this.ke ? 'antar' : 'bayar'; this.salah = 0; this.tangan = []; return true;
   }
+  // Kasir menerima kabar dari juru masak: daftar pesanan yang sudah disajikan (cepat atau tidak). Benar kalau makanan yang sedang ditunggu baru saja jadi.
+  terimaSaji(saji) { if (saji.length >= this.saji.length) this.saji = saji.slice(0, this.antre.length); if (this.tahap !== 'antar' || this.saji.length <= this.ke) return false; this.tahap = 'bayar'; return true; }
   // tangan: pecahan yang sedang dipegang anak. Kelas 1 mengambil dari dompet pembeli (i = lembar ke-i), kelas lain dari laci.
   pegang(nilai, i = -1) {
     if (this.tahap !== 'bayar' || this.tangan.length >= MAKS_UANG) return false;
@@ -158,14 +162,15 @@ export class Warung {
   get dipegang() { return jumlah(this.tangan.map((t) => t.nilai)); }
   serahkan() {
     if (this.tahap !== 'bayar') return false; if (this.dipegang !== this.harusnya) { this.salah++; this.pernahSalah = true; return false; }
-    this.tahap = 'pamit'; this.masuk += this.pembeli.total; this.modal += jumlah(this.pembeli.pesanan.map((b) => b.n * MENU[b.id].modal)); if (!this.pernahSalah) { this.tepat++; this.tip += this.bonus; } if (this.cepat) this.tip += TIP_CEPAT; return true;
+    if (this.peran === 'kasir') this.cepat = this.saji[this.ke]; this.tahap = 'pamit'; this.masuk += this.pembeli.total; this.modal += jumlah(this.pembeli.pesanan.map((b) => b.n * MENU[b.id].modal)); if (!this.pernahSalah) { this.tepat++; this.tip += this.bonus; } if (this.cepat) this.tip += TIP_CEPAT; return true;
   }
   berikutnya() { if (this.tahap !== 'pamit') return; this.ke++; this.siapkan(); }
   // Kelas 4, sesudah pembeli terakhir: untung atau rugi, lalu berapa.
   jawabArah(untung) { if (this.tahap !== 'untung' || this.arah) return false; if (untung !== this.untung > 0) { this.salah++; this.pernahSalah = true; return false; } this.arah = untung ? 'untung' : 'rugi'; this.salah = 0; return true; }
   jawabUntung(n) { if (this.tahap !== 'untung' || !this.arah) return false; if (n !== Math.abs(this.untung)) { this.salah++; this.pernahSalah = true; return false; } this.tahap = 'tutup'; if (!this.pernahSalah) this.tambahan = BONUS_UNTUNG; return true; }
-  get catatan() { return { ke: this.ke, masuk: this.masuk, tip: this.tip, tepat: this.tepat, modal: this.modal }; }
+  get catatan() { return { ke: this.ke, masuk: this.masuk, tip: this.tip, tepat: this.tepat, modal: this.bahan }; }
   get tabungan() { return this.masuk + this.tip - (this.kelas === 4 ? this.keluar : 0); } // yang masuk tabungan hari ini
+  get setoran() { return this.tahap === 'tutup' ? this.tabungan + this.tambahan : this.masuk + this.tip - (this.kelas === 4 ? this.bahan : 0); } // main bareng: yang sudah boleh ditabung sampai saat ini
 
   // Langkah berikutnya yang masuk akal: { ke: tempat yang ditunjuk, teks }.
   saran() {

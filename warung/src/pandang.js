@@ -129,7 +129,7 @@ export class Pandang {
 
   // ---- menyamakan gambar dengan keadaan permainan ----
   sinkron(w, dt, tuang) {
-    const m = w?.tahap === 'masak' ? w : null, satu = this.mj < 0.5, g = satu && m?.gelas; this.kerja.visible = !!g; if (g) { const a = this.kerja.userData.air; a.visible = g.isi > 0; a.scale.y = 0.02 + g.isi * 0.36; }
+    const m = w?.tahap === 'masak' || w?.tahap === 'antar' ? w : null, satu = this.mj < 0.5, g = satu && m?.gelas; this.kerja.visible = !!g; if (g) { const a = this.kerja.userData.air; a.visible = g.isi > 0; a.scale.y = 0.02 + g.isi * 0.36; }
     this.miring = (this.miring || 0) + ((tuang ? 1 : 0) - (this.miring || 0)) * Math.min(1, dt * 12); const q = this.miring; this.teko.position.set(TEMPAT.teko[0] + q * 0.22, Y + q * 0.42, TEMPAT.teko[1] + q * 0.06); this.teko.rotation.z = -q * 0.62;
     this.alir.visible = tuang && q > 0.8 && !!g; if (this.alir.visible) { const b = Y + 0.03 + g.isi * 0.36, a = Y + 0.6; this.alir.scale.y = a - b; this.alir.position.set(TEMPAT.kerja[0], (a + b) / 2, TEMPAT.kerja[1]); }
     this.tumpuk.forEach((x, i) => { x.visible = !(m?.gelas && i === 3); });
