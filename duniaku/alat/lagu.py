@@ -262,6 +262,24 @@ LAGU = {
    F6/4 Eb6/2 C6/2 Ab5/8
    D6/2 B5/2 G5/2 B5/2 D6/2 F6/2 D6/2 B5/2
    G5/2 -/2 G5/2 -/2 G5/2 A5/2 B5/2 -/2''')),
+ 'istana': dict(bpm=96, akor='D A Bm G D G A A D A Bm F# G D A D', lead='terompet', lead2='harpa', iring='harpa', pola='urai', bas='basBulat', basPola=((0, 0), (8, 7), (12, 0)), petik=None, awan=True,
+   drum=['K.......K.....K.', '....s..s....s.ss', 'P...............'], melodi=B('''
+   D5/3 D5/1 F#5/4 A5/6 F#5/2
+   E5/3 E5/1 A5/4 C#6/8
+   D6/4 C#6/2 B5/2 F#5/4 B5/4
+   B5/4 A5/2 G5/2 D5/8
+   A5/4 F#5/2 D5/2 A5/4 D6/4
+   B5/3 C#6/1 D6/4 B5/4 G5/4
+   A5/4 E5/2 A5/2 C#6/4 E6/4
+   E6/2 D6/2 C#6/2 B5/2 A5/8
+   F#5/3 A5/1 D6/4 F#6/6 D6/2
+   E6/3 C#6/1 A5/4 E5/4 A5/4
+   B5/4 D6/4 F#6/4 D6/4
+   C#6/4 A#5/4 F#5/8
+   G5/2 B5/2 D6/4 G6/4 D6/4
+   F#6/4 D6/2 A5/2 F#5/4 A5/4
+   E5/2 A5/2 C#6/2 E6/2 A5/4 C#6/4
+   D6/3 D6/1 D6/4 D6/8''')),
 }
 
 def gubah(id):

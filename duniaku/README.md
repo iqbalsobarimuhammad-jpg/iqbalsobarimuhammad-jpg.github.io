@@ -59,7 +59,7 @@ Tidak memakai nama, logo, atau aset Roblox. Semua model, tekstur, dan suara dibu
 
 Map menyimpan `lagu` (id di `LAGU`, `src/dunia.js`). Map lama tanpa `lagu` dipilihkan dari isinya, dan aplikasi lama mengabaikannya, jadi versi format tidak naik.
 
-Format map: versi 4 (1: balok saja, 2: + aturan, 3: + gerbang dan peti soal, 4: + gerbang dan peti ABC, hewan). Map tanpa soal tetap ditulis sebagai versi 2 supaya aplikasi lama bisa membukanya. `uji/map-v1.txt`, `uji/map-v3.txt`, dan `uji/map-v4.txt` menjaga supaya map lama selalu bisa dibuka; tambah contoh baru tiap format berubah.
+Format map: versi 5 (1: balok saja, 2: + aturan, 3: + gerbang dan peti soal, 4: + gerbang dan peti ABC, hewan, 5: + isi istana: takhta, lampu gantung, panji, baju zirah, meja, kue, rak buku). Map tanpa soal tetap ditulis sebagai versi 2 supaya aplikasi lama bisa membukanya. `uji/map-v1.txt`, `uji/map-v3.txt`, `uji/map-v4.txt`, dan `uji/map-v5.txt` menjaga supaya map lama selalu bisa dibuka; tambah contoh baru tiap format berubah.
 
 ## Koin dan aksesoris
 
