@@ -10,6 +10,7 @@
         android:appCategory="game"
         android:allowBackup="true"
         android:enableOnBackInvokedCallback="false">
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
         <activity
             android:name=".LayarUtama"
             android:exported="true"

@@ -124,6 +124,12 @@ Alatnya di `alat/promo/`; semua gambar dan suaranya berasal dari game sendiri. J
 
 Potongan gambarnya mengikuti birama lagu tema (74 ketukan per menit), jadi `lama` di `adegan.js` harus sama dengan `URUT` di `rakit.py`.
 
+## Unduhan APK
+
+APK publik ada di `unduh/BenihTerakhir.apk`. Nama dan alamatnya tetap, karena halaman lain menautkannya. Untuk versi baru: naikkan `versionCode`, bangun dengan kunci yang sama, lalu timpa berkas itu. Kunci (`.jks`) dan `kunci.properties` tidak boleh masuk repo.
+
+`privasi.html` adalah kebijakan privasinya. Kalau game mulai menyimpan data baru atau memakai izin baru, halaman itu harus ikut diperbarui.
+
 ## Benih dan sintesa
 
 Tidak ada toko benih. Pemain mulai dengan 6 bayam dan 2 cabai. Satu benih memberi beberapa buah sekali panen (`buah` di `src/data.js`, bayam 3), dan satu buah bisa dijadikan 2 benih di Lab Benih, dan jenis baru didapat dengan melebur dua benih berbeda semalaman (`RAMUAN` di `src/data.js`). Kedua benih habis dipakai walau gagal, tapi tiap kegagalan pada pasangan yang cocok menaikkan peluang berikutnya. Air kapal terbatas (`TANDON_PENUH`, `DAUR_AIR`), dan tanaman mati setelah dua hari kering. Kalau benih, hasil panen, dan tanaman habis semua, Nara menemukan 2 benih bayam supaya permainan tidak buntu.
