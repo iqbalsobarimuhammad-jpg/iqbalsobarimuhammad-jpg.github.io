@@ -54,7 +54,7 @@ function dompet(r, total) {
 function uangPembeli(r, total, kelas, hari) { // selalu lebih dari total, jadi selalu ada kembalian
   const lembar = [5000, 10000, 20000, 50000, 100000].slice(0, kelas + 1), cukup = lembar.filter((u) => u > total), pilih = [[cukup[0]]];
   if (cukup[1] && total < 10000) pilih.push([cukup[1]]);
-  if (hari > 2 && total > 10000) { const a = lembar.findLast((u) => u < total), b = lembar.find((u) => u > total - a); if (a + b - total < Math.min(a, b)) pilih.push([a, b].sort((x, y) => y - x)); }
+  if (hari > 2 && total > 10000) { const a = lembar.filter((u) => u < total).pop(), b = lembar.find((u) => u > total - a); if (a + b - total < Math.min(a, b)) pilih.push([a, b].sort((x, y) => y - x)); }
   return ambil(r, pilih);
 }
 // kenal: makanan yang sudah pernah dibuat. Yang belum dipesan sendirian lebih dulu, mulai dari pembeli ke-`mulai`.
@@ -170,7 +170,7 @@ export class Warung {
   // Langkah berikutnya yang masuk akal: { ke: tempat yang ditunjuk, teks }.
   saran() {
     const { kurang, lebih } = this.selisih(), perlu = (id) => kurang.find((b) => b.id === id)?.n || 0, w = this.wajan.filter(Boolean), b = this.bakaran.filter(Boolean), s = (ke, teks) => ({ ke, teks });
-    if (lebih.length) return s('n' + this.nampan.findLast((x) => x.id === lebih[0].id).u, `Kelebihan ${MENU[lebih[0].id].nama}. Ketuk untuk mengembalikan`);
+    if (lebih.length) return s('n' + this.nampan.filter((x) => x.id === lebih[0].id).pop().u, `Kelebihan ${MENU[lebih[0].id].nama}. Ketuk untuk mengembalikan`);
     if (w.some((p) => p.t >= GOSONG)) return s('wajan', 'Yah, gosong. Ketuk wajan untuk membuang');
     if (b.some((p) => p.t >= SATE_GOSONG)) return s('bakar', 'Yah, gosong. Ketuk satenya untuk membuang');
     if (w.some((p) => p.t >= MATANG)) return s('wajan', 'Sudah matang! Ketuk wajan');

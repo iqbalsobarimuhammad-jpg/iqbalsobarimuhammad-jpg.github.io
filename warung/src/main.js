@@ -230,5 +230,6 @@ function putar(t) {
   }
   const g = v.langkah(dt, w, menuang); if (sedangGerak && !g) { letakkan(); segarkanPetunjuk(); } sedangGerak = g;
 }
-v.hiasi(data.punya); keRumah(); v.kam = { luar: 1, kasir: 0 }; ukur(); requestAnimationFrame(putar); if (location.hostname.endsWith('.invalid')) bangunkan(); // di aplikasi Android, lagu boleh mulai tanpa sentuhan
+const APLIKASI = location.hostname.endsWith('.invalid'); $('bUnduh').hidden = APLIKASI; // sudah di dalam aplikasi Android
+v.hiasi(data.punya); keRumah(); v.kam = { luar: 1, kasir: 0 }; ukur(); requestAnimationFrame(putar); $('muat').remove(); if (APLIKASI) bangunkan(); // di aplikasi Android, lagu boleh mulai tanpa sentuhan
 globalThis.__uji = { v, data, musik, get omah() { return omah; }, get w() { return w; }, get layar() { return layar; }, get siap() { return siap; }, get meja() { return meja; }, titik, slot };

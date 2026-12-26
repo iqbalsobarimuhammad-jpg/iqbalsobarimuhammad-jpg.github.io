@@ -70,6 +70,7 @@ h2,p,ul,ol{margin:0;padding:0;list-style:none}
 .maju li{grid-template-columns:auto 1fr auto}
 #rumah,#omah{position:absolute;left:0;right:0;bottom:0;padding:0 calc(16px + var(--ka)) calc(20px + var(--ba)) calc(16px + var(--ki));display:grid;gap:10px}
 #rumah>.utama{min-height:66px;font-size:25px}
+#bUnduh{justify-self:center;display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:14px;background:var(--tinta);color:#fff;font-weight:700;font-size:16px;text-decoration:none}#bUnduh:focus-visible{outline:3px solid #174fb8;outline-offset:2px}
 .kelas{background:var(--kertas);border-radius:18px;padding:8px 10px 10px;display:grid;gap:8px}.kelas div{display:flex;align-items:center;gap:7px;font-weight:700}.kelas div span{width:56px;padding-left:4px}.kelas button{flex:1;min-height:44px;border-radius:12px;background:#f3e6cc;font-weight:700;font-size:18px}.kelas button[aria-pressed=true]{background:var(--toska);color:#fff}
 #ketMode{text-align:center;font-size:15px;line-height:1.1;color:var(--redup)}
 .dua.sama{margin:0}
@@ -85,8 +86,9 @@ dialog h2{font-size:28px;font-weight:800;line-height:1.1;margin-bottom:8px}dialo
 #fotoBarang{display:block;width:170px;height:170px;margin:0 auto}#dBarang{text-align:center}#dSimpan h3{margin:16px 0 4px;font-size:20px}#dSimpan textarea{width:100%;height:74px;border:2px solid #cbb08a;border-radius:12px;background:#fff;color:var(--tinta);padding:8px;font:500 14px/1.3 ui-monospace,monospace;resize:none;user-select:text;-webkit-user-select:text;touch-action:auto;word-break:break-all;margin-top:8px}
 .lapor{margin:14px 0 4px;font-size:19px}.lapor li{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:42px;border-bottom:2px dashed var(--garis);font-variant-numeric:tabular-nums}.lapor .hasil{border:0;font-weight:800;font-size:22px}.lapor b{font-weight:800;white-space:nowrap}#kasir .lapor{margin:6px 0 2px}
 #putar{position:fixed;inset:0;display:none;place-content:center;text-align:center;background:var(--kertas);font-size:22px;font-weight:700;padding:24px;z-index:9}
+#muat{position:fixed;top:0;right:0;bottom:0;left:0;z-index:8;display:grid;place-content:center;text-align:center;padding:32px;background:#4db4ee;font-size:22px;font-weight:700}
 @media (max-height:430px) and (orientation:landscape){#putar{display:grid}}
-@media (max-height:640px){#kasir #papan .tbl{min-height:44px}.kelas{gap:5px;padding:6px 8px 7px}#rumah{gap:7px;padding-bottom:calc(12px + var(--ba))}#rumah>.utama{min-height:54px}#rumah .dua .tbl{min-height:46px}#kasir .lapor{margin:2px 0}#kasir .lapor li{min-height:32px;font-size:17px}#papan .tbl{min-height:44px}#jawab{margin:4px 0}.nota li{min-height:37px}.nota img{width:32px;height:32px}#tangan{min-height:62px;padding:5px}#kasir{padding-top:10px}.info div{min-height:30px}.dua{margin-top:9px}#kasir>.tbl{margin-top:9px;min-height:48px}.uang{max-height:48px}#sajikan{min-height:54px}}
+@media (max-height:640px){#ketMode{display:none}#kasir #papan .tbl{min-height:44px}.kelas{gap:5px;padding:6px 8px 7px}#rumah{gap:7px;padding-bottom:calc(12px + var(--ba))}#rumah>.utama{min-height:54px}#rumah .dua .tbl{min-height:44px}#bUnduh{min-height:40px;font-size:15px}#kasir .lapor{margin:2px 0}#kasir .lapor li{min-height:32px;font-size:17px}#papan .tbl{min-height:44px}#jawab{margin:4px 0}.nota li{min-height:37px}.nota img{width:32px;height:32px}#tangan{min-height:62px;padding:5px}#kasir{padding-top:10px}.info div{min-height:30px}.dua{margin-top:9px}#kasir>.tbl{margin-top:9px;min-height:48px}.uang{max-height:48px}#sajikan{min-height:54px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -98,7 +100,7 @@ dialog h2{font-size:28px;font-weight:800;line-height:1.1;margin-bottom:8px}dialo
   <div id="balon" hidden><p id="sapa"></p><ul id="isiPesan"></ul><div id="sabar" aria-hidden="true" hidden><i></i></div></div>
   <div id="bawah" hidden><p id="petunjuk" role="status"></p><div id="aksi"><button class="tbl" id="bMeja" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.500h15l-3.500-3.500M20 15.500H5L8.500 19"/></svg><span id="isiMeja"></span><b id="tandaMeja" hidden></b></button><button class="tbl utama" id="sajikan">Sajikan</button></div></div>
   <section id="kasir" hidden></section>
-  <div id="rumah" hidden><div class="kelas"><div><span>Kelas</span><button data-kelas="1" aria-label="Kelas 1">1</button><button data-kelas="2" aria-label="Kelas 2">2</button><button data-kelas="3" aria-label="Kelas 3">3</button><button data-kelas="4" aria-label="Kelas 4">4</button></div><div><span>Main</span><button data-ramai="0">Santai</button><button data-ramai="1">Ramai</button></div><p id="ketMode"></p></div><div class="dua sama"><button class="tbl" id="bToko">Toko</button><button class="tbl" id="bOmah">Rumahku</button></div><button class="tbl utama" id="bBuka"></button></div>
+  <div id="rumah" hidden><div class="kelas"><div><span>Kelas</span><button data-kelas="1" aria-label="Kelas 1">1</button><button data-kelas="2" aria-label="Kelas 2">2</button><button data-kelas="3" aria-label="Kelas 3">3</button><button data-kelas="4" aria-label="Kelas 4">4</button></div><div><span>Main</span><button data-ramai="0">Santai</button><button data-ramai="1">Ramai</button></div><p id="ketMode"></p></div><div class="dua sama"><button class="tbl" id="bToko">Toko</button><button class="tbl" id="bOmah">Rumahku</button></div><button class="tbl utama" id="bBuka"></button><a id="bUnduh" href="unduh/WarungCilik.apk" download>Unduh aplikasi Android (1,7 MB)</a></div>
   <div id="omah" hidden><p id="kataRumah" role="status"></p><button class="tbl utama" id="bNaik"></button><span id="namaRumah" hidden></span></div>
 </div>
 <div id="slot" hidden></div>
@@ -108,6 +110,8 @@ dialog h2{font-size:28px;font-weight:800;line-height:1.1;margin-bottom:8px}dialo
 <dialog id="dBarang"><img id="fotoBarang" alt=""><h2 id="namaBarang"></h2><p id="ketBarang"></p><div id="hitungBarang"></div><button class="tbl utama" id="bBeli"></button><button class="tbl" id="bBatal">Nanti dulu</button></dialog>
 <dialog id="dSimpan"><h2>Simpanan</h2><p>Kemajuanmu tersimpan sendiri di HP ini. Kode ini untuk pindah ke HP lain, atau kalau data browser terhapus.</p><h3>Bawa keluar</h3><p id="kataSimpan" role="status"></p><textarea id="kode" readonly aria-label="Kode simpanan"></textarea><button class="tbl utama" id="bSalin">Salin kode</button><h3>Bawa masuk</h3><textarea id="kodeMasuk" aria-label="Tempel kode simpanan" placeholder="Tempel kode di sini" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p id="kataPulih" role="status"></p><button class="tbl" id="bPulih"></button><button class="tbl" id="bTutupSimpan">Tutup</button></dialog>
 <div id="putar"><p>Putar HP-mu jadi tegak, ya.</p></div>
+<div id="muat" role="status">Menyiapkan warung...</div>
+<script>(function(){function gagal(e){var m=document.getElementById('muat');if(m)m.textContent='Warung belum bisa dibuka di sini. Perbarui Chrome dan "Android System WebView" di Play Store, lalu buka lagi.'}addEventListener('error',gagal,true);addEventListener('unhandledrejection',gagal)})()</script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>
