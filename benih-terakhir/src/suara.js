@@ -20,6 +20,7 @@ const BUNYI = {
   kapsul: () => { desis(2.2, 5200, 0.2, 0, 0.5, 900); desis(1.2, 400, 0.2, 0.1, 1, 160); [294, 370, 440, 587].forEach((f, i) => nada(f, f, 0.9, 'sine', 0.07, 0.5 + i * 0.28)); },
   hati: () => [784, 988, 1319].forEach((f, i) => nada(f, f, 0.35, 'sine', 0.1, i * 0.09)),
   orang: () => { const f = 210 + Math.random() * 60; nada(f, f * 1.08, 0.06, 'triangle', 0.09); },
+  robot: () => { const f = 900 + Math.random() * 500; nada(f, f * (Math.random() < 0.5 ? 1.25 : 0.8), 0.05, 'square', 0.028); }, bip: () => [1047, 1397, 1760].forEach((f, i) => nada(f, f * 1.02, 0.09, 'square', 0.04, i * 0.1)), tetes: () => { for (let i = 0; i < 4; i++) nada(900 + Math.random() * 500, 1500, 0.05, 'sine', 0.035, i * 0.07); },
   lempar: () => { desis(0.3, 900, 0.14, 0, 1.2, 3200); nada(620, 260, 0.1, 'sine', 0.12, 0.34); desis(0.16, 1400, 0.1, 0.34, 1, 600); },
   sambar: () => { nada(420, 160, 0.16, 'sine', 0.2); desis(0.25, 1800, 0.16, 0.02, 0.8, 700); nada(880, 1180, 0.09, 'triangle', 0.12, 0.05); },
   ayam: () => { for (let i = 0; i < 3; i++) nada(620 + i * 60, 900 + i * 130, 0.07, 'triangle', 0.1, i * 0.11); }, kambing: () => { for (let i = 0; i < 6; i++) nada(330 - i * 8, 300 - i * 8, 0.06, 'sawtooth', 0.05, i * 0.065); },

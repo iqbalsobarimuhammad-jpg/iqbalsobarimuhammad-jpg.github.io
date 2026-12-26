@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 const gudang = new Map();
 globalThis.localStorage = { getItem: (k) => gudang.get(k) ?? null, setItem: (k, v) => { gudang.set(k, String(v)); }, removeItem: (k) => { gudang.delete(k); } };
 const L = await import('../src/luar.js');
+const B = await import('../src/robot.js'), { KISAH } = await import('../src/kisah.js');
 const P = await import('../src/permainan.js'), D = await import('../src/data.js'), S = await import('../src/simpan.js');
 let n = 0; const uji = (nama, f) => { f(); n++; console.log('ok  ' + nama); };
 const kosongkan = (k) => { for (const p of k.petak) p.isi = null; return k; };
@@ -221,6 +222,33 @@ uji('simpan dan muat sama persis, cadangan dipakai kalau rusak', () => {
 });
 uji('simpanan aneh dirapikan', () => { const k = P.baru(); k.tenaga = 9999; k.benih = { bayam: -3, batu: 5, cabai: 2 }; k.menit = 'x'; const r = S.rapikan(JSON.parse(JSON.stringify(k))); assert.equal(r.tenaga, 100); assert.deepEqual(r.benih, { cabai: 2 }); assert.equal(r.menit, 360); });
 
+uji('simpanan versi 11 (APK 0.9) terbuka utuh, robot yang aneh dirapikan', () => {
+  const lama = JSON.parse(fs.readFileSync(new URL('simpan-v11.json', import.meta.url))), k = S.rapikan(structuredClone(lama)); assert.equal(k.versi, P.VERSI); assert.equal(k.robot, null); for (const x of ['logam', 'kredit', 'hasil', 'misi', 'luar', 'ruang', 'petak', 'benih', 'planet', 'hijau']) assert.deepEqual(k[x], lama[x], x);
+  Object.assign(k, { logam: 10, kredit: 180 }); P.rakitRobot(k, '<b>'); assert.deepEqual(S.rapikan(JSON.parse(JSON.stringify(k))).robot, k.robot); const r = S.rapikan({ ...structuredClone(k), robot: { nama: 7, tingkat: 99, baterai: -4, kenal: 'x' } }).robot; assert.deepEqual(r, { nama: 'Embun', tingkat: 3, baterai: 0, kerja: true, bicara: 0, kenal: 0 });
+});
+uji('robot teman: rakit, baterai, tingkat, dan malam hari', () => {
+  const k = P.baru({ benih: 4 }); assert.ok(P.rakitRobot(k).gagal); k.ruang.bengkel = true; assert.ok(P.rakitRobot(k).gagal); Object.assign(k, { logam: 60, kredit: 2000, tandon: 40 }); assert.equal(P.rakitRobot(k, '  Kacang panjang sekali ').tingkat, 1); assert.equal(k.robot.nama, 'Kacang panja'); assert.equal(k.logam, 50); assert.equal(k.kredit, 1820);
+  const tanam = (n) => k.petak.forEach((p, i) => Object.assign(p, { isi: null, olah: true, basah: false, tanam: i < n ? 'bayam' : null, umur: 0, siap: false, layu: false, haus: 0 })); tanam(9);
+  let n = 0; for (let i; (i = P.kerjaRobot(k, false)) >= 0;) { assert.equal(P.robotKerjakan(k, i).aksi, 'siram'); n++; } assert.equal(n, D.ROBOT[1].baterai); assert.equal(k.tandon, 34); assert.equal(P.robotKerjakan(k, 8), null, 'baterai habis');
+  k.kenyang = 100; const r = P.tidur(k); assert.equal(r.robot, 0); assert.equal(k.robot.baterai, 6); k.kenyang = 100; k.tandon = 40; k.petak.forEach((p) => { p.basah = false; }); assert.equal(P.tidur(k).robot, 6, 'sisa baterai dipakai sebelum tidur'); tanam(9); k.robot.kerja = false; assert.equal(P.kerjaRobot(k, false), -1); k.robot.kerja = true; k.tandon = 0; assert.equal(P.kerjaRobot(k, false), -1, 'tanpa air tidak bisa menyiram');
+  k.tandon = 40; k.petak[3].siap = true; k.petak.slice(0, 9).forEach((p) => { p.basah = true; }); assert.equal(P.kerjaRobot(k, false), -1, 'tingkat 1 tidak memanen'); assert.equal(P.rakitRobot(k).tingkat, 2); const h = k.hasil.bayam || 0; assert.equal(P.kerjaRobot(k, false), 3); assert.equal(P.robotKerjakan(k, 3).n, D.TANAMAN.bayam.buah); assert.equal(k.hasil.bayam, h + D.TANAMAN.bayam.buah);
+  k.petak[5].layu = true; k.petak[20].isi = 'puing'; k.petak[30].olah = false; assert.equal(P.kerjaRobot(k, false), -1); assert.equal(P.rakitRobot(k).tingkat, 3); const l = k.logam, urut = []; for (let i; (i = P.kerjaRobot(k, false)) >= 0;) urut.push(P.robotKerjakan(k, i).aksi); assert.deepEqual(urut, ['bersih', 'bersih', 'cangkul']); assert.equal(k.logam, l + D.LOGAM_PUING); assert.ok(P.rakitRobot(k).gagal);
+});
+uji('cerita robot terbuka berurutan menurut perjalanan', () => {
+  const k = P.baru(); Object.assign(k, { logam: 10, kredit: 180 }); k.ruang.bengkel = true; P.rakitRobot(k); const besok = () => { k.hari++; return P.ngobrolRobot(k, B.KATA_ROBOT); }; assert.equal(P.ngobrolRobot(k, B.KATA_ROBOT).ke, 0); assert.deepEqual(P.ngobrolRobot(k, B.KATA_ROBOT), { baru: false, ke: null });
+  assert.equal(besok().ke, 1); assert.equal(besok().ke, 2); assert.equal(besok().ke, null); k.ruang.anjungan = true; assert.equal(besok().ke, 3); assert.equal(besok().ke, null); k.jalan.dengar = 6; assert.equal(besok().ke, 4); k.mendarat = k.hari; assert.equal(besok().ke, null); k.hitung.luar = 1; assert.equal(besok().ke, 5); assert.equal(besok().ke, null); k.luar.jeruk = { hari: 1, siap: 9 }; assert.equal(besok().ke, 6); assert.equal(besok().ke, null);
+  assert.ok(KISAH[5].isi.some(([, t]) => t.includes('Tahun ketiga puluh lima'))); for (const [siapa, t] of [...B.KATA_BANGUN, ...B.KATA_ROBOT.flatMap((q) => q.isi)]) { assert.ok(['nara', 'robot'].includes(siapa)); assert.ok(t.length < 150, t); }
+});
+uji('robot mengikuti lewat semua pintu tanpa menembus dinding, lalu bekerja dan menyusul lagi', () => {
+  const ruang = { dapur: true, bengkel: true, oksigen: true, beku: true, anjungan: true, kandang: true, kolam: true, teras: true, robot: true }; R.aturDenah(ruang, true); R.aturBijih([]);
+  const o = { x: -14.1, z: -3.6, arah: 0 }, t = B.taruhRobot(o, R.lega), jalur = [[-13, -4.1], [-6.5, -4.1], [-6.5, 4.3], [-13, 4.6], [-6.5, 4.3], [-4.2, 5.6], [-4.2, 9.5], [-4.2, 5.6], [4.2, 5.6], [4.2, 8.2], [4.2, 5.6], [6.5, 4.3], [6.5, -4.1], [14, -4.1], [24.4, -4.1], [28.5, -4.1], [14, -4.1], [6.5, -4.1], [6.5, 4.3], [13.1, 5], [13.1, 12.6], [9.8, 14.4], [2, 20], [2, 14.4], [9.8, 14.4], [13.1, 12.6], [13.1, 5]];
+  let jauh = 0, dekat = 0, kerja = 0, tugas = []; const cari = (sini) => { const i = tugas.findIndex((q) => (q >= 70) === (sini === 'luar')); return i < 0 ? -1 : tugas[i]; }, selesai = (i) => { tugas = tugas.filter((q) => q !== i); kerja++; return true; };
+  const langkah = () => { B.langkahRobot(t, 1 / 30, o, cari, selesai); const j = Math.hypot(t.x - o.x, t.z - o.z); if (!tugas.length) jauh = Math.max(jauh, j); if (!B.kawasan(t.x, t.z)) { let ada = false; for (const [a, b] of [[0, 0], [0.15, 0], [-0.15, 0], [0, 0.15], [0, -0.15]]) ada ||= R.lega(t.x + a, t.z + b); assert.ok(ada, `robot menembus dinding di ${t.x.toFixed(2)}, ${t.z.toFixed(2)}`); } };
+  const ke = (x, z) => { for (let i = 0; i < 900; i++) { const dx = x - o.x, dz = z - o.z, j = Math.hypot(dx, dz); if (j < 0.15) return; o.arah = Math.atan2(dx, dz); R.geser(o, dx / j * 3.7 / 30, dz / j * 3.7 / 30); langkah(); } assert.fail(`pemain tersangkut menuju ${x},${z} di ${o.x.toFixed(2)},${o.z.toFixed(2)}`); };
+  for (const [x, z] of jalur) ke(x, z); assert.ok(jauh < 3, `tertinggal ${jauh.toFixed(1)}`); assert.equal(kerja, 0);
+  tugas = [70, 99, 85]; ke(13.1, 12.6); ke(9.8, 14.4); ke(4, 20); for (let i = 0; i < 400; i++) langkah(); assert.equal(kerja, 3); tugas = [0, 69, 33]; ke(9.8, 14.4); ke(13.1, 12.6); ke(13.1, 5); ke(6.5, 4.3); ke(6.5, -4.1); ke(24.4, -4.1); for (let i = 0; i < 700; i++) langkah(); assert.equal(kerja, 6); assert.ok(Math.hypot(t.x - o.x, t.z - o.z) < 1.8, 'menyusul sesudah bekerja');
+});
+
 // Robot pemain: hemat benih dulu, lalu setor. Seberapa cepat target tercapai dan kapan tiap tanaman ditemukan?
 function robot(maksPetak, sintesa, benihAcak, laju = 2) {
   const k = P.baru({ benih: benihAcak }), temu = {}; let target = null, lapar = 0, awal = 0, udara = 100, orangLapar = 0; const bangun = [], jualan = {};
@@ -236,6 +264,7 @@ function robot(maksPetak, sintesa, benihAcak, laju = 2) {
       const p = k.petak[i]; if (p.tanam && !p.layu) continue; if (hidup() >= maksPetak || k.tenaga < 12) break; const b = Object.keys(k.benih).filter((q) => P.sempat(q, k.hari)).sort((x, y) => D.TANAMAN[y].jual - D.TANAMAN[x].jual)[0]; if (!b) break;
       if (p.isi || p.layu) kerja(p.isi === 'puing' ? 'palu' : 'sabit', i); if (!p.olah) kerja('cangkul', i); k.benihPilih = b; kerja('benih', i); kerja('penyiram', i);
     }
+    if (laju && sintesa && (k.ruang.oksigen || k.robot) && !P.rakitRobot(k).gagal) temu['robot' + k.robot.tingkat] = k.hari; if (k.robot) for (const l of [false, true]) for (let i; (i = P.kerjaRobot(k, l)) >= 0;) P.robotKerjakan(k, i);
     for (let i = 0; i < 70 && !k.ruang.bengkel && k.logam < 10 && k.tenaga >= 5; i++) if (k.petak[i].isi === 'puing') kerja('palu', i);
     for (const q in k.setoran) jualan[q] = (jualan[q] || 0) + k.setoran[q]; const r = P.tidur(k); udara = Math.min(udara, k.udara); for (const id of k.gen.kenal) temu[id] ??= k.hari; if (r.target) target = k.hari; if (r.orangLapar) orangLapar++;
   }
@@ -244,6 +273,7 @@ function robot(maksPetak, sintesa, benihAcak, laju = 2) {
 uji('keseimbangan: target terasa berat tapi tercapai', () => {
   const t = []; for (let b = 1; b <= 30; b++) t.push(robot(24, true, b)); const h = t.map((x) => x.hari).sort((a, b) => a - b), tom = t.map((x) => x.temu.tomat ?? 999).sort((a, b) => a - b), jg = t.map((x) => x.temu.jagung ?? 999).sort((a, b) => a - b), sm = t.map((x) => x.temu.semangka ?? 999).sort((a, b) => a - b), santai = robot(10, false, 3, 1);
   console.log(`    rajin: target hari ${h[0]}/${h[15]}/${h[29]}, dapur ${t.map((x) => x.temu.dapur).sort((a, b) => a - b).filter((_, i) => i % 14 === 0).join('/')}, bengkel ${t.map((x) => x.temu.bengkel).sort((a, b) => a - b).filter((_, i) => i % 14 === 0).join('/')}, alat pertama ${t.map((x) => x.temu.tempa).sort((a, b) => a - b).filter((_, i) => i % 14 === 0).join('/')}, oksigen ${t.map((x) => x.temu.oksigen).sort((a, b) => a - b).filter((_, i) => i % 14 === 0).join('/')}, udara terendah ${Math.round(Math.min(...t.map((x) => x.udara)))}, jumlah tingkat di akhir ${t.map((x) => x.tingkat).sort((a, b) => a - b).filter((_, i) => i % 14 === 0).join('/')}, tomat ${tom[0]}/${tom[15]}/${tom[29]}, jagung ${jg[0]}/${jg[15]}/${jg[29]}, semangka ${sm[0]}/${sm[15]}/${sm[29]} (cepat/tengah/lambat)\n    penumpang bangun, contoh tiga robot: ${t.slice(0, 3).map((x) => x.bangun.join(',')).join(' | ')}, beku ${t.map((x) => x.temu.beku).sort((a, b) => a - b).filter((_, i) => i % 14 === 0).join('/')}, malam penumpang lapar paling banyak ${Math.max(...t.map((x) => x.orangLapar))}, pangan hari 75 ${Math.round(Math.min(...t.map((x) => x.pangan)))}+; santai bangun ${santai.bangun.join(',')}, lapar ${santai.orangLapar}\n    kandang hari ${t[0].kandang}, kolam ${t[0].kolam}; hari 75: ternak ${t[0].hewan}, ikan ${t[0].ikan}, disetor ${t[0].hewani}\n    anjungan hari ${t.map((x) => x.temu.anjungan).sort((a, b) => a - b).filter((_, i) => i % 14 === 0).join('/')}, mendarat ${t.map((x) => x.temu.mendarat ?? 999).sort((a, b) => a - b).filter((_, i) => i % 14 === 0).join('/')}; santai anjungan ${santai.temu.anjungan}, mendarat ${santai.temu.mendarat}\n    santai, bayam saja: hari ${santai.hari}, udara terendah ${Math.round(santai.udara)}, oksigen hari ${santai.temu.oksigen}, malam kelaparan ${santai.lapar} (rajin paling banyak ${Math.max(...t.map((x) => x.lapar))})`);
+  console.log(`    robot teman hari ${[1, 2, 3].map((n) => t.map((x) => x.temu['robot' + n] ?? 999).sort((a, b) => a - b).filter((_, i) => i % 14 === 0).join('/')).join(', tingkat berikutnya ')}`);
   assert.ok(h[0] >= 18 && h[29] <= 60 && santai.hari <= 110); for (const x of t) { assert.equal(x.misi, D.MISI.length); assert.equal(x.awal, 0, 'tidak kelaparan sebelum panen pertama'); }
 });
 console.log(`\n${n} uji lolos`);

@@ -153,3 +153,10 @@ export const MISI = [
   { hitung: 'jeruk', target: 1, judul: 'Tanam jeruk kapten', ket: 'Ada gundukan kecil di ujung kanan, di belakang teras.', nanti: true },
   { hitung: 'teras', target: 1, judul: 'Bangun teras', ket: 'Butuh 40 logam dan 500 kredit. Batu bijih di luar berisi logam.', nanti: true },
 ];
+
+// Robot teman: ditemukan rusak di bengkel. baterai: jumlah petak yang dikerjakan sehari. Harga tingkat 1 adalah harga memperbaikinya.
+export const ROBOT = [null,
+  { logam: 10, kredit: 180, baterai: 6, kerja: ['siram'], ket: 'Menyiram tanaman yang kering' },
+  { logam: 14, kredit: 450, baterai: 12, kerja: ['siram', 'panen'], ket: 'Menyiram dan memanen' },
+  { logam: 26, kredit: 1000, baterai: 20, kerja: ['siram', 'panen', 'bersih', 'cangkul'], ket: 'Menyiram, memanen, membersihkan petak, dan mencangkul' },
+];

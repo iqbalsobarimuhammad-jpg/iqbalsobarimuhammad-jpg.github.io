@@ -1,8 +1,8 @@
 // Aturan main tanpa gambar. Semua fungsi mengubah "k" (keadaan) dan mengembalikan hasil untuk ditampilkan.
-import { HARI_MUSIM, LEBAR, DALAM, MUSIM, TANAMAN, ALAT, TENAGA_PENUH, AIR_PENUH, PAGI, TENGAH_MALAM, PINGSAN, TARGET_PANGAN, MISI, BENIH_AWAL, RAMUAN, DAYA_COBA, TANDON_PENUH, DAUR_AIR, KENYANG_PENUH, LAPAR_HARIAN, LAPAR, ALGA_KENYANG, ALGA_PENUH, RUANGAN, LOGAM_PUING, MASAKAN, AIR_MASAK, LAMA_MASAK, ALAT_TEMPA, TINGKAT_MAKS, LAMA_TEMPA, TEMPA, PETAK_TINGKAT, AIR_TINGKAT, RUTE, UDARA_PENUH, NAPAS, UDARA_TANAMAN, UDARA_MESIN, AIR_MESIN, TIPIS, SESAK, SARING_AWAL, SARING_KOTOR, RAWAT, ORANG, PANGAN_BANGUN, UDARA_BANGUN, MAKAN_ORANG, HATI, HEWANI, BARANG, PAKAN, PAKAN_PENUH, HEWAN, SAYANG, ELUS, IKAN, IKAN_PENUH, IKAN_AWAL, TENAGA_PANCING, LAMA_PANCING, JARAK, SABUK, MEMUTAR, BAKAR_PENUH, LAJU, DARAT, UDARA_LUAR, HIJAU_PENUH, MUSIM_PLANET, BARIS_LUAR, BIJIH, TUMBUH_BIJIH, TENAGA_BIJIH, JERUK, WAHANA_LOGAM, DUDUK_TENAGA, JARAK_TEBAR, PELUANG_HUJAN } from './data.js';
+import { HARI_MUSIM, LEBAR, DALAM, MUSIM, TANAMAN, ALAT, TENAGA_PENUH, AIR_PENUH, PAGI, TENGAH_MALAM, PINGSAN, TARGET_PANGAN, MISI, BENIH_AWAL, RAMUAN, DAYA_COBA, TANDON_PENUH, DAUR_AIR, KENYANG_PENUH, LAPAR_HARIAN, LAPAR, ALGA_KENYANG, ALGA_PENUH, RUANGAN, LOGAM_PUING, MASAKAN, AIR_MASAK, LAMA_MASAK, ALAT_TEMPA, TINGKAT_MAKS, LAMA_TEMPA, TEMPA, PETAK_TINGKAT, AIR_TINGKAT, RUTE, UDARA_PENUH, NAPAS, UDARA_TANAMAN, UDARA_MESIN, AIR_MESIN, TIPIS, SESAK, SARING_AWAL, SARING_KOTOR, RAWAT, ORANG, PANGAN_BANGUN, UDARA_BANGUN, MAKAN_ORANG, HATI, HEWANI, BARANG, PAKAN, PAKAN_PENUH, HEWAN, SAYANG, ELUS, IKAN, IKAN_PENUH, IKAN_AWAL, TENAGA_PANCING, LAMA_PANCING, JARAK, SABUK, MEMUTAR, BAKAR_PENUH, LAJU, DARAT, UDARA_LUAR, HIJAU_PENUH, MUSIM_PLANET, BARIS_LUAR, BIJIH, TUMBUH_BIJIH, TENAGA_BIJIH, JERUK, WAHANA_LOGAM, DUDUK_TENAGA, JARAK_TEBAR, PELUANG_HUJAN, ROBOT } from './data.js';
 import { KISAH } from './kisah.js';
 
-export const VERSI = 11, PETAK_DALAM = LEBAR * DALAM, PETAK_SEMUA = PETAK_DALAM + LEBAR * BARIS_LUAR;
+export const VERSI = 12, PETAK_DALAM = LEBAR * DALAM, PETAK_SEMUA = PETAK_DALAM + LEBAR * BARIS_LUAR;
 
 // Pengacak yang benihnya ikut disimpan, supaya muat ulang tidak mengubah nasib.
 function acak(k) {
@@ -17,7 +17,7 @@ export function baru({ nama = 'Astronot', rupa = 0, benih = Date.now() } = {}) {
   const k = {
     versi: VERSI, nama, rupa, acak: benih >>> 0,
     hari: 1, menit: PAGI, tenaga: TENAGA_PENUH, kredit: 60, pangan: 0, air: AIR_PENUH, tandon: 36, kenyang: 35, alga: ALGA_PENUH,
-    alat: 'tangan', benihPilih: 'bayam', benih: { ...BENIH_AWAL }, hasil: {}, setoran: {}, masakan: {}, logam: 0, ruang: { dapur: false, bengkel: false, oksigen: false, beku: false, kandang: false, kolam: false, anjungan: false, teras: false }, jalan: { sisa: JARAK, laju: 0, sabuk: false, dengar: 0 }, bakar: 0, mendarat: null, planet: '', hijau: 0, luar: luarBaru(), penumpang: {}, pakan: 0, hewan: [], eram: null, sarang: 0, kolam: {}, udara: UDARA_PENUH, saring: SARING_AWAL, tingkat: { penyiram: 1, cangkul: 1, sabit: 1 }, drone: null,
+    alat: 'tangan', benihPilih: 'bayam', benih: { ...BENIH_AWAL }, hasil: {}, setoran: {}, masakan: {}, logam: 0, ruang: { dapur: false, bengkel: false, oksigen: false, beku: false, kandang: false, kolam: false, anjungan: false, teras: false }, jalan: { sisa: JARAK, laju: 0, sabuk: false, dengar: 0 }, bakar: 0, mendarat: null, planet: '', hijau: 0, luar: luarBaru(), penumpang: {}, pakan: 0, hewan: [], eram: null, sarang: 0, kolam: {}, udara: UDARA_PENUH, saring: SARING_AWAL, tingkat: { penyiram: 1, cangkul: 1, sabit: 1 }, drone: null, robot: null,
     petak: Array.from({ length: LEBAR * DALAM }, petakKosong),
     sintesa: null, gen: { kenal: Object.keys(BENIH_AWAL), coba: {}, jadi: {} }, // coba: gagal per pasangan, jadi: berhasil per pasangan
     hitung: {}, misi: 0, tamat1: false, tempat: null,
@@ -103,6 +103,10 @@ function satu(k, i) {
   return tidak('Tidak ada puing di sini.');
 }
 
+function petik(k, i) {
+  const p = k.petak[i], id = p.tanam, T = TANAMAN[id], n = T.buah + (i >= PETAK_DALAM ? 1 : 0); // tanah asli lebih subur
+  k.hasil[id] = (k.hasil[id] || 0) + n; p.siap = false; if (T.lagi) p.umur = T.hari - T.lagi; else { p.tanam = null; p.umur = 0; } return { dapat: id, n, misi: catat(k, 'panen') };
+}
 export function kerjakan(k, i, tegak = false) {
   const t = tawaran(k, i, tegak); if (!t) return null;
   if (!t.aksi) return { gagal: t.pesan };
@@ -110,11 +114,7 @@ export function kerjakan(k, i, tegak = false) {
   const p = k.petak[t.kena[0]], semua = t.kena.map((j) => k.petak[j]); k.tenaga -= t.tenaga;
   const hasil = { aksi: t.aksi, kena: t.kena };
   if (t.aksi === 'panen') {
-    hasil.dapat = p.tanam; hasil.n = TANAMAN[p.tanam].buah + (t.kena[0] >= PETAK_DALAM ? 1 : 0); // tanah asli lebih subur
-    k.hasil[p.tanam] = (k.hasil[p.tanam] || 0) + hasil.n;
-    const T = TANAMAN[p.tanam]; p.siap = false;
-    if (T.lagi) p.umur = T.hari - T.lagi; else { p.tanam = null; p.umur = 0; }
-    hasil.misi = catat(k, 'panen');
+    Object.assign(hasil, petik(k, t.kena[0]));
   } else if (t.aksi === 'palu' || t.aksi === 'sabit') {
     hasil.dari = p.isi || 'layu'; if (p.isi === 'puing') { hasil.logam = LOGAM_PUING; k.logam += LOGAM_PUING; } for (const q of semua) Object.assign(q, q.layu ? { tanam: null, umur: 0, layu: false } : { isi: null });
     hasil.misi = catat(k, 'bersih', semua.length);
@@ -219,6 +219,37 @@ export function kirimDrone(k, rute) {
 function dronePulang(k, tambah = 0) {
   const id = k.drone, r = RUTE[id], [a, b] = r.logam; k.drone = null;
   const logam = acak(k) < r.hilang ? 0 : a + Math.floor(acak(k) * (b - a + 1)) + tambah; k.logam += logam; return { rute: id, logam };
+}
+// ---- Robot teman ----
+const KAPTEN_TERAKHIR = 6; // jumlah pesan radio sampai rekaman terakhir kapten
+export const halanganRobot = (k) => { const b = ROBOT[(k.robot?.tingkat || 0) + 1]; if (!b) return 'Sudah paling tinggi'; if (k.logam < b.logam) return `Logam kurang ${b.logam - k.logam}`; if (k.kredit < b.kredit) return `Kredit kurang ${b.kredit - k.kredit}`; return null; };
+// Memperbaiki pertama kali, lalu menaikkan tingkatnya
+export function rakitRobot(k, nama = '') {
+  if (!k.ruang.bengkel) return { gagal: 'Belum bisa.' }; const h = halanganRobot(k); if (h) return { gagal: h + '.' }; const t = (k.robot?.tingkat || 0) + 1, b = ROBOT[t]; k.logam -= b.logam; k.kredit -= b.kredit;
+  if (k.robot) k.robot.baterai += b.baterai - ROBOT[t - 1].baterai; else k.robot = { nama: namaRobot(nama), tingkat: 0, baterai: b.baterai, kerja: true, bicara: 0, kenal: 0 }; k.robot.tingkat = t; return { tingkat: t };
+}
+export const namaRobot = (n) => String(n || '').trim().slice(0, 12) || 'Embun';
+// Pekerjaan robot di petak i, atau null. Yang paling mendesak bernilai paling kecil.
+function tugasRobot(k, i) {
+  const p = k.petak[i], bisa = ROBOT[k.robot.tingkat].kerja, luar = i >= PETAK_DALAM;
+  if (p.tanam && !p.layu && !p.siap && !p.basah) return luar || k.tandon > 0 ? { aksi: 'siram', urut: 0 } : null; if (p.siap && !p.layu) return bisa.includes('panen') ? { aksi: 'panen', urut: 1 } : null;
+  if (p.isi || p.layu) return bisa.includes('bersih') ? { aksi: 'bersih', urut: 2 } : null; if (!p.olah) return bisa.includes('cangkul') ? { aksi: 'cangkul', urut: 3 } : null; return null;
+}
+// Petak berikutnya di kebun dalam atau luar. jarak(i) menentukan mana yang didahulukan di antara pekerjaan yang sama mendesaknya.
+export function kerjaRobot(k, luar, jarak = (i) => i) {
+  if (!k.robot?.kerja || k.robot.baterai <= 0) return -1; let baik = -1, nilai = Infinity;
+  for (let i = luar ? PETAK_DALAM : 0; i < (luar ? k.petak.length : PETAK_DALAM); i++) { const t = tugasRobot(k, i); if (!t) continue; const n = t.urut * 1000 + jarak(i); if (n < nilai) { nilai = n; baik = i; } } return baik;
+}
+export function robotKerjakan(k, i) {
+  if (!k.robot?.kerja || k.robot.baterai <= 0 || !k.petak[i]) return null; const t = tugasRobot(k, i); if (!t) return null; const p = k.petak[i], r = { aksi: t.aksi }; k.robot.baterai--;
+  if (t.aksi === 'siram') { p.basah = true; if (i < PETAK_DALAM) k.tandon--; r.misi = catat(k, 'siram'); }
+  else if (t.aksi === 'panen') Object.assign(r, petik(k, i)); else if (t.aksi === 'bersih') { if (p.isi === 'puing') { r.logam = LOGAM_PUING; k.logam += LOGAM_PUING; } Object.assign(p, p.layu ? { tanam: null, umur: 0, layu: false } : { isi: null }); r.misi = catat(k, 'bersih'); }
+  else { p.olah = true; p.basah = false; r.misi = catat(k, 'olah'); } return r;
+}
+// ke: nomor cerita baru yang terbuka, atau null. cerita: daftar { butuh } dari robot.js
+export function ngobrolRobot(k, cerita) {
+  const r = k.robot, baru = r.bicara !== k.hari; r.bicara = k.hari; const c = cerita[r.kenal], b = c?.butuh, siap = c && (!b || (b === 'anjungan' ? k.ruang.anjungan : b === 'kapten' ? k.jalan.dengar >= KAPTEN_TERAKHIR : b === 'mendarat' ? !!k.mendarat && !!k.hitung.luar : !!k.luar.jeruk));
+  return { baru, ke: baru && siap ? r.kenal++ : null };
 }
 // ---- Penumpang ----
 export const jumlahOrang = (k) => Object.keys(k.penumpang).length;
@@ -373,6 +404,7 @@ export function maju(k, menit) { lapar(k, Math.min(menit, PINGSAN - k.menit)); k
 export function tidur(k) {
   const r = { hariLama: k.hari, setoran: [], kredit: 0, tumbuh: 0, siap: 0, kering: 0, mati: 0, layu: 0, pingsan: k.menit >= PINGSAN };
   const larut = k.menit > TENGAH_MALAM;
+  if (k.robot) { r.robot = 0; for (const luar of [false, true]) for (let i; (i = kerjaRobot(k, luar)) >= 0 && tugasRobot(k, i).aksi === 'siram';) { robotKerjakan(k, i); r.robot++; } k.robot.baterai = ROBOT[k.robot.tingkat].baterai; } // sisa baterainya dipakai menyiram sebelum mengisi daya
   for (const [id, n] of Object.entries(k.setoran)) { const nilai = BARANG[id].jual * n; r.setoran.push({ id, n, nilai }); r.kredit += nilai; }
   k.kredit += r.kredit; k.pangan += r.kredit; k.setoran = {};
   lapar(k, 1440 + PAGI - k.menit); // tidur cepat tidak menghemat makanan

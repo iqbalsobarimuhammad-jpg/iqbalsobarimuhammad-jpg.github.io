@@ -104,6 +104,16 @@ Terbuka setelah mendarat, lewat tanjakan di ruang oksigen (`TANJAKAN` di `src/ru
 
 Simpanan contoh `uji/simpan-v10.json` dibuat dengan aturan 0.8.0, sudah mendarat.
 
+## Robot teman
+
+Ditemukan rusak di bengkel (`DOK` di `src/robot.js`), diperbaiki dengan harga tingkat 1 di `ROBOT` (`src/data.js`), lalu diberi nama. Aturannya di `src/permainan.js`: `kerjaRobot` memilih petak berikutnya, `robotKerjakan` mengerjakannya dan memakai satu baterai, dan `tidur` memakai sisa baterainya untuk menyiram. Geraknya di `src/robot.js`: di dalam kebun dan di luar kapal ia terbang lurus, selain itu ia menyusuri jejak pemain supaya tidak menembus dinding. Ceritanya (`KATA_ROBOT`) dibuka satu per hari menurut urutan, jadi hanya boleh ditambah di akhir.
+
+Simpanan contoh `uji/simpan-v11.json` dibuat dengan aturan 0.9.0.
+
+## Versi web dan laporan
+
+Folder ini bisa langsung dibuka di browser, jadi menerbitkannya cukup dengan memasukkannya ke cabang yang dipakai GitHub Pages. `laporan.html` adalah halaman cerita pembuatannya, dengan foto di `gambar/`. Keduanya tidak ikut masuk ke APK. Simpanan di browser dan di APK terpisah.
+
 ## Benih dan sintesa
 
 Tidak ada toko benih. Pemain mulai dengan 6 bayam dan 2 cabai. Satu benih memberi beberapa buah sekali panen (`buah` di `src/data.js`, bayam 3), dan satu buah bisa dijadikan 2 benih di Lab Benih, dan jenis baru didapat dengan melebur dua benih berbeda semalaman (`RAMUAN` di `src/data.js`). Kedua benih habis dipakai walau gagal, tapi tiap kegagalan pada pasangan yang cocok menaikkan peluang berikutnya. Air kapal terbatas (`TANDON_PENUH`, `DAUR_AIR`), dan tanaman mati setelah dua hari kering. Kalau benih, hasil panen, dan tanaman habis semua, Nara menemukan 2 benih bayam supaya permainan tidak buntu.

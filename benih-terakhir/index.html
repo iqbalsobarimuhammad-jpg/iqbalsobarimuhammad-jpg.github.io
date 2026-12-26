@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Benih Terakhir</title>
+<meta name="description" content="Gim bertani 3D di kapal luar angkasa terakhir manusia. Main langsung di browser.">
+<meta property="og:title" content="Benih Terakhir"><meta property="og:description" content="Gim bertani 3D di kapal luar angkasa terakhir manusia. Main langsung di browser."><meta property="og:type" content="website"><meta property="og:url" content="https://iqbalsobarimuhammad-jpg.github.io/benih-terakhir/"><meta property="og:image" content="https://iqbalsobarimuhammad-jpg.github.io/benih-terakhir/gambar/bagikan.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Game bertani 3D di pesawat luar angkasa. Rawat kebun terakhir umat manusia selama perjalanan ke planet baru.">
 <meta name="theme-color" content="#1a1030">
+<link rel="icon" href="lib/ikon.png"><link rel="apple-touch-icon" href="lib/ikon.png">
 <style>
 @font-face{font-family:"Baloo 2";src:url(lib/baloo2.woff2) format("woff2");font-weight:400 800;font-display:swap}
 :root{color-scheme:light;--tinta:#2b2440;--redup:#6a5f78;--kertas:#fff8ea;--kertas2:#f3e6cd;--garis:#dfcdab;--oranye:#ee8840;--oranye2:#b85a1c;--teal:#1f7f7a;--malam:#1d1636;
@@ -71,7 +74,7 @@ img{display:block;pointer-events:none}svg{display:block;width:24px;height:24px}
 #judul{position:fixed;inset:0;display:none;padding:var(--at) var(--ka) var(--ba) calc(var(--ki) + 3vw);background:linear-gradient(90deg,#140d28e6 0%,#140d28a6 38%,#140d2800 66%);align-content:center}[data-mode=judul] #judul{display:grid}
 #judul h1{margin:0;color:#fff3d9;font-weight:800;font-size:clamp(42px,14vh,84px);line-height:.92;letter-spacing:-.02em}#judul h1 em{font-style:normal;color:#a4e36a}#judul>p{color:#f1e4f7;margin:10px 0 16px;max-width:34ch;font-weight:500}
 #slot{display:grid;gap:8px;width:min(350px,46vw)}#slot .brs{display:flex;gap:8px}#slot .tbl{justify-content:space-between;flex:1;text-align:left;min-height:50px;line-height:1.15}#slot small{display:block;font-size:13px;font-weight:600;opacity:.85}#slot .buang{flex:none;width:50px;padding:0;justify-content:center;background:#fff8ea26;color:#fff8ea;box-shadow:none}
-#nama{width:100%;height:48px;border:2px solid var(--garis);border-radius:14px;padding:0 16px;background:#fff;font-size:18px;-webkit-user-select:text;user-select:text}
+#nama,#namaRobot,#planet{width:100%;height:48px;border:2px solid var(--garis);border-radius:14px;padding:0 16px;background:#fff;font-size:18px;-webkit-user-select:text;user-select:text}
 .rupa{border:3px solid var(--garis);border-radius:18px;background:var(--kertas2);padding:4px 0 6px;display:grid;justify-items:center;font-weight:700}.rupa img{width:96px;height:96px}.rupa[aria-pressed=true]{border-color:var(--oranye);background:#ffe3c4}
 #tonton{position:absolute;right:var(--ka);bottom:var(--ba)}
 #pembuka{position:fixed;inset:0;display:none}[data-mode=pembuka] #pembuka{display:block}#tirai{position:absolute;inset:0;background:#0b0718}#pembuka>i{position:absolute;inset:0;border:solid #0b0718;border-width:8vh 0 19vh}
