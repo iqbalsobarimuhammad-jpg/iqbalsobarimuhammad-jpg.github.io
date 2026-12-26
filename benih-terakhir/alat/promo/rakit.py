@@ -29,10 +29,11 @@ def suara(kerja, vo):
     y = musik()
     for ad, d, n, g in EFEK:
         e = np.fromfile(f'{kerja}/sfx/{n}.f32', np.float32).astype(float); e *= g / np.abs(e).max(); a = int((MULAI[ad] + d) * SR); e = e[:len(y) - a]; y[a:a + len(e)] += e[:, None]
+    f = np.ones(len(y)); n = int(1.6 * SR); f[-n:] = np.cos(np.linspace(0, np.pi / 2, n)) ** 1.5; y = y * f[:, None]
     if vo:  # musik turun waktu ada yang bicara
         v = baca(vo, 1)[:, 0][:len(y)]; v = np.pad(v, (0, len(y) - len(v))); k = SR // 100; r = np.sqrt(np.convolve(v ** 2, np.ones(k * 5) / (k * 5), 'same')); ada = np.convolve((r > .12 * r.max()).astype(float), np.ones(k * 35) / (k * 35), 'same').clip(0, .5) * 2
-        y = y * (1 - .68 * ada)[:, None] + (v / np.abs(v).max() * .8)[:, None]
-    f = np.ones(len(y)); n = int(1.6 * SR); f[-n:] = np.cos(np.linspace(0, np.pi / 2, n)) ** 1.5; return y * f[:, None]
+        y = y * (1 - .66 * ada)[:, None] + (v / np.abs(v).max() * .85)[:, None]
+    return y
 
 def main():
     kerja, fmt, hasil = sys.argv[1:4]; vo = sys.argv[sys.argv.index('--suara') + 1] if '--suara' in sys.argv else None; teks = '--tanpa-teks' not in sys.argv; q = json.load(open(f'{SINI}/tulisan.json'))

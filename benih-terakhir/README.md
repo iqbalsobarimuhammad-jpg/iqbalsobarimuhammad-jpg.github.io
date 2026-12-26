@@ -120,7 +120,7 @@ Alatnya di `alat/promo/`; semua gambar dan suaranya berasal dari game sendiri. J
 
 1. `node alat/promo/rekam.cjs <alamat> <kerja>/mendatar 1920x1080 semua` (dan `<kerja>/tegak 1080x1920`). Tambahkan `foto` di akhir untuk melihat contoh bingkainya dulu.
 2. `node alat/promo/bunyi.cjs <alamat> <kerja>/sfx` dan `node alat/promo/tulisan.cjs <alamat> <kerja>`.
-3. `python3 alat/promo/rakit.py <kerja> mendatar hasil.mp4`, dengan `--suara rekaman.wav` untuk menambahkan narasi. Musik otomatis mengecil waktu ada yang bicara.
+3. `python3 alat/promo/rakit.py <kerja> mendatar hasil.mp4`. Untuk narasi, jalankan dulu `python3 alat/promo/narasi.py <rekaman> narasi.wav`, yang memotong satu rekaman per kalimat dan menaruhnya di waktu tulisannya, lalu tambahkan `--suara narasi.wav`. Musik otomatis mengecil waktu ada yang bicara. Rekaman suaranya tidak disimpan di repo.
 
 Potongan gambarnya mengikuti birama lagu tema (74 ketukan per menit), jadi `lama` di `adegan.js` harus sama dengan `URUT` di `rakit.py`.
 
