@@ -24,17 +24,19 @@ h2,p,ul,ol{margin:0;padding:0;list-style:none}
 .tbl:active{transform:translateY(3px);box-shadow:0 1px 0 #cdb48c}
 .utama{background:var(--kuning);box-shadow:0 4px 0 var(--kuning2)}.utama:active{box-shadow:0 1px 0 var(--kuning2)}
 .tbl:disabled{opacity:.5}
-.ikon{width:44px;min-height:44px;padding:0;border-radius:14px;box-shadow:0 3px 0 #cdb48c}
+.ikon{flex:none;width:44px;min-height:44px;padding:0;border-radius:14px;box-shadow:0 3px 0 #cdb48c}
 .kolom{position:fixed;inset:0;margin:auto;max-width:520px;pointer-events:none}.kolom>*{pointer-events:auto}
 #atas{position:absolute;top:calc(10px + var(--at));left:calc(10px + var(--ki));right:calc(10px + var(--ka));display:flex;align-items:center;gap:8px;z-index:4}
 #hari{background:var(--kertas);border-radius:14px;padding:3px 12px 5px;line-height:1.15;font-weight:700;font-size:16px}
-#titik{display:flex;gap:4px;margin-top:2px}#titik i{width:12px;height:6px;border-radius:3px;background:var(--garis)}#titik i.sudah{background:var(--toska)}#titik i.kini{background:var(--kuning)}
-#duit{margin-left:auto;background:var(--tinta);color:#fff;border-radius:14px;padding:0 13px;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+#titik{display:flex;gap:3px;margin-top:2px}#titik i{flex:0 1 12px;min-width:5px;height:6px;border-radius:3px;background:var(--garis)}#titik i.sudah{background:var(--toska)}#titik i.kini{background:var(--kuning)}
+#duit{margin-left:auto;flex:none;background:var(--tinta);color:#fff;border-radius:14px;padding:0 13px;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
 #balon{position:absolute;top:calc(66px + var(--at));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);background:var(--kertas);border-radius:20px;padding:8px 16px 10px;text-align:center;line-height:1.2;pointer-events:none;animation:muncul .25s ease-out}
 #balon::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-12px;border:12px solid transparent;border-top-color:var(--kertas);border-bottom:0}
 #isiPesan{display:flex;justify-content:center;gap:14px;margin-top:4px}#isiPesan li{display:flex;align-items:center;font-size:32px;font-weight:800;line-height:1}#isiPesan img{width:58px;height:58px;margin-right:2px}
 #isiPesan li.kurang{animation:goyang .5s 2}
 .kecil #isiPesan img{width:46px;height:46px}.kecil #isiPesan{gap:8px}.kecil #isiPesan li{font-size:27px}
+.mini #isiPesan img{width:38px;height:38px}.mini #isiPesan{gap:6px}.mini #isiPesan li{font-size:23px}
+#sabar{height:10px;border-radius:5px;background:var(--garis);overflow:hidden;margin-top:7px}#sabar i{display:block;height:100%;border-radius:5px;background:var(--toska);transition:width .2s linear}#sabar.cepat i{background:var(--kuning)}#sabar.habis{opacity:.5}
 @keyframes muncul{from{opacity:0;transform:translateX(-50%) translateY(8px)}}
 @keyframes goyang{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 #sentuh{position:fixed;inset:0;pointer-events:none}
@@ -43,13 +45,15 @@ h2,p,ul,ol{margin:0;padding:0;list-style:none}
 @keyframes denyut{50%{transform:translate(-50%,-50%) scale(1.12);opacity:.7}}
 #bawah{position:absolute;left:calc(12px + var(--ki));right:calc(12px + var(--ka));bottom:calc(14px + var(--ba));display:grid;gap:10px}
 #petunjuk{justify-self:center;background:var(--tinta);color:#fff;border-radius:14px;padding:7px 16px 8px;text-align:center;font-size:18px;line-height:1.2}
-#sajikan{min-height:62px;font-size:23px}
+#sajikan{min-height:62px;font-size:23px;flex:1}#aksi{display:flex;gap:10px}
+#bMeja{position:relative;padding:0 12px;min-width:92px;gap:4px}#bMeja img{width:32px;height:32px}#isiMeja{display:flex}#isiMeja img+img{margin-left:-7px}#bMeja.ajak{animation:goyang .6s infinite;background:#fff;outline:4px solid var(--merah)}
+#tandaMeja{position:absolute;top:-8px;right:-6px;min-width:28px;height:28px;border-radius:14px;background:var(--merah);color:#fff;font-size:17px;line-height:28px;text-align:center}
 #kasir{position:absolute;left:0;right:0;bottom:0;background:var(--kertas);border-radius:22px 22px 0 0;padding:14px calc(14px + var(--ka)) calc(14px + var(--ba)) calc(14px + var(--ki));box-shadow:0 -8px 30px #3b211640;animation:naik .28s ease-out}
 @keyframes naik{from{transform:translateY(100%)}}
 #kasir h2{font-size:21px;line-height:1.15;font-weight:800;margin-bottom:6px}
 .nota li{display:flex;align-items:center;gap:8px;border-bottom:2px dashed var(--garis);min-height:42px;font-size:18px}.nota img{width:38px;height:38px}.nota b{font-weight:800;font-size:22px;min-width:1.1em;text-align:right}.nota span:last-child{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.nota small{font-size:14px;color:var(--redup);font-weight:600}
 #jawab{display:flex;align-items:baseline;justify-content:space-between;margin:8px 0;font-size:20px;font-weight:700}#angka{font-size:32px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}#angka i{font-style:normal;display:inline-block;min-width:1.3em;border-bottom:4px solid var(--kuning);text-align:right;color:var(--merah)}
-#papan{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#papan .tbl{min-height:50px;font-size:24px;padding:0;background:#fff;box-shadow:0 3px 0 #dcc6a0}#papan .tbl:active{box-shadow:none}
+#kasir .tbl:not(.utama),dialog .tbl:not(.utama,.polos){background:#f3e6cc}#papan{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#kasir #papan .tbl{min-height:50px;font-size:24px;padding:0;background:#fff;box-shadow:0 3px 0 #dcc6a0}#papan .tbl:active{box-shadow:none}
 .dua{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:12px}
 .info{display:grid;gap:4px;font-size:18px}.info div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px}.info b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}.info span{display:flex;gap:6px}
 #tangan{min-height:74px;margin:8px 0 4px;padding:7px;border:3px dashed #d9bf94;border-radius:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;color:var(--redup)}
@@ -58,20 +62,33 @@ h2,p,ul,ol{margin:0;padding:0;list-style:none}
 .uang{position:relative;display:grid;place-items:center;width:100%;min-height:46px;aspect-ratio:1.75;max-height:58px;border-radius:9px;background:var(--u);color:var(--h);border:3px solid var(--h);font-weight:800;font-size:clamp(15px,4.7vw,21px);line-height:1;font-variant-numeric:tabular-nums;padding:0;box-shadow:0 3px 0 #3b211633}
 .uang::before,.uang::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--h);opacity:.35}.uang::before{left:4px;top:4px}.uang::after{right:4px;bottom:4px}
 .uang:active{transform:translateY(2px)}.uang:disabled{opacity:.22}
-.uang[data-u="1000"]{--u:#e9efb4;--h:#58631a}.uang[data-u="2000"]{--u:#dbe1ea;--h:#46536b}.uang[data-u="5000"]{--u:#f3d3ae;--h:#83420f}.uang[data-u="10000"]{--u:#e2d0f7;--h:#5d2f97}.uang[data-u="20000"]{--u:#c5edcd;--h:#19652f}
+.uang[data-u="1000"]{--u:#e9efb4;--h:#58631a}.uang[data-u="2000"]{--u:#dbe1ea;--h:#46536b}.uang[data-u="5000"]{--u:#f3d3ae;--h:#83420f}.uang[data-u="10000"]{--u:#e2d0f7;--h:#5d2f97}.uang[data-u="20000"]{--u:#c5edcd;--h:#19652f}.uang[data-u="500"]{--u:#f3e7c4;--h:#75581a}.uang[data-u="50000"]{--u:#c9e2fb;--h:#1b4f93}.uang[data-u="100000"]{--u:#f9cfd2;--h:#9c2233}
 #tangan .uang{width:76px;height:44px;min-height:44px;aspect-ratio:auto;font-size:18px}.info .uang{display:grid;width:82px;height:38px;min-height:0;aspect-ratio:auto;font-size:17px;box-shadow:none}
 #kasir>.tbl{width:100%;margin-top:12px}
 .cara{display:grid;gap:6px;margin:10px 0 4px;font-size:19px;font-variant-numeric:tabular-nums}.cara li{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:8px;min-height:40px;border-bottom:2px dashed var(--garis)}.cara img{width:38px;height:38px}.cara .plus{color:var(--toska);font-weight:800}.cara b{font-weight:800;font-size:21px}.cara .tanya{color:var(--merah)}
+.cara .jml{grid-template-columns:1fr auto;font-weight:800}.dua.sama{grid-template-columns:1fr 1fr}
 .maju li{grid-template-columns:auto 1fr auto}
-#rumah{position:absolute;left:0;right:0;bottom:0;padding:0 calc(18px + var(--ka)) calc(22px + var(--ba)) calc(18px + var(--ki));display:grid;gap:12px}
-#rumah .utama{min-height:68px;font-size:26px}
-.kelas{display:flex;align-items:center;gap:8px;background:var(--kertas);border-radius:18px;padding:6px 6px 6px 16px;font-weight:700}.kelas span{flex:1}.kelas button{min-height:48px;min-width:92px;border-radius:13px;background:#f3e6cc;font-weight:700}.kelas button[aria-pressed=true]{background:var(--toska);color:#fff}
+#rumah,#omah{position:absolute;left:0;right:0;bottom:0;padding:0 calc(16px + var(--ka)) calc(20px + var(--ba)) calc(16px + var(--ki));display:grid;gap:10px}
+#rumah>.utama{min-height:66px;font-size:25px}
+#bUnduh{justify-self:center;display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:14px;background:var(--tinta);color:#fff;font-weight:700;font-size:16px;text-decoration:none}#bUnduh:focus-visible{outline:3px solid #174fb8;outline-offset:2px}
+.kelas{background:var(--kertas);border-radius:18px;padding:8px 10px 10px;display:grid;gap:8px}.kelas div{display:flex;align-items:center;gap:7px;font-weight:700}.kelas div span{width:56px;padding-left:4px}.kelas button{flex:1;min-height:44px;border-radius:12px;background:#f3e6cc;font-weight:700;font-size:18px}.kelas button[aria-pressed=true]{background:var(--toska);color:#fff}
+#ketMode{text-align:center;font-size:15px;line-height:1.1;color:var(--redup)}
+.dua.sama{margin:0}
+#omah{text-align:center}#kataRumah{justify-self:center;background:var(--tinta);color:#fff;border-radius:14px;padding:6px 15px 7px}#namaRumah{font-weight:800}
+#slot{position:fixed;inset:0;pointer-events:none}#slot button{position:absolute;transform:translate(-50%,-50%);background:none;border-radius:50%;pointer-events:auto;padding:0;display:grid;place-items:center}
+#slot button::before{content:"+";display:grid;place-items:center;width:34px;height:34px;padding-bottom:3px;border-radius:50%;background:#fffaf0d9;border:3px solid #a98d6c;color:var(--redup);font-size:27px;font-weight:800;line-height:1}#slot .naik::before{width:28px;height:28px;font-size:22px}#slot .cukup::before{background:var(--kuning);border-color:#fff;color:var(--tinta);box-shadow:0 0 0 2px var(--kuning2)}
 dialog{border:0;border-radius:24px;padding:22px;width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow-y:auto;touch-action:pan-y;background:var(--kertas);color:var(--tinta)}dialog::backdrop{background:#3b211699}
-dialog h2{font-size:28px;font-weight:800;line-height:1.1;margin-bottom:8px}dialog .tbl{width:100%;margin-top:12px;min-height:58px}dialog .tbl small{display:block;font-size:15px;font-weight:600}
-.lapor{margin:14px 0 4px;font-size:19px}.lapor li{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:42px;border-bottom:2px dashed var(--garis);font-variant-numeric:tabular-nums}.lapor li:last-child{border:0;font-weight:800;font-size:23px}
+dialog h2{font-size:28px;font-weight:800;line-height:1.1;margin-bottom:8px}dialog .tbl{width:100%;margin-top:12px;min-height:58px}.polos{background:none;box-shadow:none!important;text-decoration:underline;font-size:17px}dialog .tbl small{display:block;font-size:15px;font-weight:600}
+#dToko h3{margin:18px 0 4px;font-size:20px;line-height:1.2}#dToko p{font-size:16px;color:var(--redup)}#dToko li{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px;min-height:68px;border-bottom:2px dashed var(--garis)}#dToko img{width:56px;height:56px}#dToko li b{display:block;font-weight:700;font-size:18px;line-height:1.15}#dToko small{font-size:15px;line-height:1.2;display:block;color:var(--redup)}#dToko li .tbl{width:auto;margin:0;min-height:46px;padding:0 12px;font-size:17px}
+.punya{color:var(--toska);font-weight:700;font-size:15px;max-width:60px;text-align:right;line-height:1.1}.kurangUang{text-align:right;font-size:14px;line-height:1.25;color:var(--redup)}
+.kepala{position:sticky;top:-22px;margin:-22px -22px 0;padding:18px 22px 10px;background:var(--kertas);z-index:1}.kepala div{display:flex;justify-content:space-between;align-items:center}.kepala h2{margin:0}.kepala b{background:var(--tinta);color:#fff;border-radius:12px;padding:4px 12px;font-size:18px;font-variant-numeric:tabular-nums}
+.kaki{position:sticky;bottom:-22px;margin:0 -22px -22px;padding:2px 22px 18px;background:linear-gradient(#fffaf000,#fffaf0 22%)}
+#fotoBarang{display:block;width:170px;height:170px;margin:0 auto}#dBarang{text-align:center}#dSimpan h3{margin:16px 0 4px;font-size:20px}#dSimpan textarea{width:100%;height:74px;border:2px solid #cbb08a;border-radius:12px;background:#fff;color:var(--tinta);padding:8px;font:500 14px/1.3 ui-monospace,monospace;resize:none;user-select:text;-webkit-user-select:text;touch-action:auto;word-break:break-all;margin-top:8px}
+.lapor{margin:14px 0 4px;font-size:19px}.lapor li{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:42px;border-bottom:2px dashed var(--garis);font-variant-numeric:tabular-nums}.lapor .hasil{border:0;font-weight:800;font-size:22px}.lapor b{font-weight:800;white-space:nowrap}#kasir .lapor{margin:6px 0 2px}
 #putar{position:fixed;inset:0;display:none;place-content:center;text-align:center;background:var(--kertas);font-size:22px;font-weight:700;padding:24px;z-index:9}
+#muat{position:fixed;top:0;right:0;bottom:0;left:0;z-index:8;display:grid;place-content:center;text-align:center;padding:32px;background:#4db4ee;font-size:22px;font-weight:700}
 @media (max-height:430px) and (orientation:landscape){#putar{display:grid}}
-@media (max-height:640px){#papan .tbl{min-height:44px}#jawab{margin:4px 0}.nota li{min-height:37px}.nota img{width:32px;height:32px}#tangan{min-height:62px;padding:5px}#kasir{padding-top:10px}.info div{min-height:30px}.dua{margin-top:9px}#kasir>.tbl{margin-top:9px;min-height:48px}.uang{max-height:48px}#sajikan{min-height:54px}}
+@media (max-height:640px){#ketMode{display:none}#kasir #papan .tbl{min-height:44px}.kelas{gap:5px;padding:6px 8px 7px}#rumah{gap:7px;padding-bottom:calc(12px + var(--ba))}#rumah>.utama{min-height:54px}#rumah .dua .tbl{min-height:44px}#bUnduh{min-height:40px;font-size:15px}#kasir .lapor{margin:2px 0}#kasir .lapor li{min-height:32px;font-size:17px}#papan .tbl{min-height:44px}#jawab{margin:4px 0}.nota li{min-height:37px}.nota img{width:32px;height:32px}#tangan{min-height:62px;padding:5px}#kasir{padding-top:10px}.info div{min-height:30px}.dua{margin-top:9px}#kasir>.tbl{margin-top:9px;min-height:48px}.uang{max-height:48px}#sajikan{min-height:54px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -79,15 +96,22 @@ dialog h2{font-size:28px;font-weight:800;line-height:1.1;margin-bottom:8px}dialo
 <canvas id="kanvas" aria-hidden="true"></canvas>
 <div id="sentuh"></div>
 <div class="kolom">
-  <div id="atas"><button class="tbl ikon" id="bPulang" aria-label="Pulang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.500 12 5l8 6.500M6.500 10v9h11v-9"/></svg></button><div id="hari"><span id="namaHari"></span><div id="titik"></div></div><div id="duit" aria-label="Uang masuk hari ini"></div><button class="tbl ikon" id="bBisu"></button></div>
-  <div id="balon" hidden><p id="sapa"></p><ul id="isiPesan"></ul></div>
-  <div id="bawah" hidden><p id="petunjuk" role="status"></p><button class="tbl utama" id="sajikan">Sajikan</button></div>
+  <div id="atas"><button class="tbl ikon" id="bPulang" aria-label="Keluar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button><div id="hari"><span id="namaHari"></span><div id="titik"></div></div><button class="tbl ikon" id="bSimpan" aria-label="Simpanan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l4 4v12H4V5zM8 4v5h7V4M8 20v-6h8v6"/></svg></button><div id="duit"></div><button class="tbl ikon" id="bMusik"></button><button class="tbl ikon" id="bBisu"></button></div>
+  <div id="balon" hidden><p id="sapa"></p><ul id="isiPesan"></ul><div id="sabar" aria-hidden="true" hidden><i></i></div></div>
+  <div id="bawah" hidden><p id="petunjuk" role="status"></p><div id="aksi"><button class="tbl" id="bMeja" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.500h15l-3.500-3.500M20 15.500H5L8.500 19"/></svg><span id="isiMeja"></span><b id="tandaMeja" hidden></b></button><button class="tbl utama" id="sajikan">Sajikan</button></div></div>
   <section id="kasir" hidden></section>
-  <div id="rumah" hidden><div class="kelas"><span>Hitungan</span><button data-kelas="1">Kelas 1</button><button data-kelas="2">Kelas 2</button></div><button class="tbl utama" id="bBuka"></button></div>
+  <div id="rumah" hidden><div class="kelas"><div><span>Kelas</span><button data-kelas="1" aria-label="Kelas 1">1</button><button data-kelas="2" aria-label="Kelas 2">2</button><button data-kelas="3" aria-label="Kelas 3">3</button><button data-kelas="4" aria-label="Kelas 4">4</button></div><div><span>Main</span><button data-ramai="0">Santai</button><button data-ramai="1">Ramai</button></div><p id="ketMode"></p></div><div class="dua sama"><button class="tbl" id="bToko">Toko</button><button class="tbl" id="bOmah">Rumahku</button></div><button class="tbl utama" id="bBuka"></button><a id="bUnduh" href="unduh/WarungCilik.apk" download>Unduh aplikasi Android (1,7 MB)</a></div>
+  <div id="omah" hidden><p id="kataRumah" role="status"></p><button class="tbl utama" id="bNaik"></button><span id="namaRumah" hidden></span></div>
 </div>
-<dialog id="dKelas"><h2>Kamu kelas berapa?</h2><p>Hitungannya akan disesuaikan. Nanti bisa diganti.</p><button class="tbl" data-kelas="1"><span>Kelas 1<small>Menjumlah dan membayar pas</small></span></button><button class="tbl" data-kelas="2"><span>Kelas 2 ke atas<small>Menghitung kembalian</small></span></button></dialog>
-<dialog id="dTutup"><h2 id="judulTutup"></h2><p id="pujian"></p><ul class="lapor" id="lapor"></ul><button class="tbl utama" id="bBesok"></button><button class="tbl" id="bSelesai">Pulang</button></dialog>
+<div id="slot" hidden></div>
+<dialog id="dKelas"><h2>Kamu kelas berapa?</h2><p>Hitungannya akan disesuaikan. Nanti bisa diganti.</p><button class="tbl" data-kelas="1"><span>Kelas 1<small>Menjumlah dan membayar pas</small></span></button><button class="tbl" data-kelas="2"><span>Kelas 2<small>Menghitung kembalian</small></span></button><button class="tbl" data-kelas="3"><span>Kelas 3<small>Perkalian, sampai Rp50.000</small></span></button><button class="tbl" data-kelas="4"><span>Kelas 4<small>Ratusan, untung, dan rugi</small></span></button><button class="tbl polos" id="bPunyaKode">Punya kode simpanan</button></dialog>
+<dialog id="dTutup"><h2 id="judulTutup"></h2><p id="pujian"></p><div id="lapor"></div><button class="tbl utama" id="bSelesai">Pulang ke rumah</button><button class="tbl" id="bBesok"></button></dialog>
+<dialog id="dToko"><div class="kepala"><div><h2>Toko</h2><b id="uangToko"></b></div><p id="kataToko" role="status"></p></div><div id="rakToko"></div><div class="kaki"><button class="tbl" id="bTutupToko">Selesai</button></div></dialog>
+<dialog id="dBarang"><img id="fotoBarang" alt=""><h2 id="namaBarang"></h2><p id="ketBarang"></p><div id="hitungBarang"></div><button class="tbl utama" id="bBeli"></button><button class="tbl" id="bBatal">Nanti dulu</button></dialog>
+<dialog id="dSimpan"><h2>Simpanan</h2><p>Kemajuanmu tersimpan sendiri di HP ini. Kode ini untuk pindah ke HP lain, atau kalau data browser terhapus.</p><h3>Bawa keluar</h3><p id="kataSimpan" role="status"></p><textarea id="kode" readonly aria-label="Kode simpanan"></textarea><button class="tbl utama" id="bSalin">Salin kode</button><h3>Bawa masuk</h3><textarea id="kodeMasuk" aria-label="Tempel kode simpanan" placeholder="Tempel kode di sini" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p id="kataPulih" role="status"></p><button class="tbl" id="bPulih"></button><button class="tbl" id="bTutupSimpan">Tutup</button></dialog>
 <div id="putar"><p>Putar HP-mu jadi tegak, ya.</p></div>
+<div id="muat" role="status">Menyiapkan warung...</div>
+<script>(function(){function gagal(e){var m=document.getElementById('muat');if(m)m.textContent='Warung belum bisa dibuka di sini. Perbarui Chrome dan "Android System WebView" di Play Store, lalu buka lagi.'}addEventListener('error',gagal,true);addEventListener('unhandledrejection',gagal)})()</script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>
