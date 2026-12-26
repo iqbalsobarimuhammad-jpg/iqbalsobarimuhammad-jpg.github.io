@@ -1,0 +1,17 @@
+{
+  "teks": [
+    { "dari": 0.12, "sampai": 0.97, "t": "Bumi sudah mati." },
+    { "dari": 1.05, "sampai": 1.97, "t": "Satu kapal terakhir membawa benihnya pergi." },
+    { "dari": 2.1, "sampai": 2.97, "t": "Kamu terbangun sendirian." },
+    { "dari": 3.05, "sampai": 3.97, "t": "Dengan delapan butir benih." },
+    { "dari": 5.05, "sampai": 5.97, "t": "Rawat sampai kebunnya penuh." },
+    { "dari": 6.03, "sampai": 6.97, "t": "Perbaiki kapalnya." },
+    { "dari": 7.03, "sampai": 7.97, "t": "Beternak dan memancing." },
+    { "dari": 8.05, "sampai": 8.97, "t": "Bangunkan yang masih tidur." },
+    { "dari": 9.05, "sampai": 9.97, "t": "Berteman dengan robot kecil." },
+    { "dari": 10.05, "sampai": 10.97, "t": "Terbang menembus asteroid." },
+    { "dari": 11.03, "sampai": 11.97, "t": "Sampai akhirnya mendarat." },
+    { "dari": 12.05, "sampai": 12.97, "t": "Lalu hijaukan planet barumu." }
+  ],
+  "penutup": { "dari": 13.12, "ajak": "Main gratis langsung di browser", "alamat": "iqbalsobarimuhammad-jpg.github.io/benih-terakhir" }
+}

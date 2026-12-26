@@ -114,6 +114,16 @@ Simpanan contoh `uji/simpan-v11.json` dibuat dengan aturan 0.9.0.
 
 Folder ini bisa langsung dibuka di browser, jadi menerbitkannya cukup dengan memasukkannya ke cabang yang dipakai GitHub Pages. `laporan.html` adalah halaman cerita pembuatannya, dengan foto di `gambar/`. Keduanya tidak ikut masuk ke APK. Simpanan di browser dan di APK terpisah.
 
+## Video promosi
+
+Alatnya di `alat/promo/`; semua gambar dan suaranya berasal dari game sendiri. Jalankan server di folder ini, lalu:
+
+1. `node alat/promo/rekam.cjs <alamat> <kerja>/mendatar 1920x1080 semua` (dan `<kerja>/tegak 1080x1920`). Tambahkan `foto` di akhir untuk melihat contoh bingkainya dulu.
+2. `node alat/promo/bunyi.cjs <alamat> <kerja>/sfx` dan `node alat/promo/tulisan.cjs <alamat> <kerja>`.
+3. `python3 alat/promo/rakit.py <kerja> mendatar hasil.mp4`, dengan `--suara rekaman.wav` untuk menambahkan narasi. Musik otomatis mengecil waktu ada yang bicara.
+
+Potongan gambarnya mengikuti birama lagu tema (74 ketukan per menit), jadi `lama` di `adegan.js` harus sama dengan `URUT` di `rakit.py`.
+
 ## Benih dan sintesa
 
 Tidak ada toko benih. Pemain mulai dengan 6 bayam dan 2 cabai. Satu benih memberi beberapa buah sekali panen (`buah` di `src/data.js`, bayam 3), dan satu buah bisa dijadikan 2 benih di Lab Benih, dan jenis baru didapat dengan melebur dua benih berbeda semalaman (`RAMUAN` di `src/data.js`). Kedua benih habis dipakai walau gagal, tapi tiap kegagalan pada pasangan yang cocok menaikkan peluang berikutnya. Air kapal terbatas (`TANDON_PENUH`, `DAUR_AIR`), dan tanaman mati setelah dua hari kering. Kalau benih, hasil panen, dan tanaman habis semua, Nara menemukan 2 benih bayam supaya permainan tidak buntu.

@@ -1,0 +1,13 @@
+// Tulisan video sebagai PNG tembus pandang, dari tulisan.json: node tulisan.cjs <alamat> <keluaran>
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'); const [alamat, keluar] = process.argv.slice(2), { teks, penutup } = JSON.parse(fs.readFileSync(path.join(__dirname, 'tulisan.json'), 'utf8'));
+(async () => { const b = await chromium.launch();
+  for (const [nama, w, h] of [['mendatar', 1920, 1080], ['tegak', 1080, 1920]]) { const t = nama === 'tegak', p = await b.newPage({ viewport: { width: w, height: h } }), dir = path.join(keluar, nama + '-teks'); fs.mkdirSync(dir, { recursive: true }); await p.goto(alamat + 'laporan.html');
+    const lukis = async (isi, berkas) => { await p.setContent(`<style>@font-face{font-family:B;src:url(${alamat}lib/baloo2.woff2);font-weight:400 800}*{margin:0;box-sizing:border-box}body{width:${w}px;height:${h}px;font-family:B;color:#fff7ea;text-align:center;position:relative;overflow:hidden}
+      .gelap{position:absolute;inset:${t ? '0 0 auto' : 'auto 0 0'};height:${t ? 760 : 400}px;background:linear-gradient(${t ? 180 : 0}deg,rgba(24,14,42,${t ? .8 : .82}),rgba(24,14,42,${t ? .62 : .5}) 45%,transparent)}
+      .k{position:absolute;left:${t ? 80 : 160}px;right:${t ? 80 : 160}px;${t ? 'top:270px' : 'bottom:78px'};font-size:${t ? 86 : 74}px;font-weight:700;line-height:1.12;text-wrap:balance;text-shadow:0 3px 18px rgba(24,14,42,.75)}
+      .akhir{position:absolute;inset:0 0 auto;height:${t ? 900 : 620}px;background:linear-gradient(180deg,rgba(24,14,42,.86),rgba(24,14,42,.7) 62%,transparent)}
+      .j{position:absolute;left:0;right:0;top:${t ? 235 : 40}px;font-weight:800;font-size:${t ? 196 : 176}px;line-height:.86;letter-spacing:-.02em;text-shadow:0 6px 30px rgba(24,14,42,.6)}.j i{font-style:normal;color:#a5e65f}
+      .u{position:absolute;left:0;right:0;top:${t ? 610 : 214}px;font-size:${t ? 60 : 52}px;font-weight:700;line-height:1.3}.u small{display:block;font-size:${t ? 39 : 46}px;font-weight:600;color:#ffd9a0}</style>${isi}`); await p.evaluate(() => Promise.all([document.fonts.load('700 40px B'), document.fonts.load('800 40px B')])); if (!(await p.evaluate(() => document.fonts.check('700 40px B')))) throw new Error('fon'); await p.screenshot({ path: path.join(dir, berkas), omitBackground: true }); };
+    for (const [i, q] of teks.entries()) await lukis(`<div class="gelap"></div><div class="k">${q.t}</div>`, i + '.png');
+    await lukis(`<div class="akhir"></div><div class="j">Benih${t ? '<br>' : ' '}<i>Terakhir</i></div><div class="u">${penutup.ajak}<small>${penutup.alamat}</small></div>`, 'penutup.png'); }
+  await b.close(); })().catch((e) => { console.log('GAGAL', e.message); process.exit(1); });
