@@ -5,6 +5,7 @@ import { KalisariScene } from './scenes/KalisariScene.js';
 import { FieldScene } from './scenes/FieldScene.js';
 import { WorldScene } from './scenes/WorldScene.js';
 import { BattleScene } from './scenes/BattleScene.js';
+import './aplikasi.js';
 
 async function loadFonts() {
   const list = [
