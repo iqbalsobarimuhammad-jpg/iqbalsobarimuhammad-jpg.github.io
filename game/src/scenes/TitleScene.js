@@ -94,7 +94,7 @@ export class TitleScene extends Phaser.Scene {
     this.tweens.add({ targets: this.cursor, x: '+=6', duration: 450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.select(0);
 
-    text(this, 16, 522, 'v0.6  Bab 1-5', { font: HD_BODY, size: 14, color: '#9d9484', ox: 0 }).setDepth(10);
+    text(this, 16, 522, 'v0.8.2  Bab 1-5', { font: HD_BODY, size: 14, color: '#9d9484', ox: 0 }).setDepth(10);
     if (save) text(this, 480, 330 + items.length * 46 + 4, saveLabel(save), { font: HD_BODY, size: 14, color: '#9d9484' }).setDepth(10);
 
     this.input.keyboard?.on('keydown', (e) => {

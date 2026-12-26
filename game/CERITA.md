@@ -316,6 +316,8 @@ cp app/build/outputs/apk/release/app-release.apk ../unduh/SumpahBara.apk
 - Yang masuk APK hanya `index.html`, `src/`, `lib/`, dan `assets/`. Butuh Android 7+ dan WebView 89+;
   di bawah itu muncul pesan untuk memperbarui Android System WebView.
 - Kalau game mulai menyimpan data baru atau memakai izin baru, perbarui `privasi.html`.
+- Emulator tanpa akselerasi (tanpa KVM) tidak bisa menjalankan WebView: proses renderer mati sendiri setelah
+  ±30-80 detik, bahkan untuk halaman kosong. Itu bukan tanda APK rusak. Tes di HP asli atau emulator dengan KVM.
 
 ---
 

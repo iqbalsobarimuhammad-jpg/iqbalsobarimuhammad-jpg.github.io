@@ -6,8 +6,6 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
@@ -42,7 +40,6 @@ public final class LayarUtama extends Activity {
         JENIS.put("jpg", "image/jpeg"); JENIS.put("svg", "image/svg+xml"); JENIS.put("woff2", "font/woff2");
         JENIS.put("mp3", "audio/mpeg"); JENIS.put("ogg", "audio/ogg"); JENIS.put("wav", "audio/wav");
     }
-    private final Handler jam = new Handler(Looper.getMainLooper());
     private WebView web;
     private long matiTerakhir;
     private int matiBeruntun;
@@ -89,7 +86,7 @@ public final class LayarUtama extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r) { return berkas(r.getUrl().toString()); }
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) { return !r.getUrl().toString().startsWith(ASAL); }
-            @Override public void onPageFinished(WebView w, String url) { jagaMuat(w); }
+            @Override public void onPageFinished(WebView w, String url) { periksaMesin(w); }
             @Override public boolean onRenderProcessGone(WebView w, RenderProcessGoneDetail d) { // memori HP habis: muat ulang dari simpanan terakhir
                 w.destroy();
                 web = null;
@@ -104,12 +101,14 @@ public final class LayarUtama extends Activity {
         web.loadUrl(ASAL + "index.html");
     }
 
-    /** Kalau tulisan "Memuat..." belum hilang setelah 40 detik, mesin WebView HP ini terlalu tua. */
-    private void jagaMuat(WebView w) {
-        jam.postDelayed(() -> {
-            if (web != w) return;
-            w.evaluateJavascript("!!document.getElementById('loading')", h -> { if (web == w && "true".equals(h)) { w.destroy(); web = null; menyerah(); } });
-        }, 40_000);
+    /** Android 7 tidak bisa memberi tahu versi WebView sebelum dibuka, jadi versinya dibaca dari mesinnya sendiri. */
+    private void periksaMesin(WebView w) {
+        w.evaluateJavascript("(navigator.userAgent.match(/Chrome\\/(\\d+)/)||[])[1]||''", h -> {
+            String v = h == null ? "" : h.replace("\"", "");
+            try {
+                if (web == w && !v.isEmpty() && Integer.parseInt(v) < WEBVIEW_MIN) { w.destroy(); web = null; menyerah(); }
+            } catch (NumberFormatException e) { /* biarkan jalan */ }
+        });
     }
 
     private void menyerah() {
@@ -157,7 +156,6 @@ public final class LayarUtama extends Activity {
     @Override protected void onPause() { super.onPause(); if (web != null) { web.evaluateJavascript("window.__simpan&&__simpan()", null); web.onPause(); } }
     @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); }
     @Override protected void onDestroy() {
-        jam.removeCallbacksAndMessages(null);
         if (Build.VERSION.SDK_INT >= 33 && kembali != null) getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(kembali);
         if (web != null) web.destroy();
         web = null;
