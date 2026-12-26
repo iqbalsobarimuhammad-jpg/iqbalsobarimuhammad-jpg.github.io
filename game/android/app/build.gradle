@@ -1,0 +1,41 @@
+plugins { id 'com.android.application' version '8.13.0' }
+
+// Kunci tanda tangan disimpan di luar repo: SUMPAHBARA_KUNCI menunjuk ke kunci.properties
+// (berkas, sandi, alias). Semua versi harus memakai kunci yang sama supaya bisa dipasang menimpa yang lama.
+def berkasKunci = System.getenv('SUMPAHBARA_KUNCI')
+def kunci = new Properties()
+if (berkasKunci) file(berkasKunci).withInputStream { kunci.load(it) }
+
+android {
+    namespace 'id.sumpahbara.game'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'id.sumpahbara.game'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '0.8.2'
+    }
+    signingConfigs {
+        if (berkasKunci) rilis {
+            storeFile new File(file(berkasKunci).parentFile, kunci.berkas)
+            storePassword kunci.sandi
+            keyAlias kunci.alias
+            keyPassword kunci.sandi
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; if (berkasKunci) signingConfig signingConfigs.rilis }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir('web')]
+    lint { checkReleaseBuilds false }
+    dependenciesInfo { includeInApk false; includeInBundle false }
+}
+
+// Game-nya sendiri disalin apa adanya ke dalam APK (tanpa catatan cerita, desain, dan folder unduhan).
+tasks.register('salinWeb', Sync) {
+    from(rootProject.file('..')) { include 'index.html', 'src/**', 'lib/**', 'assets/**' }
+    into layout.buildDirectory.dir('web/www')
+}
+tasks.named('preBuild') { dependsOn 'salinWeb' }

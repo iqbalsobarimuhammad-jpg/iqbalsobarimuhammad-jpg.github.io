@@ -246,7 +246,7 @@ harga turun), dan wabah monster.
 
 ---
 
-## Fitur yang sudah dibuat (versi 0.8.1)
+## Fitur yang sudah dibuat (versi 0.8.2)
 
 - **Simpan otomatis** di penyimpanan browser (setiap selesai kejadian, istirahat, pindah tempat),
   plus tombol **Simpan** manual di Menu. Layar judul punya **LANJUTKAN**.
@@ -263,6 +263,9 @@ harga turun), dan wabah monster.
   yang bisa dijelajahi jalan kaki (gambar dibuat dengan Cloudflare Workers AI).
 - **Serangan gabungan** (Uap Tirta Bara, Sumpah Kalisari, Panah Embun, Ombak Pinisi, Bayang Kembar, Tari Tirta Kujang).
 - Sprite tarung Mahesa versi chibi (Cloudflare Workers AI), menghadap ke kanan seperti musuh lain.
+- **APK Android** (`unduh/SumpahBara.apk`): game yang sama dibungkus WebView, jalan tanpa internet,
+  layar penuh mendatar. Tombol kembali menutup menu, dan gim tersimpan sendiri saat ditinggal
+  (kait `window.__simpan` dan `window.__kembali` di `src/aplikasi.js`). Kebijakan privasi di `privasi.html`.
 
 ## Sistem tarung (dibuat di versi 0.5)
 
@@ -292,6 +295,29 @@ harga turun), dan wabah monster.
 - **Istirahat:** di rumah Banyu (Kalisari), gubuk Empu Galih, barak Pulau Sela, dan penginapan kota singgah.
   HP dan Tenaga pulih penuh. Kalah dari monster = bangun di tempat istirahat terakhir.
 - **Kalah:** ulangi pertarungan, atau bangun di tempat istirahat terakhir.
+
+---
+
+## Membuat APK
+
+Butuh JDK 17+, Gradle 8.13+, dan Android SDK 36. Kode aplikasinya di `android/`.
+
+```bash
+cd android && SUMPAHBARA_KUNCI=/lokasi/kunci.properties gradle assembleRelease
+cp app/build/outputs/apk/release/app-release.apk ../unduh/SumpahBara.apk
+```
+
+- `kunci.properties` (`berkas`, `sandi`, `alias`) dan `sumpahbara.jks` di sebelahnya **tidak boleh masuk repo**.
+  Salinannya ada di Google Drive pemilik, folder "Sumpah Bara Android - KUNCI". Kalau kuncinya hilang,
+  versi baru tidak bisa dipasang menimpa yang lama.
+- Tiap rilis: naikkan `versionCode` dan samakan `versionName` dengan versi game di `android/app/build.gradle`,
+  lalu timpa `unduh/SumpahBara.apk`. Nama dan alamat berkas itu tetap, jangan diganti.
+- Alamat `ASAL` di `LayarUtama.java` jangan diubah, karena simpanan pemain ada di situ.
+- Yang masuk APK hanya `index.html`, `src/`, `lib/`, dan `assets/`. Butuh Android 7+ dan WebView 89+;
+  di bawah itu muncul pesan untuk memperbarui Android System WebView.
+- Kalau game mulai menyimpan data baru atau memakai izin baru, perbarui `privasi.html`.
+- Emulator tanpa akselerasi (tanpa KVM) tidak bisa menjalankan WebView: proses renderer mati sendiri setelah
+  ±30-80 detik, bahkan untuk halaman kosong. Itu bukan tanda APK rusak. Tes di HP asli atau emulator dengan KVM.
 
 ---
 
