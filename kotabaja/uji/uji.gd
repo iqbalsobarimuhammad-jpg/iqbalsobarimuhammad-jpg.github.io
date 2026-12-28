@@ -70,6 +70,8 @@ func _sentuh() -> void:
 	var k: Kontrol = utama.kontrol; var p: Pemain = utama.pemain; k.set_process(true); p.taruh(Vector3(-14, 0, -55), 0); await tunggu(.3); var u := get_window().get_screen_transform(); var a := p.global_position; var y: float = utama.yaw
 	await jari(0, u * Vector2(200, 560), true); await geser(0, u * Vector2(200, 470), Vector2(0, -90)); await jari(1, u * Vector2(800, 300), true); await geser(1, u * Vector2(900, 300), Vector2(100, 0)); cek("dua jari: jalan + putar kamera", k.stik.y < -.9 and absf(utama.yaw - y) > .3, [k.stik, utama.yaw - y]); await tunggu(1.0); cek("stik menggerakkan orang", a.distance_to(p.global_position) > .9, a.distance_to(p.global_position))
 	await jari(1, u * Vector2(900, 300), false); await jari(2, u * k.tombol.lari[0], true); await tunggu(2.2); cek("tahan Lari jadi sprint", p.laju > 5, p.laju); await jari(2, u * k.tombol.lari[0], false); await jari(0, u * Vector2(200, 470), false); await tunggu(.8); cek("lepas jari berhenti", p.laju < .2, p.laju)
+	for x in 2: await jari(0, u * Vector2(200, 560), true)
+	await geser(0, u * Vector2(200, 470), Vector2(0, -90)); cek("tekan ganda tetap jadi stik", k.stik.y < -.9, k.stik); await jari(0, u * Vector2(200, 470), false); await tunggu(.5)
 	await jari(3, u * k.tombol.atur[0], true); await jari(3, u * k.tombol.atur[0], false); cek("menu terbuka", utama.panel.visible); var B: Array = utama.panel.find_children("*", "Button", true, false); var tb: Button = B[1]
 	for x in [true, false]: await jari(0, u * tb.get_global_rect().get_center(), x)
 	cek("tombol malam", utama.gelap, tb.text); for x in [true, false]: await jari(0, u * B[0].get_global_rect().get_center(), x)

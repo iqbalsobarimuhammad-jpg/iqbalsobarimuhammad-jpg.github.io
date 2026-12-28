@@ -25,6 +25,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if utama.panel == null or (utama.panel.visible and not (e is InputEventScreenTouch and not e.pressed)): return
 	if e is InputEventScreenTouch:
 		if e.pressed:
+			if e.index == stik_jari: stik_jari = -1   # tekanan ganda untuk jari yang sama: mulai lagi, jangan jadi kamera
 			var n := _di(e.position)
 			if n != "": jari[e.index] = n; utama.tekan(n)
 			elif e.position.x < L_.x * .42 and stik_jari < 0: jari[e.index] = "stik"; stik_jari = e.index; pangkal = e.position.clamp(aman.position + Vector2(90, 90), aman.end - Vector2(90, 90)); stik = Vector2.ZERO

@@ -40,7 +40,7 @@ const LAJU := [["Jalan1", .9], ["Jalan2", 1.45], ["Jalan3", 2.05], ["Lari1", 2.9
 func pohon() -> void:
 	var t := AnimationNodeBlendTree.new(); var kl := func(n: String) -> AnimationNodeAnimation: var a := AnimationNodeAnimation.new(); a.animation = n; return a
 	var r := AnimationNodeBlendSpace1D.new(); r.min_space = 0; r.max_space = 7; r.sync = true
-	for x in LAJU: r.add_blend_point(kl.call(x[0]), x[1])
+	for x in LAJU: r.add_blend_point(kl.call(x[0]), x[1], -1, x[0])
 	t.add_node("ruang", r); t.add_node("tempo", AnimationNodeTimeScale.new()); t.connect_node("tempo", 0, "ruang"); t.add_node("diam", kl.call("Diam")); t.add_node("kaki", AnimationNodeBlend2.new()); t.connect_node("kaki", 0, "diam"); t.connect_node("kaki", 1, "tempo"); t.add_node("udara", kl.call("Jump"))
 	var md := AnimationNodeTransition.new(); md.xfade_time = .22; md.add_input("kaki"); md.add_input("udara"); t.add_node("mode", md); t.connect_node("mode", 0, "kaki"); t.connect_node("mode", 1, "udara"); var k := 2
 	for j in ["matic", "bebek", "sport"]:
