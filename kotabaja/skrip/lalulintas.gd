@@ -1,0 +1,71 @@
+class_name LaluLintas extends Node3D
+## Mobil & motor mengikuti rute asli: masuk dari kaki jalan, memutari bundaran searah jarum jam, keluar.
+var dunia: Dunia; var utama: Node; var rute: Array = []; var K: Array = []; var acak := RandomNumberGenerator.new(); var jumlah := 26
+class Isi:
+	var k: Kendaraan
+	var r: int
+	var s: float
+	var v := 8.0
+	var vmaks := 11.0
+	var tubuh: AnimatableBody3D
+	var orang: Orang
+	var rem := false
+	var belok := 0.0
+	var geser := 0.0
+	var diam := 0.0
+func siap(d: Dunia, u: Node) -> void:
+	dunia = d; utama = u; acak.seed = 21
+	for r in d.D.rute:
+		var c := Curve3D.new(); c.bake_interval = 1.5
+		for p in r.p: c.add_point(Vector3(p[0], 0, p[1]))
+		rute.append(c)
+	for i in 34: _tambah(i)
+	atur(jumlah)
+func _tambah(i: int) -> void:
+	var q := Isi.new(); var j: String = ["matic", "mpv", "bebek", "angkot", "matic", "hatch", "sport", "mpv", "matic", "truk", "bebek", "mpv"][i % 12]; q.k = Kendaraan.buat(j, dunia.gabung, Kendaraan.warna_acak(j, acak)); add_child(q.k); q.r = acak.randi() % rute.size(); q.s = acak.randf() * rute[q.r].get_baked_length(); q.vmaks = acak.randf_range(9.5, 13.0) if q.k.dua else acak.randf_range(7.5, 11.0); q.geser = acak.randf_range(-.9, .9) if q.k.dua else 0.0
+	if q.k.dua:
+		q.orang = Orang.buat(["pria1", "pria2", "wanita2", "bapak"][acak.randi() % 4], dunia.gabung, acak, true); q.k.miring.add_child(q.orang); q.orang.rotation.y = PI / 2; q.orang.main_("Motor_" + j, 1, 0); q.orang.A.advance(.05); q.orang.A.pause()
+	q.tubuh = AnimatableBody3D.new(); q.tubuh.sync_to_physics = false; q.tubuh.collision_layer = 4; q.tubuh.collision_mask = 0; var c := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = Vector3(Kendaraan.PANJANG[j] * 1.95, 1.6, .7 if q.k.dua else 1.85); c.shape = b; c.position.y = .9; q.tubuh.add_child(c); q.k.add_child(q.tubuh); K.append(q)
+func atur(n: int) -> void:
+	jumlah = n
+	for i in K.size(): var a := i < n; K[i].k.visible = a; K[i].tubuh.process_mode = Node.PROCESS_MODE_INHERIT if a else Node.PROCESS_MODE_DISABLED; K[i].tubuh.collision_layer = 4 if a else 0
+func titik(q: Isi, s: float) -> Vector3:
+	var c: Curve3D = rute[q.r]; return c.sample_baked(clampf(s, 0, c.get_baked_length()))
+func _physics_process(dt: float) -> void:
+	var pp: Vector3 = utama.pemain.global_position; var l := 0
+	for i in jumlah:
+		var q: Isi = K[i]; var P := q.k.position; var arah := q.k.basis.x; var batas := q.vmaks; var c: Curve3D = rute[q.r]; var ke_pusat := Vector2(P.x, P.z).distance_to(dunia.pusat)
+		if ke_pusat < 42.0: batas = minf(batas, 7.0)
+		if (Engine.get_physics_frames() + i) % 3 == 0:   # lihat ke depan
+			var jarak := 99.0; var pj: float = Kendaraan.PANJANG[q.k.jenis]
+			for m in jumlah:
+				if m == i: continue
+				var o: Isi = K[m]; var d := o.k.position - P
+				if absf(d.x) > 26 or absf(d.z) > 26: continue
+				var maju := d.dot(arah); var samping := absf(d.dot(q.k.basis.z))
+				if maju > 0 and samping < (1.0 if q.k.dua and o.k.dua else (1.5 if q.k.dua or o.k.dua else 2.1)): jarak = minf(jarak, maju - pj - Kendaraan.PANJANG[o.k.jenis])
+				elif ke_pusat > 27 and ke_pusat < 40 and o.r != q.r and maju > -1 and maju < 15 and samping < 13 and q.k.global_position.distance_to(Vector3(dunia.pusat.x, 0, dunia.pusat.y)) > o.k.position.distance_to(Vector3(dunia.pusat.x, 0, dunia.pusat.y)) + 3.0 and arah.dot(Vector3(dunia.pusat.x, 0, dunia.pusat.y) - P) > 0 and d.dot(o.k.basis.x) < 2: jarak = minf(jarak, 3.0 + maju * .35)   # dahulukan yang di bundaran
+			var e := pp - P
+			if absf(e.x) < 24 and absf(e.z) < 24: jarak = minf(jarak, e.dot(arah) - pj - .9) if e.dot(arah) > 0 and absf(e.dot(q.k.basis.z)) < 1.7 else jarak
+			q.belok = clampf((jarak - 1.6) * 1.15, 0, 99)
+		batas = minf(batas, q.belok)
+		if batas < .3: q.diam += dt
+		else: q.diam = 0
+		if q.diam > 9.0: batas = 2.5   # jangan macet selamanya
+		var lama := q.v; q.v = move_toward(q.v, batas, dt * (9.0 if batas < q.v else 2.6)); q.rem = q.v < lama - .02 or q.v < .3; q.s += q.v * dt
+		if q.s >= c.get_baked_length() - 1.0: _ulang(q, pp); continue
+		var a := c.sample_baked(q.s + 1.3); var b := c.sample_baked(maxf(q.s - 1.3, 0)); var t := (a - b).normalized(); var w := atan2(-t.z, t.x); var beda := wrapf(w - q.k.rotation.y, -PI, PI)
+		var z := (a + b) / 2 + Vector3(-t.z, 0, t.x) * q.geser; z.y = dunia.tinggi(z.x, z.z); q.k.position = z; q.k.rotation.y = w
+		var dekat: bool = z.distance_squared_to(pp) < 1600.0; q.k.satu(not dekat)
+		if dekat: q.k.gelinding(q.v * dt, clampf(beda * 6.0, -.5, .5)); q.k.rem(1.0 if q.rem else 0.0)
+		if q.k.dua: q.k.miring.rotation.x = lerpf(q.k.miring.rotation.x, clampf(beda / maxf(dt, .001) * q.v / 9.8, -.5, .5) * -1.0, .12)
+		if utama.gelap and z.distance_squared_to(pp) < 19600.0 and l < 46:
+			var L: Array = Kendaraan.LAMPU[q.k.jenis]; var de: float = L[0]
+			dunia.lampu_bebas(l, z + t * de + Vector3(0, L[1], 0), Color(1, .93, .8) * (1.0 if t.dot(utama.kamera.global_position - z) > 0 else 0.0), .8, 2.2 if not q.k.dua else 1.0); dunia.lampu_bebas(l + 1, z - t * de * 1.1 + Vector3(0, .85, 0), Color(1, .06, .03) * (.9 if t.dot(utama.kamera.global_position - z) < 0 else 0.0), .34, 1.6 if not q.k.dua else .7); l += 2
+	if utama.gelap: for i in range(l, 46): dunia.lampu_bebas(i, Vector3(0, -50, 0), Color.BLACK, 0)
+func _ulang(q: Isi, pp: Vector3) -> void:
+	for coba in 6:
+		q.r = acak.randi() % rute.size(); var p: Vector3 = rute[q.r].sample_baked(0); var ok := p.distance_to(pp) > 45
+		for o: Isi in K: if o != q and o.k.position.distance_to(p) < 9: ok = false
+		if ok: q.s = 0; q.v = 7; return
+	q.s = 0; q.v = 0

@@ -1,0 +1,6 @@
+.godot/
+*.apk
+*.idsig
+*.jks
+kunci.properties
+__pycache__/

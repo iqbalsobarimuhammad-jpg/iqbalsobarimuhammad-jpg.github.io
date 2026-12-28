@@ -1,0 +1,11 @@
+shader_type sky;
+uniform sampler2D pano : source_color, filter_linear, hint_default_black;
+uniform float malam_ini = 0.0;
+uniform float terang = 1.0;
+void sky() {
+	vec3 c = texture(pano, SKY_COORDS).rgb; float h = max(EYEDIR.y, 0.0);
+	vec3 siang = mix(c, vec3(0.62, 0.72, 0.82) * 1.05, exp(-h * 9.0) * 0.75) * terang;
+	float l = dot(c, vec3(0.3, 0.5, 0.2));
+	vec3 gelap = vec3(0.010, 0.014, 0.026) + vec3(0.020, 0.020, 0.028) * l + vec3(0.11, 0.055, 0.022) * exp(-h * 5.5) * (0.6 + 0.5 * l);
+	COLOR = mix(siang, gelap, malam_ini);
+}
