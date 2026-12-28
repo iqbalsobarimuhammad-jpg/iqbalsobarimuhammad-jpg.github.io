@@ -1,4 +1,5 @@
 class_name Pejalan extends Node3D
+## Pejalan: tiap orang punya langkah sendiri, kadang berhenti lihat HP, menoleh ke pemain yang lewat.
 var dunia: Dunia; var utama: Node; var O: Array = []; var acak := RandomNumberGenerator.new(); var jumlah := 26
 class Isi:
 	var o: Orang
@@ -9,16 +10,21 @@ class Isi:
 	var diam := false
 	var jeda := 0.0
 	var hindar := 0.0
+	var laju := 0.0
+	var lagi := 20.0
+	var gaya := ""
 func siap(d: Dunia, u: Node) -> void:
 	dunia = d; utama = u; acak.seed = 5; var jalur := []
 	for r in d.D.jalan_kaki: var c := Curve3D.new(); c.bake_interval = 1.0; for p in r: c.add_point(Vector3(p[0], 0, p[1])); jalur.append(c)
 	var dekat := jalur.filter(func(c): return Vector2(c.sample_baked(c.get_baked_length() / 2).x, c.sample_baked(c.get_baked_length() / 2).z).distance_to(d.pusat) < 190)
-	for i in 20: var q := Isi.new(); q.o = _orang(i); q.c = dekat[acak.randi() % dekat.size()]; q.s = acak.randf() * q.c.get_baked_length(); q.arah = 1.0 if acak.randf() < .5 else -1.0; q.v = acak.randf_range(1.05, 1.45); O.append(q); q.o.main_("Walk", q.v / 1.25)
+	for i in 20:
+		var q := Isi.new(); q.o = _orang(i); q.c = dekat[acak.randi() % dekat.size()]; q.s = acak.randf() * q.c.get_baked_length(); q.arah = 1.0 if acak.randf() < .5 else -1.0; q.v = q.o.catat.Jalan1[0] * acak.randf_range(.9, 1.14); q.laju = q.v; q.lagi = acak.randf_range(8, 45); O.append(q); q.o.jalan(q.v, 0); q.o.A.seek(acak.randf() * 2)
 	var bangku: Array = d.D.letak.bangku.duplicate(); bangku.sort_custom(func(a, b): return Vector2(a[0], a[2]).distance_to(d.pusat) < Vector2(b[0], b[2]).distance_to(d.pusat))
-	for i in 7: var b: Array = bangku[i * 3]; var q := Isi.new(); q.diam = true; q.o = _orang(i + 3); var z := Basis(Vector3.UP, b[3]); q.o.position = Vector3(b[0], b[1], b[2]) + z * Vector3(.35 if i % 2 else -.35, 0, .1); q.o.rotation.y = b[3]; q.o.main_("Sitting_Idle" if i % 3 else "Sitting_Talking"); O.append(q)
+	for i in 7: var b: Array = bangku[i * 3]; var z := Basis(Vector3.UP, b[3]); _diam(i + 3, Vector3(b[0], b[1], b[2]) + z * Vector3(.35 if i % 2 else -.35, 0, .1), b[3], "Sitting_Idle" if i % 3 else "Sitting_Talking")
 	for i in 3:   # kelompok ngobrol di plaza
 		var l: Curve3D = jalur[jalur.size() - 1 - i % 2]; var p := l.sample_baked(l.get_baked_length() * (.16 + .3 * i))
-		for k in 3: var q := Isi.new(); q.diam = true; q.o = _orang(i * 3 + k); var a := TAU * k / 3 + i; q.o.position = p + Vector3(cos(a), 0, sin(a)) * .75; q.o.position.y = d.tinggi(p.x, p.z); q.o.rotation.y = atan2(-cos(a), -sin(a)); q.o.main_("Idle_Talking" if k != 1 else "Idle"); q.o.A.seek(acak.randf() * 2); O.append(q)
+		for k in 3: var a := TAU * k / 3 + i; var t := p + Vector3(cos(a), 0, sin(a)) * .75; t.y = d.tinggi(p.x, p.z); _diam(i * 3 + k, t, atan2(-cos(a), -sin(a)), ["Ngobrol", "Pinggang", "Ngobrol", "Tunggu", "Ngobrol", "Diam", "Ngobrol", "Hp", "Ngobrol"][i * 3 + k])
+func _diam(i: int, p: Vector3, h: float, g: String) -> void: var q := Isi.new(); q.diam = true; q.o = _orang(i); q.o.position = p; q.o.rotation.y = h; q.gaya = g; q.o.main_(g, acak.randf_range(.88, 1.1), 0); q.o.A.seek(acak.randf() * 8); O.append(q)
 func _orang(i: int) -> Orang:
 	var o := Orang.buat(["wanita1", "pria1", "wanita2", "bapak", "pria2", "wanita1", "pria1", "wanita2"][i % 8], dunia.gabung, acak); add_child(o); return o
 func atur(n: int) -> void:
@@ -29,14 +35,22 @@ func _physics_process(dt: float) -> void:
 	for i in O.size():
 		var q: Isi = O[i]
 		if not q.o.visible: continue
-		var j := q.o.position.distance_to(pp)
-		if (f + i) % 20 == 0: q.o.A.active = j < 85.0
+		var j := q.o.position.distance_to(pp); var ke := pp - q.o.position
+		if (f + i) % 20 == 0: q.o.A.active = j < 85.0; q.o.luwes.active = j < 16.0
+		if j < 16.0:   # melirik pemain
+			var d := wrapf(atan2(ke.x, ke.z) - q.o.rotation.y, -PI, PI); q.o.luwes.tengok = Vector2(clampf(d, -1.0, 1.0) * .8, 0) if j < 4.5 and absf(d) < 1.7 and q.gaya != "Hp" else Vector2.ZERO
 		if q.diam: continue
-		if q.jeda > 0: q.jeda -= dt; if q.jeda <= 0: q.o.main_("Walk", q.v / 1.25); continue
-		q.s += q.v * q.arah * dt
+		var t := (q.c.sample_baked(clampf(q.s + q.arah * .8, 0, q.c.get_baked_length())) - q.c.sample_baked(q.s)).normalized(); var h := 0.0; var mau := q.v
+		if q.jeda > 0: q.jeda -= dt; mau = 0; if q.jeda <= 0: q.gaya = ""; q.lagi = acak.randf_range(15, 60)
+		else:
+			q.lagi -= dt
+			if j < 2.6 and ke.dot(t) > 0: h = .8
+			if j < .95 and ke.dot(t) > 0: q.jeda = 1.6; q.gaya = "Diam"
+			elif q.lagi <= 0 and j > 3: q.jeda = acak.randf_range(5, 11); q.gaya = ["Hp", "Telepon", "Diam"][acak.randi() % 3]
+		var pt := atan2(t.x, t.z) if t.length() > .5 else q.o.rotation.y; var beda := wrapf(pt - q.o.rotation.y, -PI, PI); mau *= lerpf(.15, 1.0, clampf(cos(beda) * 1.4, 0, 1)); q.laju = move_toward(q.laju, mau, dt * (1.6 if mau > q.laju else 2.6))
+		if q.laju < .12 and q.jeda > 0: q.o.main_(q.gaya, 1.0, .55); continue
+		q.o.jalan(q.laju, .5); q.s += q.laju * q.arah * dt
 		if q.s <= .5 or q.s >= q.c.get_baked_length() - .5: q.arah = -q.arah; q.s = clampf(q.s, .6, q.c.get_baked_length() - .6)
-		var p := q.c.sample_baked(q.s); var t := (q.c.sample_baked(clampf(q.s + q.arah * .8, 0, q.c.get_baked_length())) - p).normalized(); var ke := pp - q.o.position; var h := 0.0
-		if j < 2.4 and ke.dot(t) > 0: h = .8
-		if j < .9 and ke.dot(t) > 0: q.jeda = 1.4; q.o.main_("Idle"); continue
-		q.hindar = lerpf(q.hindar, h, dt * 3); p += Vector3(-t.z, 0, t.x) * (.35 * q.arah + q.hindar * (1.0 if q.arah > 0 else -1.0)); p.y = dunia.tinggi(p.x, p.z); q.o.position = p
-		if t.length() > .5: q.o.rotation.y = lerp_angle(q.o.rotation.y, atan2(t.x, t.z), minf(1, dt * 5))
+		q.hindar = lerpf(q.hindar, h, dt * 1.8); var p := q.c.sample_baked(q.s); var g := Vector3(-t.z, 0, t.x) * (.35 * q.arah + q.hindar * q.arah); var z := p + g; var P := q.o.position; var maks := (q.laju * 1.35 + .05) * dt; var l := Vector3(z.x - P.x, 0, z.z - P.z)
+		if l.length() > maks and l.length() < 3.0: z = P + l.normalized() * maks   # geser halus, tidak melompat
+		z.y = lerpf(P.y, dunia.tinggi(z.x, z.z), minf(1, dt * 10)) if absf(P.y - z.y) < 3 else dunia.tinggi(z.x, z.z); q.o.position = z; q.o.rotation.y = wrapf(q.o.rotation.y + clampf(beda * 4.0, -3.2, 3.2) * dt, -PI, PI)

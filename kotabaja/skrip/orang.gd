@@ -5,18 +5,57 @@ const BAJU := [Color(.75, .74, .70), Color(.08, .09, .12), Color(.55, .08, .07),
 const KERUDUNG := [Color(.62, .42, .40), Color(.20, .24, .30), Color(.78, .70, .58), Color(.45, .20, .26), Color(.12, .12, .13), Color(.38, .44, .34), Color(.85, .82, .78)]
 const CELANA := [Color(.07, .10, .17), Color(.05, .05, .055), Color(.30, .26, .19), Color(.18, .19, .20)]
 const KULIT := [Color(.86, .63, .47), Color(.74, .52, .37), Color(.70, .48, .34), Color(.92, .71, .56), Color(.80, .57, .42)]
-var A: AnimationPlayer; var badan: MeshInstance3D; var helm: MeshInstance3D; var jenis := ""; var kini := ""
+var A: AnimationPlayer; var badan: MeshInstance3D; var helm: MeshInstance3D; var jenis := ""; var kini := ""; var luwes: Luwes; var akar: Node3D; var T: AnimationTree; var catat := {}; var _mode := ""; var hp: Node3D
+static var GERAK: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://aset/orang/gerak.json"))
 static func buat(j: String, bahan: Material, acak: RandomNumberGenerator, pakai_helm := false) -> Orang:
-	var o := Orang.new(); o.jenis = j; var g: Node3D = load("res://aset/orang/%s.glb" % j).instantiate(); o.add_child(g)
+	var o := Orang.new(); o.jenis = j; var g: Node3D = load("res://aset/orang/%s.glb" % j).instantiate(); o.add_child(g); o.akar = g; o.catat = GERAK[j]
 	for m: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
 		m.mesh = load("res://aset/gabung/%s_%s.res" % [j, m.name]); m.material_override = bahan; m.lod_bias = .7
 		if m.name == "helm": o.helm = m; m.visible = pakai_helm
 		else: o.badan = m
-	o.A = g.find_children("*", "AnimationPlayer", true, false)[0]; var r := func(a: Array): return a[acak.randi() % a.size()]
+	o.A = g.find_children("*", "AnimationPlayer", true, false)[0]; o.luwes = Luwes.new(); o.luwes.akar = g; g.find_children("*", "Skeleton3D", true, false)[0].add_child(o.luwes); o.luwes.active = false; var r := func(a: Array): return a[acak.randi() % a.size()]
 	var kr: bool = j.begins_with("wanita"); o.warna(r.call(BAJU), r.call(KERUDUNG) if kr else Color(.1, .1, .1), r.call(KULIT) if not kr else KULIT[[0, 3, 4][acak.randi() % 3]], r.call(CELANA)); o.helm.set_instance_shader_parameter("w_dua", r.call([Color(.03, .03, .035), Color(.6, .05, .05), Color(.75, .75, .75), Color(.05, .30, .12), Color(.08, .14, .4)])); return o
 func warna(b: Color, d: Color, k: Color, c: Color) -> void:
 	badan.set_instance_shader_parameter("w_utama", b); badan.set_instance_shader_parameter("w_dua", d); badan.set_instance_shader_parameter("w_kulit", k); badan.set_instance_shader_parameter("w_celana", c)
 func main_(n: String, laju := 1.0, campur := .22) -> void:
 	A.speed_scale = laju
 	if n == kini: return
-	kini = n; A.play(n, campur)
+	kini = n; A.play(n, campur); var pakai := n == "Hp" or n == "Telepon"; if pakai and hp == null: _buat_hp()
+	if hp: hp.visible = pakai
+func _buat_hp() -> void:   # HP di genggaman tangan kanan
+	var r: Skeleton3D = luwes.get_parent(); var i := -1; var l := -1
+	for b in r.get_bone_count():
+		var n := r.get_bone_name(b).replace("_", ".")
+		if n == "DEF-hand.R": i = b
+		elif n == "DEF-forearm.R": l = b
+	var t := r.get_bone_global_rest(i); var u := (t.origin - r.get_bone_global_rest(l).origin).normalized(); var m := Vector3.DOWN; m = (m - u * m.dot(u)).normalized()
+	hp = BoneAttachment3D.new(); (hp as BoneAttachment3D).bone_name = r.get_bone_name(i); r.add_child(hp); var k := MeshInstance3D.new(); var q := BoxMesh.new(); q.size = Vector3(.072, .150, .009); var w := StandardMaterial3D.new(); w.albedo_color = Color(.03, .03, .035); w.roughness = .25; q.material = w; k.mesh = q; k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	k.transform = t.affine_inverse() * Transform3D(Basis(u.cross(m), u, m).orthonormalized(), t.origin + u * .095 + m * .032); hp.add_child(k)
+## langkah pejalan: ayunan kaki dipaskan dengan laju supaya telapak tidak meluncur
+func jalan(v: float, campur := .4) -> void: var c: Array = catat.Jalan1; main_("Jalan1", clampf(v / c[0], .35, 1.7) / c[1], campur)
+func setang(j: String, henti: bool, belok: float) -> void:
+	main_(("Henti_" if henti else "Kemudi_") + j, 0.0, .35); A.seek(clampf(1.0 + belok / .61, 0, 2), false)
+const LAJU := [["Jalan1", .9], ["Jalan2", 1.45], ["Jalan3", 2.05], ["Lari1", 2.9], ["Lari2", 4.2], ["Lari3", 5.8]]
+## pohon gerak pemain: jalan..lari dicampur menurut laju pada fase langkah yang sama
+func pohon() -> void:
+	var t := AnimationNodeBlendTree.new(); var kl := func(n: String) -> AnimationNodeAnimation: var a := AnimationNodeAnimation.new(); a.animation = n; return a
+	var r := AnimationNodeBlendSpace1D.new(); r.min_space = 0; r.max_space = 7; r.sync = true
+	for x in LAJU: r.add_blend_point(kl.call(x[0]), x[1])
+	t.add_node("ruang", r); t.add_node("tempo", AnimationNodeTimeScale.new()); t.connect_node("tempo", 0, "ruang"); t.add_node("diam", kl.call("Diam")); t.add_node("kaki", AnimationNodeBlend2.new()); t.connect_node("kaki", 0, "diam"); t.connect_node("kaki", 1, "tempo"); t.add_node("udara", kl.call("Jump"))
+	var md := AnimationNodeTransition.new(); md.xfade_time = .22; md.add_input("kaki"); md.add_input("udara"); t.add_node("mode", md); t.connect_node("mode", 0, "kaki"); t.connect_node("mode", 1, "udara"); var k := 2
+	for j in ["matic", "bebek", "sport"]:
+		for q in ["Kemudi_", "Henti_", "Naik_"]: t.add_node(q + j, kl.call(q + j)); t.add_node("s" + q + j, AnimationNodeTimeSeek.new()); t.connect_node("s" + q + j, 0, q + j)
+		t.add_node("b" + j, AnimationNodeBlend2.new()); t.connect_node("b" + j, 0, "sKemudi_" + j); t.connect_node("b" + j, 1, "sHenti_" + j)
+		md.add_input("motor_" + j); t.connect_node("mode", k, "b" + j); md.add_input("naik_" + j); t.connect_node("mode", k + 1, "sNaik_" + j); k += 2
+	t.connect_node("output", 0, "mode"); T = AnimationTree.new(); T.tree_root = t; akar.add_child(T); T.anim_player = T.get_path_to(A); T.active = true; luwes.active = true; mode("kaki")
+func mode(n: String) -> void:
+	if n != _mode: _mode = n; T["parameters/mode/transition_request"] = n
+func langkah(v: float) -> void:
+	var w := clampf(v, .9, 5.8); var S := 1.0
+	for i in LAJU.size() - 1:
+		var a: float = LAJU[i][1]; var b: float = LAJU[i + 1][1]
+		if w >= a and w <= b: S = lerpf(a * catat[LAJU[i][0]][1], b * catat[LAJU[i + 1][0]][1], (w - a) / (b - a)); break
+	T["parameters/ruang/blend_position"] = w; T["parameters/tempo/scale"] = maxf(v / S, .5); T["parameters/kaki/blend_amount"] = smoothstep(.05, .65, v)
+func kemudikan(j: String, henti: float, belok: float) -> void:
+	var t := clampf(1.0 + belok / .61, 0, 2); T["parameters/sKemudi_%s/seek_request" % j] = t; T["parameters/sHenti_%s/seek_request" % j] = t; T["parameters/b%s/blend_amount" % j] = henti
+func naiki(j: String, t: float) -> void: T["parameters/sNaik_%s/seek_request" % j] = t
