@@ -6,7 +6,7 @@ signal menabrak(kuat: float); signal langkah; signal ganti_mode
 func siap(d: Dunia, u: Node) -> void:
 	dunia = d; utama = u; motion_mode = CharacterBody3D.MOTION_MODE_FLOATING; collision_layer = 8; collision_mask = 2 | 4; bentuk = CollisionShape3D.new(); var c := CapsuleShape3D.new(); c.radius = .3; c.height = 1.6; bentuk.shape = c; bentuk.position.y = .95; add_child(bentuk)
 	var a := RandomNumberGenerator.new(); a.seed = 1; orang = Orang.buat("pemain", d.gabung, a); orang.badan.lod_bias = 2.0; add_child(orang); orang.warna(Color(.10, .11, .13), Color(.1, .1, .1), Color(.82, .59, .44), Color(.10, .14, .22)); orang.helm.set_instance_shader_parameter("w_dua", Color(.04, .04, .045)); orang.main_("Idle")
-func taruh(p: Vector3, h: float) -> void: global_position = p; y = dunia.tinggi(p.x, p.z); global_position.y = y; arah = h; orang.rotation.y = h + (PI / 2 if motor else 0.0)
+func taruh(p: Vector3, h: float) -> void: global_position = p; y = dunia.tinggi(p.x, p.z); global_position.y = y; arah = h; orang.rotation.y = (PI / 2 if motor else h + PI / 2)
 func depan() -> Vector3: return Vector3(cos(arah), 0, -sin(arah))
 func _physics_process(dt: float) -> void:
 	if motor: _motor(dt)

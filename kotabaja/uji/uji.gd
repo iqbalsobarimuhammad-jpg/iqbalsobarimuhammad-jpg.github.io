@@ -66,9 +66,9 @@ func _dekat(k: String) -> void:
 		for s in 2: utama.kamera.fov = 38; utama.kamera.look_at_from_position(m.position + (Vector3(2.4, 1.5, 1.7) if s else Vector3(.3, 1.2, -2.9)), m.position + Vector3(.15, .85, 0)); for f in 3: await RenderingServer.frame_post_draw; if f == 2: get_viewport().get_texture().get_image().save_png("%s_dk%d%d.png" % [k, i, s])
 func _naik(k: String, s: String) -> void:
 	utama.atur.malam = s == "malam"; utama.atur.mutu = 2; utama.terapkan(); utama.kontrol.set_process(false); utama.kontrol.waktu_pesan = 0; var p: Pemain = utama.pemain; p.taruh(Vector3(5.6, 0, -42.0), 0); await tunggu(.6); utama.tekan("naik"); await tunggu(.2)
-	p.taruh(Vector3(196, 0, 48.5), 2.56); utama.yaw = 2.56 - PI / 2; p.gas = 1; p.laju = 9; await tunggu(1.5); p.masukan = Vector2(-.12, 0); await tunggu(.5); p.masukan = Vector2.ZERO
+	p.taruh(Vector3(196, 0, 53.6), 2.56); utama.yaw = 2.56 - PI / 2; p.gas = 1; p.laju = 9; await tunggu(1.5); p.masukan = Vector2(-.12, 0); await tunggu(.5); p.masukan = Vector2.ZERO
 	for i in 3: await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("%s_%s_naik.png" % [k, s]); utama.yaw += 2.6; utama._diam_kamera = -9
+	get_viewport().get_texture().get_image().save_png("%s_%s_naik.png" % [k, s]); utama.panel.visible = true
 	for i in 3: await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s_%s_naik2.png" % [k, s])
 func _foto(k: String, s: String, pilih: String) -> void:

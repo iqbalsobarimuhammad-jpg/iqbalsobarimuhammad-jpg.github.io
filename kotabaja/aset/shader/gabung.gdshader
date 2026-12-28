@@ -27,6 +27,6 @@ void fragment() {
 	if (celah == 3 || celah == 4 || celah == 5) { c *= 0.86 + 0.22 * texture(derau, UV * 1.7).g; }
 	ALBEDO = c; METALLIC = m; ROUGHNESS = r; SPECULAR = 0.5;
 	if (!FRONT_FACING) NORMAL = -NORMAL;
-	if (sorot > 0.0 && wp.y > 6.5) { float h = TIME * 0.035 + (wp.y - 8.6) / 2.35 * 0.13; vec3 k = clamp(abs(fract(h + vec3(0.0, 0.667, 0.333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0); e += (c + 0.04) * mix(vec3(1.0), k, 0.88) * malam * 1.5 * smoothstep(6.5, 8.5, wp.y) * smoothstep(29.0, 23.0, wp.y); }
+	if (sorot > 0.0 && wp.y > 6.5) { float h = TIME * 0.035 + (wp.y - 8.6) / 2.35 * 0.13; vec3 k = clamp(abs(fract(h + vec3(0.0, 0.667, 0.333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0); e += (c + 0.04) * mix(vec3(1.0), k, 0.88) * malam * 0.85 * smoothstep(6.5, 8.5, wp.y) * smoothstep(29.0, 23.0, wp.y); }
 	EMISSION = e + c * cahaya_kota(wp, wn) * malam;
 }

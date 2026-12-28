@@ -295,7 +295,7 @@ for (n_, m_), q_ in list(J.d.items()):
         lp, sk = LANTAI.get(m_) or (ATAP[m_], 1.); del J.d[(n_, m_)]; q2 = J.d.setdefault((n_, 'lantai' if m_ in LANTAI else 'atap'), [[], [], [], [], [], 0]); w_ = np.vstack(q_[3]); w_[:, 3] = lp / 16
         q2[4].append(np.vstack(q_[4]) + q2[5]); q2[5] += q_[5]; q2[0].append(np.vstack(q_[0])); q2[1].append(np.vstack(q_[1])); q2[2].append(np.vstack(q_[2]) * np.float32(sk)); q2[3].append(w_)
 J.simpan(OUT + 'kota.glb'); print({k: len(v) for k, v in letak.items()}, 'parkir', len(parkir), 'rute', len(RUTE), 'jalan kaki', len(JP), 'lampu', len(LAMPU), 'dinding', len(DND), round(time.time() - t0, 1), 's')
-np.save('/tmp/claude-0/s/801131197598/scratchpad/godot/out/geo.npy', np.array([shapely.to_wkb(x) for x in (ASPAL_U, KECIL, TROT, PLZ, MED, PAV, TNH, SB)], object), allow_pickle=True)
+if '--cek' in sys.argv: np.save(sys.argv[sys.argv.index('--cek') + 1], np.array([shapely.to_wkb(x) for x in (ASPAL_U, KECIL, TROT, PLZ, MED, PAV, TNH, SB)], object), allow_pickle=True)
 
 # peta mini 1 px = .5 m
 from PIL import ImageDraw

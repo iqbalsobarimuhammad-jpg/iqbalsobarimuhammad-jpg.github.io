@@ -134,5 +134,5 @@ if __name__ == '__main__':
     if 'ao' in a: ao(obs[:1])
     simpan(n, obs)
     if len(a) > 1 and a[-1].endswith('.jpg'):
-        bpy.ops.mesh.primitive_plane_add(size=60); H = '/tmp/claude-0/s/801131197598/scratchpad/godot/ph/kloofendal_48d_partly_cloudy_puresky.hdr'
+        bpy.ops.mesh.primitive_plane_add(size=60); H = __import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/../aset/langit_siang.hdr'
         foto(a[-1].replace('.jpg', '1.jpg'), (5.2, 3.6, 1.9), (0, 0, .75), hdr=H); foto(a[-1].replace('.jpg', '2.jpg'), (-5.2, 3.4, 2.2), (0, 0, .75), hdr=H)

@@ -87,4 +87,4 @@ if __name__ == '__main__':
     if 'ao' in sys.argv: ao([b], .5)
     simpan(n, [b, d, e])
     if sys.argv[-1].endswith('.jpg'):
-        bpy.ops.mesh.primitive_plane_add(size=60); H = '/tmp/claude-0/s/801131197598/scratchpad/godot/ph/kloofendal_48d_partly_cloudy_puresky.hdr'; foto(sys.argv[-1], (1.9, 2.3, 1.15), (-.1, 0, .55), 760, 600, hdr=H, fokus=50, contoh=16)
+        bpy.ops.mesh.primitive_plane_add(size=60); H = __import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/../aset/langit_siang.hdr'; foto(sys.argv[-1], (1.9, 2.3, 1.15), (-.1, 0, .55), 760, 600, hdr=H, fokus=50, contoh=16)

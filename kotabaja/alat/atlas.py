@@ -1,7 +1,7 @@
 """Lukis atlas: daun (alfa), muka bangunan (+peta cahaya malam), papan nama fiktif, ubin plaza."""
 import numpy as np, random, math, os
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
-PH = '/tmp/claude-0/s/801131197598/scratchpad/godot/ph/'; D = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'aset', 'tekstur')) + '/'
+import sys; PH = sys.argv[sys.argv.index('--sumber') + 1] + '/ph/'; D = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'aset', 'tekstur')) + '/'
 R = random.Random(7); np.random.seed(7)
 def potong(f, kotak=None):
     i = Image.open(PH + 'm/' + f).convert('RGB'); i = i.crop(kotak) if kotak else i; a = np.asarray(i).astype(int).max(2); al = Image.fromarray((np.clip((a - 26) * 9, 0, 255)).astype(np.uint8)).filter(ImageFilter.MinFilter(3)); i = i.convert('RGBA'); i.putalpha(al); return i

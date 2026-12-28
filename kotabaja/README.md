@@ -12,7 +12,7 @@ Versi 0.1.0 = tes awal: Bundaran Landmark dan jalan di sekitarnya, radius 330 m.
 ## Membuat ulang aset
 Butuh Python 3.13 (bpy, numpy, scipy, shapely, pyarrow, pillow) dan data sumber di luar repo.
 1. `python alat/mobil.py mpv ao` (juga hatch, angkot, truk) dan `python alat/motor.py matic ao` (juga bebek, sport)
-2. `python alat/landmark.py`, `perabot.py`, `pohon.py`, `atlas.py`, `suara.py`
+2. `python alat/landmark.py`, `perabot.py`, `pohon.py`, `atlas.py --sumber <folder berisi ph/ dari Poly Haven>`, `suara.py`
 3. `python alat/orang.py semua --sumber <folder MakeHuman + Quaternius>`
 4. `python alat/dunia.py --peta <folder parquet Overture>`
 5. `godot --headless --path . --import` lalu `godot --headless --path . -s alat/gabung.gd`

@@ -67,4 +67,4 @@ def menara():
 if __name__ == '__main__':
     bersih(); g = gundukan(); m = menara(); ao([g, m], 2.0, 16); simpan('landmark', [g, m])
     if sys.argv[-1].endswith('.jpg'):
-        bpy.ops.mesh.primitive_plane_add(size=200); foto(sys.argv[-1], (24, 15, 2.2), (0, 0, 13), 620, 1000, hdr='/tmp/claude-0/s/801131197598/scratchpad/godot/ph/kloofendal_48d_partly_cloudy_puresky.hdr', fokus=22, contoh=16)
+        bpy.ops.mesh.primitive_plane_add(size=200); foto(sys.argv[-1], (24, 15, 2.2), (0, 0, 13), 620, 1000, hdr=__import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/../aset/langit_siang.hdr', fokus=22, contoh=16)

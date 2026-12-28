@@ -61,4 +61,4 @@ if __name__ == '__main__':
     bersih(); o = [lampu_hias(), lampu_jalan(), bola(), pembatas(), bangku(), sampah(), tiang_listrik(), bollard(), rambu('rambu_larang', 'larang'), rambu('rambu_parkir', 'parkir'), gerobak()]; ao(o, .6, 16); simpan('perabot', o)
     if sys.argv[-1].endswith('.jpg'):
         for i, q in enumerate(o): q.location.y = (i - 5) * 1.7
-        o[1].location.x = o[6].location.x = -2; bpy.ops.mesh.primitive_plane_add(size=200); foto(sys.argv[-1], (13, 0, 2.5), (0, 0, 1.6), 1300, 520, hdr='/tmp/claude-0/s/801131197598/scratchpad/godot/ph/kloofendal_48d_partly_cloudy_puresky.hdr', fokus=26, contoh=16)
+        o[1].location.x = o[6].location.x = -2; bpy.ops.mesh.primitive_plane_add(size=200); foto(sys.argv[-1], (13, 0, 2.5), (0, 0, 1.6), 1300, 520, hdr=__import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/../aset/langit_siang.hdr', fokus=26, contoh=16)
