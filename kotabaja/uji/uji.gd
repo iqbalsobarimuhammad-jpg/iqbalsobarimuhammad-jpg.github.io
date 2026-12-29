@@ -8,6 +8,7 @@ func _ready() -> void:
 	if a[0] == "lod":
 		for j in Kendaraan.RODA: var q := []; var am: ArrayMesh = Kendaraan.jaring(j + "_utuh"); var sf := RenderingServer.mesh_get_surface(am.get_rid(), 0); for l in sf.lods: q.append([snappedf(l.edge_length, .001), l.index_data.size() / (2 if sf.vertex_count <= 65535 else 4) / 3]); print(j, " ", sf.index_count / 3, " ", q)
 	if a[0] == "ujimobil": await _semua_mobil(utama.pemain, Array(a[1].split(",")) if a.size() > 1 else Kendaraan.KABIN.keys()); print("gagal: ", gagal)
+	if a[0] == "ujitabrak": await _tabrak(utama.pemain); print("gagal: ", gagal)
 	if a[0] == "dekat": await _dekat(a[1])
 	if a[0] == "film": await _film(a[1], a[2])
 	if a[0] == "naik": await _naik(a[1], a[2])
@@ -69,6 +70,24 @@ func _semua_mobil(p: Pemain, daftar: Array) -> void:
 		while p.laju > .1 and lama < 6.0: await tunggu(.1); lama += .1
 		await tunggu(.8); var mundur := p.laju; p.rem_ = 0; await tunggu(2.0); p.laju = 0; utama.tekan("turun"); await tunggu(2.4)
 		cek(j, ada and masuk and tg < .09 and v > (3.0 if j == "forklift" else 4.0) and bl > .08 and mundur < -.8 and p.motor == null and p.bentuk.shape is CapsuleShape3D and m.tubuh != null, "tombol %s, masuk %s, tangan %.2f, %.0f km/jam, belok %.2f, mundur %.1f, keluar %s" % [ada, masuk, tg, v * 3.6, bl, mundur, p.motor == null]); utama.parkir.erase(m); m.queue_free()
+## mobil tidak boleh menembus tembok, dan harus bisa keluar dari plaza lewat celah pembatas
+func _tabrak(p: Pemain) -> void:
+	utama.kontrol.set_process(false); utama.lalu.atur(0); await tunggu(.5)
+	for j in ["balap", "bus"]:
+		var m: Kendaraan; for x: Kendaraan in utama.parkir: if x.jenis == j: m = x
+		p.taruh(m.global_position + m.global_transform.basis * (p.sisi_pintu(m) + Vector3(0, 0, .4)), 0); await tunggu(.3); utama.dekat = m; utama.tekan("naik"); await tunggu(4.0); cek(j + " siap", p.motor == m and p.urusan == "", p.urusan)
+		# dinding ruko di selatan jalan: pilih tembok panjang terdekat, tabrak tegak lurus
+		var w: Array = []; for d: Array in utama.dunia.D.dinding: if Vector2(d[0] - d[2], d[1] - d[3]).length() > 20.0 and Vector2(d[0], -d[1]).distance_to(Vector2(-20, -30)) < 45.0: w = d; break
+		var a := Vector2(w[0], -w[1]); var b := Vector2(w[2], -w[3]); var t := (a + b) / 2; var n := (b - a).orthogonal().normalized(); if (Vector2(0, -45) - t).dot(n) < 0: n = -n
+		var tembus := 9.0
+		for v in [12.0, 30.0]:
+			var s := t + n * 14.0; p.taruh(Vector3(s.x, 0, s.y), 0); p.arah = atan2(n.y, -n.x); p.laju = v; p.gas = 1.0
+			for i in 150: await get_tree().physics_frame; tembus = minf(tembus, (Vector2(p.global_position.x, p.global_position.z) - t).dot(n))
+		p.gas = 0; cek(j + " ditahan tembok", tembus > Kendaraan.PANJANG[j] * .8 and tembus < 9.0, tembus); p.laju = 0; p.rem_ = 0
+		for g: Vector2 in utama.dunia.KELUAR:
+			var arah := (g - Vector2(6, -56)).normalized(); if g.y > -45 and g.x < 10: arah = Vector2(.24, .97)   # tegak lurus tepi plaza
+			var s := g - arah * 9.0; p.taruh(Vector3(s.x, 0, s.y), 0); p.arah = atan2(-arah.y, arah.x); p.laju = 0; p.gas = .8; await tunggu(3.2 if j == "balap" else 6.0); p.gas = 0; var maju := (Vector2(p.global_position.x, p.global_position.z) - g).dot(arah); p.laju = 0; cek("%s keluar lewat celah %s" % [j, g], maju > 1.0, maju)
+		utama.tekan("turun"); await tunggu(2.5)
 func _tulang(p: Pemain, n: String) -> Vector3: var s: Skeleton3D = p.orang.find_children("*", "Skeleton3D", true, false)[0]; var i := s.find_bone("DEF-" + n); return s.global_transform * s.get_bone_global_pose(i if i >= 0 else s.find_bone("DEF-" + n.replace(".", "_"))).origin
 ## rata-rata laju mendatar ujung kaki selama menapak (0 = menempel sempurna)
 func _luncur(p: Pemain, d: float) -> Array:
