@@ -20,3 +20,12 @@ t = np.arange(int(F * .07)) / F; simpan('klik', np.sin(2 * np.pi * 880 * t) * np
 from PIL import Image   # derau berulang utk genangan, 2 saluran
 def der(k): q = R.normal(size=(256, 256)); f = np.hypot(*np.meshgrid(np.fft.fftfreq(256) * 256, np.fft.fftfreq(256) * 256)); z = np.fft.ifft2(np.fft.fft2(q) * (1 / (1 + (f / k) ** 2.6))).real; r = z.argsort(axis=None).argsort().reshape(256, 256) / 65535; return (r * 255).astype(np.uint8)
 Image.fromarray(np.dstack([der(3), der(9), der(30)])).save(os.path.dirname(D[:-1]) + '/tekstur/derau.png')
+# ---- kendaraan lain ----
+def simpan2(n, x, k): simpan(n, x, k)
+n = int(F * 1.0); t = np.arange(n) / F; simpan('mesin_listrik', sum(a * np.sin(2 * np.pi * f * t + p) for f, a, p in ((180, 1, 0), (360, .5, 1), (540, .35, 2), (1260, .22, .4), (1261, .22, 0), (2520, .08, 1))) + .06 * saring(R.normal(size=n), 800, 4000), .4)
+simpan('mesin_diesel', mesin(24, 48, .45, 28, 1500), .85); x = mesin(58, 116, .22, 40, 3200); simpan('mesin_balap', np.tanh(x * 1.5), .75)
+t = np.arange(int(F * .28)) / F; simpan('pintu', (saring(R.normal(size=len(t)), 60, 900) * np.exp(-t * 40) + .9 * np.sin(2 * np.pi * 72 * t) * np.exp(-t * 26) + .25 * saring(R.normal(size=len(t)), 1800, 5000) * np.exp(-((t - .02) * 160) ** 2)) * np.minimum(1, t * 900), .8)
+def terompet(f, d): t = np.arange(int(F * d)) / F; e = np.minimum(1, np.minimum(t * 60, (t[-1] - t) * 30)); return np.tanh(1.6 * sum(np.sin(2 * np.pi * f * k * t * (1 + .002 * np.sin(2 * np.pi * 6 * t))) / k for k in (1, 2, 3, 4, 5, 7))) * e
+C4 = 311.1; not_ = lambda s: C4 * 2 ** (s / 12)   # telolet: nada buatan sendiri
+simpan('telolet', np.concatenate([terompet(not_(s), d) for s, d in ((0, .13), (7, .13), (4, .13), (12, .22), (7, .13), (9, .13), (4, .13), (7, .30))]), .6)
+t = np.arange(int(F * .5)) / F; simpan('klakson_besar', np.tanh(2 * sum(np.sin(2 * np.pi * f * t) + .4 * np.sin(4 * np.pi * f * t) for f in (185, 233, 277))) * np.minimum(1, np.minimum(t * 50, (t[-1] - t) * 25)), .65)

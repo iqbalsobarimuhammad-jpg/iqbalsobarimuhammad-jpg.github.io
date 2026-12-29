@@ -44,22 +44,35 @@ func _buat_hp() -> void:   # HP di genggaman tangan kanan
 ## langkah pejalan: ayunan kaki dipaskan dengan laju supaya telapak tidak meluncur
 func jalan(v: float, campur := .4) -> void: var c: Array = catat.Jalan1; main_("Jalan1", clampf(v / c[0], .35, 1.7) / c[1], campur)
 func setang(j: String, henti: bool, belok: float) -> void:
-	main_(("Henti_" if henti else "Kemudi_") + j, 0.0, .35); A.seek(clampf(1.0 + belok / .61, 0, 2), false)
+	main_(("Henti_" if henti else "Kemudi_") + Kendaraan.POSE.get(j, j), 0.0, .35); A.seek(clampf(1.0 + belok / .61, 0, 2), false)
 const LAJU := [["Jalan1", .9], ["Jalan2", 1.45], ["Jalan3", 2.05], ["Lari1", 2.9], ["Lari2", 4.0], ["Lari3", 5.2]]
 ## pohon gerak pemain: jalan..lari dicampur menurut laju pada fase langkah yang sama
 func pohon() -> void:
 	var t := AnimationNodeBlendTree.new(); var kl := func(n: String) -> AnimationNodeAnimation: var a := AnimationNodeAnimation.new(); a.animation = n; return a
 	var r := AnimationNodeBlendSpace1D.new(); r.min_space = 0; r.max_space = 7; r.sync = true
 	for x in LAJU: r.add_blend_point(kl.call(x[0]), x[1], -1, x[0])
-	t.add_node("ruang", r); t.add_node("tempo", AnimationNodeTimeScale.new()); t.connect_node("tempo", 0, "ruang"); t.add_node("diam", kl.call("Diam")); t.add_node("kaki", AnimationNodeBlend2.new()); t.connect_node("kaki", 0, "diam"); t.connect_node("kaki", 1, "tempo"); t.add_node("udara", kl.call("Jump"))
-	var md := AnimationNodeTransition.new(); md.xfade_time = .22; md.add_input("kaki"); md.add_input("udara"); t.add_node("mode", md); t.connect_node("mode", 0, "kaki"); t.connect_node("mode", 1, "udara"); var k := 2
+	t.add_node("ruang", r); t.add_node("fase", AnimationNodeTimeSeek.new()); t.connect_node("fase", 0, "ruang"); t.add_node("tempo", AnimationNodeTimeScale.new()); t.connect_node("tempo", 0, "fase"); t.add_node("diam", kl.call("Diam")); t.add_node("kaki", AnimationNodeBlend2.new()); t.connect_node("kaki", 0, "diam"); t.connect_node("kaki", 1, "tempo");
+	md = AnimationNodeTransition.new(); md.xfade_time = .22; t.add_node("mode", md); var masuk := func(n: String, dari: String): md.add_input(n); t.connect_node("mode", md.get_input_count() - 1, dari)
+	var geser := func(n: String): t.add_node(n, kl.call(n)); t.add_node("s" + n, AnimationNodeTimeSeek.new()); t.connect_node("s" + n, 0, n)
+	masuk.call("kaki", "kaki")
+	for n in ["Lompat", "LompatL", "LompatR"]: geser.call(n); masuk.call(n, "s" + n)
 	for j in ["matic", "bebek", "sport"]:
-		for q in ["Kemudi_", "Henti_", "Naik_"]: t.add_node(q + j, kl.call(q + j)); t.add_node("s" + q + j, AnimationNodeTimeSeek.new()); t.connect_node("s" + q + j, 0, q + j)
-		t.add_node("b" + j, AnimationNodeBlend2.new()); t.connect_node("b" + j, 0, "sKemudi_" + j); t.connect_node("b" + j, 1, "sHenti_" + j)
-		md.add_input("motor_" + j); t.connect_node("mode", k, "b" + j); md.add_input("naik_" + j); t.connect_node("mode", k + 1, "sNaik_" + j); k += 2
+		for q in ["Kemudi_", "Henti_", "Naik_"]: geser.call(q + j)
+		t.add_node("b" + j, AnimationNodeBlend2.new()); t.connect_node("b" + j, 0, "sKemudi_" + j); t.connect_node("b" + j, 1, "sHenti_" + j); masuk.call("motor_" + j, "b" + j); masuk.call("naik_" + j, "sNaik_" + j)
+	for j in ["rendah", "mobil", "tinggi"]:
+		for q in ["Setir_", "Masuk_"]: geser.call(q + j); masuk.call(q + j, "s" + q + j)
 	t.connect_node("output", 0, "mode"); T = AnimationTree.new(); T.tree_root = t; akar.add_child(T); T.anim_player = T.get_path_to(A); T.active = true; luwes.active = true; mode("kaki")
-func mode(n: String) -> void:
-	if n != _mode: _mode = n; T["parameters/mode/transition_request"] = n
+var md: AnimationNodeTransition
+func mode(n: String, campur := .22) -> void:
+	if n != _mode: _mode = n; md.xfade_time = campur; T["parameters/mode/transition_request"] = n
+## tempatkan klip yang digeser tangan (lompat, setir, masuk mobil) pada detik t
+func di(n: String, t: float) -> void: T["parameters/s%s/seek_request" % n] = t
+func fase(f: float) -> void: T["parameters/fase/seek_request"] = f
+## kaki mana yang sedang menumpu: yang ujungnya lebih rendah
+func tumpuan() -> String:
+	var r: Skeleton3D = luwes.get_parent(); var y := {}
+	for k in ["L", "R"]: var i := r.find_bone("DEF-toe." + k); y[k] = r.get_bone_global_pose(i if i >= 0 else r.find_bone("DEF-toe_" + k)).origin.y
+	return "L" if y.L < y.R else "R"
 func langkah(v: float) -> void:
 	var w := clampf(v, .9, 5.2); var S := 1.0
 	for i in LAJU.size() - 1:
@@ -67,5 +80,5 @@ func langkah(v: float) -> void:
 		if w >= a and w <= b: S = lerpf(a * catat[LAJU[i][0]][1], b * catat[LAJU[i + 1][0]][1], (w - a) / (b - a)); break
 	T["parameters/ruang/blend_position"] = w; T["parameters/tempo/scale"] = maxf(v / S, .5); T["parameters/kaki/blend_amount"] = smoothstep(.05, .65, v)
 func kemudikan(j: String, henti: float, belok: float) -> void:
-	var t := clampf(1.0 + belok / .61, 0, 2); T["parameters/sKemudi_%s/seek_request" % j] = t; T["parameters/sHenti_%s/seek_request" % j] = t; T["parameters/b%s/blend_amount" % j] = henti
-func naiki(j: String, t: float) -> void: T["parameters/sNaik_%s/seek_request" % j] = t
+	j = Kendaraan.POSE.get(j, j); var t := clampf(1.0 + belok / .61, 0, 2); T["parameters/sKemudi_%s/seek_request" % j] = t; T["parameters/sHenti_%s/seek_request" % j] = t; T["parameters/b%s/blend_amount" % j] = henti
+func naiki(j: String, t: float) -> void: T["parameters/sNaik_%s/seek_request" % Kendaraan.POSE.get(j, j)] = t

@@ -1,10 +1,10 @@
 extends SceneTree
 ## Satukan semua bahan tiap model jadi satu permukaan (hemat gambar) + buat LOD. Jalankan:
 ## godot --headless --path . -s alat/gabung.gd
-const CELAH := {"cat": 1, "kulit": 2, "baju": 3, "celana": 4, "kerudung": 5, "helm": 6, "lampu_depan": 7, "lampu_belakang": 8, "lampu_hangat": 9, "lampu_putih": 10}
+const CELAH := {"cat": 1, "kulit": 2, "baju": 3, "celana": 4, "kerudung": 5, "helm": 6, "lampu_depan": 7, "lampu_belakang": 8, "lampu_hangat": 9, "lampu_putih": 10, "strip": 11}
 func _initialize() -> void:
 	var B: Node = load("res://skrip/bahan.gd").new(); var jumlah := 0
-	for f in ["model/mpv", "model/hatch", "model/angkot", "model/truk", "model/matic", "model/bebek", "model/sport", "model/perabot", "model/landmark", "orang/pemain", "orang/pria1", "orang/pria2", "orang/bapak", "orang/wanita1", "orang/wanita2", "orang_rp/rp_pemain", "orang_rp/rp_pria1", "orang_rp/rp_pria2", "orang_rp/rp_wanita"]:
+	for f in ["model/mpv", "model/hatch", "model/angkot", "model/truk", "model/sedan", "model/taksi", "model/balap", "model/pikap", "model/bus", "model/tronton", "model/forklift", "model/listrik", "model/matic", "model/bebek", "model/sport", "model/perabot", "model/landmark", "orang/pemain", "orang/pria1", "orang/pria2", "orang/bapak", "orang/wanita1", "orang/wanita2", "orang_rp/rp_pemain", "orang_rp/rp_pria1", "orang_rp/rp_pria2", "orang_rp/rp_wanita"]:
 		if not ResourceLoader.exists("res://aset/%s.glb" % f): continue
 		var s: Node = load("res://aset/%s.glb" % f).instantiate(); var nama: String = f.get_file()
 		for m in s.find_children("*", "MeshInstance3D", true, false):
@@ -14,7 +14,8 @@ func _initialize() -> void:
 			jumlah += 1
 		if f.begins_with("model/") and not nama in ["perabot", "landmark"]:   # versi satu jaring (roda ikut) untuk jarak jauh & parkir
 			var L := []
-			for m in s.find_children("*", "MeshInstance3D", true, false): L.append([m.mesh, m.transform])
+			for m in s.find_children("*", "MeshInstance3D", true, false):
+				if m.name == "garpu" or m.name.begins_with("roda") or m.name == "stang" or m.name == nama or (m.name == "badan" and s.find_child(nama, true, false) == null): L.append([m.mesh, m.transform])
 			ResourceSaver.save(satukan(L[0][0], B, false, false, L), "res://aset/gabung/%s_utuh.res" % nama, ResourceSaver.FLAG_COMPRESS)
 		s.free()
 	print("gabung ", jumlah, " jaring"); B.free(); quit()
@@ -30,6 +31,7 @@ func satukan(m: Mesh, B: Node, polos: bool, rangka: bool, banyak := []) -> Array
 			"helm": w = Color.WHITE
 			"lampu_depan": w = Color(.85, .87, .9); d = [w, 0.0, .1]
 			"lampu_belakang": w = Color(.42, .02, .02); d = [w, 0.0, .15]
+			"strip": d = [w, .15, .3]; w = Color.WHITE
 			"lampu_hangat", "lampu_putih": w = Color(.9, .86, .76); d = [w, 0.0, .3]
 			"daun": w = Color(.10, .20, .045); d = [w, 0.0, .85]
 			"daun_merah": w = Color(.24, .05, .06); d = [w, 0.0, .85]
@@ -48,11 +50,11 @@ func satukan(m: Mesh, B: Node, polos: bool, rangka: bool, banyak := []) -> Array
 	var im := ImporterMesh.new(); im.add_surface(Mesh.PRIMITIVE_TRIANGLES, A); im.generate_lods(25.0, 60.0, []); return im.get_mesh()
 
 ## LOD berdasarkan posisi saja; warna/normal dipilih dari titik asal yang paling cocok
-func ber_lod(A: Array) -> ArrayMesh:
+func ber_lod(A: Array) -> ArrayMesh:   # tiap bahan dipisah supaya batas kaca dan cat tetap lurus
 	var P: PackedVector3Array = A[0]; var N: PackedVector3Array = A[1]; var C: PackedColorArray = A[3]; var I: PackedInt32Array = A[12]; var id := {}; var unik := PackedVector3Array(); var asal := []; var J := PackedInt32Array(); var kotak := AABB(P[0], Vector3.ZERO)
 	var ke := PackedInt32Array()
 	for i in P.size():
-		var k := Vector3i((P[i] * 2000).round()); kotak = kotak.expand(P[i])
+		var k := Vector4i(roundi(P[i].x * 2000), roundi(P[i].y * 2000), roundi(P[i].z * 2000), C[i].a8); kotak = kotak.expand(P[i])
 		if not id.has(k): id[k] = unik.size(); unik.append(P[i]); asal.append([])
 		ke.append(id[k]); asal[id[k]].append(i)
 	for k in range(0, I.size(), 3):

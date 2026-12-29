@@ -221,7 +221,7 @@ def tulis(nama, bag, ih, P):
             else: o[m] = (v, t, w, c)
         return [(m, *x) for m, x in o.items()]
     me('badan', satu(bag[:ih])); me('helm', satu(bag[ih:])); AN = []; sk = P['DEF-hips'][1] / G0['DEF-hips'][1, 3]
-    pakai = ('Sitting_Idle_Loop', 'Sitting_Talking_Loop') if nama not in PEMAIN else ('Jump_Start', 'Jump_Loop', 'Jump_Land', 'Punch_Jab', 'Punch_Cross', 'Hit_Chest', 'Interact')
+    pakai = ('Sitting_Idle_Loop', 'Sitting_Talking_Loop') if nama not in PEMAIN else ('Punch_Jab', 'Punch_Cross', 'Hit_Chest', 'Interact')
     simp = {}
     def sampler(S, i, o, ty): S.append(dict(input=i, output=a(f32(o), 5126, ty), interpolation='LINEAR'))
     for an in U['animations']:
@@ -254,6 +254,10 @@ def tulis(nama, bag, ih, P):
     for j in GR.MOTOR:
         for h, nm in ((0., 'Kemudi_'), (1., 'Henti_')): rangkai(nm + j, GR.kemudi(BD, j, h), np.arange(5) * .5, False)
         if nama in PEMAIN: H = GR.naik(BD, j); rangkai('Naik_' + j, H, np.arange(len(H)) / 24, False)
+    if nama in PEMAIN:
+        H = GR.lompat(BD); rangkai('Lompat', H, np.arange(len(H)) / 30, False)
+        for k in 'LR': H = GR.lompat_lari(BD, k); rangkai('Lompat' + k, H, np.arange(len(H)) / 20, False)
+        for j in GR.KABIN: rangkai('Setir_' + j, GR.setir(BD, j), np.arange(5) * .5, False); H = GR.masuk(BD, j); rangkai('Masuk_' + j, H, np.arange(len(H)) / 24, False)
     ibm = a(f32(np.array(ib)), 5126, 'MAT4')
     while len(bin) % 4: bin.append(0)
     js = json.dumps(dict(asset=dict(version='2.0', generator='kotabaja orang.py'), scene=0, scenes=[dict(nodes=[0])], nodes=N, meshes=ME, materials=MT, skins=[dict(joints=[id[n] for n in JN], inverseBindMatrices=ibm, skeleton=1)], animations=AN, accessors=AC, bufferViews=BV, buffers=[dict(byteLength=len(bin))])).encode(); js += b' ' * (-len(js) % 4); os.makedirs(OUT, exist_ok=True)

@@ -36,7 +36,7 @@ func atur(n: int) -> void:
 	jumlah = n
 	for i in O.size(): O[i].o.visible = O[i].diam or i < n; O[i].o.A.active = O[i].o.visible
 func _physics_process(dt: float) -> void:
-	var pp: Vector3 = utama.pemain.global_position; var f := Engine.get_physics_frames()
+	var pp: Vector3 = utama.pemain.global_position; var f := Engine.get_physics_frames(); var pm: Kendaraan = utama.pemain.motor; var lebar: float = Kendaraan.PANJANG[pm.jenis] if pm and not pm.dua else 0.0
 	for i in O.size():
 		var q: Isi = O[i]
 		if not q.o.visible: continue
@@ -49,8 +49,8 @@ func _physics_process(dt: float) -> void:
 		if q.jeda > 0: q.jeda -= dt; mau = 0; if q.jeda <= 0: q.gaya = ""; q.lagi = acak.randf_range(15, 60)
 		else:
 			q.lagi -= dt
-			if j < 2.6 and ke.dot(t) > 0: h = .8
-			if j < .95 and ke.dot(t) > 0: q.jeda = 1.6; q.gaya = "Diam"
+			if j < 2.6 + lebar and ke.dot(t) > 0: h = .8 + lebar * .8
+			if j < .95 + lebar and ke.dot(t) > 0: q.jeda = 1.6; q.gaya = "Diam"
 			elif q.lagi <= 0 and j > 3: q.jeda = acak.randf_range(5, 11); q.gaya = ["Hp", "Telepon", "Diam"][acak.randi() % 3]
 		var pt := atan2(t.x, t.z) if t.length() > .5 else q.o.rotation.y; var beda := wrapf(pt - q.o.rotation.y, -PI, PI); mau *= lerpf(.15, 1.0, clampf(cos(beda) * 1.4, 0, 1)); q.laju = move_toward(q.laju, mau, dt * (1.6 if mau > q.laju else 2.6))
 		if q.laju < .12 and q.jeda > 0: q.o.main_(q.gaya, 1.0, .55); continue

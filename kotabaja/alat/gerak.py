@@ -203,3 +203,68 @@ def naik(B, j, lama=1.25, fps=24):
             g = la(u, ta, tb); bahu = np.array([x + sg * (abs(P['DEF-upper_arm.L'][0]) + .055), y + P['DEF-upper_arm.L'][1] - P['DEF-hips'][1] - .475, z + .03]); ke = mix(bahu, L1[k]['ke'], g) + np.array([sg * .04, .02, -.03]) * np.sin(np.pi * g); gt = Rz(-sg * 1.45) @ Rx(0); L[k] = dict(ke=ke, siku=np.array([sg * .5, -.4, -.8]) * (1 - g) + L1[k]['siku'] * g, tangan=sl(gt, L1[k]['tangan'], g), jari=(.42 + .6 * g, .4 + .5 * g), maju=.10 * g)
         H.append(B.pose((x, y, z), Rp, Rd, hd, K, L))
     return H
+# ---- lompat ----
+def lompat(B, fps=30):
+    """lompat di tempat: 0 berdiri, .12 jongkok ancang-ancang, .20 tolakan, .20-.80 melayang, .80 menyentuh tanah, .92 meredam, 1.25 tegak lagi"""
+    P = B.P; berd = P['DEF-hips'][1] * .985; H = []; X = lambda t, *q: float(kurva(t, list(zip((0, .12, .20, .50, .80, .92, 1.25), q)))); N = int(1.25 * fps) + 1; lb = .105
+    for i in range(N):
+        t = min(i / fps, 1.25); y = berd + X(t, 0, -.25, .085, .03, -.05, -.23, 0); z = X(t, 0, -.10, .03, .0, -.02, -.09, 0); c = X(t, .04, .62, .05, .13, .16, .50, .04); Rp = Rx(c * .62); Rd = Rx(c); hd = Rx(c * .30 - .04 + X(t, 0, -.12, -.10, .12, .20, .06, 0)); K = {}; L = {}
+        for k, sg in (('L', 1), ('R', -1)):
+            yw = sg * .16; bd = 1 if sg > 0 else -1   # kaki kiri sedikit lebih depan supaya tidak kembar
+            if t <= .20: A, R = B.telapak(k, .02 + .02 * bd, sg * lb, -58 * D * lembut((t - .11) / .09), yw); J = Ry(yw) if t > .11 else R
+            elif t >= .80: A, R = B.telapak(k, .06 + .03 * bd, sg * lb, -24 * D * (1 - lembut((t - .80) / .06)), yw); J = Ry(yw) if t < .86 else R
+            else:
+                A0, _ = B.telapak(k, .02 + .02 * bd, sg * lb, -58 * D, yw); A1, _ = B.telapak(k, .06 + .03 * bd, sg * lb, -24 * D, yw); w = (t - .20) / .60; p = kurva(w, [(0, -58), (.3, -40), (.6, -18), (1, -24)]) * D; R = Ry(yw) @ Rx(-p); J = R; g = np.sin(np.pi * w ** .9); A = A0 * (1 - lembut(w)) + A1 * lembut(w) + [sg * .015 * g, (.17 + .05 * bd) * g, (-.10 + .10 * bd) * g]
+            K[k] = (A, R, J, Ry(yw) @ np.array([sg * .10, .1, 1.])); m = 1 + .07 * bd
+            L[k] = dict(ayun=X(t, .05, -.80, .95, .62, .38, .30, .05) * m, buka=X(t, .16, .22, .34, .80, .74, .42, .16), siku=X(t, .30, .35, .95, 1.15, .95, .80, .30) * m, puntir=.12, telapak=.2, gelang=.05, angkat=X(t, 0, 0, .10, .07, .02, 0, 0), jari=(.42, .4))
+        H.append(B.pose((0, y, z), Rp, Rd, hd, K, L))
+    return H
+def _campur(a, b, w):
+    s = lambda A, C: (Rot.from_rotvec((Rot.from_matrix(C) * Rot.from_matrix(A).inv()).as_rotvec() * w) * Rot.from_matrix(A)).as_matrix(); return {n: s(a[0][n], b[0][n]) for n in a[0]}, {'DEF-hips': a[1]['DEF-hips'] * (1 - w) + b[1]['DEF-hips'] * w}
+def lompat_lari(B, depan, v=4.0, n=20):
+    """lompat sambil lari: tolakan kaki belakang -> kangkang di udara -> mendarat tepat di fase langkah berikutnya. depan = kaki yang memimpin"""
+    M = 100; G, _ = langkah(B, v, 'pria', M, 1); f = 0. if depan == 'L' else .5; tolak = G[int((f - .23) % 1 * M)]; darat = G[int(f * M) % M]; P = B.P; sg = 1 if depan == 'L' else -1; lk = 'R' if depan == 'L' else 'L'; y = P['DEF-hips'][1]
+    K = {depan: (np.array([sg * .07, .40, .40]), Rx(-.12), Rx(-.12), np.array([sg * .05, .3, 1.])), lk: (np.array([-sg * .07, .36, -.52]), Rx(1.05), Rx(1.25), np.array([-sg * .08, -.2, 1.]))}
+    L = {depan: dict(ayun=-.62, buka=.36, siku=1.05, puntir=.15, telapak=-.2, gelang=0, maju=-.10, jari=(.9, .8)), lk: dict(ayun=1.0, buka=.22, siku=1.15, puntir=.2, telapak=-.2, gelang=0, maju=.15, jari=(.9, .8))}
+    c = B.pose((0, y * .985, 0), Ry(-sg * .20) @ Rx(.14), Ry(sg * .20) @ Rx(.22), Ry(sg * .03) @ Rx(.06), K, L); H = []
+    for i in range(n + 1): t = i / n; H.append(_campur(tolak, c, lembut(t / .5) if t < .5 else 1) if t < .5 else _campur(c, darat, lembut((t - .5) / .5)))
+    return H
+# ---- mobil (ruang orang: 0 = tepat di bawah kursi; tinggi dari tanah) ----
+KABIN = {'rendah': dict(h=.37, kaki=(.10, .235, .84), setir=(.690, .40), rebah=-.46, tegak=.30, lantai=.14, r=.175),
+ 'mobil': dict(h=.62, kaki=(.11, .400, .74), setir=(.945, .385), rebah=-.24, tegak=.42, lantai=.30, r=.185),
+ 'tinggi': dict(h=1.06, kaki=(.12, .715, .60), setir=(1.365, .385), rebah=-.10, tegak=.85, lantai=.62, r=.215)}
+LUAR = .97   # berdiri sejauh ini dari tengah kursi sebelum masuk
+def menyetir(B, j, st=0.):
+    m = KABIN[j]; q = m['tegak']; n = np.array([0, np.sin(q), -np.cos(q)]); u = np.array([0, np.cos(q), np.sin(q)]); C = np.array([0, *m['setir']]); K = {}; L = {}; c = m['rebah']
+    for k, sg in (('L', 1), ('R', -1)):
+        R = Ry(sg * .14) @ Rx(-(.55 if j != 'tinggi' else .30)); K[k] = (np.array(m['kaki']) * [sg, 1, 1], R, R, np.array([sg * .28, 1., .15]))
+        a = sg * 1.12 - st; rad = np.array([1., 0, 0]) * np.sin(a) + u * np.cos(a); tg = u * np.sin(a) * -1 + np.array([1., 0, 0]) * np.cos(a); d = -n * .85 + u * .42 - np.array([sg * .12, 0, 0]); d /= np.linalg.norm(d); t = -rad * .8 - n * -.35; t -= d * (t @ d); t /= np.linalg.norm(t)
+        u0 = B.P['DEF-hand.' + k] - B.P['DEF-forearm.' + k]; u0 /= np.linalg.norm(u0); m0 = np.array([0, -1., 0]); m0 -= u0 * (m0 @ u0); m0 /= np.linalg.norm(m0); Rt = np.stack([d, t, np.cross(d, t)], 1) @ np.stack([u0, m0, np.cross(u0, m0)], 1).T
+        L[k] = dict(ke=C + rad * m['r'] - d * .088 - t * .030, siku=(sg * .55, -.85, -.10), tangan=Rt, jari=(1.02, .9), maju=.06)
+    return np.array([0, m['h'], 0.]), Rx(c * .9), Ry(-st * .05) @ Rx(c), Ry(-st * .12) @ Rx(c * .10 + .03), K, L
+def setir(B, j): return [B.pose(*menyetir(B, j, a * 1.15)) for a in (-1, -.5, 0, .5, 1)]   # putaran setir -66..66 derajat pada detik 0..2
+def masuk(B, j, lama=1.9, fps=24):
+    """dari samping pintu kanan: raih gagang -> kaki kiri masuk, badan menunduk -> duduk -> kaki kanan menyusul -> pegang setir. u pintu: buka .10-.32, tutup .82-1"""
+    m = KABIN[j]; pg1, Rp1, Rd1, hd1, K1, L1 = menyetir(B, j); P = B.P; N = int(lama * fps); H = []; berd = P['DEF-hips'][1] * .985; la = lambda u, a, b: lembut((u - a) / (b - a)); mix = lambda a, b, w: a * (1 - w) + b * w; naik_ = j == 'tinggi'
+    sl = lambda A, C, w: (Rot.from_rotvec((Rot.from_matrix(C) * Rot.from_matrix(A).inv()).as_rotvec() * w) * Rot.from_matrix(A)).as_matrix(); z0 = -.30
+    for i in range(N + 1):
+        u = i / N; yw = mix(1.15, .25, la(u, .16, .44)); a = la(u, .28, .74); b = la(u, .54, .86); tk = np.sin(np.pi * la(u, .36, .90)); x = -LUAR * (1 - a); z = mix(z0, 0, la(u, .24, .78))
+        y = mix(berd, m['h'], b) + (.40 * np.sin(np.pi * la(u, .34, .86)) if naik_ else -.07 * np.sin(np.pi * la(u, .38, .70))); cd = (.42 if not naik_ else .34) * tk; ml = (.42 if j == 'rendah' else .30 if not naik_ else .12) * tk
+        Rp = sl(Ry(yw) @ Rx(.02), Rp1, b) @ Rx(cd * .5); Rp = Rz(-ml * .5) @ Rp; Rd = Rz(-ml) @ sl(Ry(yw) @ Rx(.05), Rd1, b) @ Rx(cd * 1.1); hd = Rz(-ml * .7) @ sl(Ry(yw + .15) @ Rx(.18), hd1, la(u, .6, .95)) @ Rx(cd * .55); K = {}; fw = np.array([np.sin(yw), 0, np.cos(yw)]); ki = np.array([np.cos(yw), 0, -np.sin(yw)])
+        o = np.array([-LUAR, 0, z0]); fl = m['lantai']
+        for k, sg, t0, t1 in (('L', 1, .32, .64), ('R', -1, .60, .93)):
+            y0 = 1.15 if u < .30 or sg < 0 else 1.15; c0 = np.array([np.cos(y0), 0, -np.sin(y0)]); q = o + c0 * sg * .095 + np.array([np.sin(y0), 0, np.cos(y0)]) * (.02 * sg); pv = mix(y0, .55, la(u, .18, .40)) if sg < 0 else y0
+            A0, R0 = B.telapak(k, q[2], q[0], 0, pv); e = K1[k][0]; T = la(u, t0, t1); w = np.sin(np.pi * T)
+            if naik_:   # lewat anak tangga
+                if sg > 0: st_ = np.array([-.46, .50, .02]); A = mix(A0, st_, la(u, .22, .42)) + [0, .10 * np.sin(np.pi * la(u, .22, .42)), 0]; A = mix(A, e, la(u, .62, .84)) + [0, .16 * np.sin(np.pi * la(u, .62, .84)), 0]; T = la(u, .22, .84)
+                else: A = mix(A0, e, la(u, .44, .92)) + [-.10 * np.sin(np.pi * la(u, .44, .92)), .30 * np.sin(np.pi * la(u, .44, .92)), -.05 * np.sin(np.pi * la(u, .44, .92))]; T = la(u, .44, .92)
+            else: ang = (.26 if j == 'mobil' else .20); A = mix(A0, e, T) + [0, ang * w * (1.25 if sg < 0 else 1), -.04 * w]
+            R = sl(R0, K1[k][1], T); lt = mix(np.array([np.sin(pv), .25, np.cos(pv)]), K1[k][3], la(u, t0 + .1, t1)); K[k] = (A, R, R, lt)
+        L = {}
+        for k, sg, ta, tb in (('L', 1, .50, .82), ('R', -1, .74, .98)):
+            bahu = np.array([x, y, z]) + Rd @ np.array([sg * (abs(P['DEF-upper_arm.L'][0]) + .05), P['DEF-upper_arm.L'][1] - P['DEF-hips'][1] - .46, .05]); gt = Rd @ Rz(-sg * 1.40); ke = bahu; tj = gt; jr = np.array([.45, .4])
+            if sg < 0:   # tangan kanan: gagang pintu (ikut berayun keluar), lalu bibir atap
+                gg = np.array([-.55, m['h'] + (.30 if not naik_ else .12), -.10]); ay = la(u, .10, .32); gg = gg + np.array([-.34 * ay, 0, .20 * ay]); r = la(u, .0, .09) * (1 - la(u, .32, .46)); ke = mix(ke, gg, r); tj = sl(tj, Ry(1.3) @ Rz(1.2), r * .8); jr = mix(jr, np.array([1.0, .8]), r)
+            g = la(u, ta, tb); ke = mix(ke, L1[k]['ke'], g) + np.array([0, .05, -.04]) * np.sin(np.pi * g); tj = sl(tj, L1[k]['tangan'], g); jr = mix(jr, np.array([1.02, .9]), g); L[k] = dict(ke=ke, siku=np.array([sg * .45, -.6, -.7]) * (1 - g) + np.array(L1[k]['siku']) * g, tangan=tj, jari=tuple(jr), maju=.06 * g)
+        H.append(B.pose((x, y, z), Rp, Rd, hd, K, L))
+    return H

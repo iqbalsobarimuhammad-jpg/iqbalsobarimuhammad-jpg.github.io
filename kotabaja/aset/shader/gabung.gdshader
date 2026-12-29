@@ -19,11 +19,12 @@ void fragment() {
 	else if (celah == 2) { c *= w_kulit; }
 	else if (celah == 3) { c *= w_utama; }
 	else if (celah == 4) { c *= w_celana; }
-	else if (celah == 5 || celah == 6) { c *= w_dua; }
+	else if (celah == 5 || celah == 6 || celah == 11) { c *= w_dua; }
 	else if (celah == 7) { e = vec3(1.0, 0.93, 0.80) * malam * 3.0; }
 	else if (celah == 8) { e = vec3(1.0, 0.03, 0.02) * (malam * 0.7 + rem * 1.6); }
 	else if (celah == 9) { e = vec3(1.0, 0.62, 0.26) * malam * 3.2; }
 	else if (celah == 10) { e = vec3(1.0, 0.90, 0.72) * malam * 3.0; }
+	if ((celah == 1 || celah == 11) && !FRONT_FACING) { c = vec3(0.045); m = 0.0; r = 0.8; } // sisi dalam badan mobil
 	if (celah == 3 || celah == 4 || celah == 5) { c *= 0.86 + 0.22 * texture(derau, UV * 1.7).g; }
 	ALBEDO = c; METALLIC = m; ROUGHNESS = r; SPECULAR = 0.5;
 	if (!FRONT_FACING) NORMAL = -NORMAL;

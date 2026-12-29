@@ -6,9 +6,11 @@ var bahan := {}; var daun_mm: Array[MultiMeshInstance3D] = []; var kecil_mm: Arr
 var gabung: ShaderMaterial; var kilau: MultiMeshInstance3D; var halo: MultiMeshInstance3D
 const PEPOHONAN := ["rindang_a", "rindang_b", "sirip", "glodokan", "palem", "palem_kecil", "perdu", "rumput", "jauh"]
 const JARAK := {"rumput": 60.0, "perdu": 90.0, "bola": 95.0, "bangku": 95.0, "sampah": 90.0, "pembatas": 160.0, "gerobak": 130.0, "lampu_hias": 190.0, "rambu_parkir": 130.0, "rambu_larang": 130.0, "palem_kecil": 220.0}
+const KELUAR := [Vector2(-7.1, -41.9), Vector2(26.5, -40.2), Vector2(23.2, -53.9)]   # celah untuk mobil keluar dari plaza
 func _ready() -> void:
 	D = JSON.parse_string(FileAccess.get_file_as_string("res://aset/dunia/dunia.json")); pusat = Vector2(D.pusat[0], D.pusat[1]); radius = D.radius
 	_t = FileAccess.get_file_as_bytes("res://aset/dunia/tinggi.bin"); _n = int(D.tinggi.n); _u = D.tinggi.u; _x = D.tinggi.x; _z = D.tinggi.z
+	for n in ["bola", "perdu"]: D.letak[n] = D.letak[n].filter(func(a): return not KELUAR.any(func(k): return k.distance_to(Vector2(a[0], a[2])) < 3.0))
 	var L: Array = D.lampu_peta; RenderingServer.global_shader_parameter_set("lampu_area", Vector4(L[0], L[1], L[2], 0))
 	gabung = ShaderMaterial.new(); gabung.shader = load("res://aset/shader/gabung.gdshader")
 	_kota(); _benda(); _dinding(); _cahaya()

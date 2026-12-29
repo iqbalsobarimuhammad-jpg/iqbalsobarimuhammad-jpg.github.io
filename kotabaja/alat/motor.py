@@ -80,8 +80,24 @@ def sport():
     k.pipa([(.30, -.06, .24), (.0, -.10, .20), (-.28, -.15, .27), (-.42, -.17, .34), (-.78, -.19, .50)], [.025, .025, .03, .055, .05], 'krom', 10); gembung(k, [(-.875, .985, .03, .08), (-.86, .98, .05, .12)], 'lampu_belakang')
     k.pipa([(-.78, 0, .88), (-.96, 0, .70)], .016, 'plastik'); k.kotak((-.98, 0, .66), (.012, .22, .13), 'pelat', Matrix.Rotation(-.35, 4, 'Y'))
     return k, st, dict(r=.30, w=.14, a=(.70, -.68), jari=5, wb=.18)
-def tukang_becak(): pass
-SEMUA = dict(matic=matic, bebek=bebek, sport=sport)
+def listrik():
+    """skuter matic listrik: bodi rata, lampu bulat LED, tanpa knalpot; jok & setang sama tinggi dengan matic"""
+    k = Rakit('badan'); st = Rakit('stang')
+    gembung(k, [(-.88, .74, .16, .16, .5), (-.82, .72, .26, .25, .45), (-.55, .68, .34, .30, .45), (-.22, .66, .32, .29, .45), (-.10, .58, .40, .25, .5), (-.04, .45, .30, .22, .5)], 'cat'); pelat_sisi(k, [(-.80, .60, 0), (-.20, .52, .012), (-.12, .57, .012), (-.80, .655, 0)], .135, .156, 'strip')
+    gembung(k, [(-.90, .855, .05, .18, .6), (-.70, .86, .10, .27, .55), (-.30, .86, .10, .28, .55), (-.02, .835, .10, .24, .55), (.05, .80, .05, .14)], 'jok')
+    k.kotak((.10, 0, .315), (.64, .32, .10), 'cat', bevel=.035); k.kotak((.10, 0, .372), (.56, .28, .012), 'plastik')
+    gembung(k, [(.36, .34, .20, .30, .5), (.40, .55, .46, .36, .5), (.45, .78, .40, .34, .5), (.445, .97, .10, .22, .6)], 'cat'); gembung(k, [(.385, .60, .44, .24, .5), (.335, .64, .38, .18, .5)], 'plastik'); k.kotak((.545, 0, .60), (.02, .05, .34), 'strip', Matrix.Rotation(.10, 4, 'Y'), bevel=.008)
+    T = Matrix.Translation((.565, 0, .845)) @ Matrix.Rotation(math.pi / 2 + .12, 4, 'Y'); k.putar([(.092, -.05), (.092, .012), (.074, .020)], 'krom', 24, T); k.putar([(.074, .018), (.052, .022)], 'lampu_depan', 24, T); k.putar([(.052, .020), (.001, .024)], 'plastik', 20, T)
+    k.kotak((-.915, 0, .75), (.02, .20, .028), 'lampu_belakang', bevel=.008)
+    gembung(st, [(.37, 1.03, .06, .16, .5), (.44, 1.035, .09, .20, .5), (.50, 1.03, .06, .15, .5)], 'cat'); st.kotak((.40, 0, 1.085), (.09, .17, .012), 'kaca', Matrix.Rotation(-.5, 4, 'Y'), bevel=.004)
+    st.pipa([(.40, -.34, 1.06), (.42, -.12, 1.03), (.42, .12, 1.03), (.40, .34, 1.06)], .013, 'plastik')
+    for s in (1, -1):
+        st.pipa([(.405, s * .24, 1.05), (.395, s * .36, 1.062)], .018, 'plastik'); st.pipa([(.42, s * .20, 1.05), (.41, s * .26, 1.16)], .006, 'plastik', 6); st.putar([(.055, -.008), (.055, .008), (.001, .010)], 'plastik', 16, Matrix.Translation((.405, s * .27, 1.20)) @ Matrix.Rotation(math.pi / 2, 4, 'Y'))
+        st.pipa([(.53, s * .075, .58), (.64, s * .075, .255)], .022, 'cat'); k.pipa([(-.30, s * .115, .34), (-.62, s * .115, .255)], .026, 'mesin'); k.pipa([(-.66, s * .12, .60), (-.60, s * .12, .28)], .022, 'krom')
+    gembung(st, [(.48, .50, .03, .11), (.62, .555, .05, .13), (.78, .49, .04, .12), (.86, .38, .02, .08)], 'cat'); gembung(k, [(-.72, .50, .02, .10), (-.90, .46, .03, .13), (-.98, .34, .02, .11)], 'plastik')
+    k.kotak((-.985, 0, .50), (.012, .22, .13), 'pelat', Matrix.Rotation(-.3, 4, 'Y')); T = Matrix.Translation((-.62, 0, .255)) @ Matrix.Rotation(math.pi / 2, 4, 'X'); k.putar([(.13, -.062), (.13, .062)], 'mesin', 22, T, tutup=True)
+    return k, st, dict(r=.255, w=.11, a=(.64, -.62), jari=3)
+SEMUA = dict(matic=matic, bebek=bebek, sport=sport, listrik=listrik); WARNA['strip'] = ((.1, .5, .5), .1, .3, 0)
 if __name__ == '__main__':
     n = sys.argv[1]; bersih(); k, st, p = SEMUA[n](); b = k.jadi(sudut=38); t = st.jadi(sudut=38); d = roda('roda_d', p['r'], p['w'], p['jari']); e = roda('roda_b', p['r'], p.get('wb', p['w'] * 1.1), p['jari']); d.location = (p['a'][0], 0, p['r']); e.location = (p['a'][1], 0, p['r'])
     if 'ao' in sys.argv: ao([b, t], .5)
