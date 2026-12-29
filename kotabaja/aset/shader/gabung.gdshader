@@ -24,10 +24,12 @@ void fragment() {
 	else if (celah == 8) { e = vec3(1.0, 0.03, 0.02) * (malam * 0.7 + rem * 1.6); }
 	else if (celah == 9) { e = vec3(1.0, 0.62, 0.26) * malam * 3.2; }
 	else if (celah == 10) { e = vec3(1.0, 0.90, 0.72) * malam * 3.0; }
+	else if (celah == 12) { e = vec3(0.75, 0.95, 0.45) * malam * 0.55; } // kaca patri masjid menyala dari dalam
 	if ((celah == 1 || celah == 11) && !FRONT_FACING) { c = vec3(0.045); m = 0.0; r = 0.8; } // sisi dalam badan mobil
 	if (celah == 3 || celah == 4 || celah == 5) { c *= 0.86 + 0.22 * texture(derau, UV * 1.7).g; }
 	ALBEDO = c; METALLIC = m; ROUGHNESS = r; SPECULAR = 0.5;
 	if (!FRONT_FACING) NORMAL = -NORMAL;
 	if (sorot > 0.0 && wp.y > 6.5) { float h = TIME * 0.035 + (wp.y - 8.6) / 2.35 * 0.13; vec3 k = clamp(abs(fract(h + vec3(0.0, 0.667, 0.333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0); e += (c + 0.04) * mix(vec3(1.0), k, 0.88) * malam * 0.85 * smoothstep(6.5, 8.5, wp.y) * smoothstep(29.0, 23.0, wp.y); }
+	if (sorot < 0.0) { e += c * vec3(1.0, 0.86, 0.62) * malam * -sorot * smoothstep(-6.0, 5.0, wp.y) * (0.72 + 0.28 * abs(wn.x * 0.8 + wn.z * 0.6)); } // lampu sorot ke dinding dan kubah
 	EMISSION = e + c * cahaya_kota(wp, wn) * malam;
 }

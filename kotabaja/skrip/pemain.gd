@@ -12,9 +12,10 @@ func siap(d: Dunia, u: Node) -> void:
 	dunia = d; utama = u; motion_mode = CharacterBody3D.MOTION_MODE_FLOATING; collision_layer = 8; collision_mask = 2 | 4; bentuk = CollisionShape3D.new(); var c := CapsuleShape3D.new(); c.radius = .3; c.height = 1.6; bentuk.shape = c; _tabung = c; bentuk.position.y = .95; add_child(bentuk)
 	var a := RandomNumberGenerator.new(); a.seed = 1; orang = Orang.buat("rp_pemain", d.gabung, a); orang.badan.lod_bias = 2.0; add_child(orang); orang.warna(Color(.10, .11, .13), Color(.1, .1, .1), Color(.82, .59, .44), Color(.10, .14, .22));
 	if orang.asli: orang.warna_asli(Color(.10, .11, .13), Color(1, 1, 1, 0))
-	orang.helm.set_instance_shader_parameter("w_dua", Color(.04, .04, .045)); orang.pohon(); orang.luwes.tanah = d.tinggi
+	orang.helm.set_instance_shader_parameter("w_dua", Color(.04, .04, .045)); orang.pohon(); orang.luwes.tanah = tanah
+func tanah(x: float, z: float) -> float: return dunia.tinggi_di(x, z, y)
 func taruh(p: Vector3, h: float) -> void:
-	global_position = p; y = dunia.tinggi(p.x, p.z); global_position.y = y; arah = h; hadap = h + PI / 2; dorong = 0; velocity = Vector3.ZERO; orang.rotation.y = (PI / 2 if motor else hadap); reset_physics_interpolation()
+	global_position = p; y = p.y; y = tanah(p.x, p.z); global_position.y = y; arah = h; hadap = h + PI / 2; dorong = 0; velocity = Vector3.ZERO; orang.rotation.y = (PI / 2 if motor else hadap); reset_physics_interpolation()
 func depan() -> Vector3: return Vector3(cos(arah), 0, -sin(arah))
 func _physics_process(dt: float) -> void:
 	match urusan:
@@ -27,12 +28,11 @@ func _physics_process(dt: float) -> void:
 			if motor == null: _kaki(dt)
 			elif motor.dua: _motor(dt)
 			else: _mobil(dt)
-	var j := Vector2(global_position.x, global_position.z) - dunia.pusat
-	if j.length() > dunia.radius:   # batas wilayah uji
-		var k := j.normalized() * dunia.radius + dunia.pusat; global_position.x = k.x; global_position.z = k.y; laju *= .9; utama.pesan("Sampai sini dulu ya. Jalan lanjutannya dibuka di tahap berikutnya.")
+	var j := Vector2(global_position.x, global_position.z); var k := dunia.batas(j)
+	if j.distance_to(k) > .01: global_position.x = k.x; global_position.z = k.y; laju *= .9; utama.pesan("Sampai sini dulu ya. Jalan lanjutannya dibuka di tahap berikutnya.")
 	guncang = move_toward(guncang, 0, dt * 2)
 func _naik_turun(dt: float) -> void:
-	var t := dunia.tinggi(global_position.x, global_position.z)
+	var t := tanah(global_position.x, global_position.z)
 	if udara:
 		jatuh -= (13.0 if motor == null else 15.0) * dt; y += jatuh * dt
 		if y <= t and jatuh < 0: y = t; udara = false; _vtekuk = 0.0 if _lompat == "Lompat" else clampf(-jatuh * .30, .4, 1.6); jatuh = 0; langkah.emit()   # lutut meredam
@@ -65,10 +65,10 @@ func _kaki(dt: float) -> void:
 		var ke := Basis(Vector3.UP, utama.yaw) * Vector3(m.x, 0, m.y); beda = wrapf(atan2(ke.x, ke.z) - hadap, -PI, PI); w = clampf(beda * 9.0, -1, 1) * minf(absf(beda) * 9.0, lerpf(8.5, 4.6, clampf(dorong / 5.2, 0, 1))); v *= lerpf(.32, 1.0, clampf(cos(beda) * 1.3, 0, 1))
 	_putar = lerpf(_putar, w, 1 - exp(-dt * 13.0)); hadap = wrapf(hadap + _putar * dt, -PI, PI); dorong = move_toward(dorong, v, dt * ((5.2 if v < 2.5 else 6.5) if v > dorong else (7.5 if dorong < 2.5 else 9.0)) * (.3 if udara else 1.0))
 	var dulu := global_position; velocity = Vector3(sin(hadap), 0, cos(hadap)) * dorong; move_and_slide()
-	if not udara and dunia.tinggi(global_position.x, global_position.z) > y + .55: global_position = dulu   # dinding taman terlalu tinggi
+	if not udara and tanah(global_position.x, global_position.z) > y + .55: global_position = dulu   # dinding taman terlalu tinggi
 	_naik_turun(dt); laju = Vector2(global_position.x - dulu.x, global_position.z - dulu.z).length() / dt; arah = hadap - PI / 2; orang.rotation.y = hadap
 	if laju < dorong * .5: dorong = maxf(laju, minf(dorong, .9))   # tertahan dinding
-	if udara and _lompat == "" and y > dunia.tinggi(global_position.x, global_position.z) + .25: _lompat = "Lompat"; _wl = .45; orang.mode(_lompat, .2)   # jatuh dari tepian
+	if udara and _lompat == "" and y > tanah(global_position.x, global_position.z) + .25: _lompat = "Lompat"; _wl = .45; orang.mode(_lompat, .2)   # jatuh dari tepian
 	if _lompat != "": _pose_lompat(dt)
 	else: orang.mode("kaki")
 	orang.langkah(lerpf(dorong, laju, .3)); var mj := (dorong - lama) / dt
@@ -90,7 +90,7 @@ func _motor(dt: float) -> void:
 		var n := get_slide_collision(0).get_normal(); var tegak := -depan().dot(n) * signf(laju)
 		if tegak > .15: var kuat := absf(laju) * tegak; laju *= 1.0 - clampf(tegak * 1.1, 0, .96); if kuat > 1.2: menabrak.emit(kuat); guncang = minf(1, kuat / 9.0)
 	motor.rotation.y = arah; var miring := clampf(atan(laju * putar / 9.8), -.75, .75); motor.miring.rotation.x = lerpf(motor.miring.rotation.x, miring, 1 - exp(-dt * 7.0))
-	var d := .62; var a := dunia.tinggi(global_position.x + depan().x * d, global_position.z + depan().z * d); var b := dunia.tinggi(global_position.x - depan().x * d, global_position.z - depan().z * d); motor.miring.rotation.z = lerpf(motor.miring.rotation.z, atan2(a - b, 2 * d), minf(1, dt * 12))
+	var d := .62; var a := tanah(global_position.x + depan().x * d, global_position.z + depan().z * d); var b := tanah(global_position.x - depan().x * d, global_position.z - depan().z * d); motor.miring.rotation.z = lerpf(motor.miring.rotation.z, atan2(a - b, 2 * d), minf(1, dt * 12))
 	var setir := -sudut * .8; motor.gelinding(laju * dt, setir); motor.rem(1.0 if rem_ > 0 else 0.0); var mj := clampf((laju - lama) / dt, -13, 9); motor.ayun(dt, mj, 0, laju)
 	henti = lerpf(henti, 1.0 if absf(laju) < 1.1 and gas <= 0 else 0.0, 1 - exp(-dt * 7.0)); orang.mode("motor_" + ps); orang.kemudikan(motor.jenis, henti, setir)
 	# badan pengendara: terdorong ke depan saat rem, ke belakang saat gas, ikut rebah saat belok
@@ -107,12 +107,12 @@ func _mobil(dt: float) -> void:
 		if _muat(arah - putar * dt) or not _muat(arah): arah -= putar * dt
 		else: putar = 0; laju *= 1.0 - minf(1, dt * 5.0)
 	var dulu := global_position; var y0 := y; var kiri := Vector3(-sin(arah), 0, -cos(arah)); bentuk.rotation.y = arah; velocity = depan() * laju + kiri * (motor.poros * putar); move_and_slide(); var pj: float = Kendaraan.PANJANG[motor.jenis]; var uj := global_position + depan() * pj * signf(laju)
-	if absf(laju) > .1 and dunia.tinggi(uj.x, uj.z) > y0 + .75: global_position = dulu; menabrak.emit(absf(laju)); laju *= -.15   # tangga menara, bak taman tinggi
+	if absf(laju) > .1 and tanah(uj.x, uj.z) > y0 + .75: global_position = dulu; menabrak.emit(absf(laju)); laju *= -.15   # tangga menara, bak taman tinggi
 	_naik_turun(dt)
 	if get_slide_collision_count() > 0:
 		var n := get_slide_collision(0).get_normal(); var tegak := -depan().dot(n) * signf(laju)
 		if tegak > .15: var kuat := absf(laju) * tegak; laju *= 1.0 - clampf(tegak * 1.1, 0, .97); if kuat > 1.2: menabrak.emit(kuat); guncang = minf(1, kuat / 9.0)
-	motor.rotation.y = arah; var d := motor.as_ / 2; var f := depan(); var lb: float = Kendaraan.LEBAR[motor.jenis] * .8; var P := global_position; var T := func(v: Vector3) -> float: return dunia.tinggi(P.x + v.x, P.z + v.z)
+	motor.rotation.y = arah; var d := motor.as_ / 2; var f := depan(); var lb: float = Kendaraan.LEBAR[motor.jenis] * .8; var P := global_position; var T := func(v: Vector3) -> float: return tanah(P.x + v.x, P.z + v.z)
 	var a: float = (T.call(f * d + kiri * lb) + T.call(f * d - kiri * lb)) / 2; var b: float = (T.call(-f * d + kiri * lb) + T.call(-f * d - kiri * lb)) / 2; var ki: float = T.call(kiri * lb); var ka: float = T.call(-kiri * lb); motor.miring.rotation.z = lerpf(motor.miring.rotation.z, atan2(a - b, 2 * d), minf(1, dt * 9)); motor.miring.rotation.x = lerpf(motor.miring.rotation.x, atan2(ki - ka, 2 * lb), minf(1, dt * 9))
 	motor.position.y = lerpf(motor.position.y, clampf(maxf((a + b) / 2, a - (a - b) * .5) - y, -.3, .3), minf(1, dt * 9))
 	var sp := belok * lerpf(1.0, .45, clampf(absf(laju) / 22.0, 0, 1)); motor.gelinding(laju * dt, -sudut); motor.setir_(-sp * 1.15); motor.rem(1.0 if rem_ > 0 else 0.0); var mj := clampf((laju - lama) / dt, -12, 9); var gy := clampf(-putar * laju, -9, 9); motor.ayun(dt, mj, gy, laju); if motor.garpu: motor.garpu_(motor.angkat + garpu * .55 * dt)
@@ -168,4 +168,4 @@ func _lepas() -> void:
 	for s in q:
 		if not test_move(global_transform, b * s): global_position += b * s; break
 	m.keras(true); collision_mask = 2 | 4
-	y = dunia.tinggi(global_position.x, global_position.z); global_position.y = y; orang.T.active = true; orang.mode("kaki", .22 if m.dua else 0.0); orang.langkah(0); orang.T.advance(0); reset_physics_interpolation(); ganti_mode.emit(); selesai_turun.emit(m)
+	y = tanah(global_position.x, global_position.z); global_position.y = y; orang.T.active = true; orang.mode("kaki", .22 if m.dua else 0.0); orang.langkah(0); orang.T.advance(0); reset_physics_interpolation(); ganti_mode.emit(); selesai_turun.emit(m)

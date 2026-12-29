@@ -5,7 +5,10 @@ static var _kunci := ""; static var _j := {}; static var _t := {}
 static func ada(n: String) -> bool:
 	if _kunci == "": _kunci = load(F + "kunci.gd").K if ResourceLoader.exists(F + "kunci.gd") else "-"; print("orang hasil pindai: ", "ada" if _kunci != "-" else "tidak ada, pakai orang buatan sendiri")
 	return _kunci != "-" and FileAccess.file_exists(F + n + ".bin")
-static func _buka(n: String) -> Dictionary: var f := FileAccess.open_encrypted_with_pass(F + n + ".bin", FileAccess.READ, _kunci); return f.get_var() if f else {}
+static func _buka(n: String) -> Dictionary:
+	var f := FileAccess.open_encrypted_with_pass(F + n + ".bin", FileAccess.READ, _kunci)
+	if f == null: return {}
+	var z: Array = f.get_var(); return bytes_to_var((z[1] as PackedByteArray).decompress(z[0], FileAccess.COMPRESSION_ZSTD))
 ## [jaring, bahan]
 static func ambil(n: String) -> Array:
 	if _j.has(n): return _j[n]

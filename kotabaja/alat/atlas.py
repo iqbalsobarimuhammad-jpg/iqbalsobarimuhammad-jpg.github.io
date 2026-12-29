@@ -63,14 +63,30 @@ def muka():
         if c in (0, 3, 5):   # rolling door tertutup
             r = tex('rolling', 226, 196, [(150, 160, 170), 0, 0, (120, 146, 120), 0, (178, 150, 120)][c]); k.paste(r, (15, 60)); d.rectangle([13, 50, 243, 62], fill=(66, 66, 66)); lembut(k, [15, 58, 241, 74], 150)
         elif c in (1, 4, 7):   # toko buka
-            k.paste((26, 23, 20), (12, 52, 244, 256)); g = ImageDraw.Draw(k)
-            for y in (92, 132, 172, 212):
-                g.rectangle([18, y, 238, y + 4], fill=(120, 104, 84))
-                for x in range(20, 236, 9): g.rectangle([x, y - R.randint(14, 30), x + 7, y], fill=(R.randint(50, 220), R.randint(40, 180), R.randint(30, 160)))
-            g.rectangle([12, 214, 170, 256], fill=(130, 98, 70) if c != 7 else (180, 180, 184)); g.rectangle([12, 210, 170, 216], fill=(200, 196, 186)); g.rectangle([60, 56, 200, 61], fill=(255, 250, 235)); lembut(k, [12, 50, 244, 62], 120); o = k.crop((12, 52, 244, 256)); q = np.asarray(o).astype(float) * [1.15, 1.02, .8]; e.paste(Image.fromarray(np.clip(q, 0, 255).astype(np.uint8)), (12, 52))
+            k.paste({1: (44, 36, 28), 4: (70, 62, 58), 7: (96, 108, 118)}[c], (12, 52, 244, 256)); g = ImageDraw.Draw(k); W_ = lambda a=60, b=210: (R.randint(a, b), R.randint(a, b), R.randint(a, b))
+            if c == 1:   # warung sembako: rencengan, stoples, karung
+                for y in (128, 170):
+                    g.rectangle([18, y, 238, y + 4], fill=(120, 104, 84)); x = 20
+                    while x < 228: w = R.randint(9, 17); h = R.randint(16, 28); g.rounded_rectangle([x, y - h, x + w, y], 3, fill=R.choice([(196, 60, 44), (214, 170, 60), (60, 110, 80), (220, 214, 200), (70, 96, 150), (150, 92, 50)])); g.rectangle([x + 2, y - h * .7, x + w - 2, y - h * .4], fill=(236, 232, 220)); x += w + R.randint(1, 4)
+                for x in range(22, 236, 13):
+                    w = R.choice([(214, 60, 50), (40, 120, 190), (230, 180, 40), (50, 150, 90), (200, 90, 150)]); [g.rectangle([x, y, x + 9, y + 8], fill=w) for y in range(60, 60 + 10 * R.randint(3, 5), 10)]
+                for x in range(20, 100, 26): g.rounded_rectangle([x, 206, x + 24, 256], 7, fill=(206, 196, 170))
+                g.rectangle([112, 204, 244, 256], fill=(134, 98, 66)); g.rectangle([108, 198, 246, 206], fill=(196, 186, 166)); [g.rounded_rectangle([x, 180, x + 15, 199], 3, fill=W_(90, 220)) for x in range(116, 238, 19)]
+            elif c == 4:   # toko baju: gantungan dan manekin
+                for y in (74, 150):
+                    g.rectangle([20, y, 236, y + 3], fill=(200, 200, 200)); x = 24
+                    while x < 222: w = W_(70, 225); q = R.randint(15, 20); g.polygon([(x + 3, y + 4), (x + q - 3, y + 4), (x + q, y + 14), (x + q - 4, y + 16), (x + q - 4, y + 56), (x + 4, y + 56), (x + 4, y + 16), (x, y + 14)], fill=w); x += q + 1
+                for x in (52, 196): w = W_(90, 230); g.ellipse([x - 9, 126, x + 9, 148], fill=(222, 200, 180)); g.polygon([(x - 20, 154), (x + 20, 154), (x + 15, 206), (x + 24, 252), (x - 24, 252), (x - 15, 206)], fill=w)
+                g.rectangle([90, 214, 160, 256], fill=(150, 110, 80))
+            else:   # konter ponsel: dinding terang, poster, etalase kaca
+                g.rectangle([12, 52, 244, 190], fill=(196, 206, 214))
+                for x in (22, 76, 130, 184): w = W_(40, 220); g.rectangle([x, 72, x + 46, 146], fill=w); g.rounded_rectangle([x + 13, 82, x + 33, 126], 3, fill=(24, 26, 32)); g.rectangle([x + 6, 132, x + 40, 138], fill=(245, 245, 245))
+                g.rectangle([12, 176, 244, 256], fill=(60, 92, 120)); g.rectangle([12, 176, 244, 224], fill=(150, 186, 204)); g.rectangle([12, 172, 244, 178], fill=(236, 240, 242))
+                for y in (192, 210): [g.rectangle([x, y, x + 9, y + 12], fill=(30, 32, 40)) for x in range(20, 236, 15)]
+            g.rectangle([60, 56, 200, 61], fill=(255, 250, 235)); lembut(k, [12, 50, 244, 62], 110); o = k.crop((12, 52, 244, 256)); q = np.asarray(o).astype(float) * [1.15, 1.02, .8]; e.paste(Image.fromarray(np.clip(q, 0, 255).astype(np.uint8)), (12, 52))
         else:   # kaca etalase
             kaca(k, e, 16, 60, 240, 244, 3, (30, 30, 32), (150, 138, 112) if c == 2 else (110, 124, 134)); g = ImageDraw.Draw(k); g.rectangle([92, 60, 94, 244], fill=(180, 180, 180)); g.rectangle([110, 140, 114, 180], fill=(190, 190, 190)); g = ImageDraw.Draw(e); [g.ellipse([x, 74, x + 12, 82], fill=(255, 240, 210)) for x in (50, 120, 190)]
-        d = ImageDraw.Draw(k); d.rectangle([0, 0, 255, 8], fill=tuple(int(v * .62) for v in C[c])); noda(k, 8, 6); A.paste(k, (c * 256, 0)); E.paste(e, (c * 256, 0))
+        d = ImageDraw.Draw(k); d.rectangle([0, 0, 255, 8], fill=tuple(int(v * .62) for v in C[c])); noda(k, 8, 4, 40); A.paste(k, (c * 256, 0)); E.paste(e, (c * 256, 0))
         for b in (1, 2):   # --- lantai atas
             k = tex('cat_tembok', 256, 256, C[c]); e = Image.new('RGB', (256, 256)); ny = lambda p: R.choice([(196, 150, 84), (170, 178, 180), (200, 168, 110)]) if R.random() < p else None; g = (c + b * 3) % 6
             if g == 0: kaca(k, e, 34, 70, 116, 186, 2, tirai=(180, 160, 130), nyala=ny(.45)); kaca(k, e, 140, 70, 222, 186, 2, nyala=ny(.3))
@@ -80,7 +96,7 @@ def muka():
             elif g == 3: kaca(k, e, 60, 78, 196, 178, 3, (110, 70, 45), nyala=ny(.4), tirai=(200, 190, 170)); d = ImageDraw.Draw(k); d.rectangle([46, 60, 210, 72], fill=tuple(int(v * .8) for v in C[c])); lembut(k, [46, 72, 210, 80], 100, 5)
             elif g == 4: [kaca(k, e, x, 56, x + 48, 196, 1, (40, 40, 42), nyala=ny(.3)) for x in (30, 104, 178)]
             else: kaca(k, e, 44, 80, 120, 180, 2, nyala=ny(.4)); d = ImageDraw.Draw(k); d.rectangle([152, 104, 224, 150], fill=(206, 206, 202)); d.ellipse([160, 108, 198, 146], fill=(70, 72, 74)); d.rectangle([152, 150, 224, 154], fill=(60, 60, 60)); lembut(k, [152, 154, 224, 166], 90, 6)
-            noda(k, 0, 8); d = ImageDraw.Draw(k); d.rectangle([0, 0, 255, 7], fill=tuple(int(v * .7) for v in C[c])); A.paste(k, (c * 256, b * 256)); E.paste(e, (c * 256, b * 256))
+            noda(k, 0, 5, 38); d = ImageDraw.Draw(k); d.rectangle([0, 0, 255, 7], fill=tuple(int(v * .7) for v in C[c])); A.paste(k, (c * 256, b * 256)); E.paste(e, (c * 256, b * 256))
         k = tex(['cat_tembok', 'cat_tembok', 'cat_tembok', 'cat_tembok', 'cat_tembok', 'cat_tembok', 'cat_tembok', 'tembok_kusam'][c], 256, 256, [C[0], (244, 240, 230), C[2], C[3], C[4], C[5], C[1], C[6]][c]); e = Image.new('RGB', (256, 256)); k = Image.blend(k, Image.new('RGB', (256, 256), C[6]), .6) if c == 7 else k   # --- rumah & polos
         if c < 5: kaca(k, e, 136, 84, 232, 176, 2, (96, 58, 34), (200, 156, 90) if c % 2 else None, (190, 170, 140)); d = ImageDraw.Draw(k); d.rectangle([34, 70, 100, 250], fill=(104, 62, 38)); d.rectangle([40, 78, 64, 160], fill=(80, 46, 28)); d.rectangle([70, 78, 94, 160], fill=(80, 46, 28)); d.ellipse([90, 168, 97, 175], fill=(200, 180, 90))
         noda(k, 0, 14, 75); m = Image.new('L', (256, 256), 0); ImageDraw.Draw(m).rectangle([0, 226, 256, 256], fill=90); k.paste((60, 52, 42), (0, 0), m.filter(ImageFilter.GaussianBlur(9))); A.paste(k, (c * 256, 768)); E.paste(e, (c * 256, 768))
@@ -108,4 +124,4 @@ def lapis():
     G = ['aspal', 'aspal_tambal', 'trotoar', 'trotoar', 'plaza', 'tanah', 'daun']; tumpuk([g + '_w.jpg' for g in G], 1024, 'lapis_lantai.jpg'); tumpuk([('ubin' if g == 'plaza' else g) + '_n.jpg' for g in G], 512, 'lapis_lantai_n.jpg')
     P = Image.new('RGB', (512, 512), (255, 255, 255)); tumpuk([P, P, 'genteng_w.jpg', 'seng_w.jpg', 'seng_w.jpg', 'seng_karat_w.jpg', 'beton_atap_w.jpg'], 512, 'lapis_atap.jpg')
     for f, v in (('lapis_lantai.jpg', 7), ('lapis_lantai_n.jpg', 7), ('lapis_atap.jpg', 7)): open(D + f + '.import', 'w').write(f'[remap]\n\nimporter="2d_array_texture"\ntype="CompressedTexture2DArray"\n\n[deps]\n\nsource_file="res://aset/tekstur/{f}"\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/hdr_compression=1\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nslices/horizontal=1\nslices/vertical={v}\n')
-daun(); muka(); papan(); plaza(); lapis()
+[globals()[n]() for n in (sys.argv[sys.argv.index('--hanya') + 1].split(',') if '--hanya' in sys.argv else ('daun', 'muka', 'papan', 'plaza', 'lapis'))]

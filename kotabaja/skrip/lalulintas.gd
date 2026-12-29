@@ -1,6 +1,7 @@
 class_name LaluLintas extends Node3D
 ## Mobil & motor mengikuti rute asli: masuk dari kaki jalan, memutari bundaran searah jarum jam, keluar.
-var dunia: Dunia; var utama: Node; var rute: Array = []; var K: Array = []; var acak := RandomNumberGenerator.new(); var jumlah := 26
+var dunia: Dunia; var utama: Node; var rute: Array = []; var K: Array = []; var acak := RandomNumberGenerator.new(); var jumlah := 26; var titik2: Array = []   # [rute, jarak, tempat] tiap 15 m, untuk memunculkan kendaraan di sekitar pemain
+const LEPAS := 250.0; const DEKAT := 130.0; const JAUH := 225.0
 class Isi:
 	var k: Kendaraan
 	var r: int
@@ -21,8 +22,8 @@ func siap(d: Dunia, u: Node) -> void:
 	for r in d.D.rute:
 		var c := Curve3D.new(); c.bake_interval = 1.5
 		for p in r.p: c.add_point(Vector3(p[0], 0, p[1]))
-		rute.append(c)
-	for i in 34: _tambah(i)
+		rute.append(c); for s in range(0, int(c.get_baked_length()) - 40, 15): titik2.append([rute.size() - 1, float(s), c.sample_baked(s)])
+	for i in 34: _tambah(i); _sekitar(K[i], u.pemain.global_position if u.pemain else Vector3.ZERO, 30.0)
 	atur(jumlah)
 func _tambah(i: int) -> void:
 	var q := Isi.new(); var j: String = ["matic", "mpv", "bebek", "angkot", "listrik", "taksi", "sport", "bus", "matic", "truk", "pikap", "sedan", "bebek", "tronton", "matic", "hatch", "balap", "matic", "mpv", "angkot", "listrik", "sedan", "bebek", "hatch"][i % 24]; q.k = Kendaraan.buat(j, dunia.gabung, Kendaraan.warna_acak(j, acak)); add_child(q.k); q.k.warna_dua(Kendaraan.warna_dua_acak(j, acak)); q.r = acak.randi() % rute.size(); q.s = acak.randf() * rute[q.r].get_baked_length(); q.vmaks = acak.randf_range(9.5, 13.0) if q.k.dua else (acak.randf_range(7.5, 11.0) if Kendaraan.PANJANG[j] < 3.0 else acak.randf_range(6.0, 7.5)); q.geser = acak.randf_range(-.9, .9) if q.k.dua else 0.0
@@ -57,6 +58,7 @@ func _physics_process(dt: float) -> void:
 		if q.diam > 9.0: batas = 2.5   # jangan macet selamanya
 		var lama := q.v; q.v = move_toward(q.v, batas, dt * (9.0 if batas < q.v else 2.6)); q.rem = q.v < lama - .02 or q.v < .3; q.s += q.v * dt
 		if q.s >= c.get_baked_length() - 1.0: _ulang(q, pp); continue
+		if (Engine.get_physics_frames() + i * 7) % 24 == 0 and P.distance_squared_to(pp) > LEPAS * LEPAS and _sekitar(q, pp, DEKAT): continue   # ikut pemain ke mana pun
 		var pr := q.k.as_ / 2; var a := c.sample_baked(q.s + pr); var b := c.sample_baked(maxf(q.s - pr, 0)); var t := (a - b).normalized(); var w := atan2(-t.z, t.x); var beda := wrapf(w - q.k.rotation.y, -PI, PI)
 		var z := (a + b) / 2 + Vector3(-t.z, 0, t.x) * q.geser - t * (q.k.poros + pr if not q.k.dua else 0.0); z.y = dunia.tinggi(z.x, z.z); q.k.position = z; q.k.rotation.y = w
 		var dekat: bool = z.distance_squared_to(pp) < 1600.0; q.k.satu(not dekat)
@@ -69,10 +71,22 @@ func _physics_process(dt: float) -> void:
 			var L: Array = Kendaraan.LAMPU[q.k.jenis]; var de: float = L[0]
 			dunia.lampu_bebas(l, z + t * de + Vector3(0, L[1], 0), Color(1, .93, .8) * (1.0 if t.dot(utama.kamera.global_position - z) > 0 else 0.0), .8, 2.2 if not q.k.dua else 1.0); dunia.lampu_bebas(l + 1, z - t * de * 1.1 + Vector3(0, .85, 0), Color(1, .06, .03) * (.9 if t.dot(utama.kamera.global_position - z) < 0 else 0.0), .34, 1.6 if not q.k.dua else .7); l += 2
 	if utama.gelap: for i in range(l, 46): dunia.lampu_bebas(i, Vector3(0, -50, 0), Color.BLACK, 0)
+## taruh di jalan sekitar pemain, di luar pandangan atau cukup jauh. min_: jarak terdekat
+func _sekitar(q: Isi, pp: Vector3, min_: float) -> bool:
+	var n := titik2.size(); var m := acak.randi() % n; var kam: Camera3D = utama.kamera; var h := -kam.global_transform.basis.z if kam and kam.is_inside_tree() else Vector3.ZERO; var coba := 0
+	for u in 400:
+		var t: Array = titik2[(m + u * 37) % n]; var d: Vector3 = t[2] - pp; var j := d.length()
+		if j < min_ or j > JAUH or (min_ > 50 and j < 185.0 and d.dot(h) > .35 * j): continue
+		coba += 1; if coba > 8: return false
+		var ok := true
+		for o: Isi in K: if o != q and o.k.visible and o.k.position.distance_to(t[2]) < 7.5 + Kendaraan.PANJANG[o.k.jenis] + Kendaraan.PANJANG[q.k.jenis]: ok = false; break
+		if ok: q.r = t[0]; q.s = t[1]; q.v = q.vmaks * .8; q.diam = 0; q.belok = 99; _pindah(q, q.s); return true
+	return false
 func _ulang(q: Isi, pp: Vector3) -> void:
+	if _sekitar(q, pp, DEKAT): return
 	for coba in 6:
 		q.r = acak.randi() % rute.size(); var p: Vector3 = rute[q.r].sample_baked(0); var ok := p.distance_to(pp) > 45
 		for o: Isi in K: if o != q and o.k.position.distance_to(p) < 6.5 + Kendaraan.PANJANG[o.k.jenis] + Kendaraan.PANJANG[q.k.jenis] * .3: ok = false
 		if ok: q.s = 0; q.v = 7; _pindah(q); return
 	q.s = 0; q.v = 0; _pindah(q)
-func _pindah(q: Isi) -> void: q.k.position = rute[q.r].sample_baked(0); q.k.reset_physics_interpolation()
+func _pindah(q: Isi, s := 0.0) -> void: q.k.position = rute[q.r].sample_baked(s); q.k.rotation.y = atan2(-(rute[q.r].sample_baked(s + 1).z - q.k.position.z), rute[q.r].sample_baked(s + 1).x - q.k.position.x); q.k.reset_physics_interpolation()

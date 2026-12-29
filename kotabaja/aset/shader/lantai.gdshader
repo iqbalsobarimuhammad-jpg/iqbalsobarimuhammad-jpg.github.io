@@ -7,7 +7,7 @@ uniform sampler2DArray t_normal : hint_normal, repeat_enable, filter_linear_mipm
 const vec4 W[7] = vec4[](vec4(0.62, 0.62, 0.65, 0.92), vec4(0.80, 0.79, 0.77, 0.95), vec4(0.86, 0.83, 0.77, 0.85), vec4(0.70, 0.67, 0.62, 0.90), vec4(0.92, 0.90, 0.86, 0.55), vec4(0.78, 0.72, 0.66, 1.0), vec4(0.62, 0.86, 0.40, 1.0));
 const vec3 Q[7] = vec3[](vec3(1.0, 0.5, 0.8), vec3(0.8, 0.5, 1.0), vec3(0.45, 0.35, 1.0), vec3(0.6, 0.55, 1.0), vec3(0.55, 0.3, 0.15), vec3(0.6, 0.45, 1.0), vec3(0.15, 0.5, 1.0));
 varying vec3 wp; varying vec3 wn; varying flat int lp;
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = NORMAL; lp = int(COLOR.a * 16.0 + 0.5); }
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = NORMAL; lp = int(COLOR.a * 16.0 + 0.5); TANGENT = vec3(1.0, 0.0, 0.0); BINORMAL = vec3(0.0, 0.0, -1.0); }
 void fragment() {
 	vec4 w = W[lp]; vec3 q = Q[lp];
 	vec3 c = texture(t_warna, vec3(UV, float(lp))).rgb;

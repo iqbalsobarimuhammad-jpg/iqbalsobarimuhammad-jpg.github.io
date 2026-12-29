@@ -8,12 +8,13 @@ func _initialize() -> void:
 		if not n.ends_with(".json"): continue
 		var nama := n.get_basename(); var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(asal + n)); var h := jaring(asal + nama + ".raw", int(j.titik), int(j.segitiga), j.rangka); h.lum = j.lum; h.sumber = j.sumber; tulis(nama, h, kunci)
 		if sudah.has(j.sumber): continue
-		sudah[j.sumber] = 1; tulis("t_" + j.sumber, {"w": gambar(asal + nama + "_w.png", Image.COMPRESS_SOURCE_SRGB), "n": gambar(asal + nama + "_n.png", Image.COMPRESS_SOURCE_NORMAL), "k": gambar(asal + nama + "_k.png", Image.COMPRESS_SOURCE_GENERIC)}, kunci)
+		sudah[j.sumber] = 1; tulis("t_" + j.sumber, {"w": gambar(asal + nama + "_w.png", Image.COMPRESS_SOURCE_SRGB, 1024 if nama == "rp_hijab" else 2048), "n": gambar(asal + nama + "_n.png", Image.COMPRESS_SOURCE_NORMAL, 1024 if j.sumber == "manuel" else 512), "k": gambar(asal + nama + "_k.png", Image.COMPRESS_SOURCE_GENERIC, 512)}, kunci)
 	quit()
 func tulis(nama: String, isi: Dictionary, kunci: String) -> void:
-	var f := FileAccess.open_encrypted_with_pass(TUJUAN + nama + ".bin", FileAccess.WRITE, kunci); f.store_var(isi); f.close(); print("kemas ", nama, " ", FileAccess.get_file_as_bytes(TUJUAN + nama + ".bin").size() / 1024, " KB")
-func gambar(p: String, s: int) -> Array:
-	var g := Image.load_from_file(p); g.generate_mipmaps(s == Image.COMPRESS_SOURCE_NORMAL); if g.compress(Image.COMPRESS_ETC2, s) != OK: push_error("gagal kompres " + p)
+	var f := FileAccess.open_encrypted_with_pass(TUJUAN + nama + ".bin", FileAccess.WRITE, kunci); var b := var_to_bytes(isi); f.store_var([b.size(), b.compress(FileAccess.COMPRESSION_ZSTD)]); f.close(); print("kemas ", nama, " ", FileAccess.get_file_as_bytes(TUJUAN + nama + ".bin").size() / 1024, " KB")
+func gambar(p: String, s: int, maks: int) -> Array:
+	var g := Image.load_from_file(p); if g.get_width() > maks: g.resize(maks, maks, Image.INTERPOLATE_LANCZOS)
+	g.generate_mipmaps(s == Image.COMPRESS_SOURCE_NORMAL); if g.compress(Image.COMPRESS_ETC2, s) != OK: push_error("gagal kompres " + p)
 	return [g.get_width(), g.get_format(), g.get_data()]
 func jaring(p: String, n: int, m: int, rangka: bool) -> Dictionary:
 	var f := FileAccess.open(p, FileAccess.READ)
