@@ -333,8 +333,16 @@ func _film(k: String, w: String) -> void:
 		utama.lalu.atur(0); p.taruh(v.call("masuk"), 0); await tunggu(.4); var G := _jelajah(q[1], v.call("masuk")); var J := []; var kk = _cari(G, v.call(q[2] if q[3] == "masuk" else q[3]), 1.5)
 		while kk != null: J.push_front(G[kk][0]); kk = G[kk][1]
 		if q[3] == "masuk": J.reverse()
-		var H := []; for i in J.size(): var z := Vector3.ZERO; var m := 0; for k2 in range(maxi(i - 3, 0), mini(i + 4, J.size())): z += J[k2]; m += 1; H.append(z / m)
-		var i0 := [mini(int(float(q[4]) / LK), H.size() - 12)]; p.taruh(H[i0[0]] as Vector3, 0); lama = float(q[5]); var ar := (H[i0[0] + 8] - H[i0[0]]) as Vector3; utama.yaw = atan2(-ar.x, -ar.z); utama._yaw = utama.yaw; utama.pitch = -.14; await tunggu(.5)
+		var H := []
+		for i in J.size():
+			var z := Vector3.ZERO; var m := 0
+			for k2 in range(maxi(i - 3, 0), mini(i + 4, J.size())): z += J[k2]; m += 1
+			H.append(z / m)
+		var i0 := [mini(int(float(q[4]) / LK), H.size() - 12)]
+		if q[4].begins_with("-"):   # sekian meter sebelum eskalator
+			var e := v.call("eskalator") as Vector3; var dk := 1e9; for i in H.size(): if H[i].distance_to(e) < dk: dk = H[i].distance_to(e); i0[0] = i
+			i0[0] = maxi(i0[0] + int(float(q[4]) / LK), 0)
+		print("jalur ", H.size(), " mulai ", i0[0], " ", H[i0[0]]); p.taruh(H[i0[0]] as Vector3, 0); lama = float(q[5]); var ar := (H[i0[0] + 8] - H[i0[0]]) as Vector3; utama.yaw = atan2(-ar.x, -ar.z); utama._yaw = utama.yaw; utama.pitch = -.14; await tunggu(.5)
 		aksi = func(_t: float) -> void:
 			while i0[0] < H.size() - 1 and Vector2(H[i0[0]].x - p.global_position.x, H[i0[0]].z - p.global_position.z).length() < .7: i0[0] += 1
 			if i0[0] >= H.size() - 1: p.masukan = Vector2.ZERO; p.lari = false; return
