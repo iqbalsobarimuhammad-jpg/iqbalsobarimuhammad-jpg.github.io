@@ -315,19 +315,30 @@ c = np.array(KAKI.centroid.coords[0]); u_ = xy(KAKI)[0] - xy(KAKI)[1]; u_ /= np.
 def pagar(P, h=4.0, l=0.):
     for i in range(len(P)): dinding3(P[i], P[(i + 1) % len(P)], l, l, h, h)
 def kotak_(x, y, a, b): return [lok(x - a, y - b), lok(x + a, y - b), lok(x + a, y + b), lok(x - a, y + b)]
-pagar(kotak_(0, 0, IX, IY), 12)
+pagar(kotak_(0, 0, IX, IY), 14); HT_M, LT_ = 4.7, 8.64   # tinggi teras, panjang tangga (sama dengan alat/masjid.py)
 for x in (-1, 1):
-    for y in (-1, 1): pagar(kotak_(x * (HX - 1.6), y * (HY - 1.6), 1.7, 1.7), 9)
-for D_, W_, su, gerbang in ((HX - .5, 2 * (HY - .5) - 3, 1, 1), (HX - .5, 2 * (HY - .5) - 3, -1, 0), (HY - .5, 2 * (HX - .5) - 3, 2, 1), (HY - .5, 2 * (HX - .5) - 3, -2, 0)):
+    for y in (-1, 1): pagar(kotak_(x * (HX - 1.6), y * (HY - 1.6), 1.72, 1.72), 14)
+for D_, W_, su in ((HX, 2 * HY, 1), (HX, 2 * HY, -1), (HY, 2 * HX, 2), (HY, 2 * HX, -2)):   # pilar bawah teras & pagar terasnya
+    s_ = np.sign(su); satu = abs(su) == 1
     for i in range(9):
-        z = (i - 4) * W_ / 8; s_ = np.sign(su)
-        if gerbang and i == 4: continue
-        pagar(kotak_(s_ * (D_ - .2), z, .37, .37) if abs(su) == 1 else kotak_(z, s_ * (D_ - .2), .37, .37), 6)
-    if gerbang:
-        for z in (-4.3, 4.3): pagar(kotak_(D_ + .5, z, 1.1, 1.6) if su == 1 else kotak_(z, D_ + .5, 1.6, 1.1), 11)
-        a, b = (lok(D_ - .46, -2.8), lok(D_ - .46, 2.8)) if su == 1 else (lok(-2.8, D_ - .46), lok(2.8, D_ - .46)); dinding3(a, b, 0, 0, 8, 8)
+        z = (i - 4) * (W_ - 4) / 8
+        if su == 1 and i == 4: continue
+        pagar(kotak_(s_ * (D_ - 1.75), z, .34, .34) if satu else kotak_(z, s_ * (D_ - 1.75), .34, .34), 4.2)
+    for a, b in ((-W_ / 2, -4.1), (4.1, W_ / 2)) if su == 1 else ((-W_ / 2, W_ / 2),):
+        p, q = (lok(s_ * (D_ - .25), a), lok(s_ * (D_ - .25), b)) if satu else (lok(a, s_ * (D_ - .25)), lok(b, s_ * (D_ - .25))); dinding3(p, q, HT_M - .9, HT_M - .9, HT_M + 1.5, HT_M + 1.5)
+    dx = (HX - IX) / 2; dy = (HY - IY) / 2; atas(lok(s_ * (IX + dx), -HY), lok(s_ * (IX + dx), HY), HT_M, HT_M, dx) if satu else atas(lok(-HX, s_ * (IY + dy)), lok(HX, s_ * (IY + dy)), HT_M, HT_M, dy)
+atas(lok(HX - .05, 0), lok(HX + LT_, 0), HT_M, HT, 4.0)
+for y in (-4.12, 4.12): dinding3(lok(HX, y), lok(HX + LT_ + .3, y), 0, 0, HT_M + 1.4, 1.5)
+dinding3(lok(HX + 1.6, -4), lok(HX + 1.6, 4), 0, 0, 3.0, 3.0)   # kolong tangga tertutup
+YP, XP, GB = 23.0, (-28.5, 40.5), (24.6, 34.4)   # pagar besi, ujungnya, bukaan gerbang
+for a, b in ((XP[0], GB[0]), (GB[1], XP[1])): pagar(kotak_((a + b) / 2, YP, (b - a) / 2 + .3, .28), 5)
+for x, sg in ((GB[0], 1), (GB[1], -1)): dinding3(lok(x + sg * .3, YP), lok(x + sg * .8, YP - 4.2), 0, 0, 4, 4)
+GX = sum(GB) / 2; pagar(kotak_(GX, 15.9, 1.25, 2.6), 4.5); GRB = Polygon([lok(*p) for p in ((XP[0] - .8, YP - .9), (XP[1] + .8, YP - .9), (XP[1] + .8, YP + .9), (XP[0] - .8, YP + .9))]).union(Polygon(kotak_(GX, 18.5, 5.6, 6.5)))
+for x in (-4.4, 4.4):
+    for y in (13.4, 17.8): pagar(kotak_(GX + x, y, .08, .08), 4)
 MSJ = dict(p=[round(float(c[0]), 2), round(float(-c[1]), 2)], a=round(arah(u_), 4))
-for x in (-13, -4.6, 4.6, 13): LAMPU.append([*lok(x, HY + .8), 3.6, 1., .84, .58, 6.0, 1.1]); LAMPU.append([*lok(HX + .8, x), 3.6, 1., .84, .58, 6.0, 1.1]); LAMPU.append([*lok(-HX - .8, x), 3.6, 1., .84, .58, 6.0, .9])
+for x in (-12, 0, 12): [LAMPU.append([*lok(*p), 3.7, 1., .88, .66, 6.5, 1.1]) for p in ((x, HY - 2.6), (HX - 2.6, x), (-HX + 2.6, x))]
+LAMPU.append([*lok(GX, 15.6), 3.8, 1., .88, .66, 6.0, 1.1])
 tm = TAMAN.intersection(PLZ3); hj = tm.buffer(-4.2); sb_ = np.array([1204.2 - 1114, -655.6 + 640.]); sb_ /= np.hypot(*sb_); ct = np.array(tm.centroid.coords[0])
 for k in (-32, -10, 12, 34): q = ct + sb_ * k; hj = hj.difference(LineString([q - tegak(sb_) * 60, q + tegak(sb_) * 60]).buffer(1.7))
 HIJ = [z for z in G(buka(hj, .8)) if z.area > 18]; print('taman', round(tm.area), 'petak', [round(z.area) for z in HIJ])
@@ -349,7 +360,7 @@ for nama, sasar, pj in (('tulisan_taman', ct + sb_ * 8, 15.), ('tulisan_kota', c
     if r is None: print('TIDAK MUAT', nama); continue
     p = pp_ + o * r; mk = arah(-o) + np.pi / 2; TLS.append(tulisan(nama, p, mk)); a, b = p - tj_ * pj / 2, p + tj_ * pj / 2; pagar([a - o * .5, b - o * .5, b + o * .5, a + o * .5], 2.6); LAMPU.append([*(p - o * 2), 2.2, 1., .9, .7, 4.5, 1.1])
     for n_ in letak: letak[n_] = [q for q in letak[n_] if LineString([a, b]).distance(Point(q[0], -q[2])) > 1.7 or n_ in ('jauh',)]
-DKT = [KAKI.buffer(2.2)] + [LineString([(ATAS[i][0], -ATAS[i][1]), (ATAS[i][2], -ATAS[i][3])]).buffer(1.6) for i in range(len(ATAS))]; DKT = gab(*DKT); shapely.prepare(DKT)
+DKT = [KAKI.buffer(1.2), GRB] + [LineString([(ATAS[i][0], -ATAS[i][1]), (ATAS[i][2], -ATAS[i][3])]).buffer(ATAS[i][6] + .5) for i in range(len(ATAS))]; DKT = gab(*DKT); shapely.prepare(DKT)
 for n_ in letak: letak[n_] = [q for q in letak[n_] if not DKT.contains(Point(q[0], -q[2]))]   # jangan ada benda menembus masjid / tangga JPO
 # parkir & gerobak
 parkir = []
