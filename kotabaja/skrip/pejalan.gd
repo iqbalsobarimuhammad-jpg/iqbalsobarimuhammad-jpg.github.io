@@ -24,9 +24,14 @@ func siap(d: Dunia, u: Node) -> void:
 	for i in 3:   # kelompok ngobrol di plaza
 		var l: Curve3D = jalur[jalur.size() - 1 - i % 2]; var p := l.sample_baked(l.get_baked_length() * (.16 + .3 * i))
 		for k in 3: var a := TAU * k / 3 + i; var t := p + Vector3(cos(a), 0, sin(a)) * .75; t.y = d.tinggi(p.x, p.z); _diam(i * 3 + k, t, atan2(-cos(a), -sin(a)), ["Ngobrol", "Pinggang", "Ngobrol", "Tunggu", "Ngobrol", "Diam", "Ngobrol", "Hp", "Ngobrol"][i * 3 + k])
+	if OrangAsli.ada("rp_hijab"): _patung("rp_hijab", Vector3(-9.5, 0, -57.5), -1.9)
+## orang hasil pindai yang posenya tetap (berdiri dengar musik)
+func _patung(n: String, p: Vector3, h: float) -> void:
+	var x := OrangAsli.ambil(n); var m := MeshInstance3D.new(); m.mesh = x[0]; m.material_override = x[1]; m.lod_bias = .8; add_child(m); m.position = Vector3(p.x, dunia.tinggi(p.x, p.z), p.z); m.rotation.y = h
+	var b := StaticBody3D.new(); var c := CollisionShape3D.new(); var k := CapsuleShape3D.new(); k.radius = .28; k.height = 1.6; c.shape = k; c.position.y = .8; b.add_child(c); m.add_child(b)
 func _diam(i: int, p: Vector3, h: float, g: String) -> void: var q := Isi.new(); q.diam = true; q.o = _orang(i); q.o.position = p; q.o.rotation.y = h; q.gaya = g; q.o.main_(g, acak.randf_range(.88, 1.1), 0); q.o.A.seek(acak.randf() * 8); O.append(q)
 func _orang(i: int) -> Orang:
-	var o := Orang.buat(["wanita1", "pria1", "wanita2", "bapak", "pria2", "wanita1", "pria1", "wanita2"][i % 8], dunia.gabung, acak); add_child(o); return o
+	var o := Orang.buat(["rp_wanita", "rp_pria1", "wanita2", "rp_pria2", "bapak", "rp_pria1", "wanita1", "rp_pria2"][i % 8], dunia.gabung, acak); add_child(o); return o
 func atur(n: int) -> void:
 	jumlah = n
 	for i in O.size(): O[i].o.visible = O[i].diam or i < n; O[i].o.A.active = O[i].o.visible

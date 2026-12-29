@@ -19,6 +19,7 @@ G0 = {UN[i]['name']: glob(i) for i in J}; IND = {n: next((UN[p]['name'] for p in
 def acc(k):
     a = U['accessors'][k]; v = U['bufferViews'][a['bufferView']]; n = {'SCALAR': 1, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}[a['type']]; assert a['componentType'] == 5126
     return np.frombuffer(UB, np.float32, a['count'] * n, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, n)
+PEMAIN = ('pemain', 'rp_pemain')
 PETA = {'pelvis': 'DEF-hips', 'spine_01': 'DEF-spine.001', 'spine_02': 'DEF-spine.002', 'spine_03': 'DEF-spine.003', 'neck_01': 'DEF-neck', 'head': 'DEF-head', 'Root': 'DEF-hips'}
 for a, A in (('l', 'L'), ('r', 'R')):
     for u, v in (('clavicle', 'shoulder'), ('upperarm', 'upper_arm'), ('lowerarm', 'forearm'), ('hand', 'hand'), ('thigh', 'thigh'), ('calf', 'shin'), ('foot', 'foot'), ('ball', 'toe')): PETA[f'{u}_{a}'] = f'DEF-{v}.{A}'
@@ -45,18 +46,8 @@ def putar(ax, t):
 def anak(n):
     if n.startswith('DEF-hand'): return n.replace('hand', 'f_middle.01')
     c = [k for k in JN if IND[k] == n]; return c[0] if len(c) == 1 else ({'DEF-spine.003': 'DEF-neck', 'DEF-hips': 'DEF-spine.001'}.get(n))
-def tubuh(jk, berat=0., otot=0., tinggi=1.):
-    V = B0.copy(); target(f'asian-{jk}-young', 1, V); u = f'universal-{jk}-young-'; b = abs(berat)
-    target(u + 'averagemuscle-averageweight', 1 - b, V); target(u + ('averagemuscle-maxweight' if berat >= 0 else 'averagemuscle-minweight'), b, V)
-    V *= .1; c = lambda n: V[VG[n][0][0]:VG[n][0][1] + 1].mean(0); V[:, 1] -= c('joint-ground')[1]; jp = {}
-    for b, d in RIG.items():
-        if PETA.get(b) and b != 'Root': jp[PETA[b]] = c(d['head']['cube_name']) if d['head'].get('cube_name') else V[d['head']['vertex_indices']].mean(0) if 'vertex_indices' in d['head'] else np.array(d['head']['default_position'])[[0, 2, 1]] * [1, 1, -1]
-    W = np.zeros((len(V), len(JN)))
-    for b, L in W0.items():
-        if b in PETA:
-            for i, w in L: W[i, JN.index(PETA[b])] += w
-    kosong = np.where(W.sum(1) < 1e-4)[0]; isi = np.where(W.sum(1) >= 1e-4)[0]; W[kosong] = W[isi[cKDTree(V[isi]).query(V[kosong])[1]]]; W /= W.sum(1, keepdims=True)
-    # samakan pose dengan rangka gerakan
+def samakan(V, W, jp):
+    """putar tulang supaya pose diamnya sama dengan rangka gerakan; jp = posisi sendi asal"""
     R = {}; P = {}
     for n in JN[1:]:
         p = IND[n]; Rp = R.get(p, np.eye(3)); P[n] = P[p] + Rp @ (jp[n] - jp[p]) if p in P else jp[n].copy(); a = anak(n)
@@ -72,6 +63,19 @@ def tubuh(jk, berat=0., otot=0., tinggi=1.):
             if n.endswith('.' + s) and ('f_' in n or 'thumb' in n): P[n] = P[IND[n]] + R[IND[n]] @ (jp[n] - jp[IND[n]])
     Z = np.zeros_like(V)
     for k, n in enumerate(JN[1:], 1): Z += W[:, k:k + 1] * ((V - jp[n]) @ R[n].T + P[n])
+    return Z, P
+def tubuh(jk, berat=0., otot=0., tinggi=1.):
+    V = B0.copy(); target(f'asian-{jk}-young', 1, V); u = f'universal-{jk}-young-'; b = abs(berat)
+    target(u + 'averagemuscle-averageweight', 1 - b, V); target(u + ('averagemuscle-maxweight' if berat >= 0 else 'averagemuscle-minweight'), b, V)
+    V *= .1; c = lambda n: V[VG[n][0][0]:VG[n][0][1] + 1].mean(0); V[:, 1] -= c('joint-ground')[1]; jp = {}
+    for b, d in RIG.items():
+        if PETA.get(b) and b != 'Root': jp[PETA[b]] = c(d['head']['cube_name']) if d['head'].get('cube_name') else V[d['head']['vertex_indices']].mean(0) if 'vertex_indices' in d['head'] else np.array(d['head']['default_position'])[[0, 2, 1]] * [1, 1, -1]
+    W = np.zeros((len(V), len(JN)))
+    for b, L in W0.items():
+        if b in PETA:
+            for i, w in L: W[i, JN.index(PETA[b])] += w
+    kosong = np.where(W.sum(1) < 1e-4)[0]; isi = np.where(W.sum(1) >= 1e-4)[0]; W[kosong] = W[isi[cKDTree(V[isi]).query(V[kosong])[1]]]; W /= W.sum(1, keepdims=True)
+    Z, P = samakan(V, W, jp)
     dy = min(Z[:13380, 1].min(), 9); Z[:, 1] -= dy; P = {k: v - [0, dy, 0] for k, v in P.items()}; P['root'] = np.zeros(3); s = tinggi
     return Z * s, W, {k: v * s for k, v in P.items()}, {n: Z[VG[n][0][0]:VG[n][0][1] + 1].mean(0) * s for n in VG if n.startswith('joint-') and len(VG[n]) == 1}
 # --- alat jaring ---
@@ -99,6 +103,13 @@ def tepi_halus(V, T, n=6):
     for _ in range(n): S = np.zeros_like(V); np.add.at(S, b[:, 0], V[b[:, 1]]); d = np.bincount(b[:, 0], minlength=len(V)); k = d == 2; V[k] = V[k] * .4 + S[k] / 2 * .6
     return V
 def rapikan(t): return np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
+def buat_helm(bag, atas, my, z0, ub):
+    """atas: ubun-ubun; my: tinggi mata; z0: tengah kepala; ub: titik kepala"""
+    H = [atas + .035 - .001]; r0 = .5 * (atas - (my - .055)) + .035; cy = my + .012; th = np.linspace(.12, 2.05, 15); a = np.linspace(-np.pi, np.pi, 32, endpoint=False); hz = z0 + .004
+    lz, lx = (ub[:, 2].max() - ub[:, 2].min()) / 2 + .030, abs(ub[:, 0]).max() + .030; ly = atas - cy + .034; ps = [[lx * np.sin(k) * np.sin(x), cy + ly * np.cos(k), hz + lz * np.sin(k) * np.cos(x)] for k in th for x in a] + [[0, cy + ly, hz]]
+    f = lambda j, i: [[j * 32 + i, (j + 1) * 32 + i, j * 32 + (i + 1) % 32], [j * 32 + (i + 1) % 32, (j + 1) * 32 + i, (j + 1) * 32 + (i + 1) % 32]]; mk = lambda j, i: abs(a[i] + np.pi / 32) < 1.12 and j >= 6
+    for m, ok, k in (('helm', lambda j, i: not mk(j, i), 1.), ('kaca_helm', lambda j, i: mk(j, i) and j <= 11, 1.02)):
+        t = [x for j in range(14) for i in range(32) if ok(j, i) for x in f(j, i)] + ([[448 + 32, i, (i + 1) % 32] for i in range(32)] if m == 'helm' else []); q, t = ringkas((np.array(ps) - [0, cy, hz]) * k + [0, cy, hz], np.array(t)); w = np.zeros((len(q), len(JN))); w[:, JN.index('DEF-head')] = 1; bag.append((m, q, t, w, np.ones((len(q), 3))))
 def buat(nama, jk, lengan='pendek', bawah='celana', kepala='rambut', kulit=(.50, .30, .19), detail=1., berat=0., tinggi=1., warna=None):
     V, W, P, C = tubuh(jk, berat, 0, tinggi); BD = tri(FF['body']); TT = tri(FF['helper-tights']); bag = []; tree = cKDTree(V[:18002]); Wt = W[:18002]
     pusat = lambda T: V[T].mean(1)
@@ -178,12 +189,7 @@ def buat(nama, jk, lengan='pendek', bawah='celana', kepala='rambut', kulit=(.50,
         dd = P['DEF-spine.003'][1] - .02
         def ikat(ps): w = Wt[tree.query(ps)[1]]; k = rapikan((ps[:, 1] - (dagu - .045)) / .06)[:, None]; h = np.zeros_like(w); h[:, JN.index('DEF-head')] = 1; s = np.zeros_like(w); s[:, JN.index('DEF-spine.003')] = 1; return h * k + (1 - k) * (.5 * s + .5 * w)
         cangkang(list(np.linspace(atas + .004, dd, 30)), lambda y, x: .013 + .010 * rapikan((dagu - y) / .05) + .004 * np.sin(x * 7 + y * 40) * rapikan((dagu + .01 - y) / .08), lambda x, y: ((x / .80) ** 2 + ((y - (my - .016)) / .068) ** 2) < 1, 'kerudung', ikat, 48)
-    # helm (terpisah)
-    ih = len(bag); H = [atas + .035 - .001]; r0 = .5 * (atas - (my - .055)) + .035; cy = my + .012; th = np.linspace(.12, 2.05, 15); a = np.linspace(-np.pi, np.pi, 32, endpoint=False); hz = z0 + .004
-    lz, lx = (ub[:, 2].max() - ub[:, 2].min()) / 2 + .030, abs(ub[:, 0]).max() + .030; ly = atas - cy + .034; ps = [[lx * np.sin(k) * np.sin(x), cy + ly * np.cos(k), hz + lz * np.sin(k) * np.cos(x)] for k in th for x in a] + [[0, cy + ly, hz]]
-    f = lambda j, i: [[j * 32 + i, (j + 1) * 32 + i, j * 32 + (i + 1) % 32], [j * 32 + (i + 1) % 32, (j + 1) * 32 + i, (j + 1) * 32 + (i + 1) % 32]]; mk = lambda j, i: abs(a[i] + np.pi / 32) < 1.12 and j >= 6
-    for m, ok, k in (('helm', lambda j, i: not mk(j, i), 1.), ('kaca_helm', lambda j, i: mk(j, i) and j <= 11, 1.02)):
-        t = [x for j in range(14) for i in range(32) if ok(j, i) for x in f(j, i)] + ([[448 + 32, i, (i + 1) % 32] for i in range(32)] if m == 'helm' else []); q, t = ringkas((np.array(ps) - [0, cy, hz]) * k + [0, cy, hz], np.array(t)); w = np.zeros((len(q), len(JN))); w[:, JN.index('DEF-head')] = 1; bag.append((m, q, t, w, np.ones((len(q), 3))))
+    ih = len(bag); buat_helm(bag, atas, my, z0, ub)
     # potong helm agar bahu tidak tertembus: cukup sampai dagu
     return bag, ih, P
 def tulis(nama, bag, ih, P):
@@ -215,7 +221,7 @@ def tulis(nama, bag, ih, P):
             else: o[m] = (v, t, w, c)
         return [(m, *x) for m, x in o.items()]
     me('badan', satu(bag[:ih])); me('helm', satu(bag[ih:])); AN = []; sk = P['DEF-hips'][1] / G0['DEF-hips'][1, 3]
-    pakai = ('Sitting_Idle_Loop', 'Sitting_Talking_Loop') if nama != 'pemain' else ('Jump_Start', 'Jump_Loop', 'Jump_Land', 'Punch_Jab', 'Punch_Cross', 'Hit_Chest', 'Interact')
+    pakai = ('Sitting_Idle_Loop', 'Sitting_Talking_Loop') if nama not in PEMAIN else ('Jump_Start', 'Jump_Loop', 'Jump_Land', 'Punch_Jab', 'Punch_Cross', 'Hit_Chest', 'Interact')
     simp = {}
     def sampler(S, i, o, ty): S.append(dict(input=i, output=a(f32(o), 5126, ty), interpolation='LINEAR'))
     for an in U['animations']:
@@ -242,12 +248,12 @@ def tulis(nama, bag, ih, P):
             CH.append(dict(sampler=len(S) - 1, target=dict(node=id[n], path='rotation')))
         sampler(S, ti, np.vstack([hp, hp[:1]]) if putar_ else hp, 'VEC3'); CH.append(dict(sampler=len(S) - 1, target=dict(node=id['DEF-hips'], path='translation'))); AN.append(dict(name=nm + ('-loop' if putar_ else ''), samplers=S, channels=CH))
     for nm, v, gy in GERAK[nama]:   # semua klip langkah: 1 langkah penuh = 1 detik, laju asli dicatat di gerak.json
-        n = 24 if nama == 'pemain' else 16; k = 3 if nama == 'pemain' else 2; H, T = GR.langkah(BD, v, gy, n, k); rangkai(nm, H, np.arange(n * k + 1) / n); info[nm] = [v, round(T, 4)]
+        n = 24 if nama in PEMAIN else 16; k = 3 if nama in PEMAIN else 2; H, T = GR.langkah(BD, v, gy, n, k); rangkai(nm, H, np.arange(n * k + 1) / n); info[nm] = [v, round(T, 4)]
     for nm, gy, bn in DIAM[nama]: H, l = GR.berdiri(BD, 9.6 if bn == 1 else 8.0, 10, gy, bn, LENGAN.get(nm)); rangkai(nm, H, np.arange(len(H) + 1) / 10)
     INFO[nama] = info
     for j in GR.MOTOR:
         for h, nm in ((0., 'Kemudi_'), (1., 'Henti_')): rangkai(nm + j, GR.kemudi(BD, j, h), np.arange(5) * .5, False)
-        if nama == 'pemain': H = GR.naik(BD, j); rangkai('Naik_' + j, H, np.arange(len(H)) / 24, False)
+        if nama in PEMAIN: H = GR.naik(BD, j); rangkai('Naik_' + j, H, np.arange(len(H)) / 24, False)
     ibm = a(f32(np.array(ib)), 5126, 'MAT4')
     while len(bin) % 4: bin.append(0)
     js = json.dumps(dict(asset=dict(version='2.0', generator='kotabaja orang.py'), scene=0, scenes=[dict(nodes=[0])], nodes=N, meshes=ME, materials=MT, skins=[dict(joints=[id[n] for n in JN], inverseBindMatrices=ibm, skeleton=1)], animations=AN, accessors=AC, bufferViews=BV, buffers=[dict(byteLength=len(bin))])).encode(); js += b' ' * (-len(js) % 4); os.makedirs(OUT, exist_ok=True)

@@ -52,12 +52,13 @@ func _uji() -> void:
 func _tulang(p: Pemain, n: String) -> Vector3: var s: Skeleton3D = p.orang.find_children("*", "Skeleton3D", true, false)[0]; var i := s.find_bone("DEF-" + n); return s.global_transform * s.get_bone_global_pose(i if i >= 0 else s.find_bone("DEF-" + n.replace(".", "_"))).origin
 ## rata-rata laju mendatar ujung kaki selama menapak (0 = menempel sempurna)
 func _luncur(p: Pemain, d: float) -> Array:
-	var L := {}; var j := 0.0; var n := 0
+	var L := {}; var j := 0.0; var n := 0; var r: Skeleton3D = p.orang.luwes.get_parent(); var batas := {}
+	for b in r.get_bone_count(): batas[r.get_bone_name(b).replace("_", ".").trim_prefix("DEF-")] = r.get_bone_global_rest(b).origin.y + .008   # menapak = setinggi sendi saat berdiri diam
 	for i in int(d * 60):
 		await get_tree().process_frame
 		for k in ["toe.L", "toe.R"]:
 			var q := _tulang(p, k); var t: float = q.y - utama.dunia.tinggi(q.x, q.z)
-			if L.has(k) and t < .016 and L[k][1] < .016: j += Vector2(q.x - L[k][0].x, q.z - L[k][0].z).length() * 60; n += 1
+			if L.has(k) and t < batas[k] and L[k][1] < batas[k]: j += Vector2(q.x - L[k][0].x, q.z - L[k][0].z).length() * 60; n += 1
 			L[k] = [q, t]
 	return [j / maxi(n, 1), n]
 func _tangan(p: Pemain) -> Array:
@@ -108,6 +109,11 @@ func _film(k: String, w: String) -> void:
 		"belok": p.taruh(Vector3(-14, 0, -55), 0); utama.yaw = 0; p.masukan = Vector2(0, -1); p.lari = true; await tunggu(2.0); lama = 2.0; aksi = func(t: float) -> void: p.masukan = Vector2(1, 0) if t < .9 else Vector2(0, 1)
 		"naik": p.taruh(Vector3(5.6, 0, -43.0), 0); utama.yaw = -.6; await tunggu(.6); utama.tekan("naik"); lama = 3.4; p.orang.luwes.active = true
 		"orang": p.taruh(Vector3(-30, 0, -50), 0); lama = 4.0; await tunggu(1.0); var L := []; for q in utama.pejalan.O: if q.o.visible: L.append(q.o); L.sort_custom(func(a, b): return a.position.distance_to(p.position) < b.position.distance_to(p.position)); utama.set_process(false); utama.kamera.fov = 45; aksi = func(t: float) -> void: var o: Orang = L[int(t) * 2]; utama.kamera.look_at_from_position(o.position + Vector3(2.2, 1.5, 2.6), o.position + Vector3(0, .9, 0))
+		"kumpul":   # barisan orang hasil pindai + orang buatan sendiri, dari dekat
+			utama.pejalan.set_physics_process(false); utama.set_process(false); lama = 1.5; var L := []; var c := Vector3(-14, 0, -52); for q in utama.pejalan.O: q.o.visible = false
+			for j in ["rp_wanita", "rp_pria1", "wanita2", "rp_pria2", "rp_pria1", "wanita1", "rp_pria2"]: var o := Orang.buat(j, utama.dunia.gabung, utama.pejalan.acak); utama.add_child(o); o.position = c + Vector3((L.size() - 3) * .85, 0, 0); o.position.y = utama.dunia.tinggi(o.position.x, o.position.z); o.main_(["Ngobrol", "Diam", "Hp", "Pinggang", "Telepon", "Tunggu", "Jalan1"][L.size()], 1, 0); L.append(o)
+			p.taruh(c + Vector3(0, 0, 8), 0); aksi = func(t: float) -> void: utama.kamera.fov = 38; utama.kamera.look_at_from_position(c + Vector3(-2.2 + t * 2.4, 1.6, 4.6), c + Vector3(-1.2 + t * 1.4, .95, 0))
+		"hijab": utama.set_process(false); lama = .4; p.taruh(Vector3(-11, 0, -60), 0); aksi = func(_t: float) -> void: utama.kamera.fov = 40; utama.kamera.look_at_from_position(Vector3(-12.6, 1.8, -58.8), Vector3(-9.5, 1.0, -57.5))
 		"hp": utama.pejalan.set_physics_process(false); utama.set_process(false); utama.kamera.fov = 30; lama = .67; var a: Orang = utama.pejalan.O[1].o; var b: Orang = utama.pejalan.O[0].o; a.position = Vector3(-14, utama.dunia.tinggi(-14, -52), -52); b.position = a.position + Vector3(1.1, 0, 0); a.rotation.y = .3; b.rotation.y = .3; a.main_("Telepon", 1, 0); b.main_("Hp", 1, 0); a.A.active = true; b.A.active = true; aksi = func(t: float) -> void: utama.kamera.look_at_from_position(a.position + Vector3(.5, 1.5, 0) + Vector3(sin(t * 9 - 2.4), .05, cos(t * 9 - 2.4)) * 3.2, a.position + Vector3(.5, 1.25, 0))
 		"motor": p.taruh(Vector3(5.6, 0, -42.0), 0); await tunggu(.6); utama.tekan("naik"); await tunggu(4.2); p.taruh(Vector3(196, 0, 53.6), 2.56); utama.yaw = 2.56 - PI / 2; lama = 4.5; aksi = func(t: float) -> void: p.gas = 1.0 if t < 2.2 else 0.0; p.masukan = Vector2(sin(t * 3.2) * .8, 0) if t > .8 else Vector2.ZERO; p.rem_ = 1.0 if t > 3.0 else 0.0
 	var fps := int(OS.get_environment("FILM")) if OS.has_environment("FILM") else 12

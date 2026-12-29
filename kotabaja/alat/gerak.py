@@ -19,6 +19,7 @@ def kurva(x, T, per=None):
     return PchipInterpolator(*zip(*T))(x)
 class Badan:
     """bangun rotasi semua tulang dari parameter yang enak dibaca"""
+    telunjuk = .75; jempol = (.5, .6); jok = (0., 0.); bebas = 0.; telinga = np.zeros(3); hp = .62   # seberapa ikut mengepal; beda untuk orang hasil pindai
     def __init__(s, P, JN, IND, G0, m2q): s.P, s.JN, s.IND, s.G0, s.m2q = P, JN, IND, G0, m2q; s.kaki = np.linalg.norm(P['DEF-shin.L'] - P['DEF-thigh.L']) + np.linalg.norm(P['DEF-foot.L'] - P['DEF-shin.L']); s.tumit = {k: np.array([P['DEF-foot.' + k][0], 0, P['DEF-foot.' + k][2] - .045]) for k in 'LR'}; s.bola = {k: np.array([P['DEF-toe.' + k][0], .0, P['DEF-toe.' + k][2] + .012]) for k in 'LR'}
     def telapak(s, k, z, x, pitch, yaw):
         """posisi mata kaki bila telapak datar di (x,z) lalu berputar di tumit (pitch>0, jari naik) atau di bola kaki (pitch<0)"""
@@ -45,7 +46,7 @@ class Badan:
             elif 'hand' in n:
                 if R[n] is None: R[n] = R[p]
             elif 'f_' in n or 'thumb' in n:
-                h = f'DEF-hand.{k}'; j = int(n.split('.')[1]); g = lengan[k].get('jari', jari); q = (g[0] * (.75 if 'index' in n else 1.12 if 'pinky' in n else 1.)) if 'f_' in n else g[1] * .35; R[n] = R[p] @ (Rz(-sg * q) if 'f_' in n else Ry(sg * q * .5) @ Rz(-sg * q * .6))
+                h = f'DEF-hand.{k}'; j = int(n.split('.')[1]); g = lengan[k].get('jari', jari); q = (g[0] * (s.telunjuk if 'index' in n else 1.12 if 'pinky' in n else 1.)) if 'f_' in n else g[1] * .35; R[n] = R[p] @ (Rz(-sg * q) if 'f_' in n else Ry(sg * q * s.jempol[0]) @ Rz(-sg * q * s.jempol[1]))
             elif 'thigh' in n: K = kaki[k]; f = n.replace('thigh', 'shin'); h = n.replace('thigh', 'foot'); R[n], R[f] = s.ik(Q[n], K[0], P[f] - P[n], P[h] - P[f], K[3], Rp)
             elif 'foot' in n: R[n] = kaki[k][1]
             elif 'toe' in n: R[n] = kaki[k][2]
@@ -83,7 +84,10 @@ def langkah(B, v, gaya='pria', n=24, putaran=3, benih=1):
         if not lari: A = herm(t, A0, A1, v0 * [1, .75, .9], v1 * [1, .55, 1.0]); A[1] += .030 * np.sin(np.pi * np.clip(t, 0, 1)) ** 2 * (1 - t) - 0; pt = kurva(t, [(0, PT[-1][1]), (.13, PT[-1][1] * .93), (.45, -6), (.72, 14), (1, 19)])
         else:
             na = np.interp(v, [2.5, 6.2], [.07, .17]) * k; A = herm(t, A0, A1, v0 * [1, .9, .55], v1 * [1, .6, .42]); A[1] += na * np.sin(np.pi * t ** .80) ** 2 * (1 - .35 * t); pt = kurva(t, [(0, -62), (.20, -74 - 2 * v), (.55, -26), (.80, 6), (1, PT[0][1])])
-        R = Ry(yw) @ Rx(-pt * D); jr = Ry(yw) @ Rx(-min(0, 0) - pt * D + (0 if t > .35 else -(1 - t / .35) * (-PT[-1][1]) * D * .8)); A[0] += sg * .012 * np.sin(np.pi * t); return A, R, jr
+        R = Ry(yw) @ Rx(-pt * D); jr = Ry(yw) @ Rx(-min(0, 0) - pt * D + (0 if t > .35 else -(1 - t / .35) * (-PT[-1][1]) * D * .8)); A[0] += sg * .012 * np.sin(np.pi * t)
+        if B.bebas:   # sepatu panjang: ujung kaki harus lepas dari lantai begitu mulai mengayun
+            pj = P['DEF-toe.' + s] - P['DEF-foot.' + s]; A[1] += max(0, P['DEF-toe.' + s][1] + B.bebas * lembut(t / .07) * (1 - lembut((t - .6) / .3)) - (A + R @ pj)[1])
+        return A, R, jr
     N = n * putaran; F = np.arange(N) / n
     def halus(a, h=(1, 2)):   # variasi kecil antar langkah, tetap menyambung
         return sum(a * acak.normal() * np.cos(TAU * j * F / putaran + acak.random() * TAU) for j in h)
@@ -147,12 +151,12 @@ def ngobrol(L, t, n, B, p, Rd, lama=8.0):
     for k, e, s in (('R', bk, 0.), ('L', b2, 1.7)): L[k].update(ayun=(4 + 20 * e + 4 * g(6, s) * e) * D, buka=(9 + 7 * e + 3 * g(7, s) * e) * D, siku=(18 + 66 * e + 13 * g(5, s + 1) * e) * D, puntir=.10 + .22 * e + .26 * g(4, s) * e, telapak=.22 + .9 * e + .2 * g(6, s) * e, gelang=.05 - .18 * e * g(7, s), jari=(.42 - .16 * e, .3))
     return dict(kepala=(.05 * g(6, .4) + .03 * g(9, 1), .10 * g(2, 1), .04 * g(3, .5)))
 def main_hp(L, t, n, B, p, Rd):
-    for k, sg in (('L', 1), ('R', -1)): L[k].update(ayun=(24 + n) * D, buka=6 * D, siku=(88 + 2 * n + (2.5 * np.sin(TAU * t) if sg < 0 else 0)) * D, puntir=.62, telapak=1.35, gelang=.0, jari=(.75, 1.3))
+    for k, sg in (('L', 1), ('R', -1)): L[k].update(ayun=(24 + n) * D, buka=6 * D, siku=(88 + 2 * n + (2.5 * np.sin(TAU * t) if sg < 0 else 0)) * D, puntir=B.hp, telapak=1.35, gelang=.0, jari=(.75, 1.3))
     return dict(kepala=(.50, 0, 0), lirik=.12)
 def telepon(L, t, n, B, p, Rd):   # HP menempel di telinga kanan, telapak menghadap kepala
     P = B.P; kp = np.array(p) + Rd @ (P['DEF-head'] - P['DEF-hips']); u = P['DEF-hand.R'] - P['DEF-forearm.R']; u /= np.linalg.norm(u); m = np.array([0, -1., 0]); m -= u * (m @ u); m /= np.linalg.norm(m)
     d = np.array([.20, .90, .20]); d /= np.linalg.norm(d); h = np.array([1., -.1, .15]); h -= d * (h @ d); h /= np.linalg.norm(h); R = np.stack([d, h, np.cross(d, h)], 1) @ np.stack([u, m, np.cross(u, m)], 1).T
-    L['R'].clear(); L['R'].update(ke=kp + [-.118, -.085 + .003 * n, .030], siku=(-.75, -.75, .35), tangan=Rd @ R, jari=(.55, .5), angkat=.05); return dict(kepala=(.05, 0, -.07), lirik=.45)
+    L['R'].clear(); L['R'].update(ke=kp + B.telinga + [-.118, -.085 + .003 * n, .030], siku=(-.75, -.75, .35), tangan=Rd @ R, jari=(.55, .5), angkat=.05); return dict(kepala=(.05, 0, -.07), lirik=.45)
 def pinggang(L, t, n, B, p, Rd):
     q = B.P['DEF-hips']; L['R'].clear(); L['R'].update(ke=(p[0] - .185, p[1] + .10, -.035), siku=(-1., -.05, -.55), tangan=Ry(.95) @ Rz(.55) @ Rx(-.4), jari=(.55, .5), angkat=.03); return {}
 def tunggu(L, t, n, B, p, Rd):   # tangan di belakang
@@ -174,7 +178,7 @@ def jangkau(B, j):
         if r < ln * .93: break
     return B._jk[j]
 def duduk(B, j, st=0., henti=0.):
-    m = MOTOR[j]; dz, dc = jangkau(B, j); c = (m['condong'] + dc) * (1 - .12 * henti); G = Rot.from_rotvec(POROS[1] * st).as_matrix(); pg = np.array(m['duduk']) + [.012 * st + .035 * henti, 0, dz + .02 * henti]; Rp = Rz(-.05 * henti) @ Rx(c * .55); Rd = Ry(st * .22) @ Rz(.02 * henti) @ Rx(c * 1.15); hd = Ry(st * .55) @ Rx(c * .12 + m.get('tunduk', 0)); K = {}; L = {}
+    m = MOTOR[j]; dz, dc = jangkau(B, j); c = (m['condong'] + dc) * (1 - .12 * henti); G = Rot.from_rotvec(POROS[1] * st).as_matrix(); pg = np.array(m['duduk']) + [.012 * st + .035 * henti, B.jok[0], B.jok[1] + dz + .02 * henti]; Rp = Rz(-.05 * henti) @ Rx(c * .55); Rd = Ry(st * .22) @ Rz(.02 * henti) @ Rx(c * 1.15); hd = Ry(st * .55) @ Rx(c * .12 + m.get('tunduk', 0)); K = {}; L = {}
     for k, sg in (('L', 1), ('R', -1)):
         a = np.array(m['kaki']) * [sg, 1, 1]; R = Ry(sg * .12) @ Rx(.05); lu = np.array([sg * .55, 1, .3])
         if sg > 0 and henti > 0: A, Rt = B.telapak('L', m['turun'][1], m['turun'][0], 0, .22); a = a * (1 - henti) + A * henti; lu = np.array([.5, .6, 1.]); R = Rt

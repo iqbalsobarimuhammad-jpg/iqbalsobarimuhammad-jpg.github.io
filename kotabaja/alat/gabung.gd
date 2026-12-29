@@ -4,10 +4,12 @@ extends SceneTree
 const CELAH := {"cat": 1, "kulit": 2, "baju": 3, "celana": 4, "kerudung": 5, "helm": 6, "lampu_depan": 7, "lampu_belakang": 8, "lampu_hangat": 9, "lampu_putih": 10}
 func _initialize() -> void:
 	var B: Node = load("res://skrip/bahan.gd").new(); var jumlah := 0
-	for f in ["model/mpv", "model/hatch", "model/angkot", "model/truk", "model/matic", "model/bebek", "model/sport", "model/perabot", "model/landmark", "orang/pemain", "orang/pria1", "orang/pria2", "orang/bapak", "orang/wanita1", "orang/wanita2"]:
+	for f in ["model/mpv", "model/hatch", "model/angkot", "model/truk", "model/matic", "model/bebek", "model/sport", "model/perabot", "model/landmark", "orang/pemain", "orang/pria1", "orang/pria2", "orang/bapak", "orang/wanita1", "orang/wanita2", "orang_rp/rp_pemain", "orang_rp/rp_pria1", "orang_rp/rp_pria2", "orang_rp/rp_wanita"]:
+		if not ResourceLoader.exists("res://aset/%s.glb" % f): continue
 		var s: Node = load("res://aset/%s.glb" % f).instantiate(); var nama: String = f.get_file()
 		for m in s.find_children("*", "MeshInstance3D", true, false):
-			var h := satukan(m.mesh, B, nama == "perabot" or nama == "landmark", nama in ["pemain", "pria1", "pria2", "bapak", "wanita1", "wanita2"]); var p := "res://aset/gabung/%s_%s.res" % [nama, m.name]
+			if f.begins_with("orang_rp/") and m.name == "badan": continue   # badannya dikunci terpisah (kemas_orang.gd)
+			var h := satukan(m.mesh, B, nama == "perabot" or nama == "landmark", nama in ["pemain", "pria1", "pria2", "bapak", "wanita1", "wanita2"] or nama.begins_with("rp_")); var p := "res://aset/%s/%s_%s.res" % ["orang_rp" if nama.begins_with("rp_") else "gabung", nama, m.name]
 			if ResourceSaver.save(h, p, ResourceSaver.FLAG_COMPRESS) != OK: push_error("gagal simpan " + p)
 			jumlah += 1
 		if f.begins_with("model/") and not nama in ["perabot", "landmark"]:   # versi satu jaring (roda ikut) untuk jarak jauh & parkir

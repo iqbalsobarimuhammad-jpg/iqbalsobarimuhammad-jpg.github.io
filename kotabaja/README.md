@@ -1,7 +1,7 @@
 # Kota Baja (nama sementara)
 
 Game dunia terbuka di jalanan Cilegon. Godot 4.8, renderer Mobile, Android.
-Versi 0.2.1 = tes gerak: Bundaran Landmark dan jalan di sekitarnya, radius 330 m.
+Versi 0.3.0 = tes gerak dan orang hasil pindai: Bundaran Landmark dan jalan di sekitarnya, radius 330 m.
 
 ## Isi
 - `utama.tscn`, `skrip/` : permainan (dunia, pemain, motor, lalu lintas, pejalan, kontrol sentuh)
@@ -23,6 +23,12 @@ Butuh Python 3.13 (bpy, numpy, scipy, shapely, pyarrow, pillow) dan data sumber 
 4. `python alat/dunia.py --peta <folder parquet Overture>`
 5. `godot --headless --path . --import` lalu `godot --headless --path . -s alat/gabung.gd`
 
+## Orang hasil pindai (Renderpeople)
+Pemain dan sebagian pejalan memakai model gratis Renderpeople. Lisensinya membolehkan dipakai di game, tapi melarang filenya disebar, jadi `aset/orang_rp/` tidak ada di repo ini dan di APK modelnya terkunci (AES). Tanpa folder itu game tetap jalan dengan orang buatan sendiri.
+1. Unduh sendiri "Animated People" format FBX dari renderpeople.com/free-3d-people, bongkar jadi folder `manuel/`, `nathan/`, `sophia/` (dan model posed ke `posed/`)
+2. `python alat/orang_asli.py <rp_pemain|rp_pria1|rp_pria2|rp_wanita|rp_hijab> --sumber <folder MakeHuman + Quaternius> --rp <folder tadi> --mentah <folder sementara>`
+3. `godot --headless --path . -s alat/kemas_orang.gd -- <folder sementara>`, lalu `--import` dan `alat/gabung.gd` seperti biasa
+
 ## Uji dan APK
 - `godot --headless --fixed-fps 60 --path . res://utama.tscn -- uji`
 - `alat/apk.sh <kunci.properties> <keluaran.apk>` (kunci tetap di luar repo)
@@ -31,5 +37,6 @@ Butuh Python 3.13 (bpy, numpy, scipy, shapely, pyarrow, pillow) dan data sumber 
 - Bentuk jalan dan bangunan: (c) kontributor OpenStreetMap, ODbL 1.0; Overture Maps Foundation; Google Open Buildings, CC BY 4.0; Microsoft Buildings, ODbL. Data turunan di `aset/dunia/` ikut ODbL 1.0.
 - Tekstur, langit, daun: Poly Haven, CC0
 - Gerakan lompat, duduk di bangku: Quaternius Universal Animation Library, CC0. Jalan, lari, diam, naik motor: dihitung sendiri oleh `alat/gerak.py`
-- Bentuk tubuh: MakeHuman / MPFB2, CC0
+- Bentuk tubuh orang buatan sendiri: MakeHuman / MPFB2, CC0
+- Orang hasil pindai: (c) Renderpeople GmbH, dipakai menurut syaratnya (render waktu nyata dalam game); file model tidak disertakan
 - Suara, kendaraan, menara, dan perabot jalan: dibuat sendiri. Nama toko karangan.
