@@ -1,5 +1,5 @@
 """Tempat-tempat yang bisa dimasuki pemain. Letaknya dari peta terbuka; bentuk, isi, dan nama toko/sekolah karangan."""
-import numpy as np, merak
+import numpy as np, merak, kawasan as kws
 from gedung import Gd, blok, isi_ruang, tiang_bendera, pagar_keliling, kios, lapangan, KREM, PUTIH, ABU, KAYU, KAYU2, STN, HTM, SERAGAM
 KRM = (.86, .82, .72)
 # nama: [pusat (x, y), sudut sumbu x (derajat), lebar, dalam, jarak muat]

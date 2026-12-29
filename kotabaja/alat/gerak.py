@@ -153,6 +153,13 @@ def ngobrol(L, t, n, B, p, Rd, lama=8.0):
 def main_hp(L, t, n, B, p, Rd):
     for k, sg in (('L', 1), ('R', -1)): L[k].update(ayun=(24 + n) * D, buka=6 * D, siku=(88 + 2 * n + (2.5 * np.sin(TAU * t) if sg < 0 else 0)) * D, puntir=B.hp, telapak=1.35, gelang=.0, jari=(.75, 1.3))
     return dict(kepala=(.50, 0, 0), lirik=.12)
+def las(L, t, n, B, p, Rd):   # menunduk, stang las di tangan kanan, tangan kiri menahan benda kerja; bergeser pelan
+    s = .5 + .5 * np.sin(TAU * t / 4)
+    for k, a in (('L', 0.), ('R', 1.)): L[k].update(ayun=(27 + 5 * s * a + n * .5) * D, buka=(5 + 3 * a) * D, siku=(56 - 7 * s * a) * D, puntir=.42 + .10 * a, telapak=1.1, gelang=-.10 * a, jari=(.85, 1.2) if a else (.45, .6))
+    return dict(kepala=(.46, .03 * np.sin(TAU * t / 4), 0), lirik=.0)
+def kerja(L, t, n, B, p, Rd):   # kedua tangan bergantian mengambil dan menata barang di depan perut
+    for k, a in (('L', 0.), ('R', np.pi)): s = .5 + .5 * np.sin(TAU * t / 2 + a); L[k].update(ayun=(16 + 22 * s) * D, buka=(7 + 7 * (1 - s)) * D, siku=(74 - 26 * s) * D, puntir=.30 + .2 * (1 - s), telapak=.8 + .3 * s, gelang=.06 * s, jari=(.35 + .45 * (1 - s), .7))
+    return dict(kepala=(.34, .07 * np.sin(TAU * t / 2), 0), lirik=.0)
 def telepon(L, t, n, B, p, Rd):   # HP menempel di telinga kanan, telapak menghadap kepala
     P = B.P; kp = np.array(p) + Rd @ (P['DEF-head'] - P['DEF-hips']); u = P['DEF-hand.R'] - P['DEF-forearm.R']; u /= np.linalg.norm(u); m = np.array([0, -1., 0]); m -= u * (m @ u); m /= np.linalg.norm(m)
     d = np.array([.20, .90, .20]); d /= np.linalg.norm(d); h = np.array([1., -.1, .15]); h -= d * (h @ d); h /= np.linalg.norm(h); R = np.stack([d, h, np.cross(d, h)], 1) @ np.stack([u, m, np.cross(u, m)], 1).T

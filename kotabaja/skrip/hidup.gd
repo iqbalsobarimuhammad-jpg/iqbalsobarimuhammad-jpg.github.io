@@ -40,6 +40,11 @@ func _buat(g: Dictionary) -> Node3D:
 			if gelap: c = Color(c.r * .16, c.g * .16, c.b * .19, c.a)
 			p = _butir(26, 11.0, c, Color(c, c.a * .5), g.w * 1.6, g.w * 7.0, 3.4, 8.0, g.w * .4)
 		"percik": p = _butir(26, .75, Color(1, .75, .30, .9), Color(1, .3, .05, .7), .10, .05, 5.0, 55.0, .3, -9.0, true); n.add_child(_nyala(Color(1, .55, .15, .30), 6.0))
+		"las":   # busur las: titik biru-putih yang berkedip, percikan jatuh, asap tipis
+			p = _butir(16, .5, Color(1, .86, .55, .95), Color(1, .40, .08, .6), .05, .025, 2.6, 70.0, .04, -9.0, true); var a1 := _nyala(Color(.55, .75, 1.0, .55), 1.1); a1.name = "busur"; n.add_child(a1); var a2 := _nyala(Color(1, 1, 1, 1), .15); a2.name = "inti"; n.add_child(a2)
+			var l := OmniLight3D.new(); l.name = "cahaya"; l.light_color = Color(.62, .80, 1.0); l.omni_range = 5.5; l.shadow_enabled = false; l.light_energy = 2.0; l.position = Vector3(0, .35, 0); l.distance_fade_enabled = true; l.distance_fade_begin = 24.0; l.distance_fade_length = 6.0; n.add_child(l)
+		"barang":   # barang berjajar di atas ban berjalan
+			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; var b2 := BoxMesh.new(); b2.size = Vector3(g.u[0], g.u[1], g.u[2]); var w2 := StandardMaterial3D.new(); w2.albedo_color = Color(g.c[0], g.c[1], g.c[2]); w2.roughness = .7; b2.material = w2; mm.mesh = b2; mm.instance_count = int(g.n); var h2 := MultiMeshInstance3D.new(); h2.name = "deret"; h2.multimesh = mm; h2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; h2.custom_aabb = AABB(Vector3(-1, -1, -2), Vector3(u.length() + 2, 2, 4)); n.add_child(h2)
 		"api": p = _butir(16, .9, Color(1, .62, .16, .85), Color(1, .22, .04, .5), 1.7, 1.0, 5.5, 10.0, .3, 1.0, true); n.add_child(_nyala(Color(1, .45, .12, .35), 14.0 if gelap else 6.0))
 	if p: n.add_child(p); p.visibility_range_end = 900.0 if g.j in ["asap", "api"] else 110.0
 	n.set_meta("g", [g, a, b]); return n
@@ -51,14 +56,22 @@ func _process(dt: float) -> void:
 		_t = .6; var mau := {}
 		for t: Dunia.Bagian in dunia.tempat.values():
 			if not t.siap: continue
-			var G: Array = t.isi.get("gerak", []); for i in G.size(): var g: Dictionary = G[i]; if P.distance_to(Vector3(g.a[0], g.a[1], g.a[2])) < (900.0 if g.j in ["asap", "api"] else 170.0): mau[t.nama + str(i)] = g
+			var G: Array = t.isi.get("gerak", []); for i in G.size(): var g: Dictionary = G[i]; if P.distance_to(Vector3(g.a[0], g.a[1], g.a[2])) < (900.0 if g.j in ["asap", "api"] else (75.0 if g.j in ["las", "barang"] else 170.0)): mau[t.nama + str(i)] = g
+		var W_: Array = dunia.D.get("gerak", []); for i in W_.size(): var g: Dictionary = W_[i]; if P.distance_to(Vector3(g.a[0], g.a[1], g.a[2])) < 700.0: mau["luas" + str(i)] = g
 		var tanda: bool = utama.atur.malam; if has_meta("malam") and get_meta("malam") != tanda: for k in _ada.keys(): if _ada[k].get_meta("g")[0].j in ["asap", "api"]: _ada[k].queue_free(); _ada.erase(k)
 		set_meta("malam", tanda)
 		for k in _ada.keys(): if not mau.has(k): _ada[k].queue_free(); _ada.erase(k)
-		for k in mau: if not _ada.has(k): _ada[k] = _buat(mau[k]); break
+		var baru := mau.keys().filter(func(k): return not _ada.has(k)); baru.sort_custom(func(a, b): return P.distance_squared_to(Vector3(mau[a].a[0], mau[a].a[1], mau[a].a[2])) < P.distance_squared_to(Vector3(mau[b].a[0], mau[b].a[1], mau[b].a[2])))
+		for k in baru.slice(0, 2): _ada[k] = _buat(mau[k])   # yang terdekat dulu
+		if baru.size() > 2: _t = .12
 	for k in _ada:
 		var n: Node3D = _ada[k]; var m: Array = n.get_meta("g"); var g: Dictionary = m[0]
 		if g.j == "bilah": var f := fposmod(_jam / g.t, 1.0); n.position = (m[1] as Vector3).lerp(m[2], f); n.scale = Vector3(1.0 + f * 1.2, 1.0 - f * .7, 1)
+		elif g.j == "las":   # menyala beberapa detik, berhenti sebentar, menyala lagi
+			var f := fposmod(_jam + g.t * 2.3, 7.0) < 5.2; var kd := randf_range(.55, 1.0) if f else 0.0; n.get_node("busur").scale = Vector3.ONE * maxf(kd, .01); n.get_node("inti").scale = Vector3.ONE * maxf(kd, .01); n.get_node("cahaya").light_energy = 2.6 * kd; (n.get_child(n.get_child_count() - 1) as CPUParticles3D).emitting = f
+		elif g.j == "barang":
+			var mm: MultiMesh = n.get_node("deret").multimesh; var L := (m[2] as Vector3).distance_to(m[1]); var f := fposmod(_jam / g.t, 1.0)
+			for i in mm.instance_count: mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(fposmod(f + float(i) / mm.instance_count, 1.0) * L, g.u[1] / 2.0 + .01, 0)))
 		elif g.j == "derek":
 			var f := .5 - .5 * cos(_jam / g.t * TAU); f = smoothstep(.1, .9, f); n.position = (m[1] as Vector3).lerp(m[2], f); var tr: Node3D = n.get_node("troli"); tr.position.z = sin(_jam / g.t * TAU * 1.7) * g.w * .28
 	for x in kapal:

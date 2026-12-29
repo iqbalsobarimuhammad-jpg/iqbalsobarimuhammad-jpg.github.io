@@ -179,7 +179,7 @@ func _tangan(p: Pemain) -> Array:
 func jari(i: int, p: Vector2, tekan: bool) -> void: var e := InputEventScreenTouch.new(); e.index = i; e.position = p; e.pressed = tekan; Input.parse_input_event(e); await get_tree().process_frame; await get_tree().process_frame
 func geser(i: int, p: Vector2, r: Vector2) -> void: var e := InputEventScreenDrag.new(); e.index = i; e.position = p; e.relative = r; Input.parse_input_event(e); await get_tree().process_frame; await get_tree().process_frame
 func _sentuh() -> void:
-	var k: Kontrol = utama.kontrol; var p: Pemain = utama.pemain; k.set_process(true); p.taruh(Vector3(-14, 0, -55), 0); await tunggu(.3); var u := get_window().get_screen_transform(); var a := p.global_position; var y: float = utama.yaw
+	var k: Kontrol = utama.kontrol; var p: Pemain = utama.pemain; k.set_process(true); p.taruh(Vector3(0, 0, -48), 0); await tunggu(.3); var u := get_window().get_screen_transform(); var a := p.global_position; var y: float = utama.yaw
 	await jari(0, u * Vector2(200, 560), true); await geser(0, u * Vector2(200, 470), Vector2(0, -90)); await jari(1, u * Vector2(800, 300), true); await geser(1, u * Vector2(900, 300), Vector2(100, 0)); cek("dua jari: jalan + putar kamera", k.stik.y < -.9 and absf(utama.yaw - y) > .3, [k.stik, utama.yaw - y]); await tunggu(1.0); cek("stik menggerakkan orang", a.distance_to(p.global_position) > .9, a.distance_to(p.global_position))
 	await jari(1, u * Vector2(900, 300), false); await jari(2, u * k.tombol.lari[0], true); await tunggu(2.2); cek("tahan Lari jadi sprint", p.laju > 5, p.laju); await jari(2, u * k.tombol.lari[0], false); await jari(0, u * Vector2(200, 470), false); await tunggu(.8); cek("lepas jari berhenti", p.laju < .2, p.laju)
 	for x in 2: await jari(0, u * Vector2(200, 560), true)
@@ -247,7 +247,7 @@ func _uji_gedung(L: Array) -> void:
 		var jatuh := []; for o in d.tempat[n].isi.orang: if absf(d.tinggi_di(o[0], o[2], o[1] + .1) - o[1]) > .12: jatuh.append([d.setempat(n, Vector3(o[0], 0, o[2])).snapped(Vector2(.1, .1)), o[1], d.tinggi_di(o[0], o[2], o[1] + .1)])
 		cek(n + ": orang berdiri di lantai", jatuh.is_empty(), jatuh)
 		# pemain sungguhan berjalan mengikuti jalur terjauh
-		for t in {"rumah": ["bangun"], "tk": ["dalam"], "sd": ["dalam"], "smp": ["atas"], "sma": ["atas"], "untirta": ["puncak", "bengkel"], "mall": ["lantai1", "bioskop", "studio"], "baja": ["kendali", "tanur", "gudang"], "terminal": ["atas", "jembatan"], "sosoro": ["pintu_kapal", "bermain"], "pelabuhan": ["geladak", "penumpang", "anjungan"]}[n]:
+		for t in {"rumah": ["bangun"], "tk": ["dalam"], "sd": ["dalam"], "smp": ["atas"], "sma": ["atas"], "untirta": ["puncak", "bengkel"], "mall": ["lantai1", "bioskop", "studio"], "baja": ["kendali", "tanur", "gudang"], "fabrikasi": ["las", "potong", "cat"], "kemasan": ["kemas", "adonan", "gudang"], "pembangkit": ["turbin", "kendali", "ketel"], "terminal": ["atas", "jembatan"], "sosoro": ["pintu_kapal", "bermain"], "pelabuhan": ["geladak", "penumpang", "anjungan"]}[n]:
 			var tj := Vector3(T[t][0], T[t][1], T[t][2]); var k = _cari(G, tj, 1.5); if k == null: cek(n + " ke " + t, false, "tidak ada jalur"); continue
 			var J := []; while k != null: J.push_front(G[k][0]); k = G[k][1]
 			p.taruh(m, 0); p.lari = true; var i := 0; var f := 0; var mandek := 0; var maks := -9.0
@@ -350,11 +350,11 @@ func _film(k: String, w: String) -> void:
 		var q := w.split(":"); w = q[1]; var v := func(t: String) -> Vector3: var c := t.split_floats(","); return ke(q[2], c[0], c[1], c[2])
 		var A: Vector3 = v.call(q[3]); var A1: Vector3 = v.call(q[4]); var B: Vector3 = v.call(q[5]); var B1: Vector3 = v.call(q[6]); p.taruh((A + B) / 2, 0); lama = float(q[7]); await tunggu(3.0); utama.set_process(false); p.visible = false; p.set_physics_process(false)
 		aksi = func(t: float) -> void: var u := smoothstep(0.0, 1.0, t / lama); utama.kamera.fov = 62; utama.kamera.look_at_from_position(A.lerp(B, u), A1.lerp(B1, u))
-	elif w == "kemerak":   # naik mobil di jalan raya Merak
+	elif w in ["kemerak", "kekawasan"]:   # naik mobil di jalan raya Merak, atau di jalan kawasan industri
 		var c: Curve3D
 		for i in utama.dunia.D.rute.size():
-			if utama.dunia.D.rute[i].n == "TS0": c = utama.lalu.rute[i]
-		var s0 := 14250.0; var P := c.sample_baked(s0); var ar := c.sample_baked(s0 + 3) - P; var kj := Kendaraan.buat("mpv", utama.dunia.gabung, Color(.75, .1, .1)); utama.add_child(kj); kj.position = P; kj.rotation.y = atan2(-ar.z, ar.x); p.taruh(P + kj.basis * Vector3(0, 0, 2), 0); await tunggu(2.0); p.naik(kj); await tunggu(4.5); p.laju = 14; utama.yaw = p.arah - PI / 2; utama._yaw = utama.yaw; lama = 7.0
+			if utama.dunia.D.rute[i].n == ("TS0" if w == "kemerak" else "LINGKAR0"): c = utama.lalu.rute[i]
+		var s0 := 14250.0 if w == "kemerak" else 3190.0; var P := c.sample_baked(s0); var ar := c.sample_baked(s0 + 3) - P; var kj := Kendaraan.buat("mpv", utama.dunia.gabung, Color(.75, .1, .1)); utama.add_child(kj); kj.position = P; kj.rotation.y = atan2(-ar.z, ar.x); p.taruh(P + kj.basis * Vector3(0, 0, 2), 0); await tunggu(2.0); p.naik(kj); await tunggu(4.5); p.laju = 14; utama.yaw = p.arah - PI / 2; utama._yaw = utama.yaw; lama = 7.0
 		aksi = func(_t: float) -> void:
 			var s2 := c.get_closest_offset(Vector3(p.global_position.x, 0, p.global_position.z)); var d := c.sample_baked(s2 + 9.0 + p.laju * .5) - p.global_position; var bd := wrapf(atan2(-d.z, d.x) - p.arah, -PI, PI); p.masukan = Vector2(clampf(-bd * 2.6, -1, 1), 0); p.gas = 1.0 if p.laju < 17 else 0.0
 	elif w.contains(":"):   # ikut:tempat:dari:ke:mulai(m):lama:lari — berjalan di jalur sungguhan, kamera permainan
@@ -386,7 +386,7 @@ func _film(k: String, w: String) -> void:
 ## pemakaian memori di beberapa tempat (MB): biasa, gambar kartu, tekstur, bufer
 func _memori() -> void:
 	utama.kontrol.set_process(false); utama.atur.mutu = 1; utama.terapkan()
-	for n in ["-", "rumah", "mall", "untirta", "sma", "baja", "terminal", "sosoro", "pelabuhan", "-"]:
+	for n in ["-", "rumah", "mall", "untirta", "sma", "baja", "fabrikasi", "kemasan", "pembangkit", "terminal", "sosoro", "pelabuhan", "-"]:
 		var P := Vector3(40, 0, -30); if n != "-": var TT: Dictionary = utama.dunia.D.tempat[n].titik; var t: Array = TT.get("dalam", TT.masuk); P = Vector3(t[0], t[1], t[2])
 		utama.pemain.taruh(P, 0); await tunggu(2.5); var M := func(k: int) -> int: return int(RenderingServer.get_rendering_info(k) / 1048576.0)
 		var rss := 0; for b in FileAccess.get_file_as_string("/proc/self/status").split("\n"): if b.begins_with("VmRSS"): rss = b.replace("VmRSS:", "").strip_edges().to_int() / 1024

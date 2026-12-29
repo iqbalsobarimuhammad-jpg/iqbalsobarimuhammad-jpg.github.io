@@ -7,7 +7,7 @@ PUTIH, KREM, ABU, HTM, KAYU, KAYU2 = (.90, .89, .86), (.86, .80, .68), (.55, .56
 STN = (.62, .63, .65); PAPAN = (.03, .22, .13)
 class Tanda:   # noqa
     """atlas tulisan: tempat dipesan saat membangun, digambar di akhir"""
-    U, V = 2048, 4096
+    U, V = 3072, 4096
     def __init__(s): s.y = 0; s.L = []; s.ada = {}; s.rak = []   # satu rak per tinggi huruf
     def pesan(s, teks, rasio, bg, fg, tinggi=64, bentuk=''):
         k = (teks, round(rasio, 2), bg, fg, bentuk)
@@ -15,6 +15,11 @@ class Tanda:   # noqa
         if tinggi * rasio > 1000: tinggi = max(48, int(1000 / rasio) // 8 * 8)   # papan sangat lebar tidak perlu setajam itu
         w = min(int(tinggi * rasio), s.U - 4)
         R = [r for r in s.rak if tinggi <= r[2] <= tinggi * 1.5 + 8 and r[0] + w + 4 <= s.U]; r = min(R, key=lambda r: (r[2], s.U - r[0])) if R else None   # rak yang paling pas
+        while r is None and s.y + tinggi + 4 > s.V - 8:   # hampir penuh: pakai sisa rak mana pun, kalau perlu huruf sedikit lebih kecil
+            R = [r_ for r_ in s.rak if tinggi <= r_[2] and r_[0] + w + 4 <= s.U]; r = min(R, key=lambda r_: r_[2]) if R else None
+            if r is None: tinggi = int(tinggi * .85); w = min(int(tinggi * rasio), s.U - 4)
+            if tinggi < 20: raise SystemExit('atlas tanda penuh')
+            s.kecil = getattr(s, 'kecil', 0) + 1
         if r is None:
             r = [0, s.y, tinggi]; s.rak.append(r); s.y += tinggi + 4
             if s.y > s.V: raise SystemExit('atlas tanda penuh')
@@ -33,7 +38,7 @@ class Tanda:   # noqa
             baris = teks.split('\n'); n = len(baris); u = int(h * .74 / n); f = ImageFont.truetype(F % ('ExtraBold' if n == 1 or bentuk != 'kecil' else 'Bold'), u)
             while max(d.textlength(b, font=f) for b in baris) > w * .92: u -= 1; f = ImageFont.truetype(F % 'ExtraBold', u)
             for i, b in enumerate(baris): d.text((x + w / 2, y + h * (i + .5) / n), b, font=f, fill=w8(fg), anchor='mm')
-        im.save(path, quality=93); print('tanda', len(s.L), 'tinggi terpakai', s.y)
+        im.save(path, quality=93); print('tanda', len(s.L), 'tinggi terpakai', s.y, 'diselipkan', getattr(s, 'kecil', 0))
 TANDA = Tanda()
 class Gd:
     def __init__(s, nama, c, a, h=0.):
@@ -162,6 +167,7 @@ class Gd:
         for P in (((X0, Y0), (X1, Y0)), ((X1, Y1), (X0, Y1))): s.tegak('polos', *P, e - .14, e + .03, (.35, .22, .16))
     def orang(s, x, y, h, a, j, gaya, baju=None, celana=None, skala=1., helm=None):
         """a = arah hadap setempat (derajat, 0 = +x, 90 = +y)"""
+        helm = KNG if helm == BRU else helm   # tiga warna saja: kuning pekerja, merah petugas keselamatan, putih pimpinan
         p = s.lok(x, y); b = s.sudut() + np.radians(a); s.ORANG.append([r2(p[0]), r2(h), r2(-p[1]), r2(np.arctan2(np.cos(b), -np.sin(b))), j, gaya, [r2(v) for v in baju] if baju is not None else None, [r2(v) for v in celana] if celana is not None else None, skala] + ([list(helm)] if helm else [])); s.bayang(x - .22, y - .22, x + .22, y + .22, h, .12)
     def lampu(s, x, y, h, w=(1, .93, .82), j=6., k=1.): p = s.lok(x, y); s.LAMPU.append([*p, h, *w, j, k])
     def benda(s, n, x, y, h=0., a=0., sk=1.): p = s.lok(x, y); s.LETAK.append((n, p, h, float(s.sudut() + np.radians(a)), sk))

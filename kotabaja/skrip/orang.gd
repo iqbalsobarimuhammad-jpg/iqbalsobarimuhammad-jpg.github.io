@@ -32,6 +32,47 @@ func main_(n: String, laju := 1.0, campur := .22) -> void:
 	if n == kini: return
 	kini = n; A.play(n, campur); var pakai := n == "Hp" or n == "Telepon"; if pakai and hp == null: _buat_hp()
 	if hp: hp.visible = pakai
+	if n == "Las" and topeng.is_empty(): _buat_topeng()
+	for x in topeng: x.visible = n == "Las"
+var topeng: Array = []; const UJUNG_LAS := Vector3(.0, 1.07, .54)   # sama dengan letak api las di alat/pabrik2.py
+func _buat_topeng() -> void:   # kedok las di kepala dan stang las di tangan kanan
+	var r: Skeleton3D = luwes.get_parent(); var bh := {}; for b in r.get_bone_count(): bh[r.get_bone_name(b).replace("_", ".")] = b
+	var pasang := func(tulang: String, p: Vector3, u: Vector3, w: Color, q := Basis.IDENTITY) -> void:
+		var i: int = bh[tulang]; var a := BoneAttachment3D.new(); a.bone_name = r.get_bone_name(i); r.add_child(a); var k := MeshInstance3D.new(); var m := BoxMesh.new(); m.size = u; var z := StandardMaterial3D.new(); z.albedo_color = w; z.roughness = .5; m.material = z; k.mesh = m; k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var t := r.get_bone_global_rest(i); k.transform = t.affine_inverse() * Transform3D(q, t.origin + p); a.add_child(k); topeng.append(a)
+	pasang.call("DEF-head", Vector3(0, .105, .150), Vector3(.20, .27, .035), Color(.05, .055, .06)); pasang.call("DEF-head", Vector3(0, .145, .172), Vector3(.115, .055, .01), Color(.05, .22, .10))
+	for s in [-1, 1]: pasang.call("DEF-head", Vector3(s * .105, .115, .085), Vector3(.02, .24, .14), Color(.05, .055, .06))
+	# stang las dari genggaman lurus ke titik api (UJUNG_LAS, setempat orang): dihitung dari pose las yang sebenarnya
+	A.play("Las", 0.0); A.seek(.5, true); var ih: int = bh["DEF-hand.R"]; var ke := global_transform.affine_inverse() * r.global_transform; var H := ke * r.get_bone_global_pose(ih); var F := (ke * r.get_bone_global_pose(bh["DEF-forearm.R"])).origin
+	var P := H.origin + (H.origin - F).normalized() * .085; var d := UJUNG_LAS - P; var L := d.length(); d /= L; var sx := d.cross(Vector3.UP).normalized(); var q := Basis(sx, d, sx.cross(d)); var a2 := BoneAttachment3D.new(); a2.bone_name = r.get_bone_name(ih); r.add_child(a2); topeng.append(a2)
+	for z: Array in [[-.05, L - .14, .024, Color(.10, .10, .11)], [L - .14, L - .015, .009, Color(.75, .50, .30)]]:
+		var k := MeshInstance3D.new(); var m := BoxMesh.new(); m.size = Vector3(z[2], z[1] - z[0], z[2]); var w := StandardMaterial3D.new(); w.albedo_color = z[3]; w.roughness = .5; m.material = w; k.mesh = m; k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; k.transform = H.affine_inverse() * Transform3D(q, P + d * (z[0] + z[1]) / 2.0); a2.add_child(k)
+## helm keselamatan proyek: kubah, lidah depan, tiga rusuk. Ukurannya mengikuti kepala (dari helm motor bawaan model); warna bening = tidak dipakai
+var proyek: MeshInstance3D; static var _cat := {}
+func pakai_helm_proyek(w: Color) -> void:
+	if proyek: proyek.visible = w.a > 0
+	if w.a == 0: return
+	if proyek == null:
+		var r: Skeleton3D = luwes.get_parent(); var i := -1; for b in r.get_bone_count(): if r.get_bone_name(b).replace("_", ".") == "DEF-head": i = b
+		var a := BoneAttachment3D.new(); a.bone_name = r.get_bone_name(i); r.add_child(a); proyek = MeshInstance3D.new(); if not _cat.has(jenis): _cat[jenis] = _jaring_helm(helm.mesh.get_aabb())
+		proyek.mesh = _cat[jenis]; proyek.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; proyek.transform = r.get_bone_global_rest(i).affine_inverse(); a.add_child(proyek)
+	if not _cat.has(w): var m := StandardMaterial3D.new(); m.albedo_color = w; m.roughness = .34; m.cull_mode = BaseMaterial3D.CULL_DISABLED; _cat[w] = m
+	proyek.material_override = _cat[w]
+static func _jaring_helm(b: AABB) -> ArrayMesh:
+	var rx := b.size.x / 2 - .007; var rz := b.size.z / 2 - .006; var y0 := b.end.y - .112; var h := .106; var z0 := b.get_center().z; var S := SurfaceTool.new(); S.begin(Mesh.PRIMITIVE_TRIANGLES); const N := 24; const M := 8
+	var kubah := func(j: int, i: int) -> Vector3: var t := sin(PI / 2 * j / M); var q := pow(maxf(1.0 - pow(t, 2.4), 0.0), 1 / 2.2); var u := TAU * i / N; return Vector3(rx * q * sin(u), y0 + h * t, z0 + rz * q * cos(u))
+	var bibir := func(i: int) -> Vector3: var u := TAU * i / N; var l := .013 + .042 * pow(maxf(cos(u), 0.0), 1.6); return Vector3((rx + l) * sin(u), y0 - .004 - .010 * maxf(cos(u), 0.0), z0 + (rz + l) * cos(u))
+	var kotak := func(p: Vector3, q: Vector3, r: Vector3, s: Vector3) -> void: for v: Vector3 in [p, r, q, p, s, r]: S.add_vertex(v)
+	S.set_smooth_group(0)
+	for j in M: for i in N: kotak.call(kubah.call(j, i), kubah.call(j, i + 1), kubah.call(j + 1, i + 1), kubah.call(j + 1, i))
+	S.set_smooth_group(1); for i in N: kotak.call(bibir.call(i), bibir.call(i + 1), kubah.call(0, i + 1), kubah.call(0, i))
+	S.set_smooth_group(-1)
+	for x: float in [-.030, 0.0, .030]:   # rusuk
+		var P := []; var e := .009 if x == 0.0 else .006
+		for k in 11: var z := lerpf(-.86, .86, k / 10.0); var q := minf(sqrt(x * x / rx / rx + z * z), .999); P.append(Vector3(x, y0 + h * pow(1.0 - pow(q, 2.2), 1 / 2.4), z0 + rz * z))
+		for k in 10:
+			var n0 := Vector3(0, (P[k].y - y0) / h, (P[k].z - z0) / rz).normalized(); var n1 := Vector3(0, (P[k + 1].y - y0) / h, (P[k + 1].z - z0) / rz).normalized(); var w := Vector3(.007, 0, 0); var a0: Vector3 = P[k] - n0 * .004; var a1: Vector3 = P[k + 1] - n1 * .004; var b0: Vector3 = P[k] + n0 * e; var b1: Vector3 = P[k + 1] + n1 * e
+			kotak.call(b0 - w * .7, b1 - w * .7, b1 + w * .7, b0 + w * .7); kotak.call(a0 - w, a1 - w, b1 - w * .7, b0 - w * .7); kotak.call(b0 + w * .7, b1 + w * .7, a1 + w, a0 + w)
+	S.generate_normals(); S.index(); return S.commit()
 func _buat_hp() -> void:   # HP di genggaman tangan kanan
 	var r: Skeleton3D = luwes.get_parent(); var i := -1; var l := -1
 	for b in r.get_bone_count():

@@ -25,6 +25,7 @@ def gulung(g, x, y, h, r=.85, w=1.3, C=(.52, .55, .58), a=0, n=14, nyala=False):
             g.q(m, [(-w / 2, r * c0, z + r * s0), (w / 2, r * c0, z + r * s0), (w / 2, r * c1, z + r * s1), (-w / 2, r * c1, z + r * s1)][::-1], C=C * f)
             for sg in (1, -1): Q = [(sg * w / 2, ri * c0, z + ri * s0), (sg * w / 2, r * c0, z + r * s0), (sg * w / 2, r * c1, z + r * s1), (sg * w / 2, ri * c1, z + ri * s1)]; g.q(m, Q if sg > 0 else Q[::-1], C=C * (.60 + .16 * (i % 2)))
         g.kotak(m, -w / 2 + .05, -ri, w / 2 - .05, ri, z - ri * .7, z + ri * .7, C * .22) if n > 10 else None
+POSTER = [('PAKAI HELM\nDAN SEPATU', (.04, .24, .60), (1, 1, 1)), ('KERJA AMAN\nPULANG SELAMAT', (.06, .40, .22), (1, 1, 1)), ('AWAS\nFORKLIFT', (.95, .74, .06), (.08, .08, .08)), ('DILARANG\nMEROKOK', (.90, .90, .88), (.75, .06, .04)), ('TITIK KUMPUL\nDI HALAMAN', (.06, .40, .22), (1, 1, 1))]
 def aula(g, x0, y0, x1, y1, H, tk, muka, sim, C=(.62, .68, .74), pita=BIRU, lantai=(.52, .53, .53), nama=None):
     """gedung pabrik berdinding seng; muka = {'b'|'t'|'d'|'k': [(s0, s1, tinggi)]} bukaan di sisi belakang(+y) / kiri(-x) / depan(-y) / kanan(+x), s dari kiri kalau dilihat dari luar"""
     S = {'d': ((x0, y0), (x1, y0)), 'k': ((x1, y0), (x1, y1)), 'b': ((x1, y1), (x0, y1)), 't': ((x0, y1), (x0, y0))}
@@ -37,6 +38,14 @@ def aula(g, x0, y0, x1, y1, H, tk, muka, sim, C=(.62, .68, .74), pita=BIRU, lant
             for a, b, _, t, _ in B: [g.kotak('polos', *(p + d * z + o * 1.6 - .14), *(p + d * z + o * 1.6 + .14), 0, t + .2, KN, .5) for z in (a - .15, b + .15)]
         with g.di(sim):
             g.dinding(p, q, 0, H, B, None, ('d_polos', (.64, .67, .70)), .3, tabrak=False); n = max(1, round(L / 7)); d2 = -o / .2; [g.kotak('d_polos', *(p + d * L * i / n + d2 * .35 - .2), *(p + d * L * i / n + d2 * .35 + .2), 0, H, (.36, .40, .45), atas=False) for i in range(n + 1) if not any(a - .3 < L * i / n < b + .3 for a, b, *_ in B)]
+            x = 0.; dl = np.array(pita) * .55 + .12   # lis cat bawah, poster keselamatan, tabung pemadam
+            for a, b, _, t, _ in [*sorted(B), (L, L, 0, 0, 0)]:
+                if a - x > .4: g.tegak('d_polos', tuple(p + d * a + d2 * .165), tuple(p + d * x + d2 * .165), .1, 1.5, dl); g.tegak('d_polos', tuple(p + d * a + d2 * .17), tuple(p + d * x + d2 * .17), 1.5, 1.62, KN)
+                x = b
+            for i in range(n):
+                z = L * (i + .5) / n
+                if i % 2 or any(a - 1.6 < z < b + 1.6 for a, b, *_ in B): continue
+                c = p + d * z + d2 * .19; k_ = POSTER[(i // 2 + 'dkbt'.index(k)) % len(POSTER)]; g.tanda(k_[0], tuple(c + d * 1.3), tuple(c - d * 1.3), 2.1, 3.5, k_[1], k_[2], .02, 64); e = c + d * 2.; g.kotak('d_polos', *(e - .09), *(e + .09), .9, 1.45, (.82, .06, .04))
             q0, q1 = p + d2 * .17, q + d2 * .17; g.tegak('d_nyala', tuple(q1), tuple(q0), H * .84, H * .84 + 1.1, (.66, .78, .90))
     with g.di('luar'): g.pelana(x0, y0, x1, y1, H, tk, 'seng_atap', (.70, .74, .78), .8, dinding=np.array(C) * .95); n = max(2, int((x1 - x0) / 14)); [g.kotak('polos', x0 + (i + .5) * (x1 - x0) / n - 2.2, (y0 + y1) / 2 - 1.3, x0 + (i + .5) * (x1 - x0) / n + 2.2, (y0 + y1) / 2 + 1.3, H + tk - .5, H + tk + 1.5, (.55, .60, .64), .5) for i in range(n)]
     with g.di(sim):
@@ -190,5 +199,5 @@ def baja(g):
         [silinder(g, x, 98, 0, 9, 5.2, c, 18, padat=True) for x, c in ((60, (.82, .82, .80)), (74, (.82, .82, .80)), (88, (.70, .74, .78)))]; g.tanda('AIR', (58, 92.7), (62, 92.7), 5, 7, (.10, .36, .60), tebal=.1, u=64)
         for i, x in enumerate((0, 8, 16)): g.kotak('seng', x - 3, 98, x + 3, 104, 0, 3.4, (.24, .40, .58) if i % 2 else (.62, .28, .14), .3, padat=True)
     [g.kendara(56 + i * 3.1, -88.5, 90, ['mpv', 'hatch', 'sedan', 'mpv', 'pikap', 'hatch', 'mpv'][i]) for i in range(7)]; [g.kendara(56 + i * 1.1, -74, 90, ['matic', 'bebek', 'sport', 'matic', 'bebek'][i % 5]) for i in range(24)]; g.kendara(-40, -63, 0, 'truk') if 0 else None; [g.kendara(x, 43, a, 'tronton') for x, a in ((10, 0), (30, 0))]; g.kendara(54, 56, 90, 'forklift'); g.kendara(-54, 9, 180, 'truk'); g.kendara(78, 60, 0, 'pikap')
-    for x, y, a, j, m, b, hl in ((-22, -90, 180, 'bapak', 'Diam', ((.05, .07, .14), (.04, .05, .09)), None), (-12, -71, 60, 'pria1', 'Ngobrol', KERJA, KNG), (-11, -70.2, -120, 'pria2', 'Ngobrol', KERJA, KNG), (-52, -73, 90, 'pria1', 'Hp', KERJA, None), (10, -73, 200, 'wanita2', 'Telepon', SERAGAM['batik'], None), (-22, 20, 180, 'pria2', 'Diam', ORANYE, KNG), (56, 52, -90, 'bapak', 'Tunggu', ORANYE, PTH), (-47, 20, 100, 'pria1', 'Pinggang', ORANYE, KNG), (24, 60, 0, 'pria2', 'Ngobrol', KERJA, KNG), (25, 60.5, 180, 'bapak', 'Ngobrol', ORANYE, PTH)): g.orang(x, y, .03, a, j, m, *b, helm=hl)
+    for x, y, a, j, m, b, hl in ((-22, -90, 180, 'bapak', 'Diam', ((.05, .07, .14), (.04, .05, .09)), None), (-12, -71, 60, 'pria1', 'Ngobrol', KERJA, KNG), (-11, -70.2, -120, 'pria2', 'Ngobrol', KERJA, KNG), (-52, -73, 90, 'pria1', 'Hp', KERJA, KNG), (10, -73, 200, 'wanita2', 'Telepon', SERAGAM['batik'], None), (-22, 20, 180, 'pria2', 'Diam', ORANYE, KNG), (56, 52, -90, 'bapak', 'Tunggu', ORANYE, PTH), (-47, 20, 100, 'pria1', 'Pinggang', ORANYE, KNG), (24, 60, 0, 'pria2', 'Ngobrol', KERJA, KNG), (25, 60.5, 180, 'bapak', 'Ngobrol', ORANYE, PTH)): g.orang(x, y, .03, a, j, m, *b, helm=hl)
     g.titik('masuk', -30, -101, .03); g.titik('tanur_luar', -46, 12, .03, 130); g.ruangan('halaman belakang', 50, 56, .03); g.ruangan('kaki tanur', -56, 25, .03)
