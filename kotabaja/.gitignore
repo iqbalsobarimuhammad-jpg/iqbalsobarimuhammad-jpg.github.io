@@ -4,3 +4,8 @@
 *.jks
 kunci.properties
 __pycache__/
+
+# model Renderpeople: lisensinya melarang file model disebar, repo ini publik
+*renderpeople*
+rp_*
+aset/orang_rp/
