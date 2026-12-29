@@ -15,6 +15,7 @@ func _ready() -> void:
 	if a[0] == "film": await _film(a[1], a[2])
 	if a[0] == "ujigedung": await _uji_gedung(a[1].split(",")); print("GAGAL " if gagal else "SELESAI ", gagal)
 	if a[0] == "memori": await _memori()
+	if a[0] == "ujipergi": await _uji_pergi(a[1] if a.size() > 1 else "", a[2] if a.size() > 2 else ""); print("GAGAL " if gagal else "SELESAI ", gagal)
 	if a[0] == "telusur": await _telusur(a[1], a[2].split_floats(","), a[3].split_floats(","))
 	if a[0] == "ujijauh": await _uji_jauh(a[1], float(a[2]), float(a[3])); print("GAGAL " if gagal else "SELESAI ", gagal)
 	if a[0] == "lihat": await _lihat(a[1], a[2], a.slice(3))
@@ -144,7 +145,7 @@ func _jalan_panjang(p: Pemain) -> void:
 	z = lok.call(27, 27); p.taruh(Vector3(z.x, 0, z.y), 0)
 	for i in 60 * 13: _arah_ke(p, lok.call(27, 9)); await get_tree().physics_frame
 	q = Vector2(p.global_position.x, p.global_position.z) - pm; cek("masjid: gerbang bisa dilewati", q.dot(w) < 11, q.dot(w)); p.masukan = Vector2.ZERO
-	for b in [Vector3(1400, 0, 400), Vector3(700, 0, 100), Vector3(700, 0, 700), Vector3(3480, 0, 1812), Vector3(-2600, 0, -1500), Vector3(-3900, 0, -6000), Vector3(-5090, 0, -8500), Vector3(2300, 0, 700)]: p.taruh(b, 0); await tunggu(.2); var e := Vector2(p.global_position.x, p.global_position.z); cek("batas wilayah koridor", utama.dunia.batas(e).distance_to(e) < .1 and e.distance_to(Vector2(b.x, b.z)) > 50, e)
+	for b in [Vector3(1400, 0, 400), Vector3(700, 0, 100), Vector3(700, 0, 700), Vector3(3480, 0, 1812), Vector3(-2600, 0, -1500), Vector3(-3900, 0, -6000), Vector3(-5130, 0, -8500), Vector3(2300, 0, 700)]: p.taruh(b, 0); await tunggu(.2); var e := Vector2(p.global_position.x, p.global_position.z); cek("batas wilayah koridor", utama.dunia.batas(e).distance_to(e) < .1 and e.distance_to(Vector2(b.x, b.z)) > 50, e)
 	var orang := 0; p.taruh(Vector3(800, 0, 432), 0); await tunggu(6); for o in utama.pejalan.O: if not o.diam and o.o.visible and o.o.position.distance_to(p.global_position) < 125: orang += 1
 	cek("pejalan ikut pemain", orang >= 8, orang)
 ## beban gambar per kelompok di sudut awal: sembunyikan satu-satu lalu catat selisihnya
@@ -345,7 +346,18 @@ func _film(k: String, w: String) -> void:
 		"hijab": utama.set_process(false); lama = .4; p.taruh(Vector3(-11, 0, -60), 0); aksi = func(_t: float) -> void: utama.kamera.fov = 40; utama.kamera.look_at_from_position(Vector3(-12.6, 1.8, -58.8), Vector3(-9.5, 1.0, -57.5))
 		"hp": utama.pejalan.set_physics_process(false); utama.set_process(false); utama.kamera.fov = 30; lama = .67; var a: Orang = utama.pejalan.O[1].o; var b: Orang = utama.pejalan.O[0].o; a.position = Vector3(-14, utama.dunia.tinggi(-14, -52), -52); b.position = a.position + Vector3(1.1, 0, 0); a.rotation.y = .3; b.rotation.y = .3; a.main_("Telepon", 1, 0); b.main_("Hp", 1, 0); a.A.active = true; b.A.active = true; aksi = func(t: float) -> void: utama.kamera.look_at_from_position(a.position + Vector3(.5, 1.5, 0) + Vector3(sin(t * 9 - 2.4), .05, cos(t * 9 - 2.4)) * 3.2, a.position + Vector3(.5, 1.25, 0))
 		"motor": p.taruh(Vector3(5.6, 0, -42.0), 0); await tunggu(.6); utama.tekan("naik"); await tunggu(4.2); p.taruh(Vector3(196, 0, 53.6), 2.56); utama.yaw = 2.56 - PI / 2; lama = 4.5; aksi = func(t: float) -> void: p.gas = 1.0 if t < 2.2 else 0.0; p.masukan = Vector2(sin(t * 3.2) * .8, 0) if t > .8 else Vector2.ZERO; p.rem_ = 1.0 if t > 3.0 else 0.0
-	if w.contains(":"):   # ikut:tempat:dari:ke:mulai(m):lama:lari — berjalan di jalur sungguhan, kamera permainan
+	if w.begins_with("geser:"):   # geser:nama:tempat:dari:lihat:ke:lihat2:lama — kamera meluncur; titik = x,y,h setempat
+		var q := w.split(":"); w = q[1]; var v := func(t: String) -> Vector3: var c := t.split_floats(","); return ke(q[2], c[0], c[1], c[2])
+		var A: Vector3 = v.call(q[3]); var A1: Vector3 = v.call(q[4]); var B: Vector3 = v.call(q[5]); var B1: Vector3 = v.call(q[6]); p.taruh((A + B) / 2, 0); lama = float(q[7]); await tunggu(3.0); utama.set_process(false); p.visible = false; p.set_physics_process(false)
+		aksi = func(t: float) -> void: var u := smoothstep(0.0, 1.0, t / lama); utama.kamera.fov = 62; utama.kamera.look_at_from_position(A.lerp(B, u), A1.lerp(B1, u))
+	elif w == "kemerak":   # naik mobil di jalan raya Merak
+		var c: Curve3D
+		for i in utama.dunia.D.rute.size():
+			if utama.dunia.D.rute[i].n == "TS0": c = utama.lalu.rute[i]
+		var s0 := 14250.0; var P := c.sample_baked(s0); var ar := c.sample_baked(s0 + 3) - P; var kj := Kendaraan.buat("mpv", utama.dunia.gabung, Color(.75, .1, .1)); utama.add_child(kj); kj.position = P; kj.rotation.y = atan2(-ar.z, ar.x); p.taruh(P + kj.basis * Vector3(0, 0, 2), 0); await tunggu(2.0); p.naik(kj); await tunggu(4.5); p.laju = 14; utama.yaw = p.arah - PI / 2; utama._yaw = utama.yaw; lama = 7.0
+		aksi = func(_t: float) -> void:
+			var s2 := c.get_closest_offset(Vector3(p.global_position.x, 0, p.global_position.z)); var d := c.sample_baked(s2 + 9.0 + p.laju * .5) - p.global_position; var bd := wrapf(atan2(-d.z, d.x) - p.arah, -PI, PI); p.masukan = Vector2(clampf(-bd * 2.6, -1, 1), 0); p.gas = 1.0 if p.laju < 17 else 0.0
+	elif w.contains(":"):   # ikut:tempat:dari:ke:mulai(m):lama:lari — berjalan di jalur sungguhan, kamera permainan
 		var q := w.split(":"); w = q[1] + "_" + q[3]; var T: Dictionary = utama.dunia.D.tempat[q[1]].titik; var v := func(t: String) -> Vector3: return Vector3(T[t][0], T[t][1], T[t][2])
 		utama.lalu.atur(0); p.taruh(v.call("masuk"), 0); await tunggu(.4); var G := _jelajah(q[1], v.call("masuk")); var J := []; var kk = _cari(G, v.call(q[2] if q[3] == "masuk" else q[3]), 1.5)
 		while kk != null: J.push_front(G[kk][0]); kk = G[kk][1]
@@ -374,8 +386,24 @@ func _film(k: String, w: String) -> void:
 ## pemakaian memori di beberapa tempat (MB): biasa, gambar kartu, tekstur, bufer
 func _memori() -> void:
 	utama.kontrol.set_process(false); utama.atur.mutu = 1; utama.terapkan()
-	for n in ["-", "rumah", "mall", "untirta", "sma", "-"]:
-		var P := Vector3(40, 0, -30); if n != "-": var t: Array = utama.dunia.D.tempat[n].titik.dalam; P = Vector3(t[0], t[1], t[2])
+	for n in ["-", "rumah", "mall", "untirta", "sma", "baja", "terminal", "sosoro", "pelabuhan", "-"]:
+		var P := Vector3(40, 0, -30); if n != "-": var TT: Dictionary = utama.dunia.D.tempat[n].titik; var t: Array = TT.get("dalam", TT.masuk); P = Vector3(t[0], t[1], t[2])
 		utama.pemain.taruh(P, 0); await tunggu(2.5); var M := func(k: int) -> int: return int(RenderingServer.get_rendering_info(k) / 1048576.0)
 		var rss := 0; for b in FileAccess.get_file_as_string("/proc/self/status").split("\n"): if b.begins_with("VmRSS"): rss = b.replace("VmRSS:", "").strip_edges().to_int() / 1024
 		print("memori %-8s biasa %d  kartu %d  tekstur %d  bufer %d  petak %d  rss %d" % [n, OS.get_static_memory_usage() / 1048576, M.call(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED), M.call(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED), M.call(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED), utama.dunia.petak.size(), rss])
+
+## tombol pindah cepat di panel pengaturan: mendarat di lantai, petak siap, bisa jalan. Dengan awalan berkas: foto panel dan peta kecilnya
+func _uji_pergi(k: String, satu := "") -> void:
+	var p: Pemain = utama.pemain; RenderingServer.render_loop_enabled = k == ""; utama.kontrol.set_process(false); await tunggu(1.0)
+	if k != "" and satu == "":
+		utama.tekan("atur"); await tunggu(.5); RenderingServer.render_loop_enabled = true; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg(k + "_panel.jpg"); RenderingServer.render_loop_enabled = false; utama.panel.visible = false
+	for x in utama.PERGI:
+		if satu != "" and x[1] != satu: continue
+		RenderingServer.render_loop_enabled = k == ""; utama.pergi(x[1], x[2]); var t0 := Time.get_ticks_msec(); var lam := 0; var tl := t0; var kapan := 0
+		for i in 180:
+			await get_tree().physics_frame; var tk := Time.get_ticks_msec()
+			if tk - tl > lam: lam = tk - tl; kapan = i
+			tl = tk
+		print("  ", x[1], " 3 dtk permainan = ", tl - t0, " ms, bingkai terlama ", lam, " ms di bingkai ", kapan); var a: Array = utama.dunia.D.tempat[x[1]].titik[x[2]]; var P := Vector3(a[0], a[1], a[2]); var ok := p.global_position.distance_to(P) < .6
+		if k != "": utama.kontrol.set_process(true); await tunggu(.3); utama.kontrol.set_process(false); RenderingServer.render_loop_enabled = true; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg(k + "_" + x[1] + ".jpg"); RenderingServer.render_loop_enabled = false
+		p.masukan = Vector2(0, -1); await tunggu(1.5); p.masukan = Vector2.ZERO; cek("pindah cepat ke " + x[0], ok and p.global_position.distance_to(P) > .5 and absf(p.global_position.y - P.y) < 1.0, [p.global_position - P, utama.dunia.petak.size()])

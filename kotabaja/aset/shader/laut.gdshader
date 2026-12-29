@@ -13,5 +13,5 @@ void fragment() {
 	vec3 siang = mix(vec3(0.030, 0.115, 0.125), vec3(0.055, 0.165, 0.160), e.r); vec3 gelap = vec3(0.006, 0.012, 0.018);
 	ALBEDO = mix(siang, gelap, malam) + vec3(0.045, 0.055, 0.055) * smoothstep(0.70, 0.86, a.r * 0.6 + b.r * 0.4) * (1.0 - malam);
 	NORMAL = normalize((VIEW_MATRIX * vec4(N, 0.0)).xyz); ROUGHNESS = mix(0.10, 0.26, smoothstep(20.0, 400.0, j)); SPECULAR = 0.5; METALLIC = 0.0;
-	EMISSION = cahaya_kota(wp, vec3(0.0, 1.0, 0.0)) * malam * (0.10 + 0.9 * f) * 0.5;
+	EMISSION = cahaya_kota(wp, vec3(0.0, 1.0, 0.0)) * malam * (0.10 + 0.9 * f) * 0.14;
 }
