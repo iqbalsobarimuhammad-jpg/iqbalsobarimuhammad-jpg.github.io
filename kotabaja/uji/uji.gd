@@ -103,6 +103,7 @@ func _film(k: String, w: String) -> void:
 	utama.atur.malam = false; utama.atur.mutu = 1; utama.terapkan(); utama.kontrol.get_parent().visible = false; utama.kontrol.set_process(false); var p: Pemain = utama.pemain; var n := 0; var lama := 2.0; var sisi := Vector3.ZERO; var aksi := func(_t: float) -> void: pass
 	match w:
 		"jalan": p.taruh(Vector3(-24, 0, -62), 0); p.masukan = Vector2(0, -1); utama.yaw = -PI / 2; sisi = Vector3(.8, 1.1, 3.6); await tunggu(.6); lama = 1.5
+		"lari", "lari_depan": utama.lalu.atur(0); p.taruh(Vector3(112, 0, -5.4), -.62); p.masukan = Vector2(0, -1); p.lari = true; utama.yaw = -.62 - PI / 2; sisi = Basis(Vector3.UP, -.62) * (Vector3(.5, .5, 5.2) if w == "lari" else Vector3(4.6, .7, 2.2)); await tunggu(1.2); lama = 2.6
 		"mulai": p.taruh(Vector3(-14, 0, -55), 0); utama.yaw = -PI / 2; sisi = Vector3(1.2, 1.1, 3.8); await tunggu(.6); lama = 3.0; aksi = func(t: float) -> void: p.masukan = Vector2(0, -1) if t < 1.6 else Vector2.ZERO; p.lari = t > .5
 		"belok": p.taruh(Vector3(-14, 0, -55), 0); utama.yaw = 0; p.masukan = Vector2(0, -1); p.lari = true; await tunggu(2.0); lama = 2.0; aksi = func(t: float) -> void: p.masukan = Vector2(1, 0) if t < .9 else Vector2(0, 1)
 		"naik": p.taruh(Vector3(5.6, 0, -43.0), 0); utama.yaw = -.6; await tunggu(.6); utama.tekan("naik"); lama = 3.4; p.orang.luwes.active = true
@@ -113,5 +114,5 @@ func _film(k: String, w: String) -> void:
 	for i in int(lama * fps):
 		aksi.call(i / float(fps))
 		for f in 60 / fps: await get_tree().physics_frame
-		if sisi != Vector3.ZERO: utama.set_process(false); utama.kamera.fov = 38; utama.kamera.look_at_from_position(p.global_position + sisi, p.global_position + Vector3(0, .85, 0))
+		if sisi != Vector3.ZERO: utama.set_process(false); utama.kamera.fov = 27 if w.begins_with("lari") else 38; utama.kamera.look_at_from_position(p.global_position + sisi, p.global_position + Vector3(0, .85, 0))
 		RenderingServer.render_loop_enabled = true; await RenderingServer.frame_post_draw; RenderingServer.render_loop_enabled = false; get_viewport().get_texture().get_image().save_jpg("%s_%s_%03d.jpg" % [k, w, n]); n += 1

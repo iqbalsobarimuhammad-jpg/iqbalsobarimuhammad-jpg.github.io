@@ -35,7 +35,7 @@ func _buat_hp() -> void:   # HP di genggaman tangan kanan
 func jalan(v: float, campur := .4) -> void: var c: Array = catat.Jalan1; main_("Jalan1", clampf(v / c[0], .35, 1.7) / c[1], campur)
 func setang(j: String, henti: bool, belok: float) -> void:
 	main_(("Henti_" if henti else "Kemudi_") + j, 0.0, .35); A.seek(clampf(1.0 + belok / .61, 0, 2), false)
-const LAJU := [["Jalan1", .9], ["Jalan2", 1.45], ["Jalan3", 2.05], ["Lari1", 2.9], ["Lari2", 4.2], ["Lari3", 5.8]]
+const LAJU := [["Jalan1", .9], ["Jalan2", 1.45], ["Jalan3", 2.05], ["Lari1", 2.9], ["Lari2", 4.0], ["Lari3", 5.2]]
 ## pohon gerak pemain: jalan..lari dicampur menurut laju pada fase langkah yang sama
 func pohon() -> void:
 	var t := AnimationNodeBlendTree.new(); var kl := func(n: String) -> AnimationNodeAnimation: var a := AnimationNodeAnimation.new(); a.animation = n; return a
@@ -51,7 +51,7 @@ func pohon() -> void:
 func mode(n: String) -> void:
 	if n != _mode: _mode = n; T["parameters/mode/transition_request"] = n
 func langkah(v: float) -> void:
-	var w := clampf(v, .9, 5.8); var S := 1.0
+	var w := clampf(v, .9, 5.2); var S := 1.0
 	for i in LAJU.size() - 1:
 		var a: float = LAJU[i][1]; var b: float = LAJU[i + 1][1]
 		if w >= a and w <= b: S = lerpf(a * catat[LAJU[i][0]][1], b * catat[LAJU[i + 1][0]][1], (w - a) / (b - a)); break

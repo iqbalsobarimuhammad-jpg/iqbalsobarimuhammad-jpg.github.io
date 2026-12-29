@@ -69,7 +69,7 @@ def langkah(B, v, gaya='pria', n=24, putaran=3, benih=1):
     """-> daftar (R, Q) selama `putaran` langkah penuh, lama satu langkah penuh (detik)"""
     g = GAYA[gaya]; P = B.P; k = B.kaki / .795; lari = v > 2.45; acak = np.random.default_rng(benih)
     if not lari: S = (.42 + .62 * v) * k ** .8; tumpu = np.interp(v, [.8, 1.4, 2.1], [.655, .615, .575])
-    else: S = np.interp(v, [2.5, 3.4, 4.6, 6.2], [1.74, 2.26, 2.92, 3.76]) * k ** .8; tumpu = np.interp(v, [2.5, 3.4, 4.6, 6.2], [.365, .325, .285, .245])
+    else: S = np.interp(v, [2.5, 3.4, 4.6, 6.2], [1.74, 2.22, 2.78, 3.40]) * k ** .8; tumpu = np.interp(v, [2.5, 3.4, 4.6, 6.2], [.355, .305, .260, .225])
     T = S / v; w = np.interp(v, [1.0, 2.0], [.85, 1.25]) if not lari else 1.0
     if not lari: PT = [(0, 19), (.10 / .615 * tumpu * .8, 0), (.36 / .615 * tumpu * .92, 0), (.50 / .615 * tumpu, -22), (tumpu, -56 * min(1.05, w ** .4))]
     else: q = np.interp(v, [2.5, 6.2], [9, -4]); PT = [(0, q), (tumpu * .22, 0), (tumpu * .50, 0), (tumpu * .78, -26), (tumpu, -62)]
@@ -82,7 +82,7 @@ def langkah(B, v, gaya='pria', n=24, putaran=3, benih=1):
         t = (f - tumpu) / (1 - tumpu); e = 1e-3; h = 1 - tumpu; A0, _ = B.telapak(s, zf(tumpu), x, pitch(tumpu), yw); Ae, _ = B.telapak(s, zf(tumpu - e), x, pitch(tumpu - e), yw); A1, _ = B.telapak(s, z0, x, pitch(0), yw); Af, _ = B.telapak(s, zf(e), x, pitch(e), yw); v0 = (A0 - Ae) / e * h; v1 = (Af - A1) / e * h
         if not lari: A = herm(t, A0, A1, v0 * [1, .75, .9], v1 * [1, .55, 1.0]); A[1] += .030 * np.sin(np.pi * np.clip(t, 0, 1)) ** 2 * (1 - t) - 0; pt = kurva(t, [(0, PT[-1][1]), (.13, PT[-1][1] * .93), (.45, -6), (.72, 14), (1, 19)])
         else:
-            na = np.interp(v, [2.5, 6.2], [.17, .40]) * k; A = herm(t, A0, A1, v0 * [1, .9, .55], v1 * [1, .6, 1.0]); A[1] += na * np.sin(np.pi * t ** .80) ** 2 * (1 - .35 * t); pt = kurva(t, [(0, -62), (.20, -78 - 3 * v), (.55, -30), (.80, 6), (1, PT[0][1])])
+            na = np.interp(v, [2.5, 6.2], [.07, .17]) * k; A = herm(t, A0, A1, v0 * [1, .9, .55], v1 * [1, .6, .42]); A[1] += na * np.sin(np.pi * t ** .80) ** 2 * (1 - .35 * t); pt = kurva(t, [(0, -62), (.20, -74 - 2 * v), (.55, -26), (.80, 6), (1, PT[0][1])])
         R = Ry(yw) @ Rx(-pt * D); jr = Ry(yw) @ Rx(-min(0, 0) - pt * D + (0 if t > .35 else -(1 - t / .35) * (-PT[-1][1]) * D * .8)); A[0] += sg * .012 * np.sin(np.pi * t); return A, R, jr
     N = n * putaran; F = np.arange(N) / n
     def halus(a, h=(1, 2)):   # variasi kecil antar langkah, tetap menyambung
@@ -95,20 +95,26 @@ def langkah(B, v, gaya='pria', n=24, putaran=3, benih=1):
             px = g['goyang'] * c(tumpu / 2 - .01) / fv ** .5; py = -.024 * fv * k * c(.055, 2); pz = .010 * c(.18, 2); yaw = -g['putar'] * fv * D * c(-.01) ; rol = g['pinggul'] * D * c(.14); pit = (g['bungkuk'] * .6 + 1.2 * c(.10, 2)) * D
             by = g['bahu'] * fv * D * c(.02) + vr[0][i]; br = -g['pinggul'] * .38 * D * c(.15) + vr[1][i] * .5; bp = (g['bungkuk'] + 1.4 * v + 1.0 * c(.07, 2)) * D + vr[2][i] * .4
         else:
-            m = tumpu / 2; px = .010 * c(m); py = -.036 * k * c(m, 2); pz = .012 * c(m + .10, 2); yaw = -np.interp(v, [2.5, 6.2], [7, 12]) * D * c(-.03); rol = 4.5 * D * c(m); pit = np.interp(v, [2.5, 6.2], [5, 11]) * D + 2 * D * c(m, 2)
+            m = tumpu / 2; px = .010 * c(m); py = -.030 * k * c(m, 2); pz = .012 * c(m + .10, 2); yaw = -np.interp(v, [2.5, 6.2], [7, 12]) * D * c(-.03); rol = 4.5 * D * c(m); pit = np.interp(v, [2.5, 6.2], [5, 11]) * D + 2 * D * c(m, 2)
             by = np.interp(v, [2.5, 6.2], [10, 16]) * D * c(.02) + vr[0][i]; br = -2.0 * D * c(m) + vr[1][i] * .5; bp = np.interp(v, [2.5, 6.2], [7, 15]) * D + 1.8 * D * c(m + .04, 2) + vr[2][i] * .4
-        Rp = Ry(yaw) @ Rz(rol) @ Rx(pit); Rd = Ry(by) @ Rz(br) @ Rx(bp); hd = Ry(by * .18 + vk[0][i]) @ Rz(br * .2 + vr[3][i] * .5) @ Rx(bp * (.30 if not lari else .35) + 1.0 * D * c(.12, 2) + vk[1][i]); K = {'L': kaki('L', f % 1), 'R': kaki('R', (f + .5) % 1)}; L = {}
+        Rp = Ry(yaw) @ Rz(rol) @ Rx(pit); Rd = Ry(by) @ Rz(br) @ Rx(bp); hd = Ry(by * .18 + vk[0][i]) @ Rz(br * .2 + vr[3][i] * .5) @ Rx(bp * (.30 if not lari else .35) + 1.0 * D * c(.12, 2) + vk[1][i]); K = {'L': kaki('L', f % 1), 'R': kaki('R', (f + .5) % 1), 'tapak': {'L': 9 if f % 1 <= tumpu else 0, 'R': 9 if (f + .5) % 1 <= tumpu else 0}}; L = {}
         for s, ph in (('L', 0.), ('R', .5)):
             q = lambda t: np.cos(TAU * (f - ph - t))
             if not lari:
                 A = 15.5 * fv ** 1.25 * g['lengan'] * (1.06 if s == 'R' else .94); ay = (3.0 - A * q(.045)) * D + vr[4 if s == 'L' else 5][i]; sk = (g['siku'] + 3 * fv + 10.5 * fv * g['lengan'] * (.5 - .5 * q(.105)) ** 1.3) * D; L[s] = dict(ayun=ay, buka=(g['buka'] + 1.5 * q(.2)) * D, siku=sk, puntir=.12 + .16 * (.5 - .5 * q(.1)), telapak=.18, gelang=.04 - .10 * q(.17), maju=.05 * -q(.03), angkat=.012 * q(.1), jari=(.40 + .04 * q(.2), .4))
             else:
-                A = np.interp(v, [2.5, 6.2], [24, 46]); ay = (-17 - A * q(.03)) * D + vr[4 if s == 'L' else 5][i]; sk = (np.interp(v, [2.5, 6.2], [92, 98]) + np.interp(v, [2.5, 6.2], [11, 17]) * -q(.10)) * D; L[s] = dict(ayun=ay, buka=(13 + 4 * q(.0)) * D, siku=sk, puntir=.50 + .16 * -q(.05), telapak=.12, gelang=.05 - .10 * q(.16), maju=.12 * -q(.03), angkat=.03, jari=(.95, .8))
+                u = -q(.03); r = np.interp(v, [2.5, 6.2], [0, 1]); mx_ = lambda a, b: a + (b - a) * r   # u: 1 = tangan di depan, -1 = siku di belakang
+                ay = (mx_(-15, -12) + mx_(26, 40) * u) * D + bp * .85 + vr[4 if s == 'L' else 5][i]   # terhadap garis tegak, bukan terhadap dada yang condong
+                sk = (mx_(90, 86) + mx_(4, 11) * u + mx_(4, 11) * u * u) * D   # menutup di depan, membuka saat lewat pinggul, menutup lagi di belakang
+                L[s] = dict(ayun=ay, buka=(12 - 5 * u) * D, siku=sk, puntir=.16 + .10 * u, telapak=-.45, gelang=.02 - .06 * q(.10), maju=.15 * u, angkat=.0, jari=(1.4, 1.2))
         parm.append((px, py, pz, Rp, Rd, hd, K, L))
     # tinggi panggul: setinggi mungkin tanpa lutut terkunci
-    bt = 9.; mx = .9985 if not lari else .985
+    bt = 9.; mx = .9985 if not lari else .994
     for px, py, pz, Rp, Rd, hd, K, L in parm:
-        for s, sg in (('L', 1), ('R', -1)): h = Rp @ (hj * [sg, 1, 1]); A = K[s][0]; d2 = (A[0] - px - h[0]) ** 2 + (A[2] - pz - h[2]) ** 2; bt = min(bt, A[1] + np.sqrt(max((B.kaki * mx) ** 2 - d2, .01)) - h[1] - py)
+        for s, sg in (('L', 1), ('R', -1)):
+            h = Rp @ (hj * [sg, 1, 1]); A = K[s][0]
+            if lari and A[1] > K['tapak'][s]: continue   # kaki di udara boleh lebih pendek dari jangkauan
+            d2 = (A[0] - px - h[0]) ** 2 + (A[2] - pz - h[2]) ** 2; bt = min(bt, A[1] + np.sqrt(max((B.kaki * mx) ** 2 - d2, .01)) - h[1] - py)
     if lari: bt = min(bt, P['DEF-hips'][1] * .985)
     bt *= g['tinggi']; H = []
     for px, py, pz, Rp, Rd, hd, K, L in parm:

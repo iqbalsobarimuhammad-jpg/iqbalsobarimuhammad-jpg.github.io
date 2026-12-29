@@ -37,10 +37,10 @@ func lompat() -> void:
 	udara = true; jatuh = 4.9; y += .02
 func _kaki(dt: float) -> void:
 	var m := masukan.limit_length(1); var v := 0.0; _lari = move_toward(_lari, 1.0 if lari and m.length() > .3 else 0.0, dt * (.55 if lari else 2.0))
-	if m.length() > .12: v = lerpf(.75, 1.75, smoothstep(.15, .95, m.length())) if not lari else lerpf(3.3, 5.8, smoothstep(.25, 1.0, _lari))
+	if m.length() > .12: v = lerpf(.75, 1.75, smoothstep(.15, .95, m.length())) if not lari else lerpf(3.1, 5.2, smoothstep(.25, 1.0, _lari))
 	var lama := dorong; var beda := 0.0; var w := 0.0
 	if v > 0:   # badan berputar dulu, langkah mengikuti arah hadap: belokan jadi melengkung
-		var ke := Basis(Vector3.UP, utama.yaw) * Vector3(m.x, 0, m.y); beda = wrapf(atan2(ke.x, ke.z) - hadap, -PI, PI); w = clampf(beda * 9.0, -1, 1) * minf(absf(beda) * 9.0, lerpf(8.5, 4.6, clampf(dorong / 5.8, 0, 1))); v *= lerpf(.32, 1.0, clampf(cos(beda) * 1.3, 0, 1))
+		var ke := Basis(Vector3.UP, utama.yaw) * Vector3(m.x, 0, m.y); beda = wrapf(atan2(ke.x, ke.z) - hadap, -PI, PI); w = clampf(beda * 9.0, -1, 1) * minf(absf(beda) * 9.0, lerpf(8.5, 4.6, clampf(dorong / 5.2, 0, 1))); v *= lerpf(.32, 1.0, clampf(cos(beda) * 1.3, 0, 1))
 	_putar = lerpf(_putar, w, 1 - exp(-dt * 13.0)); hadap = wrapf(hadap + _putar * dt, -PI, PI); dorong = move_toward(dorong, v, dt * ((5.2 if v < 2.5 else 6.5) if v > dorong else (7.5 if dorong < 2.5 else 9.0)) * (.3 if udara else 1.0))
 	var dulu := global_position; velocity = Vector3(sin(hadap), 0, cos(hadap)) * dorong; move_and_slide()
 	if not udara and dunia.tinggi(global_position.x, global_position.z) > y + .55: global_position = dulu   # dinding taman terlalu tinggi

@@ -1,7 +1,7 @@
 # Kota Baja (nama sementara)
 
 Game dunia terbuka di jalanan Cilegon. Godot 4.8, renderer Mobile, Android.
-Versi 0.2.0 = tes gerak: Bundaran Landmark dan jalan di sekitarnya, radius 330 m.
+Versi 0.2.1 = tes gerak: Bundaran Landmark dan jalan di sekitarnya, radius 330 m.
 
 ## Isi
 - `utama.tscn`, `skrip/` : permainan (dunia, pemain, motor, lalu lintas, pejalan, kontrol sentuh)
