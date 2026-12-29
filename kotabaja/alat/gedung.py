@@ -7,17 +7,19 @@ PUTIH, KREM, ABU, HTM, KAYU, KAYU2 = (.90, .89, .86), (.86, .80, .68), (.55, .56
 STN = (.62, .63, .65); PAPAN = (.03, .22, .13)
 class Tanda:   # noqa
     """atlas tulisan: tempat dipesan saat membangun, digambar di akhir"""
-    U, V = 2048, 2176
-    def __init__(s): s.y = 0; s.L = []; s.ada = {}; s.rak = {}   # satu rak per tinggi huruf
+    U, V = 2048, 4096
+    def __init__(s): s.y = 0; s.L = []; s.ada = {}; s.rak = []   # satu rak per tinggi huruf
     def pesan(s, teks, rasio, bg, fg, tinggi=64, bentuk=''):
         k = (teks, round(rasio, 2), bg, fg, bentuk)
         if k in s.ada: return s.ada[k]
+        if tinggi * rasio > 1000: tinggi = max(48, int(1000 / rasio) // 8 * 8)   # papan sangat lebar tidak perlu setajam itu
         w = min(int(tinggi * rasio), s.U - 4)
-        x, y = s.rak.get(tinggi, (s.U, 0))
-        if x + w + 4 > s.U:
-            x, y = 0, s.y; s.y += tinggi + 4
+        R = [r for r in s.rak if tinggi <= r[2] <= tinggi * 1.5 + 8 and r[0] + w + 4 <= s.U]; r = min(R, key=lambda r: (r[2], s.U - r[0])) if R else None   # rak yang paling pas
+        if r is None:
+            r = [0, s.y, tinggi]; s.rak.append(r); s.y += tinggi + 4
             if s.y > s.V: raise SystemExit('atlas tanda penuh')
-        z = (x + 2, y + 2, w, tinggi); s.rak[tinggi] = (x + w + 4, y); s.L.append((z, teks, bg, fg, bentuk)); s.ada[k] = uv = (z[0] / s.U, z[1] / s.V, (z[0] + w) / s.U, (z[1] + tinggi) / s.V); return uv
+        x, y = r[0], r[1]; r[0] += w + 4
+        z = (x + 2, y + 2, w, tinggi); s.L.append((z, teks, bg, fg, bentuk)); s.ada[k] = uv = (z[0] / s.U, z[1] / s.V, (z[0] + w) / s.U, (z[1] + tinggi) / s.V); return uv
     def simpan(s, path):
         from PIL import Image, ImageDraw, ImageFont
         im = Image.new('RGB', (s.U, s.V), (90, 90, 90)); d = ImageDraw.Draw(im); w8 = lambda c: tuple(int(255 * v) for v in c); F = '/usr/share/fonts/opentype/inter/Inter-%s.otf'
@@ -35,7 +37,7 @@ class Tanda:   # noqa
 TANDA = Tanda()
 class Gd:
     def __init__(s, nama, c, a, h=0.):
-        s.n = nama; s.c = np.array(c, float); s.a = np.radians(a); s.J = Jaring(); s.ATAS = []; s.DND3 = []; s.LANGIT = []; s.ORANG = []; s.LAMPU = []; s.ESK = []; s.PARKIR = []; s.LETAK = []; s.TITIK = {}; s.RUANG = []; s.sim = 'luar'; s.M = [(np.zeros(2), 0.)]; s.R = np.random.default_rng(sum(map(ord, nama)))
+        s.n = nama; s.c = np.array(c, float); s.a = np.radians(a); s.J = Jaring(); s.ATAS = []; s.DND3 = []; s.LANGIT = []; s.ORANG = []; s.LAMPU = []; s.ESK = []; s.PARKIR = []; s.LETAK = []; s.TITIK = {}; s.RUANG = []; s.GERAK = []; s.sel = None; s.sim = 'luar'; s.M = [(np.zeros(2), 0.)]; s.R = np.random.default_rng(sum(map(ord, nama)))
     # -- kerangka
     def lok(s, x, y):
         p = np.array([x, y], float)
@@ -108,6 +110,7 @@ class Gd:
     def tangga(s, x0, x1, y0, y1, h0, h1, C=ABU, mat='d_ubin2', rel=(True, True), Cr=(.25, .27, .30)):
         """naik dari y0 (h0) ke y1 (h1)"""
         n = max(3, round(abs(h1 - h0) / .17)); dy = (y1 - y0) / n; dh = (h1 - h0) / n; maju = dy > 0
+        s.kolong(x0, x1, y0, y1, h0, h1)
         for i in range(n):
             a, b, h = y0 + dy * i, y0 + dy * (i + 1), h0 + dh * (i + 1); s.datar(mat, x0, min(a, b), x1, max(a, b), h, C); s.tegak('d_polos', *(((x0, a), (x1, a)) if maju else ((x1, a), (x0, a))), h - dh, h, np.array(C) * .7)
         U = [(x0, y0, h0 - .12), (x1, y0, h0 - .12), (x1, y1, h1 - .22), (x0, y1, h1 - .22)]; U = U if not maju else U[::-1]; s.q('d_polos', U, C=(.62, .62, .62)); s.pijak(x0, y0, x1, y1, h0, h1)
@@ -122,9 +125,14 @@ class Gd:
     def rel_kaca(s, p, q, h):
         s.q('kaca_ruang', [(*p, h), (*q, h), (*q, h + 1.0), (*p, h + 1.0)]); W = lambda a, z: [*s.lok(*a), z]; s.J.pipa(s.sim, 'd_polos', [W(p, h + 1.05), W(q, h + 1.05)], .035, 6, (*STN, 1)); s.tabrak([p, q], h - .3, h + 1.25, False); L = np.hypot(q[0] - p[0], q[1] - p[1])
         for i in range(max(1, round(L / 3.)) + 1): t = i / max(1, round(L / 3.)); a = (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t); s.J.pipa(s.sim, 'd_polos', [W(a, h), W(a, h + 1.05)], .022, 4, (*STN, 1))
+    def kolong(s, x0, x1, y0, y1, h0, h1):
+        """tutup kolong rendah di bawah tangga supaya orang tidak menyelinap lalu muncul menembus anak tangga"""
+        if abs(h1 - h0) < 2.2: return
+        for z in (1.3, 1.9): y = y0 + (y1 - y0) * z / (h1 - h0); s.tabrak([(x0, y), (x1, y)], h0 - .1, h0 + z - .45, False)
     def eskalator(s, x, y0, y1, h0, h1, turun=False):
         """berjalan dari y0 (h0) ke y1 (h1); turun = arah geraknya dibalik"""
         w = .52; d = np.sign(y1 - y0); a, b = y0 + d * 1.1, y1 - d * 1.1; Z = [(y0, h0), (a, h0), (b, h1), (y1, h1)]; s.arah_ = d
+        s.kolong(x - w - .06, x + w + .06, a, b, h0, h1)
         for (ya, ha), (yb, hb) in zip(Z[:-1], Z[1:]):
             P = [(x - w, ya, ha + .02), (x + w, ya, ha + .02), (x + w, yb, hb + .02), (x - w, yb, hb + .02)]; L = np.hypot(yb - ya, hb - ha); v = (ya - y0) * d * (-1 if turun else 1); v2 = v + L * (-1 if turun else 1); U = [(0, -v), (1, -v), (1, -v2), (0, -v2)]
             if d < 0: P, U = P[::-1], U[::-1]
@@ -152,14 +160,16 @@ class Gd:
             if limas: gx = X0 + g if x == X0 else X1 - g; s.J.quad(s.sim, mat, [[*s.lok(x, A), e], [*s.lok(x, B), e], [*s.lok(gx, ym), h + tk], [*s.lok(gx, ym), h + tk]], [(0, mr * k), ((Y1 - Y0) * k, mr * k), ((Y1 - Y0) / 2 * k, 0), ((Y1 - Y0) / 2 * k, 0)], (*C, 1), N=[*(s.lok(x, ym) - s.lok((X0 + X1) / 2, ym)), 6])
             else: xx = x0 if x == X0 else x1; yA, yB = (y1, y0) if x == X0 else (y0, y1); s.J.quad(s.sim, 'polos', [[*s.lok(xx, yA), h], [*s.lok(xx, yB), h], [*s.lok(xx, ym), h + tk], [*s.lok(xx, ym), h + tk]], C=(*dinding, 1), N=[*(s.lok(xx, ym) - s.lok((X0 + X1) / 2, ym)), 0])
         for P in (((X0, Y0), (X1, Y0)), ((X1, Y1), (X0, Y1))): s.tegak('polos', *P, e - .14, e + .03, (.35, .22, .16))
-    def orang(s, x, y, h, a, j, gaya, baju=None, celana=None, skala=1.):
+    def orang(s, x, y, h, a, j, gaya, baju=None, celana=None, skala=1., helm=None):
         """a = arah hadap setempat (derajat, 0 = +x, 90 = +y)"""
-        p = s.lok(x, y); b = s.sudut() + np.radians(a); s.ORANG.append([r2(p[0]), r2(h), r2(-p[1]), r2(np.arctan2(np.cos(b), -np.sin(b))), j, gaya, [r2(v) for v in baju] if baju is not None else None, [r2(v) for v in celana] if celana is not None else None, skala]); s.bayang(x - .22, y - .22, x + .22, y + .22, h, .12)
+        p = s.lok(x, y); b = s.sudut() + np.radians(a); s.ORANG.append([r2(p[0]), r2(h), r2(-p[1]), r2(np.arctan2(np.cos(b), -np.sin(b))), j, gaya, [r2(v) for v in baju] if baju is not None else None, [r2(v) for v in celana] if celana is not None else None, skala] + ([list(helm)] if helm else [])); s.bayang(x - .22, y - .22, x + .22, y + .22, h, .12)
     def lampu(s, x, y, h, w=(1, .93, .82), j=6., k=1.): p = s.lok(x, y); s.LAMPU.append([*p, h, *w, j, k])
     def benda(s, n, x, y, h=0., a=0., sk=1.): p = s.lok(x, y); s.LETAK.append((n, p, h, float(s.sudut() + np.radians(a)), sk))
     def titik(s, n, x, y, h, a=90.): p = s.lok(x, y); s.TITIK[n] = [r2(p[0]), r2(h), r2(-p[1]), round(float(s.sudut() + np.radians(a)), 3)]
     def ruangan(s, n, x, y, h): p = s.lok(x, y); s.RUANG.append([r2(p[0]), r2(h), r2(-p[1]), n])   # untuk uji: harus bisa dicapai dengan jalan kaki
-    def kendara(s, x, y, a, j): p = s.lok(x, y); s.PARKIR.append([r2(p[0]), r2(p[1]), r2(s.sudut() + np.radians(a)), j])
+    def kendara(s, x, y, a, j, h=None): p = s.lok(x, y); s.PARKIR.append([r2(p[0]), r2(p[1]), r2(s.sudut() + np.radians(a)), j] + ([r2(h)] if h is not None else []))
+    def gerak(s, j, a, b, **k):   # benda bergerak, dihidupkan skrip/hidup.gd: jenis, titik awal, titik akhir (x, y, h setempat)
+        z = lambda p: [r2(v) for v in (s.lok(p[0], p[1])[0], p[2], -s.lok(p[0], p[1])[1])]; s.GERAK.append(dict(j=j, a=z(a), b=z(b), **k))
     # -- perabot
     def meja(s, x, y, w, d, h, T=.74, C=KAYU, kaki=(.25, .26, .28), padat=True, panel=False):
         s.kotak('d_kayu', x - w / 2, y - d / 2, x + w / 2, y + d / 2, h + T - .04, h + T, C, bawah=True); s.bayang(x - w / 2, y - d / 2, x + w / 2, y + d / 2, h)
@@ -193,6 +203,13 @@ class Gd:
         with s.geser(x, y, a): s.kotak('d_kayu', -w / 2, -.3, w / 2, .3, h, h + 1.0, C, padat=True); s.kotak('d_polos', -.2, -.05, .2, 0, h + 1.02, h + 1.32, (.08, .08, .1)); s.tegak('d_nyala', (.18, .005), (-.18, .005), h + 1.05, h + 1.29, (.35, .62, .85)); s.bayang(-w / 2, -.3, w / 2, .3, h)
     def layar(s, p, q, h0, h1, C=(.10, .30, .60)): s.tegak('d_polos', p, q, h0, h1, (.03, .03, .03)); d = np.array([q[1] - p[1], p[0] - q[0]], float); d /= np.hypot(*d); a, b = np.array(p, float), np.array(q, float); t = (b - a) / np.hypot(*(b - a)) * .03; s.tegak('d_nyala', tuple(a + t + d * .012), tuple(b - t + d * .012), h0 + .03, h1 - .03, C)
     def lampu_plafon(s, x, y, h, w=.9, d=.25): s.datar('d_nyala', x - w / 2, y - d / 2, x + w / 2, y + d / 2, h - .015, (1., .98, .92), 1., True)
+KERJA = ((.10, .19, .36), (.10, .19, .36)); ORANYE = ((.86, .34, .05), (.09, .13, .24)); KNG, PTH, MRH, BRU = (.93, .66, .03), (.88, .88, .86), (.75, .06, .04), (.05, .20, .60); BIRU = (.05, .20, .42)
+def silinder(g, x, y, h0, h1, r, C, n=14, r1=None, tutup=True, padat=False, mat=None, k=.5):
+    mat = mat or ('d_polos' if g.sim[0] != 'l' else 'polos'); r1 = r if r1 is None else r1; t = np.linspace(0, 2 * np.pi, n + 1); c, z = np.cos(t), np.sin(t); C = np.asarray(C, float)
+    for i in range(n):
+        f = .86 + .14 * np.cos(t[i] - .8); P = [(x + r * c[i], y + r * z[i], h0), (x + r * c[i + 1], y + r * z[i + 1], h0), (x + r1 * c[i + 1], y + r1 * z[i + 1], h1), (x + r1 * c[i], y + r1 * z[i], h1)]; w = 2 * np.pi * r / n; g.q(mat, P, [(i * w * k, 0), ((i + 1) * w * k, 0), ((i + 1) * w * k, -(h1 - h0) * k), (i * w * k, -(h1 - h0) * k)], C * f)
+        if tutup and r1 > .02: g.q(mat, [(x, y, h1), (x + r1 * c[i], y + r1 * z[i], h1), (x + r1 * c[i + 1], y + r1 * z[i + 1], h1), (x, y, h1)], C=C)
+    if padat: g.tabrak([(x + r * np.cos(a), y + r * np.sin(a)) for a in np.arange(0, 6.2, np.pi / 4)], h0 - .1, h1)
 # -------------------------------------------------------------------- isi ruang
 SERAGAM = {'sd': ((.74, .74, .73), (.42, .03, .03)), 'smp': ((.74, .74, .73), (.02, .05, .20)), 'sma': ((.74, .74, .73), (.30, .32, .35)), 'tk': ((.95, .62, .12), (.10, .32, .60)), 'guru': ((.52, .42, .26), (.45, .35, .20)), 'batik': ((.40, .18, .10), (.06, .06, .08))}
 def isi_ruang(g, jenis, w, d, h, T, tk='sd', orang=True):
@@ -211,10 +228,31 @@ def isi_ruang(g, jenis, w, d, h, T, tk='sd', orang=True):
                     g.kursi(x + .02, y + z, h, 0, cm if tk == 'tk' else (.55, .34, .20), .45 * ks)
                     if orang and R.random() < .42: cw = R.random() < .5; g.orang(x + .06, y + z, h, 0, 'wanita2' if cw else ['pria1', 'pria2'][R.integers(2)], 'Sitting_Idle' if R.random() < .7 else 'Sitting_Talking', *sr, round(ks * R.uniform(.96, 1.02), 2))
         if orang: g.orang(w - 1.0, d * .55, h, 180, ['wanita2', 'bapak'][R.integers(2)], 'Ngobrol', *SERAGAM['guru'])
-    elif jenis in ('guru', 'dosen'):
+    elif jenis == 'hrd':   # meja wawancara dan deretan pelamar
+        g.meja(w * .62, d * .62, 1.8, .8, h, .74, KAYU2, panel=True); g.kursi(w * .62, d * .62 + .75, h, -90, HTM); g.kotak('d_polos', w * .62 - .5, d * .62 - .1, w * .62 - .2, d * .62 + .2, h + .74, h + .80, (.92, .92, .9)); g.layar((w * .62 + .7, d * .62 + .05), (w * .62 + .25, d * .62 + .05), h + .82, h + 1.12); [g.kursi(w * .62 + x, d * .62 - .85, h, 90, (.12, .20, .36)) for x in (-.4, .4)]
+        [g.kursi(.45, y, h, 0, (.12, .20, .36)) for y in np.arange(1.8, d - .6, .75)]; g.lemari(w - .5, 1., w - .1, d - .8, h, 1.9, (.52, .55, .58)); g.tanda('LOWONGAN KERJA', (3.6, d - .09), (1.2, d - .09), h + 1.5, h + 2.3, (.08, .26, .50), (1, .9, .4), .02, 48)
+        if orang: g.orang(w * .62, d * .62 + .7, h, -90, 'wanita2', 'Sitting_Talking', *SERAGAM['batik']); g.orang(w * .62 - .4, d * .62 - .8, h, 90, 'pria1', 'Sitting_Idle', (.90, .90, .88), (.05, .05, .07)); g.orang(.5, 2.55, h, 0, 'pria2', 'Sitting_Idle', (.90, .90, .88), (.05, .05, .07)); g.orang(.5, 4.05, h, 0, 'wanita1', 'Sitting_Idle', (.86, .86, .84), (.05, .05, .07))
+    elif jenis == 'k3':   # helm, rompi, poster keselamatan
+        for j_ in range(3): g.kotak('d_kayu', .5, d - .5, w - .5, d - .1, h + .5 + j_ * .5, h + .54 + j_ * .5, (.60, .58, .52), bawah=True); [silinder(g, x, d - .3, h + .54 + j_ * .5, h + .72 + j_ * .5, .13, [(.95, .75, .08), (.92, .92, .90), (.85, .16, .10), (.14, .34, .70)][int(x / 1.6) % 4], 8, .07) for x in np.arange(.8, w - .6, .42)]
+        g.tabrak([(.4, d - .5), (w - .4, d - .5)], h - .1, h + 1.8, False); [g.kursi(x, y, h, 180, (.20, .42, .32)) for x in (1.4, 2.3, 3.2) for y in np.arange(1.9, d - 1.4, .7)]; g.gantungan(w - 1.3, d - 1.4, h, 0, 1.6, 8); g.tanda('UTAMAKAN KESELAMATAN', (.09, 1.2), (.09, d - 1.6), h + 1.5, h + 2.2, (.06, .42, .22), (1, 1, 1), .02, 48)
+        if orang: g.orang(1.4, 2.6, h, 180, 'pria1', 'Sitting_Idle', *KERJA, helm=KNG); g.orang(2.3, 3.3, h, 180, 'pria2', 'Sitting_Idle', *KERJA, helm=KNG); g.orang(.75, d * .55, h, 0, 'bapak', 'Ngobrol', (.82, .84, .84), (.08, .09, .13), helm=PTH)
+    elif jenis in ('rapat', 'direksi'):
+        L_ = w * .5 if jenis == 'rapat' else 1.9; g.meja(w * .5, d * .52, L_, 1.3 if jenis == 'rapat' else .9, h, .74, KAYU2, panel=True)
+        if jenis == 'rapat': [g.kursi(x, d * .52 + s_ * 1.0, h, -90 * s_, HTM) for x in np.arange(w * .5 - L_ / 2 + .4, w * .5 + L_ / 2, .8) for s_ in (-1, 1)]; g.layar((w - .1, d * .30), (w - .1, d * .74), h + 1.0, h + 2.1, (.12, .30, .50))
+        else: g.kursi(w * .5, d * .52 + .9, h, -90, (.16, .08, .05), .5); [g.kursi(w * .5 + x, d * .52 - .95, h, 90, (.16, .08, .05)) for x in (-.5, .5)]; g.lemari(.8, d - .5, w - .8, d - .1, h, 1.2); g.tanda('PT LAVA BAJA NUSANTARA', (w * .5 + 1.9, d - .09), (w * .5 - 1.9, d - .09), h + 1.7, h + 2.2, BIRU, (1, 1, 1), .02, 48); g.kotak('d_kain', w - 1.1, 1.6, w - .3, 4.2, h + .1, h + .45, (.24, .12, .08), padat=True)
+        if orang: g.orang(w * .5, d * .52 + (1.0 if jenis == 'rapat' else .85), h, -90, 'bapak', 'Sitting_Talking', (.88, .88, .86), (.04, .05, .09)); g.orang(w * .5 - .4, d * .52 - .95, h, 90, 'pria1', 'Sitting_Idle', *SERAGAM['batik'])
+    elif jenis == 'loker':
+        for y0_, sg_ in ((d - .1, 1), (d * .45, 1)):
+            for i in range(int((w - 1.6) / .5)): x = .5 + i * .5; g.kotak('d_polos', x, y0_ - .5, x + .48, y0_, h, h + 1.9, (.34, .44, .52) if i % 2 else (.40, .50, .58)); g.kotak('d_polos', x + .36, y0_ - .52, x + .40, y0_ - .5, h + .9, h + 1.1, STN)
+            g.tabrak([(.5, y0_ - .5), (.5 + int((w - 1.6) / .5) * .5, y0_ - .5), (.5 + int((w - 1.6) / .5) * .5, y0_), (.5, y0_)], h - .1, h + 1.9)
+        g.kotak('d_kayu', 1.2, d * .68, w - 1.8, d * .68 + .4, h + .38, h + .44, KAYU, padat=True, bawah=True)
+        if orang: g.orang(2.4, d * .62 + .1, h, 60, 'pria2', 'Pinggang', *KERJA)
+    elif jenis == 'musala':
+        g.datar('d_kain', .3, 1.2, w - .3, d - .3, h + .012, (.30, .52, .34)); [g.datar('d_kain', x, y, x + .7, y + 1.25, h + .02, (.60, .22, .20)) for x in np.arange(.7, w - 1, .85) for y in (d - 1.7, d - 3.2)]; g.rak((w - .1, 3.), (w - .1, 1.4), h, 1.2, .3, 3)
+    elif jenis in ('guru', 'dosen', 'admin'):
         for i in range(3):
             for j in range(2): x, y = 1.6 + i * (w - 2.2) / 2.6, d * .32 + j * d * .36; g.meja(x, y, 1.2, .6, h, .74, KAYU2, panel=True); g.kursi(x, y + .55, h, -90, (.12, .12, .14)); g.kotak('d_polos', x - .5, y - .2, x - .2, y + .15, h + .74, h + .74 + R.uniform(.05, .22), (.92, .92, .9)); g.layar((x + .42, y + .02), (x + .02, y + .02), h + .80, h + 1.08)
-        g.lemari(w - .5, d * .3, w - .1, d * .8, h, 1.9); g.lemari(.6, d - .5, 2.6, d - .1, h, 1.1, (.5, .52, .54)); g.tanda('RUANG GURU' if jenis == 'guru' else 'RUANG DOSEN', (3.2 + 2, d - .09), (3.2, d - .09), h + 1.9, h + 2.3, (.12, .30, .22), tebal=.02, u=48)
+        g.lemari(w - .5, d * .3, w - .1, d * .8, h, 1.9); g.lemari(.6, d - .5, 2.6, d - .1, h, 1.1, (.5, .52, .54)); g.tanda({'guru': 'RUANG GURU', 'dosen': 'RUANG DOSEN', 'admin': 'ADMINISTRASI'}[jenis], (3.2 + 2, d - .09), (3.2, d - .09), h + 1.9, h + 2.3, (.12, .30, .22), tebal=.02, u=48)
         if orang: g.orang(1.6, d * .32 + .5, h, -90, 'wanita2', 'Sitting_Idle', *SERAGAM['guru']); g.orang(w * .62, d * .55, h, 200, 'bapak', 'Ngobrol', *SERAGAM['batik']); g.orang(w * .62 - .8, d * .52, h, 20, 'wanita1', 'Ngobrol', *SERAGAM['guru'])
     elif jenis == 'perpus':
         for i in range(3): x = 2.2 + i * 1.5; g.rak((x, 1.8), (x, d - .5), h, 1.9); g.rak((x + .02, d - .5), (x + .02, 1.8), h, 1.9)
@@ -253,7 +291,7 @@ def blok(g, n, lt, ruang, tk, luar, lis, tangga=True, FH=3.5, h0=.30, w=7.2, d=7
                 L = np.hypot(b[0] - a[0], b[1] - a[1]); B = [(TX - (i + 1) * w + 1.0 + (LX - TX) * 0 - (TX - LX) * 0, TX - (i + 1) * w + 1.0 + 4.6, 1.5, 2.6, 'jendela') for i in range(n)] if t == 0 and TX == LX else [(TX - LX + (n - 1 - i) * w + 1.2, TX - LX + (n - 1 - i) * w + 6.0, 1.5, 2.6, 'jendela') for i in range(n)] if t == 0 else []
                 g.dinding(a, b, h - (h0 if l == 0 else .18), h + T, [(p, q_, z0 + (h0 if l == 0 else .18), z1 + (h0 if l == 0 else .18), j) for p, q_, z0, z1, j in B], ('polos', luar), ('d_polos', (.90, .89, .84)))
             B = [z for i in range(n) for z in ((i * w + .5, i * w + 1.5, 0, 2.15, 'pintu'), (i * w + 2.7, i * w + 6.8, .95, 2.35, 'jendela'))]; g.dinding((0, 0), (LX, 0), h, h + T, B, ('polos', luar), ('d_polos', (.90, .89, .84)), bingkai=np.minimum(lc * 1.1 + .1, 1)); g.tegak('polos', (0, -.085), (.5, -.085), h, h + .9, lis, .5)
-            for i in range(n): g.tegak('polos', (i * w + 1.5, -.085), ((i + 1) * w + (.5 if i < n - 1 else 0), -.085), h, h + .9, lis, .5); g.tanda({'kelas': f'KELAS {l * n + i + 1}', 'guru': 'RUANG GURU', 'perpus': 'PERPUSTAKAAN', 'komputer': 'LAB KOMPUTER', 'ipa': 'LAB IPA', 'kantin': 'KANTIN', 'uks': 'UKS', 'dosen': 'RUANG DOSEN'}[ruang[(l * n + i) % len(ruang)]], (i * w + .5, -.08), (i * w + 1.5, -.08), h + 2.22, h + 2.45, (.10, .16, .24), tebal=.02, u=32)
+            for i in range(n): g.tegak('polos', (i * w + 1.5, -.085), ((i + 1) * w + (.5 if i < n - 1 else 0), -.085), h, h + .9, lis, .5); g.tanda({'kelas': f'KELAS {l * n + i + 1}', 'guru': 'RUANG GURU', 'perpus': 'PERPUSTAKAAN', 'komputer': 'LAB KOMPUTER', 'ipa': 'LAB IPA', 'kantin': 'KANTIN', 'uks': 'UKS', 'dosen': 'RUANG DOSEN', 'hrd': 'HRD', 'k3': 'RUANG K3', 'rapat': 'RUANG RAPAT', 'direksi': 'DIREKSI', 'loker': 'LOKER', 'musala': 'MUSALA', 'admin': 'ADMINISTRASI'}[ruang[(l * n + i) % len(ruang)]], (i * w + .5, -.08), (i * w + 1.5, -.08), h + 2.22, h + 2.45, (.10, .16, .24), tebal=.02, u=32)
             for x in np.arange(0, LX + .1, w / 2): x = min(max(x, .12), LX - .12) if TX == LX else max(x, .12); g.kotak('polos', x - .13, -s + .02, x + .13, -s + .28, (0 if l == 0 else h - .18), h + T, (.92, .91, .87), .5, atas=False); g.tabrak([(x - .13, -s), (x + .13, -s), (x + .13, -s + .28), (x - .13, -s + .28)], h - .3, h + T)
             g.tegak('polos', (0, -s), (TX, -s), h - (h0 if l == 0 else .18) - .0, h, (.62, .60, .56), .5); g.kotak('polos', -.05, -s - .05, TX + .05, -s + .12, h + T - .30, h + T + .18, luar, .5, bawah=True)
             if l:   # pagar selasar atas

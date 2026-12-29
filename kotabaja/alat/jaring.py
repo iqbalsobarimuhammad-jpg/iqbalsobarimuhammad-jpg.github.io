@@ -6,8 +6,10 @@ class Jaring:
         q = s.d.setdefault((simpul, mat), [[], [], [], [], [], 0]); q[0].append(np.asarray(P, np.float32)); q[1].append(np.asarray(N, np.float32)); q[2].append(np.asarray(UV, np.float32)); q[3].append(np.asarray(C, np.float32)); q[4].append(np.asarray(T, np.int64) + q[5]); q[5] += len(P)
     def quad(s, simpul, mat, P, UV=((0, 1), (1, 1), (1, 0), (0, 0)), C=(1, 1, 1, 1), N=None):
         """P 4 titik (x timur, y utara, h) berlawanan jarum jam dilihat dari depan"""
-        P = np.asarray(P, float); n = np.cross(P[1] - P[0], P[3] - P[0]) if N is None else np.asarray(N, float); n = n / (np.linalg.norm(n) + 1e-12); C = np.asarray(C, float); C = np.tile(C, (4, 1)) if C.ndim == 1 else C
-        g = lambda a: np.stack([a[..., 0], a[..., 2], -a[..., 1]], -1); s._t(simpul, mat, g(P), np.tile(g(n), (4, 1)), UV, C, [[0, 1, 2], [0, 2, 3]])
+        P = np.asarray(P, float); C = np.asarray(C, np.float32)
+        if N is None: (a, b, c), (d, e, f) = (P[1] - P[0]).tolist(), (P[3] - P[0]).tolist(); n = (b * f - c * e, c * d - a * f, a * e - b * d)
+        else: n = [float(v) for v in N]
+        l = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) ** .5 + 1e-12; m = (n[0] / l, n[2] / l, -n[1] / l); V = np.empty((4, 3), np.float32); V[:, 0] = P[:, 0]; V[:, 1] = P[:, 2]; V[:, 2] = -P[:, 1]; s._t(simpul, mat, V, (m, m, m, m), UV, (C, C, C, C) if C.ndim == 1 else C, ((0, 1, 2), (0, 2, 3)))
     def poli(s, simpul, mat, G, h=0., k=1., C=(1, 1, 1, 1), arah=None):
         """bidang datar dari poligon shapely; uv = meter * k; arah = sudut putar uv"""
         for p in (getattr(G, 'geoms', [G]) if G is not None else []):

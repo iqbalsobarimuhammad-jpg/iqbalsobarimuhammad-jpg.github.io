@@ -1,9 +1,10 @@
 """Tempat-tempat yang bisa dimasuki pemain. Letaknya dari peta terbuka; bentuk, isi, dan nama toko/sekolah karangan."""
-import numpy as np
+import numpy as np, merak
 from gedung import Gd, blok, isi_ruang, tiang_bendera, pagar_keliling, kios, lapangan, KREM, PUTIH, ABU, KAYU, KAYU2, STN, HTM, SERAGAM
 KRM = (.86, .82, .72)
 # nama: [pusat (x, y), sudut sumbu x (derajat), lebar, dalam, jarak muat]
 LAHAN = {'rumah': [(1112.8, -559.5), 76.4, 13, 21, 260], 'tk': [(1153.5, -536.5), -103.6, 24, 24, 260], 'sd': [(1099.5, -519.), 73., 38, 52, 280], 'smp': [(1212., -790.), -100., 44, 62, 300], 'sma': [(962., -716.), -16., 56, 40, 300], 'untirta': [(-1228., 1746.), 124.5, 58, 92, 360], 'mall': [(2966., -1320.), -6.1, 52, 172, 460]}
+LAHAN.update(merak.LAHAN); GERBANG, JALAN_TAMBAH, dermaga, dasar = merak.GERBANG, merak.JALAN_TAMBAH, merak.tepi_dermaga, merak.dasar
 def rumah(g):
     """rumah awal tokoh utama: teras, ruang tamu, dua kamar, dapur, kamar mandi"""
     T, h = 3.1, .25; CL, CD, LS = (.80, .86, .80), (.90, .91, .86), (.34, .20, .13); W = 6.2; dl = ('d_polos', CD); lu = ('polos', CL)
@@ -271,7 +272,7 @@ def petak(g, j, w, d, h, T, nama, wn, l):
     g.dinding((w, 0), (w, d), h, T, (), None, ('d_polos', DW), .08, tabrak=False); g.dinding((w, d), (0, d), h, T, (), None, ('d_polos', DW * .94), .08, tabrak=False); g.dinding((0, d), (0, 0), h, T, (), None, ('d_polos', DW), .08, tabrak=False); g.tabrak([(w, 0), (w, d)], h - .2, T, False); g.tabrak([(w, d), (0, d)], h - .2, T, False); g.tabrak([(0, d), (0, 0)], h - .2, T, False); [g.lampu_plafon(x, y, T, .25, .25) for x in np.arange(1.4, w - .5, 2.4) for y in (2., 5.5, 9.5)] if not bio else None
     if not bio and j != 'makan':   # etalase kaca di kiri-kanan pintu
         k = w * .30; [g.q('kaca_ruang', [(a, .05, h), (b, .05, h), (b, .05, h + TF), (a, .05, h + TF)]) for a, b in ((.24, k), (w - k, w - .24))]; [g.tabrak([(a, .05), (b, .05)], h - .2, h + TF, False) for a, b in ((.24, k), (w - k, w - .24))]; [g.kotak('d_polos', a, .35, b, .95, h, h + .22, (.85, .84, .80)) for a, b in ((.4, k - .2), (w - k + .2, w - .4))]
-    asal = g.sim; g.sim = f'isi{l}_{int(np.floor((g.M[1][0][1] + 62) / 34))}{int(g.M[1][0][0] > 0)}'   # isi toko digambar hanya saat selantai
+    asal = g.sim; g.sim = g.sel or f'isi{l}_{int(np.floor((g.M[1][0][1] + 62) / 34))}{int(g.M[1][0][0] > 0)}'   # isi toko digambar hanya saat selantai
     if j == 'baju':
         [g.gantungan(x, y, h, 0, 1.7, 8) for x in np.arange(1.9, w - 1, 2.7) for y in (3.0, 5.6, 8.2)]; g.rak((w - .1, d - 1.), (w - .1, 2.), h, 2.1, .35, 4, isi='sepatu'); g.kasir(w / 2, d - 1.6, h, 180, 2.2, np.array(wn) * .6 + .2); g.orang(w / 2, d - .95, h, -90, ['wanita1', 'wanita2'][R.integers(2)], 'Diam', (.08, .08, .10), (.06, .06, .08)) if R.random() < .4 else None
         for x in (w * .15, w * .85): maneken(g, x, .65, h + .22)
@@ -302,7 +303,7 @@ def petak(g, j, w, d, h, T, nama, wn, l):
     g.sim = asal
 def maneken(g, x, y, h):
     c = (.92, .90, .86); b = g.R.uniform(.1, .8, 3); W = lambda x, y, z: [*g.lok(x, y), z]; s = g.sim; g.J.pipa(s, 'd_polos', [W(x, y, h + .8), W(x, y, h + 1.05), W(x, y, h + 1.38), W(x, y, h + 1.45)], .15, 7, (*b, 1)); [g.J.pipa(s, 'd_polos', [W(x + k * .08, y, h), W(x + k * .08, y, h + .85)], .06, 5, (*(b * .4), 1)) for k in (-1, 1)]; [g.J.pipa(s, 'd_polos', [W(x + k * .19, y, h + 1.38), W(x + k * .24, y, h + .85)], .04, 5, (*b, 1)) for k in (-1, 1)]; g.J.pipa(s, 'd_polos', [W(x, y, h + 1.45), W(x, y, h + 1.55), W(x, y, h + 1.72)], .08, 7, (*c, 1))
-BANGUN = {'rumah': rumah, 'tk': taman_kanak, 'sd': sekolah_dasar, 'smp': sekolah_menengah, 'sma': sekolah_atas, 'untirta': kampus, 'mall': mall}
+BANGUN = {**merak.BANGUN, 'rumah': rumah, 'tk': taman_kanak, 'sd': sekolah_dasar, 'smp': sekolah_menengah, 'sma': sekolah_atas, 'untirta': kampus, 'mall': mall}
 def semua():
     O = {}
     for n, (c, a, w, d, r) in LAHAN.items(): g = Gd(n, c, a); BANGUN[n](g); O[n] = g; print(n, 'segitiga', g.J.jumlah(), 'orang', len(g.ORANG), 'pijak', len(g.ATAS), 'dinding', len(g.DND3))

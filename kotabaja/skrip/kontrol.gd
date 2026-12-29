@@ -5,7 +5,7 @@ const TINTA := Color(.96, .97, .98); const DASAR := Color(.04, .06, .09, .46); c
 func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; F = ThemeDB.fallback_font; get_viewport().size_changed.connect(susun); kotak_peta = ColorRect.new(); kotak_peta.mouse_filter = MOUSE_FILTER_IGNORE; bahan_peta = ShaderMaterial.new(); var s := Shader.new()
 	s.code = "shader_type canvas_item; uniform sampler2D t : filter_linear; uniform vec2 pos; uniform float a; uniform vec2 z = vec2(.13); void fragment(){ vec2 q=UV-.5; float r=length(q)*2.; vec2 w=vec2(q.x*cos(a)-q.y*sin(a), q.x*sin(a)+q.y*cos(a))*z; vec3 c=texture(t,pos+w).rgb; float e=fwidth(r); COLOR=vec4(mix(c,vec3(.96),smoothstep(.95-e,.95,r)), (1.-smoothstep(1.-e,1.,r))*.94);}"
-	bahan_peta.shader = s; kotak_peta.material = bahan_peta; add_child(kotak_peta); bahan_peta.set_shader_parameter("t", load("res://aset/dunia/peta.jpg")); susun()
+	bahan_peta.shader = s; kotak_peta.material = bahan_peta; add_child(kotak_peta); susun()
 func susun() -> void:
 	L_ = get_viewport_rect().size; var u := L_; aman = Rect2(Vector2.ZERO, u)
 	if OS.has_feature("mobile"):
@@ -41,13 +41,15 @@ func _unhandled_input(e: InputEvent) -> void:
 			"stik": stik = ((e.position - pangkal) / 82.0).limit_length(1); queue_redraw()
 			"kamera": utama.geser_kamera(e.relative)
 const LINGKUP := 94.0   # meter yang tampak di peta mini, dari tepi ke tepi
+var _ip := -1   # peta mini yang terpasang: 0 kota, 1 jalan ke Merak
 func ditekan(n: String) -> bool: return n in jari.values()
 func _process(dt: float) -> void:
 	var p: Pemain = utama.pemain
 	if p == null: return
 	var m := stik; var k := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down"); m = k if k != Vector2.ZERO else m; p.masukan = m; p.lari = ditekan("lari") or Input.is_key_pressed(KEY_SHIFT)
 	if p.motor: p.gas = 1.0 if ditekan("gas") or k.y < 0 else 0.0; p.rem_ = 1.0 if ditekan("rem") or k.y > 0 else 0.0; p.garpu = (1.0 if ditekan("garpu_naik") or Input.is_key_pressed(KEY_R) else 0.0) - (1.0 if ditekan("garpu_turun") or Input.is_key_pressed(KEY_F) else 0.0)
-	var a: float = utama.yaw; var T: Array = utama.dunia.D.peta; var L := Vector2(T[2], T[3]); bahan_peta.set_shader_parameter("pos", (Vector2(p.global_position.x, p.global_position.z) - Vector2(T[0], T[1])) / L); bahan_peta.set_shader_parameter("z", Vector2.ONE * LINGKUP / L); bahan_peta.set_shader_parameter("a", -a); waktu_pesan = maxf(0, waktu_pesan - dt); queue_redraw()
+	var a: float = utama.yaw; var ip := 1 if p.global_position.x < -1620.0 and p.global_position.z < -2160.0 else 0; var T: Array = utama.dunia.D.peta[ip]; var L := Vector2(T[2], T[3]); if ip != _ip: _ip = ip; bahan_peta.set_shader_parameter("t", load("res://aset/dunia/peta%s.jpg" % ("1" if ip else "")))
+	bahan_peta.set_shader_parameter("pos", (Vector2(p.global_position.x, p.global_position.z) - Vector2(T[0], T[1])) / L); bahan_peta.set_shader_parameter("z", Vector2.ONE * LINGKUP / L); bahan_peta.set_shader_parameter("a", -a); waktu_pesan = maxf(0, waktu_pesan - dt); queue_redraw()
 func _huruf(p: Vector2, t: String, u: int, w := TINTA, rata := HORIZONTAL_ALIGNMENT_CENTER) -> void:
 	var l := F.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, u).x; var q := p - Vector2(l / 2 if rata == HORIZONTAL_ALIGNMENT_CENTER else (l if rata == HORIZONTAL_ALIGNMENT_RIGHT else 0.0), -u * .36); draw_string_outline(F, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, u, 5, Color(0, 0, 0, .55)); draw_string(F, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, u, w)
 func _uk(n: String, r: float) -> int: return 15 if n == "garpu_turun" else (19 if n == "rem" and utama.pemain.motor and not utama.pemain.motor.dua and utama.pemain.laju <= .5 else 22 if r > 48 else 18)

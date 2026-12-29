@@ -91,6 +91,7 @@ func _bahan(n: String) -> Material:
 		"bayang": m = _shader("bayang", {}); m.render_priority = 1
 		"kaca_ruang": m = _shader("kaca_ruang", {}); m.render_priority = 2
 		"kaca_gedung": m = _shader("kaca_gedung", {})
+		"laut": m = _shader("laut", {})
 		_: push_error("bahan tidak dikenal: " + n)
 	bahan[n] = m; return m
 func _pasang(m: Mesh) -> void:
@@ -106,9 +107,10 @@ func _tetap() -> void:
 	_model("masjid_masjid", Vector3(D.masjid.p[0], 0, D.masjid.p[1]), D.masjid.a, -.48, "Masjid")
 	for w in D.tulisan: _model("masjid_%s" % w.n, Vector3(w.p[0], .24, w.p[1]), w.a, -.8).visibility_range_end = 260.0
 	_model("landmark_gundukan", Vector3(pusat.x, 0, pusat.y), 0.0, 0.0, "Landmark_gundukan"); _model("landmark_menara", Vector3(pusat.x, 0, pusat.y), 0.0, 1.0, "Landmark_menara")
-	# hamparan tanah di bawah segalanya: tidak ada lubang di luar petak yang termuat
-	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-3500, -.28, -3800), Vector3(5500, -.28, -3800), Vector3(5500, -.28, 3800), Vector3(-3500, -.28, 3800)]); a[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]); a[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0, 0), Vector2(1500, 0), Vector2(1500, 1266), Vector2(0, 1266)]); var w := Color(.62, .74, .52, 6.0 / 16.0); a[Mesh.ARRAY_COLOR] = PackedColorArray([w, w, w, w]); a[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
-	var h := ArrayMesh.new(); h.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); h.surface_set_material(0, _bahan("lantai")); var g := MeshInstance3D.new(); g.mesh = h; g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(g)
+	# tanah di bawah segalanya, laut, tebing pantai, dan bukit: tidak ada lubang di luar petak yang termuat
+	var ds: Node = (load("res://aset/dunia/dasar.glb") as PackedScene).instantiate()
+	for m: MeshInstance3D in ds.find_children("*", "MeshInstance3D", true, false): m.owner = null; m.get_parent().remove_child(m); _pasang(m.mesh); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
+	ds.free()
 	var F := PackedVector3Array(); for i in 24: var p := TAU * i / 24; var c := TAU * (i + 1) / 24; _seg(F, pusat.x + cos(p) * 3.7, pusat.y + sin(p) * 3.7, pusat.x + cos(c) * 3.7, pusat.y + sin(c) * 3.7, -1.0, -1.0, 9.0, 9.0)
 	add_child(_tembok(F, 2))
 func _model(f: String, p: Vector3, a: float, sorot: float, nama := "") -> MeshInstance3D:
@@ -251,7 +253,7 @@ func _jendela_lampu() -> void:
 ## dua gambar saja untuk semua kilau dan halo lampu kota
 static func mm_lampu(n: int, sh: String) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; var q := QuadMesh.new(); q.size = Vector2(2, 2); mm.mesh = q; mm.instance_count = n
-	var h := MultiMeshInstance3D.new(); h.multimesh = mm; var m := ShaderMaterial.new(); m.shader = load("res://aset/shader/%s.gdshader" % sh); m.render_priority = 3; h.material_override = m; h.custom_aabb = AABB(Vector3(-2500, -10, -3000), Vector3(7000, 80, 6000)); h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return h
+	var h := MultiMeshInstance3D.new(); h.multimesh = mm; var m := ShaderMaterial.new(); m.shader = load("res://aset/shader/%s.gdshader" % sh); m.render_priority = 3; h.material_override = m; h.custom_aabb = AABB(Vector3(-6500, -10, -10500), Vector3(11000, 90, 14000)); h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return h
 func _cahaya() -> void:
 	var L: Array = D.lampu; kilau = mm_lampu(L.size() + 90, "kilau"); halo = mm_lampu(L.size() + 90, "halo"); add_child(kilau); add_child(halo); var i := 0
 	for l in L:

@@ -26,6 +26,8 @@ func _hadir(k: String, d: Array) -> void:
 	var o: Orang; var j: String = d[4]
 	if _simpan.get(j, []).size(): o = _simpan[j].pop_back()
 	else: o = Orang.buat(j, dunia.gabung, acak); add_child(o); o.badan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	o.helm.visible = d.size() > 9
+	if d.size() > 9: o.helm.set_instance_shader_parameter("w_dua", Color(d[9][0], d[9][1], d[9][2]))
 	o.visible = true; o.position = Vector3(d[0], d[1], d[2]); o.rotation.y = d[3]; o.scale = Vector3.ONE * d[8]
 	var pil := func(a: Array) -> Color: return a[acak.randi() % a.size()]
 	var w := func(c, lain: Color) -> Color: return Color(c[0], c[1], c[2]) if c != null else lain
