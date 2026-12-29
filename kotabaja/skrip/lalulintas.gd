@@ -1,6 +1,6 @@
 class_name LaluLintas extends Node3D
 ## Mobil & motor mengikuti rute asli: masuk dari kaki jalan, memutari bundaran searah jarum jam, keluar.
-var dunia: Dunia; var utama: Node; var rute: Array = []; var K: Array = []; var acak := RandomNumberGenerator.new(); var jumlah := 26; var titik2: Array = []   # [rute, jarak, tempat] tiap 15 m, untuk memunculkan kendaraan di sekitar pemain
+var dunia: Dunia; var utama: Node; var rute: Array = []; var K: Array = []; var acak := RandomNumberGenerator.new(); var jumlah := 26; var titik2 := Dunia.Kisi.new()   # [rute, jarak, tempat] tiap 15 m, untuk memunculkan kendaraan di sekitar pemain
 const LEPAS := 250.0; const DEKAT := 130.0; const JAUH := 225.0
 class Isi:
 	var k: Kendaraan
@@ -22,7 +22,7 @@ func siap(d: Dunia, u: Node) -> void:
 	for r in d.D.rute:
 		var c := Curve3D.new(); c.bake_interval = 1.5
 		for p in r.p: c.add_point(Vector3(p[0], 0, p[1]))
-		rute.append(c); for s in range(0, int(c.get_baked_length()) - 40, 15): titik2.append([rute.size() - 1, float(s), c.sample_baked(s)])
+		rute.append(c); for s in range(0, int(c.get_baked_length()) - 40, 15): titik2.isi([rute.size() - 1, float(s), c.sample_baked(s)])
 	for i in 34: _tambah(i); _sekitar(K[i], u.pemain.global_position if u.pemain else Vector3.ZERO, 30.0)
 	atur(jumlah)
 func _tambah(i: int) -> void:
@@ -73,9 +73,10 @@ func _physics_process(dt: float) -> void:
 	if utama.gelap: for i in range(l, 46): dunia.lampu_bebas(i, Vector3(0, -50, 0), Color.BLACK, 0)
 ## taruh di jalan sekitar pemain, di luar pandangan atau cukup jauh. min_: jarak terdekat
 func _sekitar(q: Isi, pp: Vector3, min_: float) -> bool:
-	var n := titik2.size(); var m := acak.randi() % n; var kam: Camera3D = utama.kamera; var h := -kam.global_transform.basis.z if kam and kam.is_inside_tree() else Vector3.ZERO; var coba := 0
-	for u in 400:
-		var t: Array = titik2[(m + u * 37) % n]; var d: Vector3 = t[2] - pp; var j := d.length()
+	var L := titik2.sekitar(pp, JAUH); var n := L.size(); if n == 0: return false
+	var m := acak.randi() % n; var kam: Camera3D = utama.kamera; var h := -kam.global_transform.basis.z if kam and kam.is_inside_tree() else Vector3.ZERO; var coba := 0
+	for u in mini(400, n * 2):
+		var t: Array = L[(m + u * 37) % n]; var d: Vector3 = t[2] - pp; var j := d.length()
 		if j < min_ or j > JAUH or (min_ > 50 and j < 185.0 and d.dot(h) > .35 * j): continue
 		coba += 1; if coba > 8: return false
 		var ok := true

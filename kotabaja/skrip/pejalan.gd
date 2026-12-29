@@ -1,6 +1,6 @@
 class_name Pejalan extends Node3D
 ## Pejalan: tiap orang punya langkah sendiri, kadang berhenti lihat HP, menoleh ke pemain yang lewat.
-var dunia: Dunia; var utama: Node; var O: Array = []; var acak := RandomNumberGenerator.new(); var jumlah := 26; var titik2: Array = []
+var dunia: Dunia; var utama: Node; var O: Array = []; var acak := RandomNumberGenerator.new(); var jumlah := 26; var titik2 := Dunia.Kisi.new()
 class Isi:
 	var o: Orang
 	var c: Curve3D
@@ -15,17 +15,17 @@ class Isi:
 	var gaya := ""
 func siap(d: Dunia, u: Node) -> void:
 	dunia = d; utama = u; acak.seed = 5; var jalur := []
-	for r in d.D.jalan_kaki: var c := Curve3D.new(); c.bake_interval = 1.0; for p in r: c.add_point(Vector3(p[0], 0, p[1])); jalur.append(c); for s in range(1, int(c.get_baked_length()) - 1, 9): titik2.append([c, float(s), c.sample_baked(s)])
+	for r in d.D.jalan_kaki: var c := Curve3D.new(); c.bake_interval = 1.0; for p in r: c.add_point(Vector3(p[0], 0, p[1])); jalur.append(c); for s in range(1, int(c.get_baked_length()) - 1, 9): titik2.isi([c, float(s), c.sample_baked(s)])
 	var dekat := jalur.filter(func(c): return Vector2(c.sample_baked(c.get_baked_length() / 2).x, c.sample_baked(c.get_baked_length() / 2).z).distance_to(d.pusat) < 190)
 	for i in 20:
 		var q := Isi.new(); q.o = _orang(i); q.c = dekat[acak.randi() % dekat.size()]; q.s = acak.randf() * q.c.get_baked_length(); q.arah = 1.0 if acak.randf() < .5 else -1.0; q.v = q.o.catat.Jalan1[0] * acak.randf_range(.9, 1.14); q.laju = q.v; q.lagi = acak.randf_range(8, 45); O.append(q); q.o.jalan(q.v, 0); q.o.A.seek(acak.randf() * 2)
-	var bangku: Array = d.D.letak.bangku.duplicate(); bangku.sort_custom(func(a, b): return Vector2(a[0], a[2]).distance_to(d.pusat) < Vector2(b[0], b[2]).distance_to(d.pusat))
+	var bangku: Array = d.D.bangku.duplicate(); bangku.sort_custom(func(a, b): return Vector2(a[0], a[2]).distance_to(d.pusat) < Vector2(b[0], b[2]).distance_to(d.pusat))
 	for i in 7: var b: Array = bangku[i * 3]; var z := Basis(Vector3.UP, b[3]); _diam(i + 3, Vector3(b[0], b[1], b[2]) + z * Vector3(.35 if i % 2 else -.35, 0, .1), b[3], "Sitting_Idle" if i % 3 else "Sitting_Talking")
 	for i in 3:   # kelompok ngobrol di plaza
 		var l: Curve3D = jalur[jalur.size() - 1 - i % 2]; var p := l.sample_baked(l.get_baked_length() * (.16 + .3 * i))
 		for k in 3: var a := TAU * k / 3 + i; var t := p + Vector3(cos(a), 0, sin(a)) * .75; t.y = d.tinggi(p.x, p.z); _diam(i * 3 + k, t, atan2(-cos(a), -sin(a)), ["Ngobrol", "Pinggang", "Ngobrol", "Tunggu", "Ngobrol", "Diam", "Ngobrol", "Hp", "Ngobrol"][i * 3 + k])
 	for i in 6:   # duduk dan ngobrol di halaman masjid & taman
-		var L2: Array = d.D.letak.bangku.filter(func(b): return Vector2(b[0], b[2]).distance_to(Vector2(1120, 632)) < 90); if L2.is_empty(): break
+		var L2: Array = d.D.bangku.filter(func(b): return Vector2(b[0], b[2]).distance_to(Vector2(1120, 632)) < 90); if L2.is_empty(): break
 		var b: Array = L2[(i * 5 + 1) % L2.size()]; var z := Basis(Vector3.UP, b[3]); _diam(i, Vector3(b[0], b[1], b[2]) + z * Vector3(.35 if i % 2 else -.35, 0, .1), b[3], "Sitting_Idle" if i % 2 else "Sitting_Talking")
 	if OrangAsli.ada("rp_hijab"): _patung("rp_hijab", Vector3(-9.5, 0, -57.5), -1.9)
 ## orang hasil pindai yang posenya tetap (berdiri dengar musik)
@@ -66,8 +66,9 @@ func _physics_process(dt: float) -> void:
 		z.y = lerpf(P.y, dunia.tinggi(z.x, z.z), minf(1, dt * 10)) if absf(P.y - z.y) < 3 else dunia.tinggi(z.x, z.z); q.o.position = z; q.o.rotation.y = wrapf(q.o.rotation.y + clampf(beda * 4.0, -3.2, 3.2) * dt, -PI, PI)
 ## pindahkan ke trotoar sekitar pemain, di belakang kamera atau cukup jauh
 func _sekitar(q: Isi, pp: Vector3) -> void:
-	var n := titik2.size(); var m := acak.randi() % n; var h: Vector3 = -utama.kamera.global_transform.basis.z
-	for u in 260:
-		var t: Array = titik2[(m + u * 53) % n]; var d: Vector3 = t[2] - pp; var j := d.length()
+	var L := titik2.sekitar(pp, 98.0); var n := L.size(); if n == 0: return
+	var m := acak.randi() % n; var h: Vector3 = -utama.kamera.global_transform.basis.z
+	for u in mini(260, n * 2):
+		var t: Array = L[(m + u * 53) % n]; var d: Vector3 = t[2] - pp; var j := d.length()
 		if j < 38.0 or j > 98.0 or (j < 74.0 and d.dot(h) > .3 * j): continue
 		q.c = t[0]; q.s = t[1]; q.arah = 1.0 if acak.randf() < .5 else -1.0; q.jeda = 0; q.gaya = ""; q.hindar = 0; q.laju = q.v; q.o.position = Vector3(t[2].x, dunia.tinggi(t[2].x, t[2].z), t[2].z); var a: Vector3 = (q.c.sample_baked(q.s + q.arah) - t[2]); q.o.rotation.y = atan2(a.x, a.z); q.o.reset_physics_interpolation(); return

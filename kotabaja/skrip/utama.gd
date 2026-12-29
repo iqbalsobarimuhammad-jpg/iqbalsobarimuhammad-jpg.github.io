@@ -1,20 +1,21 @@
 extends Node3D
-## Kota Baja - Tes awal: bundaran Landmark.
-var dunia: Dunia; var pemain: Pemain; var lalu: LaluLintas; var pejalan: Pejalan; var kontrol: Kontrol; var kamera: Camera3D; var env: Environment; var langit: ShaderMaterial; var surya: DirectionalLight3D; var senter: SpotLight3D
+## Kota Baja: dari Fakultas Teknik Untirta, Landmark, Masjid Agung, sampai Cilegon Center Mall.
+var dunia: Dunia; var pemain: Pemain; var lalu: LaluLintas; var pejalan: Pejalan; var penghuni: Penghuni; var kontrol: Kontrol; var kamera: Camera3D; var env: Environment; var langit: ShaderMaterial; var surya: DirectionalLight3D; var senter: SpotLight3D
 var yaw := 0.0; var pitch := -.16; var _diam_kamera := 9.0; var gelap := false; var mutu := 1; var dekat: Kendaraan = null; var parkir: Array[Kendaraan] = []; var atur := {"malam": false, "mutu": 1, "info": true, "suara": true, "halus": false}; var S := {}; var panel: PanelContainer; var _jarak := 4.2; var _fov := 62.0; var kapan := 0.0; var pusat_kamera := Vector3.ZERO
 var _yaw := 0.0; var _pitch := -.16; var _guling := 0.0; var _ayun_k := 0.0
 const BERKAS := "user://atur.json"
 func _ready() -> void:
-	var lap := CanvasLayer.new(); lap.layer = 5; add_child(lap); var muat := ColorRect.new(); muat.color = Color(.05, .06, .08); muat.set_anchors_preset(Control.PRESET_FULL_RECT); lap.add_child(muat); var jd := Label.new(); jd.text = "KOTA BAJA\nBundaran Landmark - Masjid Agung\n\nMenyiapkan kota..."; jd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; jd.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; jd.set_anchors_preset(Control.PRESET_FULL_RECT); jd.add_theme_font_size_override("font_size", 30); muat.add_child(jd)
+	var lap := CanvasLayer.new(); lap.layer = 5; add_child(lap); var muat := ColorRect.new(); muat.color = Color(.05, .06, .08); muat.set_anchors_preset(Control.PRESET_FULL_RECT); lap.add_child(muat); var jd := Label.new(); jd.text = "KOTA BAJA\nUntirta - Landmark - Masjid Agung - Cilegon Center Mall\n\nMenyiapkan kota..."; jd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; jd.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; jd.set_anchors_preset(Control.PRESET_FULL_RECT); jd.add_theme_font_size_override("font_size", 30); muat.add_child(jd)
 	for i in 3: await get_tree().process_frame
-	_baca(); _suasana(); dunia = Dunia.new(); add_child(dunia); await get_tree().process_frame
+	_baca(); _suasana(); dunia = Dunia.new(); add_child(dunia); dunia.mutu = clampi(int(atur.mutu), 0, 2); await get_tree().process_frame; var awal: Array = _awal(); dunia.siapkan(Vector2(awal[0].x, awal[0].z), 420.0); await get_tree().process_frame
 	pemain = Pemain.new(); add_child(pemain); pemain.siap(dunia, self); pemain.selesai_turun.connect(func(m): m.set_meta("bekas", true); parkir.append(m)); pemain.pintu_bunyi.connect(func(k): if pemain.motor and pemain.motor.pintu: _bunyi("pintu", .25 + .5 * k, 1.5 - .5 * k)); kamera = Camera3D.new(); kamera.near = .12; kamera.far = 900; add_child(kamera); kamera.current = true; kamera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; senter = SpotLight3D.new(); senter.spot_range = 30; senter.spot_angle = 34; senter.light_energy = 5; senter.light_color = Color(1, .94, .82); senter.visible = false; senter.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(senter)
-	_parkir(); await get_tree().process_frame; lalu = LaluLintas.new(); add_child(lalu); lalu.siap(dunia, self); await get_tree().process_frame; pejalan = Pejalan.new(); add_child(pejalan); pejalan.siap(dunia, self); _suara()
+	_parkir(); await get_tree().process_frame; lalu = LaluLintas.new(); add_child(lalu); lalu.siap(dunia, self); await get_tree().process_frame; pejalan = Pejalan.new(); add_child(pejalan); pejalan.siap(dunia, self); penghuni = Penghuni.new(); add_child(penghuni); penghuni.siap(dunia, self); _suara()
 	kontrol = Kontrol.new(); kontrol.utama = self; lap.add_child(kontrol); lap.move_child(kontrol, 0); var tj: Control = load("res://skrip/penunjuk.gd").new(); tj.k = kontrol; tj.mouse_filter = Control.MOUSE_FILTER_IGNORE; lap.add_child(tj); lap.move_child(tj, 1); _panel(lap); pemain.menabrak.connect(func(k): _bunyi("benturan", clampf(k / 12.0, .2, 1))); pemain.langkah.connect(func(): _bunyi("langkah%d" % (randi() % 2), .35, randf_range(.9, 1.12))); pemain.ganti_mode.connect(func(): kontrol.bersih(); kontrol.susun())
-	var awal: Array = _awal(); pemain.taruh(awal[0], awal[1]); yaw = awal[1] - PI / 2; _yaw = yaw; terapkan(); pusat_kamera = pemain.global_position + Vector3(0, 1.5, 0); get_tree().create_timer(.2, true, true).timeout.connect(muat.queue_free); pesan("Selamat datang di Cilegon! Masjid Agung (M) 1,2 km lewat Jalan Tirtayasa.", 6)
+	pemain.taruh(awal[0], awal[1]); yaw = awal[1] - PI / 2; _yaw = yaw; terapkan(); pusat_kamera = pemain.global_position + Vector3(0, 1.5, 0); get_tree().create_timer(.2, true, true).timeout.connect(muat.queue_free); pesan("Rumah sendiri. Motor bebek ada di garasi depan.", 6)
 	if OS.get_cmdline_user_args().size(): var u: Node = load("res://uji/uji.gd").new(); u.utama = self; add_child(u)
-func _awal() -> Array:   # trotoar plaza menghadap menara
-	var a := Vector2(-16, 18); var p := dunia.pusat + a.normalized() * 34; var h := (dunia.pusat - p).normalized(); return [Vector3(-2, 0, -45), atan2(-(dunia.pusat.y + 45.0), dunia.pusat.x + 2.0)] if true else [Vector3(p.x, 0, p.y), atan2(-h.y, h.x)]
+func _awal() -> Array:   # bangun di kamar sendiri
+	var u := OS.get_cmdline_user_args(); if u.size() and not "rumah" in u: return [Vector3(-2, 0, -45), atan2(-(dunia.pusat.y + 45.0), dunia.pusat.x + 2.0)]   # titik uji lama: plaza Landmark
+	var t: Array = dunia.D.tempat.rumah.titik.bangun; return [Vector3(t[0], t[1], t[2]), t[3]]
 func _baca() -> void:
 	if FileAccess.file_exists(BERKAS):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(BERKAS))
@@ -32,9 +33,7 @@ func terapkan() -> void:
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":   # mode cadangan HP lawas: hitungan cahayanya beda
 		surya.light_energy = .35 if gelap else 1.05; env.ambient_light_energy = 5.0 if gelap else 1.5; env.tonemap_mode = Environment.TONE_MAPPER_LINEAR; env.tonemap_exposure = 1.5 if gelap else .9
 	var vp := get_viewport(); vp.scaling_3d_scale = [.50, .66, .85][mutu] if OS.has_feature("mobile") else 1.0; vp.msaa_3d = Viewport.MSAA_DISABLED if mutu == 0 else Viewport.MSAA_2X; vp.mesh_lod_threshold = [3.0, 1.8, 1.0][mutu]
-	for m in dunia.kecil_mm: m.visibility_range_end = m.get_meta("jarak") * [.55, .8, 1.1][mutu]
-	for m in dunia.kecil_jaring: m.visibility_range_end = [130.0, 190.0, 260.0][mutu]
-	kamera.far = [520.0, 720.0, 950.0][mutu]; dunia.kilau.visible = gelap; dunia.halo.visible = gelap; lalu.atur([16, 26, 34][mutu]); pejalan.atur([8, 15, 20][mutu]); _simpan()
+	kamera.far = [520.0, 720.0, 950.0][mutu]; dunia.atur(mutu, gelap); penghuni.atur([10, 16, 22][mutu]); lalu.atur([16, 26, 34][mutu]); pejalan.atur([8, 15, 20][mutu]); _simpan()
 	for n in ["kota", "malam"]: if S.has(n): S[n].volume_db = linear_to_db(.5 if (n == "malam") == gelap else (.18 if n == "kota" else .0001))
 	AudioServer.set_bus_mute(0, not atur.suara)
 ## tempat parkir tersebar sepanjang jalan; kendaraannya baru dibuat saat pemain dekat dan dilepas saat jauh
@@ -46,11 +45,11 @@ func _parkir() -> void:
 	var baris := Vector2(17, -50); var arah_b := Vector2(-24.5, -17.5).normalized(); var hadap := Vector2(arah_b.y, -arah_b.x); var maju := 0.0   # deretan kendaraan di plaza, moncong sejajar menghadap jalan
 	for j in ["balap", "sedan", "pikap", "taksi", "angkot", "truk", "forklift", "bus", "tronton"]: var l: float = Kendaraan.LEBAR[j]; maju += l; var c := baris + arah_b * maju - hadap * float(Kendaraan.PANJANG[j]); letak.append([c.x, -c.y, atan2(-hadap.y, hadap.x), j]); maju += l + 1.75
 	for p in letak: slot.append({"p": Vector2(p[0], -p[1]), "a": p[2], "j": p[3], "w": Kendaraan.warna_acak(p[3], a), "w2": Kendaraan.warna_dua_acak(p[3], a), "k": null, "habis": false})
-	urus_parkir(Vector2(-2, -45), 9999)
+	urus_parkir(Vector2(_awal()[0].x, _awal()[0].z), 9999)
 func urus_parkir(q: Vector2, banyak: int) -> void:
 	var buat := 0; var n := slot.size()
 	for u in n:   # bergiliran supaya tidak menumpuk di satu langkah
-		var i := (_giliran + u) % n; var s: Dictionary = slot[i]; if s.habis: continue
+		var i := (_giliran + u) % n; var s: Dictionary = slot[i]; if s.habis or (s.k == null and q.distance_squared_to(s.p) > DEKAT * DEKAT): continue
 		var j: float = q.distance_squared_to(s.p)
 		if s.k == null and j < DEKAT * DEKAT:
 			if buat >= banyak: _giliran = i; return
@@ -66,14 +65,18 @@ func _dipakai(k: Kendaraan) -> void:
 	k.set_meta("bekas", true)
 	for s in slot: if s.k == k: s.k = null; s.habis = true
 ## nama tempat muncul saat memasuki daerahnya, dan jadi penanda di peta mini: [huruf, x, z, warna, nama, jarak]
-const TUJUAN := [["L", 52.3, -45.2, Color(.85, .52, .06), "Bundaran Landmark", 60.0], ["M", 1066.3, 616.1, Color(.05, .45, .26), "Masjid Agung Nurul Ikhlas", 52.0]]
-const TEMPAT := [["Jembatan penyeberangan", 215.0, 59.0, 26.0], ["Taman Nurul Ikhlas", 1160.0, 646.0, 46.0], ["Simpang Jalan Pangeran Antasari", 656.0, 360.0, 34.0], ["Simpang Jalan Sastradikarta", 806.0, 443.0, 34.0]]
-var _tempat := "Bundaran Landmark"
+const TUJUAN := [["L", 52.3, -45.2, Color(.85, .52, .06), "Bundaran Landmark", 60.0], ["M", 1066.3, 616.1, Color(.05, .45, .26), "Masjid Agung Nurul Ikhlas", 46.0]]
+const TEMPAT := [["Jembatan penyeberangan", 215.0, 59.0, 26.0], ["Taman Nurul Ikhlas", 1160.0, 646.0, 40.0], ["Simpang Jalan Pangeran Antasari", 656.0, 360.0, 34.0], ["Simpang Jalan Sastradikarta", 806.0, 443.0, 34.0]]
+const GEDUNG := {"rumah": ["R", Color(.80, .28, .16), "Rumah"], "tk": ["TK", Color(.90, .45, .10), "TK Melati Ceria"], "sd": ["SD", Color(.72, .10, .08), "SDN Kota Baja 2"], "smp": ["SMP", Color(.10, .20, .55), "SMPN Kota Baja 1"], "sma": ["SMA", Color(.36, .40, .46), "SMAN Kota Baja 1"], "untirta": ["FT", Color(.52, .06, .08), "Fakultas Teknik Untirta"], "mall": ["CCM", Color(.55, .20, .62), "Cilegon Center Mall"]}
+var _tempat := ""
 func _nama_tempat(q: Vector2) -> void:
-	var n := "Jalan Sultan Ageng Tirtayasa" if q.x > 130 else _tempat
+	var n := "Jalan Sultan Ageng Tirtayasa" if q.x > 130 and q.x < 1900 else ("Jalan Ahmad Yani" if q.x >= 1900 else ("Jalan Jenderal Sudirman" if q.y < -110 and q.x < -20 else _tempat))
 	for t in TUJUAN: if q.distance_to(Vector2(t[1], t[2])) < t[5]: n = t[4]
 	for t in TEMPAT: if q.distance_to(Vector2(t[1], t[2])) < t[3]: n = t[0]
+	for t in GEDUNG: if dunia.di_lahan(t, Vector3(q.x, 0, q.y), 1.0): n = GEDUNG[t][2]
 	if n != _tempat and kontrol.waktu_pesan <= 0: _tempat = n; pesan(n, 2.6)
+## seberapa di dalam ruangan: dari ada tidaknya plafon di atas kepala
+var ruang := 0.0; var _beratap := false
 func _suara() -> void:
 	for n in ["kota", "malam", "mesin_motor", "mesin_mobil", "mesin_listrik", "mesin_diesel", "mesin_balap", "ban"]: var p := AudioStreamPlayer.new(); var w: AudioStreamWAV = load("res://aset/suara/%s.wav" % n).duplicate(); w.loop_mode = AudioStreamWAV.LOOP_FORWARD; w.loop_end = int(w.get_length() * w.mix_rate); p.stream = w; p.volume_db = -80; add_child(p); p.play(); S[n] = p
 	for n in ["langkah0", "langkah1", "klakson", "klakson_besar", "telolet", "pintu", "benturan", "klik"]: var p := AudioStreamPlayer.new(); p.stream = load("res://aset/suara/%s.wav" % n); p.max_polyphony = 3; add_child(p); S[n] = p
@@ -102,13 +105,14 @@ func _notification(w: int) -> void:
 func _process(dt: float) -> void:
 	if kontrol == null: return
 	var p := pemain; var m := p.motor != null; var v := absf(p.laju); _diam_kamera += dt
-	var tr := p.get_global_transform_interpolated().origin   # posisi halus di antara langkah fisika
+	dunia.ikuti(p.global_position); ruang = move_toward(ruang, 1.0 if _beratap else 0.0, dt * 2.5)
+	var tr := p.get_global_transform_interpolated().origin; RenderingServer.global_shader_parameter_set("orang_di", Vector4(tr.x, tr.y, tr.z, ruang * (.55 if gelap else .30)))   # posisi halus di antara langkah fisika
 	if m and _diam_kamera > 1.1 and v > 2.0: yaw = lerp_angle(yaw, p.arah - PI / 2, 1 - exp(-dt * 2.6)); pitch = lerpf(pitch, -.13, 1 - exp(-dt * 1.5))
 	elif not m and _diam_kamera > 2.2 and v > .8: yaw = lerp_angle(yaw, yaw + clampf(wrapf(p.hadap + PI - yaw, -PI, PI), -1.2, 1.2), (1 - exp(-dt * .55)) if absf(wrapf(p.hadap + PI - yaw, -PI, PI)) < 2.4 else 0.0)
 	_yaw = lerp_angle(_yaw, yaw, 1 - exp(-dt * 24.0)); _pitch = lerpf(_pitch, pitch, 1 - exp(-dt * 24.0)); _ayun_k += v * dt; _guling = lerpf(_guling, (p.motor.miring.rotation.x * -.16 if m and p.motor.dua else 0.0), 1 - exp(-dt * 5.0))
 	var mobil: bool = m and not p.motor.dua; var sf: Array = Kendaraan.SIFAT[p.motor.jenis] if m else []; var tinggi_: float = maxf(1.45, float(Kendaraan.TINGGI[p.motor.jenis]) * .80) if mobil else (1.45 if m else 1.52); var tj := tr + Vector3(0, tinggi_, 0); if pusat_kamera.distance_squared_to(tj) > 25.0: pusat_kamera = tj
-	var kj := 1 - exp(-dt * (16.0 if m else 11.0)); pusat_kamera = Vector3(lerpf(pusat_kamera.x, tj.x, kj), lerpf(pusat_kamera.y, tj.y, 1 - exp(-dt * 9.0)), lerpf(pusat_kamera.z, tj.z, kj)); _jarak = lerpf(_jarak, float(sf[6]) + v * .05 if m else 3.5, dt * 3); _fov = lerpf(_fov, 62.0 + minf(v, 26) * .75 if m else 62.0 + maxf(v - 2.5, 0) * 1.6, dt * 3); kamera.fov = _fov; var b := Basis.from_euler(Vector3(_pitch, _yaw, _guling)); var geser := b.x * (.0 if m else .38); var ke := pusat_kamera + geser + b.z * _jarak
-	var q := PhysicsRayQueryParameters3D.create(pusat_kamera, ke, 2); var h := get_world_3d().direct_space_state.intersect_ray(q); if h: ke = pusat_kamera + (ke - pusat_kamera) * maxf(.18, (h.position.distance_to(pusat_kamera) - .25) / ke.distance_to(pusat_kamera))
+	var kj := 1 - exp(-dt * (16.0 if m else 11.0)); pusat_kamera = Vector3(lerpf(pusat_kamera.x, tj.x, kj), lerpf(pusat_kamera.y, tj.y, 1 - exp(-dt * 9.0)), lerpf(pusat_kamera.z, tj.z, kj)); _jarak = lerpf(_jarak, float(sf[6]) + v * .05 if m else lerpf(3.5, 2.3, ruang), dt * 3); _fov = lerpf(_fov, 62.0 + minf(v, 26) * .75 if m else 62.0 + maxf(v - 2.5, 0) * 1.6, dt * 3); kamera.fov = _fov; var b := Basis.from_euler(Vector3(_pitch, _yaw, _guling)); var geser := b.x * (.0 if m else .38); var ke := pusat_kamera + geser + b.z * _jarak
+	var q := PhysicsRayQueryParameters3D.create(pusat_kamera, ke, 2 | 32); var h := get_world_3d().direct_space_state.intersect_ray(q); if h: ke = pusat_kamera + (ke - pusat_kamera) * maxf(.18, (h.position.distance_to(pusat_kamera) - .25) / ke.distance_to(pusat_kamera))
 	ke.y = maxf(ke.y, dunia.tinggi_di(ke.x, ke.z, ke.y) + .35)
 	if p.guncang > .01: ke += Vector3(randf() - .5, randf() - .5, randf() - .5) * p.guncang * .25
 	if not m and v > .4: ke += b.y * sin(_ayun_k * TAU / (.66 if v < 2.5 else 1.15)) * minf(v * .0055, .022) + b.x * sin(_ayun_k * PI / (.66 if v < 2.5 else 1.15)) * minf(v * .004, .016)
@@ -125,7 +129,7 @@ func _process(dt: float) -> void:
 	S.ban.volume_db = linear_to_db(clampf(v / 60.0, 0.0001, .3) if m else .0001)
 	kapan -= dt; if Engine.get_process_frames() % 3 == 0: urus_parkir(Vector2(p.global_position.x, p.global_position.z), 1)
 	if kapan <= 0:
-		kapan = .25; dekat = null; var pq := Vector2(p.global_position.x, p.global_position.z); _nama_tempat(pq)
+		kapan = .25; dekat = null; var pq := Vector2(p.global_position.x, p.global_position.z); _nama_tempat(pq); var qa := PhysicsRayQueryParameters3D.create(p.global_position + Vector3(0, 1.0, 0), p.global_position + Vector3(0, 24, 0), 32); qa.hit_back_faces = true; _beratap = not get_world_3d().direct_space_state.intersect_ray(qa).is_empty()
 		if not m:
 			var jd := 2.3
 			for k in parkir:
@@ -142,5 +146,5 @@ func _panel(lap: CanvasLayer) -> void:
 		var segar := func(): for i in T.size(): var on: bool = atur[kunci] == nilai[i]; T[i].add_theme_stylebox_override("normal", gaya.call(Kontrol.AKSEN if on else Color(.17, .21, .27))); T[i].add_theme_color_override("font_color", Color(.1, .07, .02) if on else Color.WHITE)
 		for i in pilihan.size(): var b := Button.new(); b.text = pilihan[i]; b.add_theme_font_size_override("font_size", 20); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; b.focus_mode = Control.FOCUS_NONE; b.add_theme_stylebox_override("hover", gaya.call(Color(.25, .30, .38))); b.add_theme_stylebox_override("pressed", gaya.call(Color(.4, .34, .2))); T.append(b); h.add_child(b); b.pressed.connect(func(): atur[kunci] = nilai[i]; terapkan(); segar.call(); _bunyi("klik"))
 		segar.call()
-	lb.call("Kota Baja  0.5.0 - sampai Masjid Agung", 27, Color.WHITE); baris.call("Suasana", ["Siang cerah", "Malam habis hujan"], "malam", [false, true]); baris.call("Grafik", ["Ringan", "Sedang", "Tinggi"], "mutu", [0, 1, 2]); baris.call("Kehalusan", ["Hemat baterai", "Paling halus"], "halus", [false, true]); baris.call("Suara", ["Nyala", "Mati"], "suara", [true, false]); baris.call("Angka FPS", ["Tampil", "Sembunyi"], "info", [true, false])
-	lb.call("Bentuk jalan dan bangunan: © kontributor OpenStreetMap (ODbL), Overture Maps, Google Open Buildings (CC BY 4.0), Microsoft Buildings (ODbL). Tekstur dan langit: Poly Haven (CC0). Gerakan duduk di bangku: Quaternius (CC0). Tubuh: MakeHuman (CC0). Nama toko di game ini karangan.", 14, Color(.72, .77, .83)); var t := Button.new(); t.text = "Lanjut main"; t.focus_mode = Control.FOCUS_NONE; t.add_theme_font_size_override("font_size", 22); t.add_theme_stylebox_override("normal", gaya.call(Color(.13, .42, .30))); t.add_theme_stylebox_override("hover", gaya.call(Color(.15, .48, .34))); t.pressed.connect(func(): panel.visible = false; _bunyi("klik")); v.add_child(t)
+	lb.call("Kota Baja  0.6.0 - kampus sampai mal", 27, Color.WHITE); baris.call("Suasana", ["Siang cerah", "Malam habis hujan"], "malam", [false, true]); baris.call("Grafik", ["Ringan", "Sedang", "Tinggi"], "mutu", [0, 1, 2]); baris.call("Kehalusan", ["Hemat baterai", "Paling halus"], "halus", [false, true]); baris.call("Suara", ["Nyala", "Mati"], "suara", [true, false]); baris.call("Angka FPS", ["Tampil", "Sembunyi"], "info", [true, false])
+	lb.call("Bentuk jalan dan bangunan: © kontributor OpenStreetMap (ODbL), Overture Maps, Google Open Buildings (CC BY 4.0), Microsoft Buildings (ODbL). Tekstur dan langit: Poly Haven (CC0). Gerakan duduk di bangku: Quaternius (CC0). Tubuh: MakeHuman (CC0). Nama toko dan sekolah di game ini karangan.", 14, Color(.72, .77, .83)); var t := Button.new(); t.text = "Lanjut main"; t.focus_mode = Control.FOCUS_NONE; t.add_theme_font_size_override("font_size", 22); t.add_theme_stylebox_override("normal", gaya.call(Color(.13, .42, .30))); t.add_theme_stylebox_override("hover", gaya.call(Color(.15, .48, .34))); t.pressed.connect(func(): panel.visible = false; _bunyi("klik")); v.add_child(t)

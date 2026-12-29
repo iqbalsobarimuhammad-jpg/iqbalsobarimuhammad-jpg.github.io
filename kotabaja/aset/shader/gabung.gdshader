@@ -31,5 +31,5 @@ void fragment() {
 	if (!FRONT_FACING) NORMAL = -NORMAL;
 	if (sorot > 0.0 && wp.y > 6.5) { float h = TIME * 0.035 + (wp.y - 8.6) / 2.35 * 0.13; vec3 k = clamp(abs(fract(h + vec3(0.0, 0.667, 0.333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0); e += (c + 0.04) * mix(vec3(1.0), k, 0.88) * malam * 0.85 * smoothstep(6.5, 8.5, wp.y) * smoothstep(29.0, 23.0, wp.y); }
 	if (sorot < 0.0) { e += c * vec3(1.0, 0.86, 0.62) * malam * -sorot * smoothstep(-6.0, 5.0, wp.y) * (0.72 + 0.28 * abs(wn.x * 0.8 + wn.z * 0.6)); } // lampu sorot ke dinding dan kubah
-	EMISSION = e + c * cahaya_kota(wp, wn) * malam;
+	EMISSION = e + c * (cahaya_kota(wp, wn) * malam + cahaya_ruang(wp, wn));
 }
