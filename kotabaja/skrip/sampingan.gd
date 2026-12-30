@@ -199,5 +199,5 @@ class Papan extends Control:
 		var a: Rect2 = s.u.kontrol.aman
 		if s.jenis == "balap" and (s.tahap == "hitung" or s.hitung > -2.0): var t := str(ceili(s.hitung)) if s.tahap == "hitung" else "JALAN!"; var l := F.get_string_size(t, 0, -1, 92).x; draw_string_outline(F, Vector2(size.x / 2 - l / 2, size.y * .36), t, 0, -1, 92, 16, Color(0, 0, 0, .7)); draw_string(F, Vector2(size.x / 2 - l / 2, size.y * .36), t, 0, -1, 92, Kontrol.AKSEN)
 		if s.judul == "": return
-		var r := Rect2(a.get_center().x - 330, a.position.y + 84, 320, 74); draw_style_box(Dialog.gaya(Color(.03, .05, .08, .88), 14, 10), r); draw_string(F, r.position + Vector2(16, 28), s.judul, 0, 290, 22, Color.WHITE); draw_string(F, r.position + Vector2(16, 51), s.isi, 0, 290, 17, Color(.80, .86, .92))
+		var r := Rect2(a.get_center().x - 330, a.position.y + 98, 320, 74); draw_style_box(Dialog.gaya(Color(.03, .05, .08, .88), 14, 10), r); draw_string(F, r.position + Vector2(16, 28), s.judul, 0, 290, 22, Color.WHITE); draw_string(F, r.position + Vector2(16, 51), s.isi, 0, 290, 17, Color(.80, .86, .92))
 		if s.bagian >= 0: draw_rect(Rect2(r.position + Vector2(16, 60), Vector2(288, 5)), Color(1, 1, 1, .16)); draw_rect(Rect2(r.position + Vector2(16, 60), Vector2(288 * s.bagian, 5)), Kontrol.AKSEN)
