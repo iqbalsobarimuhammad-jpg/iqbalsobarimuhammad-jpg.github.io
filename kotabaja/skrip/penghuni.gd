@@ -10,7 +10,8 @@ func _process(dt: float) -> void:
 		for t: Dunia.Bagian in dunia.tempat.values():
 			if not t.siap or not dunia.di_lahan(t.nama, pp, 30.0): continue
 			for i in t.isi.orang.size():
-				var o: Array = t.isi.orang[i]; var b := absf(o[1] - pp.y); var j := Vector2(o[0] - pp.x, o[2] - pp.z).length() + (0.0 if b < 1.5 else 14.0 + b * 2.0) - (4.0 if _hidup.has(t.nama + str(i)) else 0.0)
+				var o: Array = t.isi.orang[i]; if utama.cerita and utama.cerita.ada_di(o[0], o[2]): continue
+				var b := absf(o[1] - pp.y); var j := Vector2(o[0] - pp.x, o[2] - pp.z).length() + (0.0 if b < 1.5 else 14.0 + b * 2.0) - (4.0 if _hidup.has(t.nama + str(i)) else 0.0)
 				if j < 42.0: L.append([j, t.nama + str(i), o])
 		L.sort_custom(func(a, b): return a[0] < b[0]); L.resize(mini(L.size(), jumlah)); var mau := {}; for l in L: mau[l[1]] = l[2]
 		for k in _hidup.keys(): if not mau.has(k): _istirahat(k)

@@ -1,0 +1,159 @@
+extends Node
+## Uji cerita. -- ujicerita naskah | -- ujicerita main <pilihan 0..3>  : dimainkan dari awal sampai tamat, naik motor lewat garis petunjuk
+var t: Node; var c: Cerita; var u: Node; const B := "user://uji_cerita_%s.json"
+func main_(m: String, a: String) -> void:
+	u = t.utama; c = u.cerita; c.berkas = B % ("foto" + str(OS.get_process_id()) if m.begins_with("fo") or m.begins_with("fi") else m + a)
+	if m == "naskah": _naskah(); _simpanan()
+	elif m == "main": await _main(int(a.left(1)), int(a.substr(2)))
+	elif m.begins_with("foto="): await _foto(m.substr(5), a.split("/"))
+	elif m.begins_with("film="): await _foto(m.substr(5), a.split("/"), true)
+	for x in ["", ".bak", ".tmp"]: if FileAccess.file_exists(c.berkas + x): DirAccess.remove_absolute(c.berkas + x)
+## semua cabang tiap percakapan dijalani dengan setiap nilai peubah yang mungkin
+func _naskah() -> void:
+	var R := Dialog.periksa(c.D); t.cek("naskah utuh", R.is_empty(), R); var rusak: Dictionary = c.D.duplicate(true); rusak.dialog.pagi[5].p[0].ke = "ngawur"; t.cek("pemeriksa mengenali naskah rusak", Dialog.periksa(rusak).size() > 0)
+	var S := [c.D["var"].duplicate(true)]; var jalur := 0; var aneh := []; var akhir := {}   # keadaan cerita unik, maju per langkah
+	for l in c.D.langkah:
+		for kunci in ["id", "akhir"]:
+			if not l.has(kunci): continue
+			var N := {}
+			for V in S:
+				if not Dialog.benar(V, l.get("if")): _simpan_ujung(N, V); continue
+				var antre := [[0, V, 0]]
+				while antre.size():
+					var z: Array = antre.pop_back(); var i: int = z[0]; var W: Dictionary = z[1]; var G: Array = c.D.dialog[l[kunci]]
+					while i < G.size() and not Dialog.benar(W, G[i].get("if")): i += 1
+					if i >= G.size() or z[2] > 60: if z[2] > 60: t.cek("percakapan berputar: " + l[kunci], false)
+					if i >= G.size() or z[2] > 60: jalur += 1; _simpan_ujung(N, _ringkas(W)); continue
+					W = W.duplicate(); _pasang(W, G[i].get("set")); var P: Array = G[i].get("p", []).filter(func(p): return Dialog.benar(W, p.get("if"))); if G[i].has("p") and P.is_empty(): t.cek("jalan buntu: " + l[kunci], false); continue
+					for p in (P if P.size() else [G[i]]):
+						var X := W.duplicate(); if P.size(): _pasang(X, p.get("set"))
+						var ke: String = p.get("ke", ""); var j: int = i + 1 if ke == "" else (99999 if ke == "fin" else range(G.size()).filter(func(q): return G[q].get("id", "") == ke)[0]); antre.append([j, X, z[2] + 1])
+			S = N.values()
+	for V in S: c.V = V; akhir[c.gelar()] = akhir.get(c.gelar(), 0) + 1; aneh += [V] if V.uang < 0 or V.calo == "" or V.rara == "" or V.ormas == "" else []
+	t.cek("akhir cerita wajar", aneh.is_empty(), [aneh.size(), aneh.slice(0, 1)])
+	t.cek("semua jalan cerita sampai akhir", S.size() > 100, "%d jalur percakapan, %d keadaan akhir" % [jalur, S.size()]); t.cek("kelima julukan akhir bisa didapat", akhir.size() == 5, akhir)
+## uang dan angka digabung kasar supaya jumlah keadaan tetap kecil; pilihan cerita tetap utuh
+func _ringkas(V: Dictionary) -> Dictionary: var W := V.duplicate(); W.uang = 25000 if W.uang >= 25000 else W.uang; W.koneksi = 0; W.sikap = ""; W.bintang = 5.0; return W
+## keadaan yang hanya beda nama baik: simpan yang tertinggi dan terendah
+func _simpan_ujung(N: Dictionary, V: Dictionary) -> void:
+	var k := V.duplicate(); k.erase("nama"); var j := JSON.stringify(k); if not N.has(j + "a") or N[j + "a"].nama < V.nama: N[j + "a"] = V
+	if not N.has(j + "b") or N[j + "b"].nama > V.nama: N[j + "b"] = V
+func _pasang(V: Dictionary, s) -> void: var d := Dialog.new(); d.V = V; d.terapkan(s); d.free()
+func _simpanan() -> void:
+	var f := B % "tulis"; var a := {"versi": 1, "bab": 1, "langkah": 7, "tamat": false, "malam": true, "var": {"uang": 105000, "ormas": "rekam"}, "pos": [1.5, 0, -2.25, .5], "motor": null}; var b := a.duplicate(true); b.langkah = 9
+	t.cek("simpan dua kali", Cerita.tulis(f, a) == OK and Cerita.tulis(f, b) == OK); var d := Cerita.baca(f); t.cek("simpanan terbaca utuh", int(d.langkah) == 9 and d["var"].uang == 105000 and d["var"].ormas == "rekam" and d.pos == [1.5, 0.0, -2.25, .5] and d.malam)
+	var w := FileAccess.open(f, FileAccess.WRITE); w.store_string("{\"versi\": 1, \"lang"); w.close(); t.cek("berkas terpotong: pakai cadangan", int(Cerita.baca(f).get("langkah", -1)) == 7)
+	b.versi = 99; w = FileAccess.open(f, FileAccess.WRITE); w.store_string(JSON.stringify(b)); w.close(); t.cek("simpanan versi lebih baru tidak dipaksa", int(Cerita.baca(f).get("langkah", -1)) == 7)
+	for x in ["", ".bak", ".tmp"]: if FileAccess.file_exists(f + x): DirAccess.remove_absolute(f + x)
+	t.cek("tidak ada simpanan = kosong", Cerita.baca(f).is_empty())
+## -- ujicerita foto=<awalan> "nama,langkah,ketukan[,s|m][,detik]/..." : gambar adegan apa adanya di layar HP; langkah -1 = menu, 99 = tamat
+## film=<awalan> : sama, tapi [detik] detik direkam tiap gambar (jalankan dengan --fixed-fps 30); percakapan maju sendiri dan motor jalan sendiri
+func _foto(k: String, L: PackedStringArray, film := false) -> void:
+	var p: Pemain = u.pemain; u.atur.mutu = 2
+	for l in L:
+		var b := l.split(","); var n := int(b[1]); var ket := int(b[2]); RenderingServer.render_loop_enabled = not film
+		c.bebas(); for x in [c.kartu, c.menu]: if x: x.queue_free()
+		c.kartu = null; c.menu = null; c.dlg.visible = false; c.layan.visible = false; u.kontrol.visible = true
+		u.atur.malam = b.size() > 3 and b[3] == "m"; u.terapkan(); c.V = c.D["var"].duplicate(true); c.V.merge({"ormas": "bayar", "utang": "catat", "nota": "foto", "uang": 105000, "amplop": "antar", "calo": "rekam", "rara": "tahan"}, true); c.aktif = true; c.tamat = false
+		if n == -1: c.aktif = false; c.buka_menu()
+		else:
+			n = mini(n, c.D.langkah.size() - 1); var s: Dictionary = c.D.langkah[n]; var tt = null
+			if s.j in ["layani", "datang"]: tt = c.titik(["toko", "kasir"])
+			elif s.has("bonceng"): tt = [20.0, .0, -31.5, PI]
+			elif s.has("di") or s.has("ke"): tt = c.titik(s.get("di", s.get("ke")))
+			else:
+				for i in range(n, -1, -1): if c.D.langkah[i].has("di"): tt = c.titik(c.D.langkah[i].di); break
+			if tt:
+				var q := Vector3(tt[0], tt[1], tt[2]); var h: float = tt[3] + PI / 2; if s.has("di"): q += Vector3(sin(h), 0, cos(h)) * 1.35; h += PI
+				u.dunia.siapkan(Vector2(q.x, q.z), 640.0); c._taruh(q, h); u.urus_parkir(Vector2(q.x, q.z), 10)
+			if s.has("motor") and (s.get("atas", false) or s.has("bonceng")) and tt: c._motor_di(p.global_position + Vector3(cos(p.hadap), 0, -sin(p.hadap)) * 1.1, p.hadap - PI / 2); await t.tunggu(.3); u.tekan("naik"); await t.tunggu(3.8)
+			c.i = n - 1; c._maju()
+			if s.j == "layani" or s.j == "datang": await t.tunggu(7.0)
+		await t.tunggu(1.2)
+		for i in ket: if c.dlg.visible and c.dlg._pilihan.is_empty(): c.dlg.maju(); await t.tunggu(.15); c.dlg.maju(); await t.tunggu(.15)
+		if film:
+			RenderingServer.render_loop_enabled = true; var N := int(float(b[4]) * 30)
+			for f in N:
+				if c.dlg.visible and c.dlg._pilihan.is_empty() and f % 62 == 61: c.dlg.maju(); c.dlg.maju()
+				if c.layan.visible and f % 11 == 10: _layani(0)
+				if p.motor and not c.kunci(): _setir(p)
+				await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s_%s_%04d.jpg" % [k, b[0], f], .92)
+			p.gas = 0; p.masukan = Vector2.ZERO; print("film ", b[0], " ", N, " langkah ", c.i); continue
+		await t.tunggu(float(b[4]) if b.size() > 4 else 1.5)
+		for f in 3: await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s_%s.png" % [k, b[0]]); print("foto ", b[0], " langkah ", c.i, " dlg ", c.dlg.visible, " saran ", c.saran, " bab ", c.bab)
+var jejak := "jejak" in OS.get_cmdline_user_args()
+func _main(n: int, awal := 0) -> void:   # "1" = dari awal; "1,14" = pilihan ke-1 mulai langkah 14, di tempat langkah sebelumnya
+	var p: Pemain = u.pemain; u.lalu.atur(0); c.baru()
+	if awal:
+		c.tutup_kartu(); c.dlg.visible = false; c.V.merge({"ormas": "bayar", "utang": "catat", "nota": "foto", "uang": 105000}, true); var s: Dictionary = c.D.langkah[awal - 1]; var tt := c.titik(s.get("di", s.get("ke", ["toko", "motor"]))); p.taruh(Vector3(tt[0], tt[1], tt[2]), 0)
+		c._motor_di(p.global_position + Vector3(1.0, 0, 1.0), 0); c.i = awal - 1; c._maju()
+	var bingkai := 0; var lama := 0; var li := -1; var dilihat := []; var tempuh := 0.0; var total := 0.0; var dari := Vector3.ZERO; var diam := 0; var uji_lanjut := 0; var mundur := 0; var kali := 0
+	while not c.tamat and bingkai < 60 * 1500:
+		await get_tree().physics_frame; bingkai += 1; lama += 1; if bingkai % 60 == 1: u.lalu.atur(0)   # lalu lintas diuji sendiri
+		if c.i != li:
+			li = c.i; lama = 0; dilihat.append(li); dari = p.global_position; diam = 0
+			if li % 4 == n % 4 and c.L().j in ["bicara", "pergi"] and p.motor == null and not c.kunci():   # keluar dari cerita lalu lanjut dari simpanan
+				var V0 := JSON.stringify(c.V); var i0 := c.i; c.bebas(); await t.tunggu(.2); var ok := c.lanjut(); t.cek("lanjut dari simpanan, langkah %d" % i0, ok and c.i == i0 and JSON.parse_string(JSON.stringify(c.V)) == JSON.parse_string(V0) and p.global_position.distance_to(dari) < 1.0, p.global_position.distance_to(dari)); uji_lanjut += 1
+		if jejak and bingkai % 600 == 0: print("jejak ", c.i, " ", p.global_position, " ", snappedf(p.laju, .1), " ", Array(c.lintas).slice(1, 4))
+		if lama > 60 * 330: t.cek("macet di langkah %d %s" % [c.i, c.L().j], false, [p.global_position, c.tuju, c.saran, c.bab, p.urusan]); return
+		if c.kartu and lama > 40: c.tutup_kartu()
+		elif c.kartu: pass
+		elif c.dlg.visible:
+			p.masukan = Vector2.ZERO
+			if bingkai % 22 == 0:
+				if c.dlg._pilihan.size(): c.dlg.pilih(n % c.dlg._pilihan.size())
+				else: c.dlg.maju()
+		elif c.layan.visible:
+			if bingkai % 8 == 0: _layani(n)
+		elif c.tuju != null:
+			var s := c.L(); var kaki: bool = not s.has("motor")
+			if s.j in ["layani", "datang"]:
+				if c.jarak > 1.0: p.taruh(c.tuju, 0)
+			elif kaki:
+				if p.motor:
+					p.laju = move_toward(p.laju, 0, .4); p.gas = 0
+					if absf(p.laju) < 2.0 and p.urusan == "": u.tekan("turun")
+				elif lama > 60 and p.urusan == "":
+					var g := Vector3(cos(lama), 0, sin(lama)) * (.45 if s.j == "pergi" else .9); p.taruh(c.tuju + g, 0)
+			elif p.motor == null:
+				if p.urusan == "":
+					if c.jarak < s.r: pass
+					else:
+						if c.motor.global_position.distance_to(p.global_position) > 1.8: p.taruh(c.motor.global_position + Vector3(1.0, .1, 1.0), 0)
+						if bingkai % 30 == 0: u.tekan("naik")
+			elif p.urusan == "":
+				if s.j == "bicara" and not s.get("atas", false) and c.jarak < s.r: 
+					p.gas = 0; if absf(p.laju) < 2: u.tekan("turun")
+				elif mundur > 0: mundur -= 1; p.gas = 0; p.rem_ = 1; p.masukan = Vector2(1 if kali % 2 else -1, 0)
+				else: _setir(p)
+				diam = diam + 1 if absf(p.laju) < 1.1 and c.jarak > s.r and mundur <= 0 else 0
+				if diam == 90: mundur = 75; kali += 1; print("mundur di ", p.global_position, " langkah ", c.i, " ", p.arah, " ", p.masukan)   # mundur sebentar seperti pemain, lalu jalan lagi
+				if diam > 60 * 6 or kali > 12: t.cek("motor tersangkut, langkah %d" % c.i, false, [p.global_position, c.tuju, c.jarak, p.arah, p.masukan, p.gas, p.rem_, p.laju, p.get_slide_collision_count(), Array(c.lintas).slice(0, 5)]); return
+			if p.motor and p.global_position.y < -1.5: t.cek("jatuh dari peta", false, p.global_position); return
+	t.cek("tamat, pilihan ke-%d" % (n + 1), c.tamat, "%d langkah, %.1f menit main, julukan \"%s\"" % [dilihat.size(), bingkai / 3600.0, c.gelar()]); t.cek("lanjut dari simpanan dicoba", uji_lanjut >= 1 or awal > 0, uji_lanjut)
+	var W := {}; for k in ["uang", "nama", "koneksi", "bukti", "ormas", "utang", "nota", "amplop", "calo", "rara", "tepat", "bintang"]: W[k] = c.V[k]
+	print(W); t.cek("uang masuk akal", c.V.uang > 60000 and c.V.uang < 260000, c.V.uang); var d := Cerita.baca(c.berkas); t.cek("tamat tersimpan", d.get("tamat", false)); t.cek("layar akhir tampil", c.kartu != null)
+func _layani(n: int) -> void:
+	var l := c.layan
+	if l.tahap == "ambil":
+		if n == 1 and l.salah == 0: l.ketuk("sabun"); return
+		for k in l.minta: if l.ambil.get(k, 0) < int(l.minta[k]): l.ketuk(k); return
+	else:
+		var s := l.bayar - l.total - l.kembali; if n == 2 and l.salah == 0: l.kasih(); return   # sekali kurang
+		if n == 3 and l.diam and l.kembali == 0: s += 10000   # kelebihan sepuluh ribu
+		for q in [20000, 10000, 5000, 2000, 1000, 500]:
+			while q <= s: l.tambah(q); s -= q
+		l.kasih()
+func _setir(p: Pemain) -> void:
+	var L := c.lintas; if L.size() < 2: p.gas = .5 if c.jarak > c.L().r else 0.0; return
+	var a := Vector2(p.global_position.x, p.global_position.z); var k := 0; var jd := 1e9
+	for i in L.size() - 1: var q := Geometry2D.get_closest_point_to_segment(a, L[i], L[i + 1]); if a.distance_to(q) < jd - .01: jd = a.distance_to(q); k = i
+	var maju := func(m: float) -> Vector2:
+		var q := Geometry2D.get_closest_point_to_segment(a, L[k], L[k + 1]); var i := k
+		while i < L.size() - 1:
+			var d := q.distance_to(L[i + 1]); if d > m: return q.move_toward(L[i + 1], m)
+			m -= d; i += 1; q = L[i]
+		return L[L.size() - 1]
+	var z: Vector2 = maju.call(3.2 + p.laju * .75) - a; var beda := wrapf(atan2(-z.y, z.x) - p.arah, -PI, PI); p.masukan = Vector2(clampf(-beda * 2.6, -1, 1), 0); var v := 17.0; var x: Vector2 = maju.call(24.0) - maju.call(12.0); var y: Vector2 = maju.call(40.0) - maju.call(26.0); v = minf(v, sqrt(55.0 / maxf(absf(x.angle_to(y)), .001))); v = minf(v, 2.0 + maxf(c.jarak - float(c.L().r) * .6, 0) * .5)
+	p.gas = 1.0 if p.laju < v and absf(beda) < .6 or p.laju < 4 else 0.0; p.rem_ = 1.0 if p.laju > v + 1.5 or (absf(beda) > .7 and p.laju > 7) else 0.0

@@ -24,6 +24,7 @@ func _di(p: Vector2) -> String:
 		if p.distance_to(tombol[n][0]) < tombol[n][1] * 1.18: return n
 	return ""
 func _unhandled_input(e: InputEvent) -> void:
+	if utama.cerita and utama.cerita.kunci(): return
 	if utama.panel == null or (utama.panel.visible and not (e is InputEventScreenTouch and not e.pressed)): return
 	if e is InputEventScreenTouch:
 		if e.pressed:
@@ -46,6 +47,7 @@ func ditekan(n: String) -> bool: return n in jari.values()
 func _process(dt: float) -> void:
 	var p: Pemain = utama.pemain
 	if p == null: return
+	if utama.cerita and utama.cerita.kunci(): stik = Vector2.ZERO; jari.clear(); waktu_pesan = maxf(0, waktu_pesan - dt); return
 	var m := stik; var k := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down"); m = k if k != Vector2.ZERO else m; p.masukan = m; p.lari = ditekan("lari") or Input.is_key_pressed(KEY_SHIFT)
 	if p.motor: p.gas = 1.0 if ditekan("gas") or k.y < 0 else 0.0; p.rem_ = 1.0 if ditekan("rem") or k.y > 0 else 0.0; p.garpu = (1.0 if ditekan("garpu_naik") or Input.is_key_pressed(KEY_R) else 0.0) - (1.0 if ditekan("garpu_turun") or Input.is_key_pressed(KEY_F) else 0.0)
 	var a: float = utama.yaw; var gx := p.global_position.x; var ip := 1 if p.global_position.z < -1100.0 and gx < -500.0 else (0 if gx > -640.0 else (2 if gx > -3420.0 else (3 if gx > -5860.0 else 4))); var T: Array = utama.dunia.D.peta[ip]; var L := Vector2(T[2], T[3]); if ip != _ip: _ip = ip; bahan_peta.set_shader_parameter("t", load("res://aset/dunia/peta%s.jpg" % (str(ip) if ip else "")))
@@ -69,6 +71,6 @@ func _draw() -> void:
 	_segitiga = [pt, d]
 	if utama.pemain.motor: _huruf(Vector2(L_.x / 2, aman.end.y - 34), "%d" % roundi(absf(utama.pemain.laju) * 3.6), 46); _huruf(Vector2(L_.x / 2, aman.end.y - 2), "km/jam", 16)
 	_huruf(Vector2(aman.position.x + 2, aman.position.y + 172), info, 15, Color(.92, .95, .98), HORIZONTAL_ALIGNMENT_LEFT)
-	if waktu_pesan > 0: var w := Color(TINTA, minf(1, waktu_pesan)); _huruf(Vector2(L_.x / 2, aman.position.y + 34), teks_pesan, 23, w)
+	if waktu_pesan > 0: var w := Color(TINTA, minf(1, waktu_pesan)); _huruf(Vector2(L_.x / 2, aman.position.y + (134 if utama.cerita and utama.cerita.aktif else 34)), teks_pesan, 23, w)
 var _segitiga := []
 func pesan(t: String, l := 3.5) -> void: teks_pesan = t; waktu_pesan = l

@@ -23,6 +23,7 @@ func _ready() -> void:
 	if a[0] == "ujijauh": await _uji_jauh(a[1], float(a[2]), float(a[3])); print("GAGAL " if gagal else "SELESAI ", gagal)
 	if a[0] == "lihat": await _lihat(a[1], a[2], a.slice(3))
 	if a[0] == "naik": await _naik(a[1], a[2])
+	if a[0] == "ujicerita": var c: Node = load("res://uji/uji_cerita.gd").new(); c.t = self; add_child(c); await c.main_(a[1], a[2] if a.size() > 2 else ""); print("GAGAL " if gagal else "SELESAI ", gagal)
 	get_tree().quit()
 var gagal := 0
 func cek(n: String, ok: bool, ket = "") -> void:
@@ -242,7 +243,7 @@ func _uji_gedung(L: Array) -> void:
 		var jatuh := []; for o in d.tempat[n].isi.orang: if absf(d.tinggi_di(o[0], o[2], o[1] + .1) - o[1]) > (.47 if str(o[5]).begins_with("Sitting") else .12): jatuh.append([d.setempat(n, Vector3(o[0], 0, o[2])).snapped(Vector2(.1, .1)), o[1], d.tinggi_di(o[0], o[2], o[1] + .1)])
 		cek(n + ": orang berdiri di lantai", jatuh.is_empty(), jatuh)
 		# pemain sungguhan berjalan mengikuti jalur terjauh
-		for t in {"rumah": ["bangun"], "tk": ["dalam"], "sd": ["dalam"], "smp": ["atas"], "sma": ["atas"], "untirta": ["puncak", "bengkel"], "mall": ["lantai1", "bioskop", "studio"], "baja": ["kendali", "tanur", "gudang"], "fabrikasi": ["las", "potong", "cat"], "kemasan": ["kemas", "adonan", "gudang"], "pembangkit": ["turbin", "kendali", "ketel"], "terminal": ["atas", "jembatan"], "sosoro": ["pintu_kapal", "bermain"], "pelabuhan": ["geladak", "penumpang", "anjungan"], "etilena": ["proses", "kendali", "gudang", "bola"], "klorin": ["elektrolisis", "garam", "tangki"], "mercusuar": ["pintu", "puncak"], "pantai": ["pasir", "air", "warung"]}[n]:
+		for t in {"toko": ["dalam", "kasir", "pangkalan"], "posko": ["dalam", "jefri"], "rumah": ["bangun"], "tk": ["dalam"], "sd": ["dalam"], "smp": ["atas"], "sma": ["atas"], "untirta": ["puncak", "bengkel"], "mall": ["lantai1", "bioskop", "studio"], "baja": ["kendali", "tanur", "gudang"], "fabrikasi": ["las", "potong", "cat"], "kemasan": ["kemas", "adonan", "gudang"], "pembangkit": ["turbin", "kendali", "ketel"], "terminal": ["atas", "jembatan"], "sosoro": ["pintu_kapal", "bermain"], "pelabuhan": ["geladak", "penumpang", "anjungan"], "etilena": ["proses", "kendali", "gudang", "bola"], "klorin": ["elektrolisis", "garam", "tangki"], "mercusuar": ["pintu", "puncak"], "pantai": ["pasir", "air", "warung"]}[n]:
 			var tj := Vector3(T[t][0], T[t][1], T[t][2]); var k = _cari(G, tj, 1.5); if k == null: cek(n + " ke " + t, false, "tidak ada jalur"); continue
 			var J := []; while k != null: J.push_front(G[k][0]); k = G[k][1]
 			p.taruh(m, 0); p.lari = true; var i := 0; var f := 0; var mandek := 0; var maks := -9.0

@@ -4,7 +4,7 @@ from gedung import Gd, blok, isi_ruang, tiang_bendera, pagar_keliling, kios, lap
 KRM = (.86, .82, .72)
 # nama: [pusat (x, y), sudut sumbu x (derajat), lebar, dalam, jarak muat]
 LAHAN = {'rumah': [(1112.8, -559.5), 76.4, 13, 21, 260], 'tk': [(1153.5, -536.5), -103.6, 24, 24, 260], 'sd': [(1099.5, -519.), 73., 38, 52, 280], 'smp': [(1212., -790.), -100., 44, 62, 300], 'sma': [(962., -716.), -16., 56, 40, 300], 'untirta': [susut.titik(-1228., 1746.), 124.5, 58, 92, 360], 'mall': [susut.titik(2966., -1320.), -6.1, 52, 172, 460]}
-LAHAN.update(merak.LAHAN); GERBANG, JALAN_TAMBAH, dermaga, dasar = merak.GERBANG, merak.JALAN_TAMBAH, merak.tepi_dermaga, merak.dasar
+import cerita; LAHAN.update(merak.LAHAN | cerita.LAHAN); GERBANG, JALAN_TAMBAH, dermaga, dasar = merak.GERBANG | cerita.GERBANG, merak.JALAN_TAMBAH, merak.tepi_dermaga, merak.dasar
 def rumah(g):
     """rumah awal tokoh utama: teras, ruang tamu, dua kamar, dapur, kamar mandi"""
     T, h = 3.1, .25; CL, CD, LS = (.80, .86, .80), (.90, .91, .86), (.34, .20, .13); W = 6.2; dl = ('d_polos', CD); lu = ('polos', CL)
@@ -35,11 +35,11 @@ def rumah(g):
         # kamar orang tua
         g.kotak('d_kayu', 4.0, 2.4, 6.05, 4.4, h, h + .4, KAYU2, padat=True); g.kotak('d_kain', 4.05, 2.45, 6.0, 4.35, h + .4, h + .6, (.55, .30, .34)); [g.kotak('d_kain', 5.45, y, 5.9, y + .7, h + .6, h + .72, (.94, .92, .88)) for y in (2.6, 3.5)]; g.bayang(4.0, 2.4, 6.05, 4.4, h); g.lemari(1.4, 5.5, 3.4, 6.0, h, 2.0, (.45, .28, .16))
         # dapur & ruang makan
-        g.meja(-2.4, 4.8, 1.0, 1.7, h, .74, KAYU); [g.kursi(-2.4 + sx * .72, 4.8 + y, h, 180 if sx > 0 else 0, KAYU2) for sx in (-1, 1) for y in (-.42, .42)]; g.kotak('d_ubin2', -W + .1, 5.6, -W + .7, 9.6, h, h + .86, (.80, .82, .80), padat=True); g.kotak('d_ubin2', -W + .7, 9.0, -1.2, 9.6, h, h + .86, (.80, .82, .80), padat=True); g.kotak('d_polos', -W + .16, 6.6, -W + .62, 7.3, h + .86, h + .96, (.14, .14, .15)); g.kotak('d_polos', -.75, 8.95, -.05, 9.6, h, h + 1.65, (.78, .82, .84), padat=True); g.rak((-1.6, 9.62), (-3.0, 9.62), h + 1.3, .8, .3, 2, isi='sembako', padat=False)
+        g.meja(-2.4, 4.8, 1.0, 1.7, h, .74, KAYU); [g.kursi(-2.4 + sx * .72, 4.8 + y, h, 180 if sx > 0 else 0, KAYU2) for sx in (-1, 1) for y in (-.42, .42)]; g.kotak('d_ubin2', -W + .1, 5.6, -W + .7, 9.6, h, h + .86, (.80, .82, .80), padat=True); g.kotak('d_ubin2', -W + .7, 9.0, -1.2, 9.6, h, h + .86, (.80, .82, .80), padat=True); g.kotak('d_polos', -W + .16, 6.6, -W + .62, 7.3, h + .86, h + .96, (.14, .14, .15)); g.kotak('d_polos', -.75, 8.95, -.05, 9.6, h, h + 1.65, (.78, .82, .84), padat=True); g.rak((-3.0, 9.62), (-1.6, 9.62), h + 1.3, .8, .3, 2, isi='sembako', padat=False)
         # kamar mandi
         g.datar('d_ubin2', .27, 6.17, 2.93, 9.63, h + .008, (.62, .78, .84)); g.kotak('d_ubin2', 1.9, 8.6, 2.9, 9.6, h, h + .75, (.55, .72, .80), padat=True); g.datar('d_polos', 2.0, 8.7, 2.8, 9.5, h + .70, (.40, .62, .70)); g.kotak('d_polos', 2.2, 6.4, 2.75, 6.9, h, h + .4, (.95, .95, .95), padat=True)
     [g.ruangan(*z, h) for z in (('tamu', -3., -.5), ('makan', -4.2, 7.), ('kamar pemain', 2.8, -1.), ('kamar orang tua', 2., 3.6), ('kamar mandi', 1.2, 8.), ('teras', -2.5, -5.))]; g.ruangan('garasi', 3.4, -8., .03)
-    g.orang(-3.3, 4.4, h, 0, 'wanita2', 'Sitting_Talking', (.55, .24, .34), (.10, .10, .14)); g.titik('bangun', 3.2, -1.6, h, 200); g.titik('masuk', 2.0, -8.8, .03, 110); g.titik('dalam', -2.6, .6, h, 90)
+    g.orang(-3.3, 4.4, h, 0, 'wanita2', 'Sitting_Talking', (.55, .24, .34), (.10, .10, .14)); g.titik('bangun', 3.2, -1.6, h, 200); g.titik('masuk', 2.0, -8.8, .03, 110); g.titik('dalam', -2.6, .6, h, 90); g.titik('ibu', -3.3, 4.4, h, 0)
 def sekolah_dasar(g):
     bg = (.62, .06, .05); C, L = (.90, .84, .66), (.60, .10, .08)
     with g.di('luar'): g.datar('paving', -18.8, -25.8, 18.8, 25.8, .02, (.92, .90, .86))
@@ -303,7 +303,7 @@ def petak(g, j, w, d, h, T, nama, wn, l):
     g.sim = asal
 def maneken(g, x, y, h):
     c = (.92, .90, .86); b = g.R.uniform(.1, .8, 3); W = lambda x, y, z: [*g.lok(x, y), z]; s = g.sim; g.J.pipa(s, 'd_polos', [W(x, y, h + .8), W(x, y, h + 1.05), W(x, y, h + 1.38), W(x, y, h + 1.45)], .15, 7, (*b, 1)); [g.J.pipa(s, 'd_polos', [W(x + k * .08, y, h), W(x + k * .08, y, h + .85)], .06, 5, (*(b * .4), 1)) for k in (-1, 1)]; [g.J.pipa(s, 'd_polos', [W(x + k * .19, y, h + 1.38), W(x + k * .24, y, h + .85)], .04, 5, (*b, 1)) for k in (-1, 1)]; g.J.pipa(s, 'd_polos', [W(x, y, h + 1.45), W(x, y, h + 1.55), W(x, y, h + 1.72)], .08, 7, (*c, 1))
-BANGUN = {**merak.BANGUN, 'rumah': rumah, 'tk': taman_kanak, 'sd': sekolah_dasar, 'smp': sekolah_menengah, 'sma': sekolah_atas, 'untirta': kampus, 'mall': mall}
+BANGUN = {**merak.BANGUN, **cerita.BANGUN, 'rumah': rumah, 'tk': taman_kanak, 'sd': sekolah_dasar, 'smp': sekolah_menengah, 'sma': sekolah_atas, 'untirta': kampus, 'mall': mall}
 def semua():
     O = {}
     for n, (c, a, w, d, r) in LAHAN.items(): g = Gd(n, c, a); BANGUN[n](g); O[n] = g; print(n, 'segitiga', g.J.jumlah(), 'orang', len(g.ORANG), 'pijak', len(g.ATAS), 'dinding', len(g.DND3))
