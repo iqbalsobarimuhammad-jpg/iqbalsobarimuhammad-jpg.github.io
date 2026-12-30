@@ -15,6 +15,7 @@ func _ready() -> void:
 	if a[0] == "film": await _film(a[1], a[2])
 	if a[0] == "ujigedung": await _uji_gedung(a[1].split(",")); print("GAGAL " if gagal else "SELESAI ", gagal)
 	if a[0] == "memori": await _memori()
+	if a[0] == "ukurduduk": await _ukur_duduk()
 	if a[0] == "ujipergi": await _uji_pergi(a[1] if a.size() > 1 else "", a[2] if a.size() > 2 else ""); print("GAGAL " if gagal else "SELESAI ", gagal)
 	if a[0] == "telusur": await _telusur(a[1], a[2].split_floats(","), a[3].split_floats(","))
 	if a[0] == "ujimacet": utama.lalu.acak.seed = int(a[1]); for q in utama.lalu.K: utama.lalu._sekitar(q, Vector3(-20, 0, -60), 30.0)
@@ -395,6 +396,14 @@ func _film(k: String, w: String) -> void:
 		RenderingServer.render_loop_enabled = true; await RenderingServer.frame_post_draw; RenderingServer.render_loop_enabled = false; get_viewport().get_texture().get_image().save_jpg("%s_%s_%03d.jpg" % [k, w, n]); n += 1
 
 ## pemakaian memori di beberapa tempat (MB): biasa, gambar kartu, tekstur, bufer
+## letak pinggul, lutut, dan punggung tiap model saat duduk, supaya pas di kursi (z+ = depan)
+func _ukur_duduk() -> void:
+	for j in ["wanita1", "wanita2", "pria1", "pria2", "bapak"]:
+		for s in ["Sitting_Idle", "Sitting_Talking"]:
+			var o := Orang.buat(j, utama.dunia.gabung, utama.dunia.acak if "acak" in utama.dunia else RandomNumberGenerator.new()); utama.add_child(o); o.A.active = true; o.main_(s, 1.0, 0.0); await tunggu(1.0)
+			var k: Skeleton3D = o.find_children("*", "Skeleton3D", true, false)[0]; var R := {}
+			for i in k.get_bone_count(): R[k.get_bone_name(i).trim_prefix("DEF-")] = (o.global_transform.affine_inverse() * k.global_transform * k.get_bone_global_pose(i).origin).snapped(Vector3.ONE * .01)
+			print(j, " ", s, " ", R if j == "wanita1" and s == "Sitting_Idle" else [R.get("hips"), R.get("shin.L", R.get("shin_L")), R.get("spine.001", R.get("spine_001"))]); o.queue_free()
 func _memori() -> void:
 	utama.kontrol.set_process(false); utama.atur.mutu = 1; utama.terapkan()
 	for n in ["-", "rumah", "mall", "untirta", "sma", "baja", "fabrikasi", "kemasan", "pembangkit", "terminal", "sosoro", "pelabuhan", "etilena", "klorin", "mercusuar", "pantai", "-"]:

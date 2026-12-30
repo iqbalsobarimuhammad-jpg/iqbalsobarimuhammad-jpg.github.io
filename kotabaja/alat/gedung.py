@@ -42,7 +42,7 @@ class Tanda:   # noqa
 TANDA = Tanda()
 class Gd:
     def __init__(s, nama, c, a, h=0.):
-        s.n = nama; s.c = np.array(c, float); s.a = np.radians(a); s.J = Jaring(); s.ATAS = []; s.DND3 = []; s.LANGIT = []; s.ORANG = []; s.LAMPU = []; s.ESK = []; s.PARKIR = []; s.LETAK = []; s.TITIK = {}; s.RUANG = []; s.GERAK = []; s.sel = None; s.sim = 'luar'; s.M = [(np.zeros(2), 0.)]; s.R = np.random.default_rng(sum(map(ord, nama)))
+        s.n = nama; s.c = np.array(c, float); s.a = np.radians(a); s.J = Jaring(); s.ATAS = []; s.DND3 = []; s.LANGIT = []; s.ORANG = []; s.KURSI = []; s.LAMPU = []; s.ESK = []; s.PARKIR = []; s.LETAK = []; s.TITIK = {}; s.RUANG = []; s.GERAK = []; s.sel = None; s.sim = 'luar'; s.M = [(np.zeros(2), 0.)]; s.R = np.random.default_rng(sum(map(ord, nama)))
     # -- kerangka
     def lok(s, x, y):
         p = np.array([x, y], float)
@@ -165,6 +165,14 @@ class Gd:
             if limas: gx = X0 + g if x == X0 else X1 - g; s.J.quad(s.sim, mat, [[*s.lok(x, A), e], [*s.lok(x, B), e], [*s.lok(gx, ym), h + tk], [*s.lok(gx, ym), h + tk]], [(0, mr * k), ((Y1 - Y0) * k, mr * k), ((Y1 - Y0) / 2 * k, 0), ((Y1 - Y0) / 2 * k, 0)], (*C, 1), N=[*(s.lok(x, ym) - s.lok((X0 + X1) / 2, ym)), 6])
             else: xx = x0 if x == X0 else x1; yA, yB = (y1, y0) if x == X0 else (y0, y1); s.J.quad(s.sim, 'polos', [[*s.lok(xx, yA), h], [*s.lok(xx, yB), h], [*s.lok(xx, ym), h + tk], [*s.lok(xx, ym), h + tk]], C=(*dinding, 1), N=[*(s.lok(xx, ym) - s.lok((X0 + X1) / 2, ym)), 0])
         for P in (((X0, Y0), (X1, Y0)), ((X1, Y1), (X0, Y1))): s.tegak('polos', *P, e - .14, e + .03, (.35, .22, .16))
+    def dudukkan(s):
+        """Pinggul pada gerakan duduk ada 29 cm di belakang titik orangnya. Yang dekat kursi dipasang tepat di kursi itu dan ikut arahnya; yang di bangku atau sofa dimajukan 25 cm."""
+        for o in s.ORANG:
+            if not str(o[5]).startswith('Sitting'): continue
+            x, y, k = o[0], -o[2], o[8]; d = np.array([np.sin(o[3]), -np.cos(o[3])]); K = [(np.hypot(c[0] - x, c[1] - y), c) for c in s.KURSI if abs(c[2] - o[1]) < .3 and c[3] * d[0] + c[4] * d[1] > .6]; j, c = min(K, key=lambda z: z[0], default=(9, None))
+            if j < .5: d = np.array(c[3:5]); x, y = np.array(c[:2]) + d * (.29 * k - .04); o[3] = r2(np.arctan2(d[0], -d[1]))
+            else: x, y = np.array([x, y]) + d * .25 * k
+            o[0], o[2] = r2(x), r2(-y)
     def orang(s, x, y, h, a, j, gaya, baju=None, celana=None, skala=1., helm=None):
         """a = arah hadap setempat (derajat, 0 = +x, 90 = +y)"""
         helm = KNG if helm == BRU else helm   # tiga warna saja: kuning pekerja, merah petugas keselamatan, putih pimpinan
@@ -184,6 +192,7 @@ class Gd:
         if padat: s.tabrak([(x - w / 2, y - d / 2), (x + w / 2, y - d / 2), (x + w / 2, y + d / 2), (x - w / 2, y + d / 2)], h - .1, h + 1.05)
     def kursi(s, x, y, h, a=90, C=(.60, .36, .20), T=.45):
         """a = arah hadap orang yang duduk"""
+        p = s.lok(x, y); b = s.sudut() + np.radians(a); s.KURSI.append((p[0], p[1], h, np.cos(b), np.sin(b)))
         with s.geser(x, y, a - 90):
             s.kotak('d_polos', -.20, -.20, .20, .20, h + T - .04, h + T, C, bawah=True); s.kotak('d_polos', -.20, -.22, .20, -.19, h + T + .12, h + T + .42, C); [s.kotak('d_polos', i * .18 - .015, j * .18 - .015, i * .18 + .015, j * .18 + .015, h, h + T + (.40 if j < 0 else 0), (.2, .2, .22), atas=False) for i in (-1, 1) for j in (-1, 1)]; s.bayang(-.2, -.2, .2, .2, h, .1)
     def lemari(s, x0, y0, x1, y1, h, T, C=KAYU2, isi=None): s.kotak('d_kayu', x0, y0, x1, y1, h, h + T, C, padat=True); s.bayang(x0, y0, x1, y1, h)

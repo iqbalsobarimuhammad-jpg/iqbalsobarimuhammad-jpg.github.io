@@ -20,13 +20,13 @@ func siap(d: Dunia, u: Node) -> void:
 	for i in 20:
 		var q := Isi.new(); q.o = _orang(i); q.c = dekat[acak.randi() % dekat.size()]; q.s = acak.randf() * q.c.get_baked_length(); q.arah = 1.0 if acak.randf() < .5 else -1.0; q.v = q.o.catat.Jalan1[0] * acak.randf_range(.9, 1.14); q.laju = q.v; q.lagi = acak.randf_range(8, 45); O.append(q); q.o.jalan(q.v, 0); q.o.A.seek(acak.randf() * 2)
 	var bangku: Array = d.D.bangku.duplicate(); bangku.sort_custom(func(a, b): return Vector2(a[0], a[2]).distance_to(d.pusat) < Vector2(b[0], b[2]).distance_to(d.pusat))
-	for i in 7: var b: Array = bangku[i * 3]; var z := Basis(Vector3.UP, b[3]); _diam(i + 3, Vector3(b[0], b[1], b[2]) + z * Vector3(.35 if i % 2 else -.35, 0, .1), b[3], "Sitting_Idle" if i % 3 else "Sitting_Talking")
+	for i in 7: var b: Array = bangku[i * 3]; var z := Basis(Vector3.UP, b[3]); _diam(i + 3, Vector3(b[0], b[1], b[2]) + z * Vector3(.35 if i % 2 else -.35, 0, .45), b[3], "Sitting_Idle" if i % 3 else "Sitting_Talking")
 	for i in 3:   # kelompok ngobrol di plaza
 		var l: Curve3D = jalur[jalur.size() - 1 - i % 2]; var p := l.sample_baked(l.get_baked_length() * (.16 + .3 * i))
 		for k in 3: var a := TAU * k / 3 + i; var t := p + Vector3(cos(a), 0, sin(a)) * .75; t.y = d.tinggi(p.x, p.z); _diam(i * 3 + k, t, atan2(-cos(a), -sin(a)), ["Ngobrol", "Pinggang", "Ngobrol", "Tunggu", "Ngobrol", "Diam", "Ngobrol", "Hp", "Ngobrol"][i * 3 + k])
 	for i in 6:   # duduk dan ngobrol di halaman masjid & taman
 		var L2: Array = d.D.bangku.filter(func(b): return Vector2(b[0], b[2]).distance_to(Vector2(1120, 632)) < 90); if L2.is_empty(): break
-		var b: Array = L2[(i * 5 + 1) % L2.size()]; var z := Basis(Vector3.UP, b[3]); _diam(i, Vector3(b[0], b[1], b[2]) + z * Vector3(.35 if i % 2 else -.35, 0, .1), b[3], "Sitting_Idle" if i % 2 else "Sitting_Talking")
+		var b: Array = L2[(i * 5 + 1) % L2.size()]; var z := Basis(Vector3.UP, b[3]); _diam(i, Vector3(b[0], b[1], b[2]) + z * Vector3(.35 if i % 2 else -.35, 0, .45), b[3], "Sitting_Idle" if i % 2 else "Sitting_Talking")
 	if OrangAsli.ada("rp_hijab"): _patung("rp_hijab", Vector3(-9.5, 0, -57.5), -1.9)
 ## orang hasil pindai yang posenya tetap (berdiri dengar musik)
 func _patung(n: String, p: Vector3, h: float) -> void:
