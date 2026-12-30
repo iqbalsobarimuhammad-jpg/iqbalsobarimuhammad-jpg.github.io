@@ -1,5 +1,5 @@
 class_name Laci extends Control
-## Laci di sisi kanan layar: judul, uang, daftar baris yang bisa digulir, dan tombol tutup. Dipakai bengkel, HP, garasi, dan buku Takdir.
+## Laci di sisi kanan layar: judul, uang, daftar baris yang bisa digulir, dan tombol tutup. Dipakai bengkel, HP, garasi, dan daftar ending.
 signal ditutup
 var u: Node; var kotak: PanelContainer; var daftar: VBoxContainer; var judul_: Label; var ket: Label; var tutup_: Button; var gulir: ScrollContainer; var tombol := {}; var balik := Callable(); var lebar := 470.0
 static func buka(ut: Node, j: String, k := "", l := 470.0) -> Laci:

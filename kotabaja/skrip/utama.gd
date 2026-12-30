@@ -1,6 +1,6 @@
 extends Node3D
 ## Kota Baja: dari Fakultas Teknik Untirta, Landmark, Masjid Agung, sampai Cilegon Center Mall.
-var cerita: Cerita; var penunjuk: Control; var nasib: Nasib; var peta: PetaBesar; var angkutan: Angkutan; var hukum: Hukum; var kelahi: Kelahi; var bengkel: Bengkel; var tanda = null; var nama_tanda := ""; var lintas_tanda := PackedVector2Array(); var aksi := []; var rebut = null; var tirai: ColorRect; var pilih_: Control = null; var _lap: CanvasLayer
+var cerita: Cerita; var penunjuk: Control; var nasib: Nasib; var peta: PetaBesar; var angkutan: Angkutan; var hukum: Hukum; var kelahi: Kelahi; var bengkel: Bengkel; var tarikan: Tarikan; var takdir: Takdir; var tanda = null; var nama_tanda := ""; var lintas_tanda := PackedVector2Array(); var aksi := []; var rebut = null; var tirai: ColorRect; var pilih_: Control = null; var _lap: CanvasLayer
 const VERSI := "0.11.0"
 var dunia: Dunia; var pemain: Pemain; var lalu: LaluLintas; var pejalan: Pejalan; var penghuni: Penghuni; var kontrol: Kontrol; var kamera: Camera3D; var env: Environment; var langit: ShaderMaterial; var surya: DirectionalLight3D; var senter: SpotLight3D
 var yaw := 0.0; var pitch := -.16; var _diam_kamera := 9.0; var gelap := false; var mutu := 1; var dekat: Kendaraan = null; var parkir: Array[Kendaraan] = []; var atur := {"malam": false, "mutu": 1, "info": true, "suara": true, "halus": false}; var S := {}; var panel: PanelContainer; var _jarak := 4.2; var _fov := 62.0; var kapan := 0.0; var pusat_kamera := Vector3.ZERO
@@ -13,7 +13,7 @@ func _ready() -> void:
 	_baca(); _suasana(); dunia = Dunia.new(); add_child(dunia); dunia.mutu = clampi(int(atur.mutu), 0, 2); await get_tree().process_frame; var awal: Array = _awal(); dunia.siapkan(Vector2(awal[0].x, awal[0].z), 420.0); await get_tree().process_frame
 	pemain = Pemain.new(); add_child(pemain); pemain.siap(dunia, self); pemain.selesai_turun.connect(func(m): m.set_meta("bekas", true); if m not in parkir: parkir.append(m)); pemain.pintu_bunyi.connect(func(k): if pemain.motor and pemain.motor.pintu: _bunyi("pintu", .25 + .5 * k, 1.5 - .5 * k)); kamera = Camera3D.new(); kamera.near = .12; kamera.far = 900; add_child(kamera); kamera.current = true; kamera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; senter = SpotLight3D.new(); senter.spot_range = 30; senter.spot_angle = 34; senter.light_energy = 5; senter.light_color = Color(1, .94, .82); senter.visible = false; senter.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(senter)
 	_parkir(); await get_tree().process_frame; lalu = LaluLintas.new(); add_child(lalu); lalu.siap(dunia, self); await get_tree().process_frame; pejalan = Pejalan.new(); add_child(pejalan); pejalan.siap(dunia, self); penghuni = Penghuni.new(); add_child(penghuni); penghuni.siap(dunia, self); var hd := Hidup.new(); add_child(hd); hd.siap(dunia, self); _suara()
-	kontrol = Kontrol.new(); kontrol.utama = self; lap.add_child(kontrol); lap.move_child(kontrol, 0); var tj: Control = load("res://skrip/penunjuk.gd").new(); tj.k = kontrol; tj.mouse_filter = Control.MOUSE_FILTER_IGNORE; lap.add_child(tj); lap.move_child(tj, 1); penunjuk = tj; nasib = Nasib.new(); nasib.siap(self); cerita = Cerita.new(); add_child(cerita); cerita.siap(self, lap); angkutan = Angkutan.new(); add_child(angkutan); angkutan.siap(self); hukum = Hukum.new(); add_child(hukum); hukum.siap(self); bengkel = Bengkel.new(); add_child(bengkel); bengkel.siap(self); kelahi = Kelahi.new(); add_child(kelahi); kelahi.siap(self); kontrol.susun(); peta = PetaBesar.new(); lap.add_child(peta); peta.siap(self); add_child(nasib); tirai = ColorRect.new(); tirai.color = Color(0, 0, 0, 0); tirai.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); tirai.mouse_filter = Control.MOUSE_FILTER_IGNORE; lap.add_child(tirai); _panel(lap); lap.move_child(muat, -1); pemain.menabrak.connect(func(k): _bunyi("benturan", clampf(k / 12.0, .2, 1))); pemain.langkah.connect(func(): _bunyi("langkah%d" % (randi() % 2), .35, randf_range(.9, 1.12))); pemain.ganti_mode.connect(func(): kontrol.bersih(); kontrol.susun())
+	kontrol = Kontrol.new(); kontrol.utama = self; lap.add_child(kontrol); lap.move_child(kontrol, 0); var tj: Control = load("res://skrip/penunjuk.gd").new(); tj.k = kontrol; tj.mouse_filter = Control.MOUSE_FILTER_IGNORE; lap.add_child(tj); lap.move_child(tj, 1); penunjuk = tj; nasib = Nasib.new(); nasib.siap(self); cerita = Cerita.new(); add_child(cerita); cerita.siap(self, lap); angkutan = Angkutan.new(); add_child(angkutan); angkutan.siap(self); hukum = Hukum.new(); add_child(hukum); hukum.siap(self); bengkel = Bengkel.new(); add_child(bengkel); bengkel.siap(self); takdir = Takdir.new(); add_child(takdir); takdir.siap(self); tarikan = Tarikan.new(); add_child(tarikan); tarikan.siap(self, lap); kelahi = Kelahi.new(); add_child(kelahi); kelahi.siap(self); kontrol.susun(); peta = PetaBesar.new(); lap.add_child(peta); peta.siap(self); add_child(nasib); tirai = ColorRect.new(); tirai.color = Color(0, 0, 0, 0); tirai.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); tirai.mouse_filter = Control.MOUSE_FILTER_IGNORE; lap.add_child(tirai); _panel(lap); lap.move_child(muat, -1); pemain.menabrak.connect(func(k): _bunyi("benturan", clampf(k / 12.0, .2, 1))); pemain.langkah.connect(func(): _bunyi("langkah%d" % (randi() % 2), .35, randf_range(.9, 1.12))); pemain.ganti_mode.connect(func(): kontrol.bersih(); kontrol.susun())
 	pemain.taruh(awal[0], awal[1]); yaw = awal[1] - PI / 2; _yaw = yaw; terapkan(); pusat_kamera = pemain.global_position + Vector3(0, 1.5, 0); get_tree().create_timer(.2, true, true).timeout.connect(muat.queue_free); pesan("Rumah sendiri. Motor bebek ada di garasi depan.", 6)
 	if OS.get_cmdline_user_args().is_empty(): cerita.buka_menu()
 	if OS.get_cmdline_user_args().size(): var u: Node = load("res://uji/uji.gd").new(); u.utama = self; add_child(u)
@@ -90,7 +90,9 @@ func sibuk() -> bool: return cerita.kunci() or pemain.urusan != "" or pemain.uda
 func tandai(P, n: String) -> void: tanda = P; nama_tanda = n; _hitung_tanda()
 func _urus_tanda() -> void:
 	if tanda == null or cerita.kunci(): return
-	if Vector2(pemain.global_position.x - tanda.x, pemain.global_position.z - tanda.z).length() < 12.0: pesan("Sampai: " + nama_tanda); tandai(null, "")
+	if Vector2(pemain.global_position.x - tanda.x, pemain.global_position.z - tanda.z).length() < 12.0:
+		if tarikan.fase == "": pesan("Sampai: " + nama_tanda)
+		tandai(null, "")
 	elif Engine.get_process_frames() % 4 == 0: _hitung_tanda()
 func _hitung_tanda() -> void: lintas_tanda = cerita.jalur_ke(Vector2(pemain.global_position.x, pemain.global_position.z), Vector2(tanda.x, tanda.z)) if tanda != null else PackedVector2Array()
 ## kotak pilihan di tengah layar: opsi = [[tulisan, Callable], ...]
@@ -103,6 +105,7 @@ func tutup_pilihan() -> void: if pilih_: pilih_.queue_free(); pilih_ = null; kon
 ## tidur, makan, pingsan
 func di_titik(t: String, n: String, r: float) -> bool: var a: Array = dunia.D.tempat[t].titik[n]; return pemain.global_position.distance_to(Vector3(a[0], a[1], a[2])) < r
 func tidur() -> void:
+	if tarikan.fase not in ["", "tawar"]: pesan("Antar dulu ordernya."); return
 	if cerita.terikat(): pesan("Selesaikan dulu urusan yang ini."); return
 	if hukum.bintang > 0: pesan("Mana bisa tidur, polisi masih mencari."); return
 	if not nasib.boleh_tidur(): pesan("Belum ngantuk. Badanmu masih segar."); return
@@ -113,7 +116,7 @@ func makan_rumah() -> void:
 func jajan() -> void: pilihan("Gerobak pinggir jalan", "Uangmu %s" % Layan.rp(int(cerita.V.uang)), [["Bakso   Rp15.000", nasib.makan.bind(15000, 48.0, "bakso")], ["Nasi goreng   Rp13.000", nasib.makan.bind(13000, 42.0, "nasi goreng")], ["Gorengan dan es teh   Rp6.000", nasib.makan.bind(6000, 18.0, "gorengan")], ["Tidak jadi", func(): pass]])
 func pingsan(t: String) -> void:
 	if nasib.pingsan_ or cerita.terikat(): return
-	nasib.pingsan_ = true; await gelapkan(); if angkutan.di_atas(): angkutan._lepas(pemain.global_position, pemain.arah)
+	nasib.pingsan_ = true; await gelapkan(); tarikan.batal("Order batal."); takdir.tambah("pingsan"); if angkutan.di_atas(): angkutan._lepas(pemain.global_position, pemain.arah)
 	var b := mini(int(cerita.V.uang * .15), 60000); var a: Array = dunia.D.tempat.rumah.titik.bangun; cerita._taruh(Vector3(a[0], a[1], a[2]), a[3]); hukum.bersihkan(); if b > 0: cerita.bayar(b)
 	nasib.maju(6.0, "tidur"); nasib.sehat = maxf(nasib.sehat, 45); nasib.kenyang = maxf(nasib.kenyang, 35); nasib.pingsan_ = false; pesan(t + (" Biaya berobat %s." % Layan.rp(b) if b > 0 else ""), 8); await terangkan()
 ## menyimpan permainan hanya di tempat tertentu: rumah, masjid, bengkel, stasiun, dan pantai. Misi yang selesai tersimpan sendiri
@@ -147,8 +150,8 @@ func _menu_cerita() -> void:
 	if cerita.terikat(): pesan("Selesaikan dulu urusan yang ini.")
 	else: cerita.buka_menu()
 var _tempat := ""
-func _nama_tempat(q: Vector2) -> void:
-	var n := _tempat; var u := -q.y   # u: ke utara
+func nama_di(q: Vector2, n := "Jalan kampung") -> String:
+	var u := -q.y   # u: ke utara
 	if q.x < -5640.0: n = "Jalan Raya Anyer" if u > -2180.0 else "Pesisir Anyer"
 	elif q.x < -3357.0: n = "Jalan Raya Anyer - Ciwandan"
 	elif u > 1513.0: n = "Jalan Raya Merak"
@@ -163,7 +166,9 @@ func _nama_tempat(q: Vector2) -> void:
 	for t in TUJUAN: if q.distance_to(Vector2(t[1], t[2])) < t[5]: n = t[4]
 	for t in TEMPAT: if q.distance_to(Vector2(t[1], t[2])) < t[3]: n = t[0]
 	for t in GEDUNG: if dunia.di_lahan(t, Vector3(q.x, 0, q.y), 1.0): n = GEDUNG[t][2]
-	if n != _tempat and kontrol.waktu_pesan <= 0: _tempat = n; pesan(n, 2.6)
+	return n
+func _nama_tempat(q: Vector2) -> void:
+	var n := nama_di(q, _tempat); if n != _tempat and kontrol.waktu_pesan <= 0: _tempat = n; pesan(n, 2.6)
 ## seberapa di dalam ruangan: dari ada tidaknya plafon di atas kepala
 var ruang := 0.0; var _beratap := false
 func _suara() -> void:
@@ -185,6 +190,9 @@ func tekan(n: String) -> void:
 		"klakson": var j: String = pemain.motor.jenis if pemain.motor else ""; _bunyi("telolet" if j == "bus" else "klakson_besar" if j in ["truk", "tronton"] else "klakson", .6, 1.18 if pemain.motor and pemain.motor.dua else 1.35 if j == "forklift" else 1.0)
 		"atur": panel.visible = true; kontrol.bersih(); _bunyi("klik")
 		"peta": peta.buka(); _bunyi("klik")
+		"hp": Hp.buka(self); _bunyi("klik")
+		"ambil": tarikan.ambil()
+		"tolak": tarikan.tolak()
 		"aksi": if aksi.size(): var f: Callable = aksi[1]; aksi = []; _bunyi("klik"); f.call()
 		"aksi2": if aksi2.size(): var f: Callable = aksi2[1]; aksi2 = []; f.call()
 		"pukul": kelahi.serang()
@@ -198,6 +206,8 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		elif e.keycode == KEY_N: nasib.maju(1.0)
 		elif e.keycode == KEY_M: tekan("peta")
 		elif e.keycode == KEY_Q: tekan("aksi")
+		elif e.keycode == KEY_H: tekan("hp")
+		elif e.keycode == KEY_Y: tarikan.ambil()
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_GO_BACK_REQUEST and peta and peta.visible: peta.tutup(); return
 	if w == NOTIFICATION_WM_GO_BACK_REQUEST and pilih_ is Laci: (pilih_ as Laci).kembali(); return
@@ -217,7 +227,7 @@ func _process(dt: float) -> void:
 	ke.y = maxf(ke.y, dunia.tinggi_di(ke.x, ke.z, ke.y) + .35)
 	if p.guncang > .01: ke += Vector3(randf() - .5, randf() - .5, randf() - .5) * p.guncang * .25
 	if not m and v > .4: ke += b.y * sin(_ayun_k * TAU / (.66 if v < 2.5 else 1.15)) * minf(v * .0055, .022) + b.x * sin(_ayun_k * PI / (.66 if v < 2.5 else 1.15)) * minf(v * .004, .016)
-	kamera.global_transform = Transform3D(b, ke); penunjuk.visible = kontrol.visible; if not cerita.kamera_(dt): bengkel.kamera(dt)
+	kamera.global_transform = Transform3D(b, ke); penunjuk.visible = kontrol.visible; if not cerita.kamera_(dt) and not takdir.kamera(dt): bengkel.kamera(dt)
 	senter.visible = gelap and m
 	if senter.visible: senter.global_position = tr + p.depan() * (.9 if not mobil else float(Kendaraan.PANJANG[p.motor.jenis]) + .1) + Vector3(0, .85, 0); senter.global_rotation = Vector3(-.10, p.arah - PI / 2, 0)
 	var sm: String = "mesin_" + sf[7] if m else ""; var nyala: bool = m and not (mobil and p.urusan == "masuk" and p.waktu < 1.5) and p.urusan != "keluar"

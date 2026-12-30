@@ -116,7 +116,7 @@ func _petugas(x: Unit, dt: float, P: Vector3) -> bool:   # berlari ke pemain; tr
 	q.y = u.dunia.tinggi_di(q.x, q.z, o.global_position.y + .5); o.global_position = q; o.lari(4.7); return false
 func tertangkap() -> void:
 	if _sidang: return
-	_sidang = true; var b := bintang; await u.gelapkan(); var denda := mini(int(u.cerita.V.uang * .5), 20000 * b); var t: Array = u.dunia.D.tempat.polsek.titik.lepas; var p: Pemain = u.pemain; var bekas := p.motor; if bekas == null: for k in u.parkir: if k.has_meta("curian") and k.global_position.distance_to(p.global_position) < 40: bekas = k
+	_sidang = true; var b := bintang; await u.gelapkan(); u.tarikan.batal("Order batal."); u.takdir.tambah("tangkap"); var denda := mini(int(u.cerita.V.uang * .5), 20000 * b); var t: Array = u.dunia.D.tempat.polsek.titik.lepas; var p: Pemain = u.pemain; var bekas := p.motor; if bekas == null: for k in u.parkir: if k.has_meta("curian") and k.global_position.distance_to(p.global_position) < 40: bekas = k
 	u.cerita._taruh(Vector3(t[0], t[1], t[2]), t[3])
 	if bekas and is_instance_valid(bekas) and bekas.has_meta("curian"):   # kendaraan curian disita
 		u.parkir.erase(bekas); u.dekat = null; bekas.queue_free()

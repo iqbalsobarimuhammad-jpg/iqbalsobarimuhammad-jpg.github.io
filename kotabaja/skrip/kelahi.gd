@@ -94,7 +94,7 @@ func luka(f: Petarung, n: float, arah: Vector3) -> void:
 	if f.darah <= 0: _jatuhkan(f)
 	elif f.asal is Pejalan.Isi and f.mode == "lawan" and f.darah < 35 and randf() < .5: f.mode = "lari"
 func _jatuhkan(f: Petarung) -> void:
-	f.mode = "jatuh"; f.t = 0; f.o.luwes.bidik = 0; f.o.main_("Diam", 1.0, .15); u.pejalan.takut(f.o.global_position)
+	u.takdir.tambah("gelut"); f.mode = "jatuh"; f.t = 0; f.o.luwes.bidik = 0; f.o.main_("Diam", 1.0, .15); u.pejalan.takut(f.o.global_position)
 	if f.preman: u.cerita.ubah("nama", 2); u.pesan("Preman itu kapok.", 3)
 	elif f.asal is Hukum.Unit: u.hukum.salah(6, 5, f.o.global_position, 3, true)
 	else: u.hukum.salah(5, 5, f.o.global_position, 1)
@@ -210,9 +210,10 @@ func _preman(dt: float, p: Pemain) -> void:
 	if (u.nasib.jam >= 21.0 or u.nasib.jam < 4.0) and p.motor == null and p.urusan == "" and u.hukum.bintang == 0 and not u.sibuk() and u.ruang < .1: _begal -= dt
 	if _begal > 0 or u.cerita.aktif or u.dunia.di_lahan("rumah", p.global_position, 20.0): return
 	_begal = randf_range(420, 800); munculkan_preman(2 if u.cerita.V.nama < 70 else 1)
-func munculkan_preman(n: int) -> void:
+func munculkan_preman(n: int, tanya := true) -> void:
 	var p: Pemain = u.pemain; var b: Vector3 = u.kamera.global_basis.z; b.y = 0; b = b.normalized(); var L := []
 	for i in n:
 		var f := Petarung.new(); f.o = Orang.buat(["bapak", "pria2"][i % 2], u.dunia.gabung, u.pejalan.acak); add_child(f.o); f.o.warna(Color(.10, .09, .09) if i else Color(.38, .05, .05), Color(.1, .1, .1), Orang.KULIT[2], Color(.07, .08, .10)); f.preman = true; f.dompet = randi_range(15, 60) * 1000; f.darah = 110; siapkan(f.o); f.o.A.active = true; f.o.main_("Diam", 1.0, 0.0)
 		var P := p.global_position + b.rotated(Vector3.UP, .5 - i) * 2.4; P.y = u.dunia.tinggi_di(P.x, P.z, p.y + .5); f.o.global_position = P; f.o.rotation.y = atan2(p.global_position.x - P.x, p.global_position.z - P.z); f.o.reset_physics_interpolation(); f.jeda = 1.0 + i * .7; F.append(f); L.append(f)
+	if not tanya: u.pesan("Tahan tombol Tangkis saat dipukul.", 5); return
 	var minta := mini(20000, int(u.cerita.V.uang)); u.pilihan("Dicegat preman", "\"Malam-malam sendirian, Bos? Bagi uang rokok.\"", [["Kasih %s" % Layan.rp(minta), func(): u.cerita.bayar(minta); u.pesan("Mereka pergi sambil ketawa.", 4); for f in L: f.mode = "lari"; f.t = 0], ["Lawan", func(): u.pesan("Tahan tombol Tangkis saat dipukul.", 5)]])

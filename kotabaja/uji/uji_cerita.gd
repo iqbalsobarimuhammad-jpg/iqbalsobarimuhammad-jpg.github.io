@@ -4,7 +4,7 @@ var t: Node; var c: Cerita; var u: Node; const B := "user://uji_cerita_%s.json"
 func main_(m: String, a: String) -> void:
 	u = t.utama; c = u.cerita; c.berkas = B % ("foto" + str(OS.get_process_id()) if m.begins_with("fo") or m.begins_with("fi") else m + a)
 	if m == "naskah": _naskah(); _simpanan()
-	elif m == "main": await _main(int(a.left(1)), int(a.substr(2)))
+	elif m == "main": var z := a.split(","); await _main(int(z[0]), int(z[1]) if z.size() > 1 else 0, int(z[2]) if z.size() > 2 else 0)
 	elif m == "sentuh": await _sentuh(a)
 	elif m.begins_with("foto="): await _foto(m.substr(5), a.split("/"))
 	elif m.begins_with("film="): await _foto(m.substr(5), a.split("/"), true)
@@ -42,6 +42,7 @@ func _simpan_ujung(N: Dictionary, V: Dictionary) -> void:
 func _pasang(V: Dictionary, s) -> void: var d := Dialog.new(); d.V = V; d.terapkan(s); d.free()
 func _simpanan() -> void:
 	var f := B % "tulis"; var a := {"versi": 1, "bab": 1, "langkah": 7, "tamat": false, "malam": true, "var": {"uang": 105000, "ormas": "rekam"}, "pos": [1.5, 0, -2.25, .5], "motor": null}; var b := a.duplicate(true); b.langkah = 9
+	t.cek("simpanan versi 1 dipindah", Cerita._pindahkan({"versi": 1, "langkah": 15, "var": {}}).langkah == 17 and c.D.langkah[17].get("siapa", "") == "ningsih" and Cerita._pindahkan({"versi": 1, "langkah": 25, "var": {}}).langkah == 28 and c.D.langkah[28].j == "tamat")
 	t.cek("simpan dua kali", Cerita.tulis(f, a) == OK and Cerita.tulis(f, b) == OK); var d := Cerita.baca(f); t.cek("simpanan terbaca utuh", int(d.langkah) == 9 and d["var"].uang == 105000 and d["var"].ormas == "rekam" and d.pos == [1.5, 0.0, -2.25, .5] and d.malam)
 	var w := FileAccess.open(f, FileAccess.WRITE); w.store_string("{\"versi\": 1, \"lang"); w.close(); t.cek("berkas terpotong: pakai cadangan", int(Cerita.baca(f).get("langkah", -1)) == 7)
 	b.versi = 99; w = FileAccess.open(f, FileAccess.WRITE); w.store_string(JSON.stringify(b)); w.close(); t.cek("simpanan versi lebih baru tidak dipaksa", int(Cerita.baca(f).get("langkah", -1)) == 7)
@@ -103,19 +104,20 @@ func _sentuh(ukuran: String) -> void:   # "2712x1220" = bentuk layar HP
 	await t.jari(0, R * Vector2(200, 560), true); await t.geser(0, R * Vector2(200, 470), Vector2(0, -90)); await t.tunggu(1.0); await t.jari(0, R * Vector2(200, 470), false); t.cek("stik jalan di tengah cerita", p.global_position.distance_to(a) > .5, p.global_position.distance_to(a))
 	await _ketuk(k.tombol.atur[0]); await t.tunggu(.2); t.cek("tombol menu saat cerita", u.panel.visible); var B := _tombol(u.panel).filter(func(b): return b.text == "Buka menu cerita"); await _ketuk(_tengah(B[0])); await t.tunggu(.3); t.cek("buka menu cerita", c.menu != null and not u.panel.visible)
 	M = _tombol(c.menu); t.cek("ada Lanjut cerita", M.size() == 4 and M[0].text == "Lanjut cerita", M.map(func(b): return b.text)); await _ketuk(_tengah(M[0])); await t.tunggu(.5); t.cek("ketuk Lanjut cerita", c.menu == null and c.aktif and c.i == 2 and not c.kunci(), c.i)
-	c.orang.clear(); var z: Array = c.titik(["toko", "motor"]); p.taruh(Vector3(z[0], z[1], z[2]), 0); c.V.merge({"ormas": "bayar", "utang": "catat", "nota": "foto"}, true); c._motor_di(p.global_position + Vector3(1.0, 0, 1.0), z[3]); c.i = 12; c._maju(); await t.tunggu(.6)
+	c.orang.clear(); var z: Array = c.titik(["toko", "motor"]); p.taruh(Vector3(z[0], z[1], z[2]), 0); c.V.merge({"ormas": "bayar", "utang": "catat", "nota": "foto"}, true); c._motor_di(p.global_position + Vector3(1.0, 0, 1.0), z[3]); c.i = 13; c._maju(); await t.tunggu(.6)
 	t.cek("tombol Naik ada", k.tombol.has("naik")); await _ketuk(k.tombol.naik[0]); await t.tunggu(5.0); t.cek("ketuk Naik: di atas motor", p.motor != null and p.urusan == "", p.urusan); a = p.global_position
 	await t.jari(1, R * k.tombol.gas[0], true); await t.tunggu(1.6); await t.jari(1, R * k.tombol.gas[0], false); t.cek("tahan GAS: motor jalan", p.global_position.distance_to(a) > 2, p.global_position.distance_to(a)); await t.jari(1, R * k.tombol.rem[0], true); await t.tunggu(1.5); await t.jari(1, R * k.tombol.rem[0], false); await _ketuk(k.tombol.turun[0]); await t.tunggu(3.5); t.cek("ketuk Turun", p.motor == null)
 	c.i = c.D.langkah.size() - 2; c._maju(); await t.tunggu(.5); M = _tombol(c.kartu); await _ketuk(_tengah(M[0])); await t.tunggu(.4); t.cek("layar tamat: Jelajah bebas", c.kartu == null and k.visible and not c.kunci())
 var jejak := "jejak" in OS.get_cmdline_user_args()
-func _main(n: int, awal := 0) -> void:   # "1" = dari awal; "1,14" = pilihan ke-1 mulai langkah 14, di tempat langkah sebelumnya
-	var p: Pemain = u.pemain; u.lalu.atur(0); c.baru()
+func _main(n: int, awal := 0, henti := 0) -> void:   # "1" = dari awal; "1,0,13" = berhenti sesudah langkah 13; "1,14" = pilihan ke-1 mulai langkah 14, di tempat langkah sebelumnya
+	var p: Pemain = u.pemain; u.lalu.atur(0); c.urut_tetap = ["ABC", "BAC", "BCA", ""][n]; c.baru()
 	if awal:
-		c.tutup_kartu(); c.dlg.visible = false; c.V.merge({"ormas": "bayar", "utang": "catat", "nota": "foto", "uang": 105000}, true); var s: Dictionary = c.D.langkah[awal - 1]; var tt := c.titik(s.get("di", s.get("ke", ["toko", "motor"]))); p.taruh(Vector3(tt[0], tt[1], tt[2]), 0)
+		c.tutup_kartu(); c.dlg.visible = false; u.kontrol.visible = true; c.V.merge({"ormas": "bayar", "utang": "catat", "nota": "foto", "uang": 105000}, true); var s: Dictionary = c.D.langkah[awal - 1]; var tt := c.titik(s.get("di", s.get("ke", ["toko", "motor"]))); p.taruh(Vector3(tt[0], tt[1], tt[2]), 0)
 		c._motor_di(p.global_position + Vector3(1.0, 0, 1.0), 0); c.i = awal - 1; c._maju()
 	var bingkai := 0; var lama := 0; var li := -1; var dilihat := []; var tempuh := 0.0; var total := 0.0; var dari := Vector3.ZERO; var diam := 0; var uji_lanjut := 0; var mundur := 0; var kali := 0
 	while not c.tamat and bingkai < 60 * 1500:
 		await get_tree().physics_frame; bingkai += 1; lama += 1; if bingkai % 60 == 1: u.lalu.atur(0)   # lalu lintas diuji sendiri
+		if henti and c.i >= henti: t.cek("sampai langkah %d, pilihan ke-%d" % [henti, n + 1], true, "%.1f menit main, cerita %s, acak %s" % [bingkai / 3600.0, order_cerita, order_acak]); return
 		if c.i != li:
 			li = c.i; lama = 0; dilihat.append(li); dari = p.global_position; diam = 0
 			if li % 4 == n % 4 and c.L().j in ["bicara", "pergi"] and p.motor == null and not c.kunci():   # keluar dari cerita lalu lanjut dari simpanan
@@ -131,6 +133,9 @@ func _main(n: int, awal := 0) -> void:   # "1" = dari awal; "1,14" = pilihan ke-
 				else: await _ketuk([L_TENGAH, Vector2(640, 640), Vector2(90, 330)][bingkai % 3])   # di mana pun di layar
 		elif c.layan.visible:
 			if bingkai % 8 == 0: await _layani(n)
+		elif u.pilih_:
+			if bingkai % 30 == 2: await _ketuk(_tengah(_tombol(u.pilih_)[n % 3 if u.tarikan._kej.get("id", "") != "uangaman" else 0]))
+		elif c.L().j == "keliling": await _keliling(p, bingkai)
 		elif c.tuju != null:
 			var s := c.L(); var kaki: bool = not s.has("motor")
 			if s.j in ["layani", "datang"]:
@@ -158,7 +163,22 @@ func _main(n: int, awal := 0) -> void:   # "1" = dari awal; "1,14" = pilihan ke-
 			if p.motor and p.global_position.y < -1.5: t.cek("jatuh dari peta", false, p.global_position); return
 	t.cek("tamat, pilihan ke-%d" % (n + 1), c.tamat, "%d langkah, %.1f menit main, julukan \"%s\"" % [dilihat.size(), bingkai / 3600.0, c.gelar()]); t.cek("lanjut dari simpanan dicoba", uji_lanjut >= 1 or awal > 0, uji_lanjut)
 	var W := {}; for k in ["uang", "nama", "koneksi", "bukti", "ormas", "utang", "nota", "amplop", "calo", "rara", "tepat", "bintang"]: W[k] = c.V[k]
-	print(W); t.cek("uang masuk akal", c.V.uang > 60000 and c.V.uang < 260000, c.V.uang); var d := Cerita.baca(c.berkas); t.cek("tamat tersimpan", d.get("tamat", false)); t.cek("layar akhir tampil", c.kartu != null)
+	print(W); t.cek("orderan cerita lengkap", order_cerita.size() == 3 or awal > 13, [c.V.urut, order_cerita, order_acak]); t.cek("uang masuk akal", c.V.uang > 60000 and c.V.uang < 900000, c.V.uang); var d := Cerita.baca(c.berkas); t.cek("tamat tersimpan", d.get("tamat", false)); t.cek("layar akhir tampil", c.kartu != null)
+## cari orderan: naik motor, jalan sampai ada yang masuk, lalu jemput dan antar
+func _keliling(p: Pemain, f: int) -> void:
+	var R: Tarikan = u.tarikan
+	if jejak and f % 120 == 0: print("K ", R.fase, " ", R.pancing, "/", R.butuh, " ", R.online, " ", p.motor, " ", p.urusan, " ", p.global_position, " ", R.bisa(p.motor), " ", c.motor.global_position)
+	if p.motor == null:
+		if p.urusan == "" and f % 30 == 0: p.taruh(c.motor.global_position + Vector3(1.0, .1, 1.0), 0); await t.tunggu(.3); u.tekan("naik")
+	elif p.urusan != "": pass
+	elif R.fase == "tawar":
+		if R.O.cerita: order_cerita.append(R.O.t)
+		else: order_acak.append(R.O.t)
+		await t.tunggu(.3); await _ketuk(u.kontrol.tombol.ambil[0])
+	elif R.fase == "": p.gas = 0; p.masukan = Vector2.ZERO; R.butuh = minf(R.butuh, 2.0)
+	elif R.tuju != null and R.jarak > 6 and R.fase in ["jemput", "antar"]: p.gas = 0; p.laju = 0; p.global_position = R.tuju + Vector3(0, .1, 0); p.y = R.tuju.y; p.reset_physics_interpolation(); R._tob = 21.0; await t.tunggu(.4)
+	else: p.gas = 0
+var order_cerita := []; var order_acak := []
 func _layani(n: int) -> void:
 	var l := c.layan
 	if l.tahap == "ambil":

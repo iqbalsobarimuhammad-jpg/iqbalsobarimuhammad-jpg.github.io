@@ -136,7 +136,7 @@ func _isi_beli(j: String) -> void:
 func _beli(j: String) -> void:
 	if not bayar(HARGA[j]): return
 	var k := _pajang; _pajang = null; k.keras(true); k.reset_physics_interpolation(); if k.dua: k.miring.rotation.x = -.12
-	u.parkir.append(k); daftarkan(k); laci.tutup(); u.cerita.ubah("nama", 1); u.pesan("%s sekarang punyamu. Kalau ditinggal jauh, panggil lewat HP." % Kendaraan.SIFAT[j][0], 6)
+	u.parkir.append(k); daftarkan(k); laci.tutup(); u.cerita.ubah("nama", 1); u.takdir.periksa.call_deferred(); u.pesan("%s sekarang punyamu. Kalau ditinggal jauh, panggil lewat HP." % Kendaraan.SIFAT[j][0], 6)
 func isi_garasi(dari_toko := false, L: Laci = null) -> void:
 	if L: laci = L
 	laci.kosong(); laci.judul("Garasi", "Kendaraan milikmu tetap ada di tempat terakhir kamu tinggal." if G.size() else "Belum punya kendaraan. Bengkel Cak Mono jual kendaraan bekas."); _catat()
@@ -163,7 +163,7 @@ func curian_dekat(P: Vector3) -> Kendaraan:
 	return null
 func jual_curian(k: Kendaraan) -> void:
 	var h := int(harga_jual(k) * .35 / 5000.0) * 5000; u.parkir.erase(k); if u.dekat == k: u.dekat = null
-	k.queue_free(); u.cerita.ubah("uang", h); u.cerita.ubah("jahat", 3); u.pesan("Laku %s. Jangan tanya larinya ke mana." % Layan.rp(h), 5)
+	k.queue_free(); u.cerita.ubah("uang", h); u.cerita.ubah("jahat", 3); u.takdir.tambah("jual"); u.pesan("Laku %s. Jangan tanya larinya ke mana." % Layan.rp(h), 5)
 # ---- kamera di bengkel ----
 func kamera(dt: float) -> bool:
 	if laci == null or not is_instance_valid(laci) or u.pilih_ != laci: return false

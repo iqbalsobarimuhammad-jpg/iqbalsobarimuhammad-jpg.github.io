@@ -1,11 +1,12 @@
 class_name Cerita extends Node3D
 ## Penjalan cerita: langkah demi langkah dari berkas naskah, tokoh di tempatnya, kamera percakapan, penunjuk jalan, dan simpanan.
-const NASKAH := "res://aset/cerita/bab1.json"; const SIMPANAN := "user://cerita.json"; const VERSI := 1
+const NASKAH := "res://aset/cerita/bab1.json"; const SIMPANAN := "user://cerita.json"; const VERSI := 2
 var u: Node; var D := {}; var V := {}; var V0 := {};   # V0: nilai saat langkah dimulai, yang ditulis bila menyimpan di tengah langkah
 var i := 0; var aktif := false; var tamat := false; var dlg: Dialog; var layan: Layan; var papan: Papan; var kartu: Control; var menu: Control
 var orang := {}; var motor: Kendaraan; var bonceng: Orang; var tuju = null; var teks := ""; var jarak := 0.0; var sisa := -1.0; var bab := ""   # bab: bagian dari langkah yang sedang berjalan
 var _sorot := ""; var _lawan := ""; var _acak := RandomNumberGenerator.new(); var _antre: Array = []; var _jalan := {}; var _ob := 0; var _tob := 0.0; var subjudul := []; var kabar := []; var berkas := SIMPANAN; var _potong := false; var _pos := Vector3.INF
 var jaring := AStar2D.new(); var lintas := PackedVector2Array(); var _tg := 0.0; var pilar: MeshInstance3D; var terang: OmniLight3D; var saran := ""
+var urut_tetap := ""
 func siap(ut: Node, lap: CanvasLayer) -> void:
 	u = ut; D = JSON.parse_string(FileAccess.get_file_as_string(NASKAH)); _acak.seed = 5
 	papan = Papan.new(); papan.c = self; lap.add_child(papan); dlg = Dialog.new(); dlg.tokoh = D.tokoh; lap.add_child(dlg); layan = Layan.new(); lap.add_child(layan); V = D["var"].duplicate(true); V0 = V.duplicate(true)
@@ -15,20 +16,30 @@ func siap(ut: Node, lap: CanvasLayer) -> void:
 	pilar = MeshInstance3D.new(); var m := CylinderMesh.new(); m.top_radius = 1.0; m.bottom_radius = 1.0; m.height = 2.2; m.cap_top = false; m.cap_bottom = false; m.radial_segments = 28; m.rings = 1
 	var s := Shader.new(); s.code = "shader_type spatial; render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled; uniform vec3 w = vec3(1.,.66,.12); void fragment(){ ALBEDO=w; ALPHA=pow(UV.y*2.,1.5)*(.34+.10*sin(TIME*3.))*smoothstep(1.2,5.,-VERTEX.z); }"; var w := ShaderMaterial.new(); w.shader = s; m.material = w; pilar.mesh = m; pilar.visible = false; add_child(pilar); terang = OmniLight3D.new(); terang.omni_range = 3.6; terang.light_energy = .75; terang.light_color = Color(1, .90, .78); terang.visible = false; add_child(terang)   # cahaya lembut ke wajah saat bicara malam di luar
 # ---- mulai, lanjut, simpan ----
-func baru() -> void: _henti(); V = D["var"].duplicate(true); u.bengkel.pasang([]); tamat = false; aktif = true; i = -1; motor = null; u.nasib.pasang({}); u.hukum.bersihkan(); u.tandai(null, ""); _maju()
+## urutan orderan cerita berbeda tiap permainan: blok A, B, C di langkahnya disusun menurut V.urut
+const URUT := ["ABC", "BAC", "BCA"]
+func _urutkan() -> void:
+	if not D.has("asli"): D.asli = D.langkah
+	var A: Array = D.asli; var U := []; var sudah := false
+	for l in A:
+		if not l.has("blok"): U.append(l)
+		elif not sudah: sudah = true; for b in String(V.get("urut", "ABC")): U += A.filter(func(x): return x.get("blok", "") == b)
+	D.langkah = U
+func _isi_lain() -> void: u.bengkel.pasang(V.garasi); u.tarikan.pasang(V.tarikan); u.takdir.pasang(V.takdir); _urutkan()
+func baru() -> void: _henti(); V = D["var"].duplicate(true); V.urut = URUT[randi() % URUT.size()] if urut_tetap == "" else urut_tetap; _isi_lain(); tamat = false; aktif = true; i = -1; motor = null; u.nasib.pasang({}); u.hukum.bersihkan(); u.tandai(null, ""); _maju()
 func lanjut() -> bool:
 	var s := baca(berkas); if s.is_empty(): return false
 	_henti(); V = D["var"].duplicate(true); for k in s["var"]: if V.has(k): V[k] = s["var"][k]
 	if int(s.langkah) < 0: return false
-	u.bengkel.pasang(V.garasi); tamat = s.get("tamat", false); i = clampi(int(s.langkah), 0, D.langkah.size() - 1); var p: Array = s.pos; _jam_dari(s)
+	_isi_lain(); tamat = s.get("tamat", false); i = clampi(int(s.langkah), 0, D.langkah.size() - 1); var p: Array = s.pos; _jam_dari(s)
 	if tamat: aktif = false; return true
 	aktif = true; _taruh(Vector3(p[0], p[1], p[2]), p[3])
 	if s.get("motor") != null: var q: Array = s.motor; _motor_di(Vector3(q[0], q[1], q[2]), q[3])
 	_mulai_langkah(false); return true
 func bebas() -> void:   # uang, nama, dan badan dibawa dari simpanan yang sama
-	_henti(); aktif = false; var s := baca(berkas); V = D["var"].duplicate(true); i = -1; tamat = false; if s.is_empty(): u.nasib.pasang({}); V0 = V.duplicate(true); u.bengkel.pasang([]); return
+	_henti(); aktif = false; var s := baca(berkas); V = D["var"].duplicate(true); i = -1; tamat = false; if s.is_empty(): u.nasib.pasang({}); V0 = V.duplicate(true); _isi_lain(); return
 	for k in s["var"]: if V.has(k): V[k] = s["var"][k]
-	u.bengkel.pasang(V.garasi)
+	_isi_lain()
 	i = int(s.langkah); tamat = s.get("tamat", false); V0 = V.duplicate(true); _jam_dari(s); u.hukum.bersihkan(); var p: Array = s.pos; _taruh(Vector3(p[0], p[1], p[2]), p[3])   # mulai lagi di tempat menyimpan
 	if s.get("motor") != null: var q: Array = s.motor; _motor_di(Vector3(q[0], q[1], q[2]), q[3])
 func _jam_dari(s: Dictionary) -> void:
@@ -37,18 +48,19 @@ func _jam_dari(s: Dictionary) -> void:
 	if u.nasib.beku: u.atur.malam = s.get("malam", false); u.terapkan()
 ## nilai yang berubah di luar naskah (ongkos, makan, denda, kejahatan) ikut masuk ke simpanan tengah langkah
 func ubah(k: String, n: float) -> void:
-	for W in [V, V0]: W[k] = clampf(float(W.get(k, 0)) + n, 0, 100) if k in ["nama", "jahat"] else (maxf(0, W.get(k, 0) + n) if k == "uang" else W.get(k, 0) + n)
+	for W in [V, V0]: W[k] = clampf(float(W.get(k, 0)) + n, 0, 100) if k in ["nama", "jahat"] else (maxf(0, W.get(k, 0) + n) if k == "uang" else (clampf(W.bintang + n, 1, 5) if k == "bintang" else W.get(k, 0) + n))
 	_kabari(k, n)
 func bayar(n: int) -> void: ubah("uang", -n)
 func ada_simpanan() -> bool: return not baca(berkas).is_empty()
 func _henti() -> void:
+	if u.tarikan: u.tarikan.cerita_ = {}; u.tarikan.batal("")
 	for k in orang.keys(): _hapus(k)
 	if bonceng: bonceng.queue_free(); bonceng = null
 	tuju = null; teks = ""; saran = ""; sisa = -1; lintas = PackedVector2Array(); subjudul = []; kabar = []; _antre = []; _jalan = {}; bab = ""; _sorot = ""; dlg.visible = false; layan.visible = false; pilar.visible = false; if kartu: kartu.queue_free(); kartu = null
 func simpan() -> void: V0 = V.duplicate(true); _tulis(V)
 func simpan_bebas() -> void: _tulis(V0 if aktif else V)   # di titik simpan, sesudah tidur, dan sesudah satu kerjaan selesai
 func _tulis(W: Dictionary) -> void:
-	W.garasi = u.bengkel.data(); if motor and is_instance_valid(motor): W.mod_motor = {"mod": motor.mod.duplicate(), "w": Bengkel.warna_data(motor._w), "w2": Bengkel.warna_data(motor._w2), "rusak": motor.rusak}
+	W.garasi = u.bengkel.data(); W.tarikan = u.tarikan.data(); W.takdir = u.takdir.data(); if motor and is_instance_valid(motor): W.mod_motor = {"mod": motor.mod.duplicate(), "w": Bengkel.warna_data(motor._w), "w2": Bengkel.warna_data(motor._w2), "rusak": motor.rusak}
 	var p: Vector3 = u.pemain.global_position; var d := {"versi": VERSI, "bab": 1, "langkah": i, "tamat": tamat, "malam": u.gelap, "nasib": u.nasib.data(), "var": W, "pos": [p.x, p.y, p.z, u.pemain.arah], "motor": null}
 	if motor and is_instance_valid(motor) and motor.is_inside_tree(): var q := motor.global_position; d.motor = [q.x, q.y, q.z, u.pemain.arah if u.pemain.motor == motor else motor.rotation.y]
 	if tulis(berkas, d) != OK: u.pesan("Simpanan gagal ditulis. Cek ruang di HP ya.", 5)
@@ -63,8 +75,12 @@ static func baca(f: String) -> Dictionary:
 		var j := JSON.new(); if j.parse(FileAccess.get_file_as_string(p)) != OK: continue
 		var d = j.data; if not d is Dictionary: continue
 		if int(d.get("versi", 0)) < 1 or int(d.versi) > VERSI: continue   # dari versi game yang lebih baru: jangan dipaksa
-		if d.get("var") is Dictionary and d.get("pos") is Array and d.pos.size() == 4 and d.has("langkah"): return d
+		if d.get("var") is Dictionary and d.get("pos") is Array and d.pos.size() == 4 and d.has("langkah"): return _pindahkan(d)
 	return {}
+## simpanan versi 1: belum ada langkah keliling cari orderan
+static func _pindahkan(d: Dictionary) -> Dictionary:
+	if int(d.versi) == 1: var n := int(d.langkah); d.langkah = n if n < 13 else (n + 1 if n < 15 else (n + 2 if n < 18 else n + 3)); d["var"]["urut"] = "ABC"; d.versi = 2
+	return d
 # ---- langkah ----
 func L() -> Dictionary: return D.langkah[i]
 func kunci() -> bool: return dlg.visible or layan.visible or kartu != null or menu != null or u.pilih_ != null or (u.peta != null and u.peta.visible)   # pemain tidak boleh bergerak
@@ -88,6 +104,7 @@ func _mulai_langkah(simpan_: bool) -> void:
 		"layani": var t := titik(["toko", "kasir"]); tuju = Vector3(t[0], t[1], t[2]); teks = "Layani pembeli di meja kasir"; _datangkan(s.siapa, "pembeli")
 		"datang": var t := titik(["toko", "kasir"]); tuju = Vector3(t[0], t[1], t[2]); teks = "Ada yang datang ke toko"; _datangkan(s.siapa, "ormas1"); _datangkan(s.teman, "ormas2")
 		"tamat": _tamat()
+		"keliling": u.tarikan.keliling(s)
 	if s.get("waktu", false): _hitung_lintas(); sisa = _panjang() / 8.5 + 35.0
 	if s.get("motor", false) and motor and u.pemain.motor == null and motor.global_position.distance_to(u.pemain.global_position) > 70.0 and not kunci(): var q: Vector3 = u.pemain.global_position + Vector3(2.2, 0, 0); _motor_di(q, u.pemain.arah)
 	u.kontrol.bersih(); u.kontrol.susun()
@@ -288,8 +305,11 @@ func buka_menu() -> void:
 	menu = _layar(Color(.02, .03, .045, .72)); u.kontrol.visible = false; var v := _tengah(menu, 560); _tulisan(v, "KOTA BAJA", 58, Kontrol.AKSEN); _tulisan(v, "Bab 1: Orang Dalam", 23, Color(.90, .92, .95)); var s := baca(berkas); if s.get("langkah", 0) < 0: s = {}
 	var P := []
 	if not s.is_empty() and not s.get("tamat", false): P.append(["Lanjut cerita", func(): lanjut(), Color(.13, .42, .30)])
-	P.append(["Mulai Bab 1" if s.is_empty() else "Ulang Bab 1 dari awal", func(): baru(), Color(.13, .42, .30) if s.is_empty() else Color(.13, .17, .23)]); P.append(["Jelajah bebas", func(): bebas(), Color(.13, .17, .23)]); P.append(["Credit", func(): buka_credit(), Color(.13, .17, .23)])
+	P.append(["Mulai Bab 1" if s.is_empty() else "Ulang Bab 1 dari awal", func(): baru(), Color(.13, .42, .30) if s.is_empty() else Color(.13, .17, .23)]); P.append(["Jelajah bebas", func(): bebas(), Color(.13, .17, .23)]); if u.takdir.buku.size(): P.append(["Ending yang pernah kamu lihat", func(): _buka_ending(), Color(.13, .17, .23)])
+	P.append(["Credit", func(): buka_credit(), Color(.13, .17, .23)])
 	for p in P: var b := Dialog.tombol(p[0], 26, p[2]); v.add_child(b); b.pressed.connect(func(): menu.queue_free(); menu = null; u.kontrol.visible = true; u._bunyi("klik"); p[1].call())
+func _buka_ending() -> void:
+	var L := Laci.buka(u, "Ending yang pernah kamu lihat", "Main ulang dengan pilihan lain, ujungnya bisa lain."); L.ditutup.connect(buka_menu); for e in u.takdir.dilihat(): L.tulisan(e.judul, 22, Color(1, .86, .5)); L.tulisan(e.naskah[-1] if e.has("naskah") else "", 17)
 const CREDIT := [["Pembuat", "Iqbal%s\nCerita, ide, dan arahan. Dibuat bersama Claude Code."], ["Peta", "Bentuk jalan dan bangunan: © kontributor OpenStreetMap (ODbL), Overture Maps, Google Open Buildings (CC BY 4.0), Microsoft Buildings (ODbL)."], ["Orang", "Tubuh hasil pindai: Renderpeople. Tubuh lain: MakeHuman (CC0). Sebagian gerakan: Quaternius Universal Animation Library (CC0)."], ["Tekstur dan langit", "Poly Haven (CC0)."], ["Model", "Kendaraan, kereta, ekskavator, gedung, perabot, dan suara dibuat sendiri untuk game ini. Ukuran ekskavator mengikuti acuan dari pembuat game."], ["Mesin game", "Godot Engine (MIT), fisika Jolt (MIT)."], ["Catatan", "Cerita, tokoh, partai, ormas, perusahaan, sekolah, dan aplikasi di game ini karangan. Kemiripan dengan yang sungguhan cuma kebetulan."]]
 const KONTAK := "res://aset/pembuat.txt"
 func buka_credit() -> void:
@@ -314,15 +334,18 @@ class Papan extends Control:
 				var q := Vector2(a.position.x + 4, y + 157 + n * 18); var z: float = [N.tenaga, N.kenyang, N.sehat][n] / 100.0; draw_rect(Rect2(q, Vector2(142, 15)), Color(.04, .06, .09, .62)); draw_rect(Rect2(q + Vector2(1, 1), Vector2(140 * z, 13)), [Color(.98, .78, .22), Color(.42, .82, .40), Color(.94, .36, .34)][n] if z > .22 or fmod(Time.get_ticks_msec() / 700.0, 1.0) < .6 else Color(1, 1, 1)); _t(q + Vector2(6, 12.5), ["Tenaga", "Kenyang", "Sehat"][n], 13, Color.WHITE)
 			var H: Hukum = c.u.hukum; for n in 5: if H.bintang > 0: _bintang(Vector2(a.end.x - 84 - (4 - n) * 30, y + 30), 13, n < H.bintang and (H.lihat < 1.5 or fmod(H.kedip * 2.4, 1.0) < .55))
 			var s := "%s %s    %s    Nama baik %d" % [N.nama_hari(), N.teks_jam(), Layan.rp(int(c.V.uang)), c.V.nama] + ("    Kejahatan %d" % c.V.jahat if c.V.jahat > 0 else "") + ("    Koneksi %d    Bukti %d" % [c.V.koneksi, c.V.bukti] if c.aktif else ""); draw_rect(Rect2(x - 8, y, F.get_string_size(s, 0, -1, 17).x + 18, 26), Color(.04, .06, .09, .55)); _t(Vector2(x, y + 19), s, 17, Color(1, .86, .5))
-			if not c.aktif and c.u.tanda != null: _t(Vector2(x, y + 52), "Ke %s   %s" % [c.u.nama_tanda, Angkutan.jarak_teks(c.panjang_(c.u.lintas_tanda))], 21, Color(.62, .86, 1))
-			if c.teks != "":
+			if c.u.tarikan.teks != "": _t(Vector2(x, y + 52), "%s   %s" % [c.u.tarikan.teks, Angkutan.jarak_teks(c.panjang_(c.u.lintas_tanda) if c.u.lintas_tanda.size() > 2 else c.u.tarikan.jarak)], 21, Color.WHITE)
+			elif not c.aktif and c.u.tanda != null: _t(Vector2(x, y + 52), "Ke %s   %s" % [c.u.nama_tanda, Angkutan.jarak_teks(c.panjang_(c.u.lintas_tanda))], 21, Color(.62, .86, 1))
+			if c.teks != "" and c.u.tarikan.teks == "" and c.u.tarikan.fase != "tawar":
 				var j := c._panjang() if c.lintas.size() > 2 else c.jarak; var q := c.teks + ("" if c.tuju == null or j < 8 else ("   %d m" % (roundi(j / 10) * 10) if j < 1000 else "   %.1f km" % (j / 1000)).replace(".", ","))
 				_t(Vector2(x, y + 52), q, 21, Color.WHITE)
-			if c.sisa >= 0: _t(Vector2(x, y + 80), "Pesanan dingin dalam %d:%02d" % [int(c.sisa) / 60, int(c.sisa) % 60] if c.sisa > 0 else "Pesanannya keburu dingin", 19, Color(.6, .95, .6) if c.sisa > 30 else Color(1, .55, .4))
-			if c.saran != "": var ls := F.get_string_size(c.saran, 0, -1, 25).x; draw_rect(Rect2(a.get_center().x - ls / 2 - 14, a.end.y - 145, ls + 28, 38), Color(.03, .04, .06, .62)); _t(Vector2(a.get_center().x, a.end.y - 118), c.saran, 25, Color(1, .82, .4), 1)
+			var tk: float = c.sisa if c.sisa >= 0 else c.u.tarikan._sisa; var sr: String = c.saran if c.saran != "" else c.u.tarikan.saran
+			if tk >= 0: _t(Vector2(x, y + 80), "Pesanan dingin dalam %d:%02d" % [int(tk) / 60, int(tk) % 60] if tk > 0 else "Pesanannya keburu dingin", 19, Color(.6, .95, .6) if tk > 30 else Color(1, .55, .4))
+			if sr != "": var ls := F.get_string_size(sr, 0, -1, 25).x; draw_rect(Rect2(a.get_center().x - ls / 2 - 14, a.end.y - 145, ls + 28, 38), Color(.03, .04, .06, .62)); _t(Vector2(a.get_center().x, a.end.y - 118), sr, 25, Color(1, .82, .4), 1)
 			if c.subjudul.size():
 				var l := F.get_string_size(c.subjudul[1], 0, -1, 23).x; var tx := a.get_center().x; draw_rect(Rect2(tx - l / 2 - 16, a.end.y - 172, l + 32, 62), Color(.03, .04, .06, .66)); _t(Vector2(tx, a.end.y - 150), c.subjudul[0], 16, c.subjudul[3], 1); _t(Vector2(tx, a.end.y - 122), c.subjudul[1], 23, Color.WHITE, 1)
-			if c.tuju != null and c.jarak > 5 and c.jarak < 320:   # tanda di dunia
-				var w: Vector3 = c.tuju + Vector3(0, 2.7, 0); var k: Camera3D = c.u.kamera
-				if not k.is_position_behind(w) and c.u.get_viewport().get_visible_rect().grow(40).has_point(k.unproject_position(w)): var p := k.unproject_position(w); draw_colored_polygon(PackedVector2Array([p + Vector2(0, 13), p + Vector2(-10, -3), p + Vector2(0, -8), p + Vector2(10, -3)]), Color(.05, .05, .06, .8)); draw_colored_polygon(PackedVector2Array([p + Vector2(0, 9), p + Vector2(-7, -2), p + Vector2(0, -5), p + Vector2(7, -2)]), Kontrol.AKSEN); _t(p + Vector2(0, -14), "%d m" % c.jarak, 16, Color.WHITE, 1)
-		for n in c.kabar.size(): var z: Array = c.kabar[n]; _t(Vector2(a.end.x - 6, y + 104 + n * 28), ("▲ " if z[2] else "▼ ") + z[0], 20, Color(Color(.62, .95, .62) if z[2] != z[3] else Color(1, .62, .5), minf(1, z[1])), 2)
+			var tj = c.tuju if c.tuju != null else c.u.tarikan.tuju; var jr: float = c.jarak if c.tuju != null else c.u.tarikan.jarak
+			if tj != null and jr > 5 and jr < 320:   # tanda di dunia
+				var w: Vector3 = tj + Vector3(0, 2.7, 0); var k: Camera3D = c.u.kamera
+				if not k.is_position_behind(w) and c.u.get_viewport().get_visible_rect().grow(40).has_point(k.unproject_position(w)): var p := k.unproject_position(w); draw_colored_polygon(PackedVector2Array([p + Vector2(0, 13), p + Vector2(-10, -3), p + Vector2(0, -8), p + Vector2(10, -3)]), Color(.05, .05, .06, .8)); draw_colored_polygon(PackedVector2Array([p + Vector2(0, 9), p + Vector2(-7, -2), p + Vector2(0, -5), p + Vector2(7, -2)]), Kontrol.AKSEN); _t(p + Vector2(0, -14), "%d m" % jr, 16, Color.WHITE, 1)
+		for n in c.kabar.size(): var z: Array = c.kabar[n]; _t(Vector2(a.end.x - 6, y + 162 + n * 28), ("▲ " if z[2] else "▼ ") + z[0], 20, Color(Color(.62, .95, .62) if z[2] != z[3] else Color(1, .62, .5), minf(1, z[1])), 2)

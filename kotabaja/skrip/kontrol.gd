@@ -19,9 +19,10 @@ func susun() -> void:
 		if utama.pemain.motor.garpu: tombol.merge({"garpu_naik": [kn - Vector2(352, 150), 44.0], "garpu_turun": [kn - Vector2(352, 50), 44.0]})
 	else: tombol.merge({"lari": [kn - Vector2(78, 84), 70.0], "lompat": [kn - Vector2(222, 62), 52.0], "naik": [kn - Vector2(168, 186), 54.0], "aksi": [kn - Vector2(52, 232), 50.0], "aksi2": [kn - Vector2(54, 340), 46.0]})
 	if not mtr and utama != null and utama.kelahi != null and utama.kelahi.aktif and not tombol.has("lewati"): tombol.merge({"pukul": [kn - Vector2(348, 60), 50.0], "tangkis": [kn - Vector2(290, 172), 42.0], "senjata": [kn - Vector2(458, 46), 40.0]})
+	if not tombol.has("lewati"): var kr := Tarikan.Kartu.letak(aman); tombol.merge({"hp": [Vector2(kn.x - 30, aman.position.y + 100), 30.0], "ambil": [Vector2(kr.end.x + 62, kr.get_center().y), 52.0], "tolak": [Vector2(kr.end.x + 164, kr.get_center().y), 40.0]})
 	pangkal = Vector2(aman.position.x + 128, kn.y - 126); kotak_peta.position = aman.position; kotak_peta.size = Vector2(150, 150); queue_redraw()
 func bersih() -> void: jari.clear(); stik = Vector2.ZERO; stik_jari = -1
-func _tidak(n: String) -> bool: return n == "naik" and utama.dekat == null and utama.rebut == null or n == "aksi" and utama.aksi.is_empty() or n == "aksi2" and utama.aksi2.is_empty() or n in ["pukul", "tangkis"] and not utama.kelahi.terlihat() or n == "tangkis" and utama.kelahi.pukul_terakhir > 12.0 and not utama.kelahi.ada_lawan() or n == "senjata" and (utama.cerita.V.senjata.is_empty() or not utama.kelahi.terlihat())
+func _tidak(n: String) -> bool: return n in ["ambil", "tolak"] and utama.tarikan.fase != "tawar" or n == "naik" and utama.dekat == null and utama.rebut == null or n == "aksi" and utama.aksi.is_empty() or n == "aksi2" and utama.aksi2.is_empty() or n in ["pukul", "tangkis"] and not utama.kelahi.terlihat() or n == "tangkis" and utama.kelahi.pukul_terakhir > 12.0 and not utama.kelahi.ada_lawan() or n == "senjata" and (utama.cerita.V.senjata.is_empty() or not utama.kelahi.terlihat())
 func _di(p: Vector2) -> String:
 	for n in tombol:
 		if _tidak(n): continue
@@ -63,14 +64,14 @@ func _uk(n: String, r: float) -> int: return 15 if n == "garpu_turun" else (19 i
 func _draw() -> void:
 	if utama.pemain == null: return
 	draw_circle(pangkal, 92, DASAR); draw_arc(pangkal, 92, 0, TAU, 48, Color(1, 1, 1, .30), 2.5, true); draw_circle(pangkal + stik * 82, 38, Color(1, 1, 1, .72 if stik_jari >= 0 else .42))
-	var label := {"gas": "GAS", "rem": "REM", "turun": "Turun", "klakson": "Tiin", "lari": "Lari", "lompat": "Lompat", "naik": "Naik", "garpu_naik": "Angkat", "garpu_turun": "Turunkan", "lewati": "Lewati", "pukul": "Tembak" if utama.kelahi.api() else "Pukul", "tangkis": "Tangkis", "senjata": utama.kelahi.ISI[utama.kelahi.pakai][0], "henti": "Turun", "aksi": utama.aksi[0] if utama.aksi.size() else "", "aksi2": utama.aksi2[0] if utama.aksi2.size() else ""}; var mb: bool = utama.pemain.motor != null and not utama.pemain.motor.dua
+	var label := {"gas": "GAS", "rem": "REM", "turun": "Turun", "klakson": "Tiin", "lari": "Lari", "lompat": "Lompat", "naik": "Naik", "hp": "HP", "ambil": "Ambil", "tolak": "Lewat", "garpu_naik": "Angkat", "garpu_turun": "Turunkan", "lewati": "Lewati", "pukul": "Tembak" if utama.kelahi.api() else "Pukul", "tangkis": "Tangkis", "senjata": utama.kelahi.ISI[utama.kelahi.pakai][0], "henti": "Turun", "aksi": utama.aksi[0] if utama.aksi.size() else "", "aksi2": utama.aksi2[0] if utama.aksi2.size() else ""}; var mb: bool = utama.pemain.motor != null and not utama.pemain.motor.dua
 	if utama.rebut != null: label.naik = "Rebut"
 	elif utama.dekat and not Hukum.milik(utama.dekat) and utama.hukum.aktif: label.naik = "Ambil"
 	elif utama.dekat and not utama.dekat.dua: label.naik = "Masuk"
 	if mb: label.turun = "Keluar"; label.rem = "REM" if utama.pemain.laju > .5 else "MUNDUR"
 	for n in tombol:
 		if _tidak(n): continue
-		var c: Vector2 = tombol[n][0]; var r: float = tombol[n][1]; var t := ditekan(n); var utm: bool = n in ["gas", "naik", "aksi", "lewati"]; draw_circle(c, r, Color(AKSEN, .92 if t else .70) if utm else Color(.16, .62, .40, .85) if n == "aksi2" else (Color(1, 1, 1, .35) if t else DASAR)); draw_arc(c, r, 0, TAU, 48, Color(1, 1, 1, .45), 2.5, true)
+		var c: Vector2 = tombol[n][0]; var r: float = tombol[n][1]; var t := ditekan(n); var utm: bool = n in ["gas", "naik", "aksi", "lewati", "ambil"]; draw_circle(c, r, Color(AKSEN, .92 if t else .70) if utm else Color(.16, .62, .40, .85) if n == "aksi2" else (Color(1, 1, 1, .35) if t else DASAR)); draw_arc(c, r, 0, TAU, 48, Color(1, 1, 1, .45), 2.5, true)
 		if n == "atur": for i in 3: draw_line(c + Vector2(-12, (i - 1) * 9), c + Vector2(12, (i - 1) * 9), TINTA, 3.0, true)
 		elif " " in label[n]: var W: PackedStringArray = label[n].split(" "); for i in W.size(): draw_string(F, c + Vector2(-F.get_string_size(W[i], 0, -1, 18).x / 2, 7 + (i - (W.size() - 1) * .5) * 20), W[i], 0, -1, 18, Color(.10, .07, .02) if utm else TINTA)
 		else: draw_string(F, c + Vector2(-F.get_string_size(label[n], HORIZONTAL_ALIGNMENT_LEFT, -1, _uk(n, r)).x / 2, 7), label[n], HORIZONTAL_ALIGNMENT_LEFT, -1, _uk(n, r), Color(.10, .07, .02) if utm else TINTA)
@@ -79,6 +80,6 @@ func _draw() -> void:
 	_segitiga = [pt, d]
 	if utama.pemain.motor or utama.angkutan.di_atas(): _huruf(Vector2(L_.x / 2, aman.end.y - 34), "%d" % roundi(absf(utama.pemain.laju) * 3.6), 46); _huruf(Vector2(L_.x / 2, aman.end.y - 2), "km/jam", 16)
 	_huruf(Vector2(aman.position.x + 2, aman.position.y + 226), info, 15, Color(.92, .95, .98), HORIZONTAL_ALIGNMENT_LEFT)
-	if waktu_pesan > 0: var w := Color(TINTA, minf(1, waktu_pesan)); _huruf(Vector2(L_.x / 2, aman.position.y + (134 if utama.cerita and utama.cerita.aktif else 78)), teks_pesan, 23, w)
+	if waktu_pesan > 0: var w := Color(TINTA, minf(1, waktu_pesan)); _huruf(Vector2(L_.x / 2, aman.position.y + (212 if utama.tarikan.fase == "tawar" else 134 if utama.cerita and utama.cerita.aktif else 78)), teks_pesan, 23, w)
 var _segitiga := []
 func pesan(t: String, l := 3.5) -> void: teks_pesan = t; waktu_pesan = l

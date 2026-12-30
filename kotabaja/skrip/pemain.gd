@@ -98,6 +98,7 @@ func _motor(dt: float) -> void:
 	if get_slide_collision_count() > 0:
 		var n := get_slide_collision(0).get_normal(); var tegak := -depan().dot(n) * signf(laju)
 		if tegak > .15: var kuat := absf(laju) * tegak; laju *= 1.0 - clampf(tegak * 1.1, 0, .96); if kuat > 1.2: menabrak.emit(kuat); guncang = minf(1, kuat / 9.0)
+	if absf(laju) < .8 and absf(masukan.x) > .3 and gas + rem_ > 0 and get_slide_collision_count() > 0: arah -= signf(masukan.x) * (1.0 if gas > 0 else -1.0) * 1.4 * dt   # terjepit tembok: motor didorong berputar pakai kaki
 	motor.rotation.y = arah; var miring := clampf(atan(laju * putar / 9.8), -.75, .75); motor.miring.rotation.x = lerpf(motor.miring.rotation.x, miring, 1 - exp(-dt * 7.0))
 	var d := .62; var a := tanah(global_position.x + depan().x * d, global_position.z + depan().z * d); var b := tanah(global_position.x - depan().x * d, global_position.z - depan().z * d); motor.miring.rotation.z = lerpf(motor.miring.rotation.z, atan2(a - b, 2 * d), minf(1, dt * 12))
 	var setir := -sudut * .8; motor.gelinding(laju * dt, setir); motor.rem(1.0 if rem_ > 0 else 0.0); var mj := clampf((laju - lama) / dt, -13, 9); motor.ayun(dt, mj, 0, laju)

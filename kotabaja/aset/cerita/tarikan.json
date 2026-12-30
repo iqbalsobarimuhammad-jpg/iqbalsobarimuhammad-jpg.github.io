@@ -1,0 +1,877 @@
+{
+ "zona": [
+  [
+   "Cilegon Center Mall",
+   "mall",
+   [
+    [
+     10,
+     21.5,
+     1.0
+    ]
+   ]
+  ],
+  [
+   "Sosoro Mall",
+   "sosoro",
+   [
+    [
+     10,
+     21.5,
+     0.9
+    ]
+   ]
+  ],
+  [
+   "Terminal Terpadu Merak",
+   "terminal",
+   [
+    [
+     0,
+     24,
+     0.8
+    ]
+   ]
+  ],
+  [
+   "Pelabuhan Merak",
+   "pelabuhan",
+   [
+    [
+     0,
+     24,
+     0.9
+    ]
+   ]
+  ],
+  [
+   "Stasiun Cilegon",
+   "st_cilegon",
+   [
+    [
+     5,
+     9,
+     1.0
+    ],
+    [
+     16,
+     20.5,
+     1.0
+    ]
+   ]
+  ],
+  [
+   "Stasiun Merak",
+   "st_merak",
+   [
+    [
+     6.5,
+     9,
+     0.8
+    ],
+    [
+     15,
+     20.5,
+     0.8
+    ]
+   ]
+  ],
+  [
+   "Fakultas Teknik Untirta",
+   "untirta",
+   [
+    [
+     7,
+     17.5,
+     0.9
+    ]
+   ]
+  ],
+  [
+   "SDN Kota Baja 2",
+   "sd",
+   [
+    [
+     6,
+     7.5,
+     1.0
+    ],
+    [
+     11.5,
+     13.5,
+     1.0
+    ]
+   ]
+  ],
+  [
+   "SMPN Kota Baja 1",
+   "smp",
+   [
+    [
+     6,
+     7.5,
+     0.9
+    ],
+    [
+     13,
+     14.5,
+     1.0
+    ]
+   ]
+  ],
+  [
+   "SMAN Kota Baja 1",
+   "sma",
+   [
+    [
+     6,
+     7.5,
+     0.9
+    ],
+    [
+     14,
+     16,
+     1.0
+    ]
+   ]
+  ],
+  [
+   "PT Lava Baja Nusantara",
+   "baja",
+   [
+    [
+     6,
+     7.5,
+     1.0
+    ],
+    [
+     14,
+     15.5,
+     1.0
+    ],
+    [
+     22,
+     23.5,
+     1.0
+    ]
+   ]
+  ],
+  [
+   "PT Tekun Karya Fabrikasi",
+   "fabrikasi",
+   [
+    [
+     7,
+     8.5,
+     0.8
+    ],
+    [
+     16,
+     17.5,
+     1.0
+    ]
+   ]
+  ],
+  [
+   "Bundaran Landmark",
+   [
+    52.3,
+    -45.2
+   ],
+   [
+    [
+     6,
+     9,
+     0.7
+    ],
+    [
+     16,
+     22,
+     1.0
+    ]
+   ]
+  ],
+  [
+   "Masjid Agung Nurul Ikhlas",
+   [
+    1066.3,
+    616.1
+   ],
+   [
+    [
+     11,
+     13.5,
+     0.9
+    ],
+    [
+     15,
+     20,
+     0.9
+    ]
+   ]
+  ],
+  [
+   "Pantai Karang Senja",
+   "pantai",
+   [
+    [
+     8,
+     18.5,
+     0.9
+    ]
+   ]
+  ]
+ ],
+ "penumpang": [
+  [
+   "Pak Dedi",
+   "bapak",
+   0,
+   [
+    "Anak saya sarjana, Mas. Sekarang jaga konter pulsa.",
+    "Katanya sih sambil nunggu. Nunggu apa, saya juga enggak tahu."
+   ]
+  ],
+  [
+   "Teh Wulan",
+   "wanita2",
+   1,
+   [
+    "Saya kontrak di pabrik, tiga bulan-tiga bulan. Sudah enam kali diperpanjang.",
+    "Kalau hamil enggak diperpanjang. Enggak tertulis sih, tapi semua tahu."
+   ]
+  ],
+  [
+   "Mas Yoga",
+   "pria1",
+   0,
+   [
+    "Katanya kota ini kota baja, ya? Yang kaya pabriknya, yang batuk warganya.",
+    "Hahaha, bercanda. Setengah."
+   ]
+  ],
+  [
+   "Bu Marlina",
+   "wanita1",
+   1,
+   [
+    "Pasar lagi sepi. Pembelinya pada belanja lewat HP.",
+    "Tapi iuran pasar naik terus. Kuitansinya enggak pernah dikasih."
+   ]
+  ],
+  [
+   "Pak Surya",
+   "bapak",
+   0,
+   [
+    "Dulu saya juga demo di depan gerbang itu, tahun sembilan delapan.",
+    "Sekarang teman demo saya jadi komisaris. Lupa nomor saya katanya."
+   ]
+  ],
+  [
+   "Dewi",
+   "wanita2",
+   0,
+   [
+    "Bang, aku sidang skripsi hari ini. Judulnya tentang keselamatan kerja.",
+    "Datanya dari pabrik. Yang asli enggak boleh ditulis dosenku."
+   ]
+  ],
+  [
+   "Pak Haji Mansur",
+   "bapak",
+   0,
+   [
+    "Jalan ini baru diaspal tiga bulan lalu. Sudah keriting lagi.",
+    "Mungkin aspalnya juga kontrak, Mas. Tiga bulan."
+   ]
+  ],
+  [
+   "Aldi",
+   "pria2",
+   0,
+   [
+    "Gue anak magang. Kerjanya sama kayak karyawan, gajinya sertifikat.",
+    "Lumayan sih sertifikatnya. Kertasnya tebal."
+   ]
+  ],
+  [
+   "Ceu Imas",
+   "wanita1",
+   1,
+   [
+    "Pelan-pelan ya, Sep. Saya bawa telur dua kilo.",
+    "Bukan buat dijual. Buat Pak Lurah, biar surat pindahnya cepat keluar."
+   ]
+  ],
+  [
+   "Pak Tono",
+   "bapak",
+   0,
+   [
+    "Shift malam terus saya ini. Pulang ketemu anak cuma pas dia tidur.",
+    "Tapi alhamdulillah masih kerja. Tetangga saya dirumahkan semua."
+   ]
+  ],
+  [
+   "Mbak Sinta",
+   "wanita2",
+   0,
+   [
+    "Mas pernah ditawarin orang dalam? Saya pernah. Dua puluh lima juta.",
+    "Saya bilang, kalau punya dua puluh lima juta saya buka warung, Mas."
+   ]
+  ],
+  [
+   "Reza",
+   "pria1",
+   0,
+   [
+    "Bang, kalau ada polisi depan, belok aja ya. SIM saya mati... eh, saya kan penumpang.",
+    "Kebiasaan."
+   ]
+  ]
+ ],
+ "makanan": [
+  "Nasi sumsum",
+  "Rabeg kambing",
+  "Sate bandeng",
+  "Nasi uduk dua bungkus",
+  "Mi ayam tiga porsi",
+  "Es kelapa lima gelas",
+  "Martabak telur",
+  "Ayam geprek level lima"
+ ],
+ "barang": [
+  "Berkas lamaran kerja",
+  "Kunci motor yang ketinggalan",
+  "Sepatu safety",
+  "Obat dari apotek",
+  "Seragam laundry",
+  "Kue ulang tahun",
+  "Sparepart mesin cuci",
+  "Map berkas tender"
+ ],
+ "kejadian": [
+  {
+   "id": "dompet",
+   "kapan": "sampai",
+   "jenis": "orang",
+   "siapa": "Dompet di jok",
+   "t": "Penumpangmu sudah masuk gang. Di jok ada dompet kulit. Isinya Rp420.000 dan foto anak kecil.",
+   "p": [
+    {
+     "t": "Kejar, balikin",
+     "set": {
+      "+nama": 6,
+      "+uang": 20000
+     },
+     "l": "Ya Allah, itu uang SPP, Bang. Ini dua puluh ribu, jangan ditolak."
+    },
+    {
+     "t": "Ambil uangnya, dompetnya buang",
+     "set": {
+      "+uang": 420000,
+      "+jahat": 6,
+      "+nama": -4
+     },
+     "l": "Malamnya kamu ingat foto itu. Uangnya sih tetap laku."
+    },
+    {
+     "t": "Titip ke pos polisi",
+     "set": {
+      "+nama": 3
+     },
+     "l": "Petugasnya mencatat: dompet, satu. Jumlah uangnya tidak ikut dicatat."
+    }
+   ]
+  },
+  {
+   "id": "fiktif",
+   "kapan": "jemput",
+   "jenis": "makanan",
+   "siapa": "Order fiktif",
+   "t": "Makanan sudah kamu talangi Rp48.000. Nomor pemesannya mendadak tidak aktif. Alamatnya tanah kosong.",
+   "p": [
+    {
+     "t": "Bagi ke anak-anak pangkalan",
+     "set": {
+      "+uang": -48000,
+      "+nama": 6,
+      "+koneksi": 2
+     },
+     "l": "\"Rezeki order fiktif!\" kata Kang Ujang sambil buka karet nasi."
+    },
+    {
+     "t": "Jual lagi ke orang lewat",
+     "set": {
+      "+uang": -15000
+     },
+     "l": "Laku, tapi ditawar. Lapar ternyata juga bisa nego."
+    },
+    {
+     "t": "Lapor ke aplikasi",
+     "set": {
+      "+uang": -48000,
+      "+bukti": 1
+     },
+     "l": "\"Hai Mitra! Laporanmu kami terima.\" Yang balas robot. Tiketnya kamu simpan."
+    }
+   ],
+   "batal": true
+  },
+  {
+   "id": "lakban",
+   "kapan": "jemput",
+   "jenis": "barang",
+   "siapa": "Kotak dilakban",
+   "t": "Kotak kecil, dililit lakban hitam. Pengirimnya bilang, \"Jangan lewat depan pos polisi. Ini Rp75.000 di luar aplikasi.\"",
+   "p": [
+    {
+     "t": "Terima, enggak usah tanya",
+     "set": {
+      "+uang": 75000,
+      "+jahat": 6,
+      "+koneksi": 2
+     },
+     "l": "Kotaknya ringan. Yang berat kepalamu."
+    },
+    {
+     "t": "Minta dibuka dulu",
+     "set": {
+      "+nama": 2,
+      "+bukti": 1
+     },
+     "l": "Isinya cap stempel. Tiga kelurahan, satu dinas. \"Buat arsip,\" katanya."
+    },
+    {
+     "t": "Tolak",
+     "set": {
+      "+nama": 3,
+      "+bintang": -0.2
+     },
+     "l": "\"Kurir lain banyak,\" katanya. Iya, memang banyak."
+    }
+   ]
+  },
+  {
+   "id": "proyek",
+   "kapan": "jalan",
+   "jenis": "orang",
+   "siapa": "Telepon penumpang",
+   "t": "Penumpangmu menelepon, suaranya tidak dipelankan. \"Drainase itu pinjam bendera saja. Lima belas persen buat Bapak, sisanya kita atur di lapangan.\"",
+   "p": [
+    {
+     "t": "Rekam pelan-pelan",
+     "set": {
+      "+bukti": 3
+     },
+     "l": "Dua menit empat detik. Suaranya jelas, sampai batuknya."
+    },
+    {
+     "t": "Pura-pura tidak dengar",
+     "set": {
+      "+koneksi": 3
+     },
+     "l": "\"Bagus, kamu orangnya enggak banyak tanya.\" Dia menyimpan nomormu."
+    },
+    {
+     "t": "Tanya, drainase yang mana, Pak?",
+     "set": {
+      "+nama": 2,
+      "+bintang": -0.2
+     },
+     "l": "Teleponnya langsung ditutup. Dia turun tanpa bilang terima kasih."
+    }
+   ],
+   "ke": "posko"
+  },
+  {
+   "id": "uangaman",
+   "kapan": "jemput",
+   "jenis": "orang",
+   "siapa": "Uang keamanan",
+   "t": "Dua orang berompi hitam mengetuk spionmu. \"Narik di sini ada uang keamanannya, Bos. Sepuluh ribu sehari. Barisan Putra Dermaga.\"",
+   "p": [
+    {
+     "t": "Bayar",
+     "set": {
+      "+uang": -10000,
+      "+koneksi": 2
+     },
+     "l": "Dikasih stiker. Katanya kalau hilang, beli lagi."
+    },
+    {
+     "t": "Tolak",
+     "set": {
+      "+nama": 3
+     },
+     "l": "\"Oh, jagoan.\"",
+     "aksi": "berantem"
+    },
+    {
+     "t": "Minta kuitansi",
+     "set": {
+      "+bukti": 2
+     },
+     "l": "Mereka saling lihat. Lalu salah satunya beneran nulis kuitansi. Pakai cap."
+    }
+   ]
+  },
+  {
+   "id": "lahiran",
+   "kapan": "jemput",
+   "jenis": "orang",
+   "siapa": "Mau lahiran",
+   "t": "Seorang bapak lari menghampiri. \"Mas, istri saya ketubannya pecah, ambulansnya antre! Saya cuma pegang dua puluh ribu!\" Istrinya sudah naik mobil tetangga, dia harus menyusul.",
+   "p": [
+    {
+     "t": "Gratis, Pak. Pegangan",
+     "set": {
+      "+nama": 7
+     },
+     "l": "\"Nanti kalau laki-laki saya kasih nama Mas!\"",
+     "aksi": "gratis"
+    },
+    {
+     "t": "Dua puluh ribu cukup",
+     "set": {
+      "+nama": 2
+     },
+     "l": "Dia mengangguk cepat. Tangannya gemetar pakai helm."
+    },
+    {
+     "t": "Tarif aplikasi, Pak",
+     "set": {
+      "+nama": -4
+     },
+     "l": "Dia menghitung uang receh di atas jok."
+    }
+   ]
+  },
+  {
+   "id": "stiker",
+   "kapan": "sampai",
+   "jenis": "orang",
+   "siapa": "Stiker nomor dua",
+   "t": "\"Motormu keliling kota terus, ya. Tempel stiker Bang Jagad. Lima puluh ribu, tiap minggu ada lagi.\"",
+   "p": [
+    {
+     "t": "Tempel",
+     "set": {
+      "+uang": 50000,
+      "+koneksi": 4,
+      "+nama": -1
+     },
+     "l": "Sekarang motormu ikut kampanye. Kamu sendiri belum tentu."
+    },
+    {
+     "t": "Tolak, saya netral",
+     "set": {
+      "+nama": 2
+     },
+     "l": "\"Netral itu mahal, Mas.\""
+    },
+    {
+     "t": "Terima uangnya, stikernya simpan",
+     "set": {
+      "+uang": 50000,
+      "+jahat": 2
+     },
+     "l": "Ada satu laci di rumah yang isinya stiker semua nomor."
+    }
+   ],
+   "ke": "posko"
+  },
+  {
+   "id": "bolos",
+   "kapan": "jemput",
+   "jenis": "orang",
+   "siapa": "Seragam putih abu",
+   "t": "Penumpangmu anak SMA, jam pelajaran begini. \"Bang, ke warnet aja. Aplikasinya biar tetap sekolah, nanti saya tambah lima belas ribu.\"",
+   "p": [
+    {
+     "t": "Antar balik ke sekolah",
+     "set": {
+      "+nama": 4
+     },
+     "l": "Sepanjang jalan dia diam. Di gerbang dia bilang makasih, pelan sekali."
+    },
+    {
+     "t": "Ke warnet",
+     "set": {
+      "+uang": 15000,
+      "+nama": -3
+     },
+     "l": "Lima belas ribu. Dulu kamu juga pernah bolos, tapi jalan kaki."
+    },
+    {
+     "t": "Tanya kenapa bolos",
+     "set": {
+      "+nama": 3,
+      "+bukti": 1
+     },
+     "l": "\"Belum bayar uang gedung, Bang. Katanya sukarela, tapi rapor ditahan.\""
+    }
+   ],
+   "jam": [
+    7,
+    14
+   ]
+  },
+  {
+   "id": "hrd",
+   "kapan": "jalan",
+   "jenis": "orang",
+   "siapa": "Orang HRD",
+   "t": "Dia salah kirim pesan suara, lalu memutarnya keras-keras. \"Dari empat puluh kursi operator, tiga puluh satu sudah ada namanya. Sembilan sisanya buat tes, biar ramai.\"",
+   "p": [
+    {
+     "t": "Boleh kenalan, Bu?",
+     "set": {
+      "+koneksi": 6
+     },
+     "l": "Dia memberi kartu nama. Belakangnya ditulisi angka, bukan nomor telepon."
+    },
+    {
+     "t": "Catat: 31 dari 40",
+     "set": {
+      "+bukti": 3
+     },
+     "l": "Kamu tulis di aplikasi catatan. Judulnya: tes operator."
+    },
+    {
+     "t": "Sindir, berarti saya nomor empat satu",
+     "set": {
+      "+nama": 2,
+      "+bintang": -0.2
+     },
+     "l": "Dia ketawa satu kali. Lalu memasang headset."
+    }
+   ]
+  },
+  {
+   "id": "puskesmas",
+   "kapan": "sampai",
+   "jenis": "orang",
+   "siapa": "Kurang tujuh ribu",
+   "t": "Kakek itu menghitung uang di telapak tangan. Kurang tujuh ribu. \"Sisanya buat pulang, Nak. Berobatnya gratis, ke sananya yang mahal.\"",
+   "p": [
+    {
+     "t": "Simpan aja uangnya, Kek",
+     "set": {
+      "+nama": 6
+     },
+     "l": "Dia berdoa panjang sekali sampai kamu tidak enak mau jalan.",
+     "aksi": "gratis"
+    },
+    {
+     "t": "Ambil seadanya",
+     "set": {
+      "+nama": 1
+     },
+     "l": "Kamu bulatkan ke bawah. Dia bulatkan doanya ke atas."
+    },
+    {
+     "t": "Tetap minta kurangnya",
+     "set": {
+      "+uang": 7000,
+      "+nama": -6
+     },
+     "l": "Dia merogoh lagi. Ternyata ada, di lipatan kopiah."
+    }
+   ]
+  },
+  {
+   "id": "lsm",
+   "kapan": "jalan",
+   "jenis": "orang",
+   "siapa": "Kartu pers",
+   "t": "Penumpangmu memakai rompi pers dan tiga kartu nama LSM. \"Berita limbah itu bisa naik, bisa turun. Tergantung lima jutanya. Kamu mau bantu antar suratnya? Seratus ribu.\"",
+   "p": [
+    {
+     "t": "Ambil kerjaannya",
+     "set": {
+      "+uang": 100000,
+      "+jahat": 5,
+      "+koneksi": 3
+     },
+     "l": "Suratnya berjudul Kerja Sama Kemitraan Media."
+    },
+    {
+     "t": "Rekam omongannya",
+     "set": {
+      "+bukti": 3
+     },
+     "l": "Bahkan pemeras pun ada yang diperas bukti."
+    },
+    {
+     "t": "Yang limbahnya benar gimana, Bang?",
+     "set": {
+      "+nama": 3
+     },
+     "l": "\"Limbahnya sih benar,\" katanya. \"Makanya laku.\""
+    }
+   ]
+  },
+  {
+   "id": "razia",
+   "kapan": "sampai",
+   "jenis": "orang",
+   "siapa": "Razia tanggal tua",
+   "t": "Selesai menurunkan penumpang, peluit bunyi. \"Lampu depannya redup ini, Mas. Mau sidang, atau dibantu di sini saja? Lima puluh.\"",
+   "p": [
+    {
+     "t": "Titip lima puluh",
+     "set": {
+      "+uang": -50000,
+      "+koneksi": 1,
+      "+nama": -2
+     },
+     "l": "Tidak ada surat, tidak ada struk. Cepat dan rapi."
+    },
+    {
+     "t": "Surat tilang saja, Pak",
+     "set": {
+      "+uang": -35000,
+      "+nama": 3
+     },
+     "l": "Dia mencari bukunya lama sekali. Kayaknya jarang dipakai."
+    },
+    {
+     "t": "Bacakan pasalnya, Pak",
+     "set": {
+      "+nama": 2,
+      "+bukti": 1
+     },
+     "l": "Sesudah pasal kedua, dia bilang lampumu ternyata terang."
+    }
+   ]
+  },
+  {
+   "id": "besi",
+   "kapan": "jemput",
+   "jenis": "barang",
+   "siapa": "Besi tua",
+   "t": "\"Ini kabel tembaga, Mas. Dari dalam pabrik. Satpamnya sudah tahu, tenang. Sekali antar seratus lima puluh ribu.\"",
+   "p": [
+    {
+     "t": "Angkut",
+     "set": {
+      "+uang": 150000,
+      "+jahat": 7,
+      "+koneksi": 2
+     },
+     "l": "Kabelnya masih ada label asetnya."
+    },
+    {
+     "t": "Tolak",
+     "set": {
+      "+nama": 3
+     },
+     "l": "\"Sok suci. Yang di atas ngambilnya pakai tronton,\" katanya."
+    },
+    {
+     "t": "Foto labelnya dulu",
+     "set": {
+      "+bukti": 3
+     },
+     "l": "Nomor aset, tanggal, tanda tangan. Lengkap."
+    }
+   ]
+  },
+  {
+   "id": "debu",
+   "kapan": "jalan",
+   "jenis": "orang",
+   "siapa": "Uang debu",
+   "t": "\"Tahu uang debu, Mas? Tiap bulan pabrik kasih seratus ribu per rumah. Yang sampai ke kami empat puluh. Enam puluhnya capek di jalan katanya.\"",
+   "p": [
+    {
+     "t": "Tanya siapa yang motong",
+     "set": {
+      "+bukti": 2
+     },
+     "l": "Dia menyebut tiga nama. Yang ketiga masih saudaranya sendiri."
+    },
+    {
+     "t": "Ajak lapor bareng",
+     "set": {
+      "+nama": 4,
+      "+koneksi": -1
+     },
+     "l": "\"Nanti saya pikir-pikir,\" katanya. Orang sini kalau pikir-pikir artinya takut."
+    },
+    {
+     "t": "Dengarkan saja",
+     "set": {
+      "+nama": 1
+     },
+     "l": "Kadang orang naik ojek cuma mau didengar."
+    }
+   ]
+  },
+  {
+   "id": "teman",
+   "kapan": "jemput",
+   "jenis": "orang",
+   "siapa": "Teman seangkatan",
+   "t": "Penumpangmu ternyata Bayu, teman seangkatan. Sepatunya mengilap, ada kartu karyawan di lehernya. \"Dik? Lo... narik?\"",
+   "p": [
+    {
+     "t": "Iya, naik. Bintang lima ya",
+     "set": {
+      "+nama": 3
+     },
+     "l": "Dia ketawa lega. Di jalan dia cerita gajinya habis buat nyicil uang masuk."
+    },
+    {
+     "t": "Lo masuk lewat siapa?",
+     "set": {
+      "+koneksi": 4,
+      "+bukti": 1
+     },
+     "l": "\"Om gue,\" katanya. Lama kemudian: \"Lo jangan benci gue, ya.\""
+    },
+    {
+     "t": "Pura-pura salah orang",
+     "set": {
+      "+nama": -1
+     },
+     "l": "Dia bayar pakai uang pas. Tipnya yang bikin sakit."
+    }
+   ]
+  },
+  {
+   "id": "donor",
+   "kapan": "jalan",
+   "jenis": "orang",
+   "siapa": "Butuh darah",
+   "t": "\"Mas golongan O? Anak saya butuh dua kantong. PMI kosong, tapi ada orang nawarin, lima ratus ribu sekantong.\"",
+   "p": [
+    {
+     "t": "Saya O. Kita ke sana",
+     "set": {
+      "+nama": 8
+     },
+     "l": "Lenganmu pegal, tapi hari itu ringan.",
+     "aksi": "lemas"
+    },
+    {
+     "t": "Catat nama yang jualan",
+     "set": {
+      "+bukti": 2
+     },
+     "l": "Namanya sama dengan nama di rompi relawan."
+    },
+    {
+     "t": "Maaf, saya kejar setoran",
+     "set": {
+      "+nama": -2
+     },
+     "l": "\"Iya, Mas. Semua juga kejar setoran.\""
+    }
+   ]
+  }
+ ]
+}
