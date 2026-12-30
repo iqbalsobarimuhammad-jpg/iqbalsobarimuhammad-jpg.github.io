@@ -122,7 +122,7 @@ func _layan_beres(selisih: int) -> void:
 	if layan.salah == 0: V.nama = minf(100, V.nama + 1); _kabari("nama", 1)
 	u._bunyi("klik"); bab = "akhir"; _buka(L().akhir)
 func _kabari(k: String, n: float) -> void:
-	var t: String = {"uang": ("+" if n > 0 else "") + Layan.rp(int(n)), "nama": "Nama baik %+d" % n, "koneksi": "Koneksi %+d" % n, "bukti": "Bukti %+d" % n, "bintang": "Bintang %+.1f" % n, "jahat": "Kejahatan %+d" % n}.get(k, ""); if t and n != 0: kabar.append([t, 3.6, n > 0])
+	var t: String = {"uang": ("+" if n > 0 else "") + Layan.rp(int(n)), "nama": "Nama baik %+d" % n, "koneksi": "Koneksi %+d" % n, "bukti": "Bukti %+d" % n, "bintang": "Bintang %+.1f" % n, "jahat": "Kejahatan %+d" % n}.get(k, ""); if t and n != 0: kabar.append([t, 3.6, n > 0, k == "jahat"])
 func _process(dt: float) -> void:
 	if u == null or u.kontrol == null: return
 	kabar = kabar.filter(func(k): return k[1] > 0); for k in kabar: k[1] -= dt
@@ -322,4 +322,4 @@ class Papan extends Control:
 			if c.tuju != null and c.jarak > 5 and c.jarak < 320:   # tanda di dunia
 				var w: Vector3 = c.tuju + Vector3(0, 2.7, 0); var k: Camera3D = c.u.kamera
 				if not k.is_position_behind(w) and c.u.get_viewport().get_visible_rect().grow(40).has_point(k.unproject_position(w)): var p := k.unproject_position(w); draw_colored_polygon(PackedVector2Array([p + Vector2(0, 13), p + Vector2(-10, -3), p + Vector2(0, -8), p + Vector2(10, -3)]), Color(.05, .05, .06, .8)); draw_colored_polygon(PackedVector2Array([p + Vector2(0, 9), p + Vector2(-7, -2), p + Vector2(0, -5), p + Vector2(7, -2)]), Kontrol.AKSEN); _t(p + Vector2(0, -14), "%d m" % c.jarak, 16, Color.WHITE, 1)
-		for n in c.kabar.size(): var z: Array = c.kabar[n]; _t(Vector2(a.end.x - 6, y + 104 + n * 28), ("▲ " if z[2] else "▼ ") + z[0], 20, Color(Color(.62, .95, .62) if z[2] else Color(1, .62, .5), minf(1, z[1])), 2)
+		for n in c.kabar.size(): var z: Array = c.kabar[n]; _t(Vector2(a.end.x - 6, y + 104 + n * 28), ("▲ " if z[2] else "▼ ") + z[0], 20, Color(Color(.62, .95, .62) if z[2] != z[3] else Color(1, .62, .5), minf(1, z[1])), 2)

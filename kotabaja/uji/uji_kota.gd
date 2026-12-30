@@ -109,5 +109,53 @@ func samping() -> void:   # penumpang dan pengemudi dilihat dari samping, dan du
 func krenceng() -> void:
 	var k: Dictionary = u.dunia.D.tempat.st_krenceng; di("st_krenceng"); await t.tunggu(3); u.set_process(false); u.kontrol.get_parent().visible = false; var m: Array = k.titik.masuk; var c := Vector3(k.p[0], 3, k.p[1]); var d := Vector3(m[0], 3, m[2]) - c; u.kamera.fov = 60; u.kamera.look_at_from_position(c + d.normalized() * 24 + Vector3(0, 8, 0), c); await jepret("krenceng"); u.set_process(true)
 func lama() -> void:   # simpanan dari versi 0.10.2 (tanpa jam, badan, kejahatan) tetap bisa dibuka
-	u.cerita.simpan_bebas(); var d := Cerita.baca(u.cerita.berkas); d.erase("nasib"); d["var"].erase("jahat"); d["var"].uang = 4321; var f := FileAccess.open(u.cerita.berkas, FileAccess.WRITE); f.store_string(JSON.stringify(d)); f.close(); u.nasib.hari = 5; u.cerita.bebas(); await t.tunggu(.5)
-	t.cek("simpanan lama terbuka", u.cerita.V.uang == 4321 and u.cerita.V.get("jahat", -1) == 0 and u.nasib.hari == 0 and u.nasib.jam < 7.0 and u.nasib.tenaga > 90, [u.cerita.V.uang, u.cerita.V.get("jahat"), u.nasib.data()])
+	u.cerita.simpan_bebas(); var d := Cerita.baca(u.cerita.berkas); d.erase("nasib"); d["var"].erase("jahat"); d["var"].uang = 4321; var f := FileAccess.open(u.cerita.berkas, FileAccess.WRITE); f.store_string(JSON.stringify(d)); f.close(); u.nasib.hari = 5; u.nasib.beku = false; u.cerita.bebas(); await t.tunggu(.5)
+	t.cek("simpanan lama terbuka", u.cerita.V.uang == 4321 and u.cerita.V.get("jahat", -1) == 0 and u.nasib.hari == 0 and absf(u.nasib.jam - 8.0) < .1 and u.nasib.tenaga > 90, [u.cerita.V.uang, u.cerita.V.get("jahat"), u.nasib.data()])
+func kelahi() -> void:   # pukul, tangkis, dompet, pistol, polisi menembak; semua tombol dengan ketukan jari
+	var K: Kelahi = u.kelahi; var p: Pemain = u.pemain; var N: Nasib = u.nasib; N.beku = false; N.jam = 10.0; u.lalu.atur(0); u.pindah(Vector3(30, 0, -36), 0); await t.tunggu(1.0); for q in u.pejalan.O: if q.o.position.distance_to(p.global_position) < 40: q.o.position += Vector3(0, -80, 0); q.pinjam = true
+	await tk("pukul"); await t.tunggu(.25); t.cek("tombol Pukul: tangan melayang", p.tinju != "" or K._pukul != "", p.tinju); await t.tunggu(1.0); t.cek("sesudah memukul bisa jalan lagi", p.tinju == "")
+	K.munculkan_preman(1); await t.tunggu(.3); t.cek("preman minta uang", u.pilih_ != null); await jepret("preman"); var B: Button = u.pilih_.find_children("*", "Button", true, false)[1]; await tb(B); var f := K.F[0]; await t.tunggu(3.0); t.cek("preman memukul", N.sehat < 100, N.sehat); await jepret("dipukul")
+	var s0 := N.sehat; var w := get_window().get_screen_transform(); await t.jari(1, w * u.kontrol.tombol.tangkis[0], true); await t.tunggu(5.0); var luka := s0 - N.sehat; await jepret("tangkis"); await t.jari(1, w * u.kontrol.tombol.tangkis[0], false); t.cek("tangkis menahan sebagian besar pukulan", luka < 6.0 and luka >= 0, luka)
+	N.sehat = 100; await t.jari(1, w * u.kontrol.tombol.pukul[0], true); var ada := false
+	for i in 40: await t.tunggu(.2); if f.kena > 0 and not ada: ada = true; await jepret("kena"); if f.mode == "jatuh": break
+	await t.jari(1, w * u.kontrol.tombol.pukul[0], false); t.cek("preman roboh", f.mode == "jatuh", [f.darah, f.mode, p.global_position.distance_to(f.o.global_position)]); await t.tunggu(1.2); await jepret("roboh"); p.taruh(f.o.global_position + Vector3(.8, 0, 0), PI); await t.tunggu(.5); var uang: float = u.cerita.V.uang; t.cek("tombol Ambil dompet", u.aksi.size() and u.aksi[0] == "Ambil dompet", u.aksi); await tk("aksi"); t.cek("uangnya masuk", u.cerita.V.uang > uang, u.cerita.V.uang - uang)
+	await t.tunggu(17.5); t.cek("bangun lalu kabur", f.mode == "lari" or f not in K.F, f.mode); K.bubar(); await t.tunggu(.2)
+	sasaran()
+func sasaran() -> Orang:   # satu orang berdiri dekat pemain untuk diuji
+	var o := u.pejalan._orang(3) as Orang; var q := Pejalan.Isi.new(); q.o = o; q.diam = true; q.gaya = "Diam"; o.position = u.pemain.global_position + Vector3(1.1, 0, 0); u.pejalan.O.append(q); o.set_meta("q", q); return o
+func senjata() -> void:
+	var K: Kelahi = u.kelahi; var p: Pemain = u.pemain; var N: Nasib = u.nasib; N.beku = false; N.jam = 10.0; u.lalu.atur(0); u.pindah(Vector3(30, 0, -36), 0); await t.tunggu(1.0); for x in u.pejalan.O: if x.o.position.distance_to(p.global_position) < 40: x.o.position += Vector3(0, -80, 0); x.pinjam = true
+	var o := sasaran(); var q: Pejalan.Isi = o.get_meta("q"); await t.tunggu(.2); var j0: float = u.cerita.V.jahat; for i in 5: await tk("pukul"); await t.tunggu(.75)
+	t.cek("memukul orang biasa: kejahatan naik", u.cerita.V.jahat > j0, [u.cerita.V.jahat - j0, K.F.size(), o.global_position - p.global_position, o.visible, K._calon(3).size(), q.pinjam, p.hadap]); K.bubar(); q.pinjam = true; o.position.y = -80
+	u.hukum.bersihkan(); u.cerita.V.jahat = 45.0; u.cerita.V.uang = 9000000; N.jam = 22.0; u.pindah(Vector3(K.LAPAK.x + 1.4, 0, K.LAPAK.y + 1.2), 2.4); await t.tunggu(1.0); t.cek("penjual muncul malam hari", K.penjual != null); await jepret("penjual"); t.cek("tombol Bicara", u.aksi.size() and u.aksi[0] == "Bicara", u.aksi); await tk("aksi"); await t.tunggu(.3); await jepret("dagangan"); seed(5); await tb(u.pilih_.find_children("*", "Button", true, false)[1]); await t.tunggu(.3); t.cek("pistol terbeli", K.pakai == "pistol" and K.peluru("pistol") == 24, u.cerita.V.senjata); u.hukum.bersihkan()
+	N.jam = 10.0; u.pindah(Vector3(30, 0, -36), 0); await t.tunggu(.6); q.pinjam = false; q.jatuh = 0; o.position = p.global_position + Vector3(11, 0, 1); await t.tunggu(.3); await tk("pukul"); await t.tunggu(.25); await jepret("tembak"); await sisi("bidik1"); await t.tunggu(.5); var h := K.lawan(o); t.cek("tembakan kena sasaran", h != null and h.darah < 100, h.darah if h else null); t.cek("peluru berkurang", K.peluru("pistol") == 23, K.peluru("pistol")); await tk("pukul"); await t.tunggu(.6); t.cek("dua tembakan merobohkan", h.mode == "jatuh", h.mode); await jepret("bidik")
+	u.hukum.bintang = 3; N.sehat = 100; var kena := false
+	for i in 70:
+		await t.tunggu(.5); if u.hukum.letus > 0: kena = true
+		if not kena: continue
+		await jepret("polisi_tembak"); for x in u.hukum.U: if x.o and x.o.has_meta("pistol"): await sisi("polisi2", x.o); break
+		break
+	t.cek("bintang tiga: polisi menembak", kena, [N.sehat, u.hukum.U.size()]); u.hukum._sidang = false; u.hukum.tertangkap(); await t.tunggu(1.5); t.cek("tertangkap: senjata disita", u.cerita.V.senjata.is_empty() and K.pakai == "", u.cerita.V.senjata)
+	u.cerita.V.uang = 100000; N.beku = false; K.kena(200, p.global_position); await t.tunggu(3.0); t.cek("roboh: bangun di rumah", N.sehat >= 45 and u.dunia.di_lahan("rumah", p.global_position, 2.0), [N.sehat, p.global_position])
+func sisi(n: String, o: Orang = null) -> void:   # potret dari samping
+	if foto == "": return
+	if o == null: o = u.pemain.orang
+	var P := o.global_position; var h := o.global_rotation.y + 1.1; u.set_process(false); u.kontrol.get_parent().visible = false; u.kamera.fov = 42; u.kamera.look_at_from_position(P + Vector3(sin(h) * 2.9, 1.5, cos(h) * 2.9), P + Vector3(0, 1.0, 0)); await jepret(n); u.set_process(true); u.kontrol.get_parent().visible = true
+func pose() -> void:   # semua senjata dari samping
+	var K: Kelahi = u.kelahi; u.nasib.beku = false; u.pindah(Vector3(30, 0, -36), 0); await t.tunggu(.6)
+	for n in ["pistol", "senapan"]: K.beri(n, 20); K.pakai = n; K._pasang(); K.bidik = 60.0; await t.tunggu(1.2); K.bidik = 60.0; await sisi("pose_" + n)
+	K.beri("pipa", 1); K.pakai = "pipa"; K._pasang(); await t.tunggu(.6); await sisi("pose_pipa"); K.serang(); await t.tunggu(.28); await sisi("pose_ayun")
+func pukulan() -> void:   # lembar gerak memukul
+	var p: Pemain = u.pemain; u.pindah(Vector3(30, 0, -36), 0); await t.tunggu(.6)
+	for n in ["Punch_Jab", "Punch_Cross"]:
+		p.set_physics_process(false); p.orang.mode(n, 0.0)
+		for i in 6: p.orang.di(n, i * .15); await t.tunggu(.15); p.orang.di(n, i * .15); await get_tree().process_frame; await sisi("%s%d" % [n, i])
+func ayun() -> void:   # gerak lambat satu ayunan penuh, tangan kosong lalu pipa
+	var K: Kelahi = u.kelahi; var p: Pemain = u.pemain; u.nasib.beku = false; u.pindah(Vector3(30, 0, -36), 0); u.lalu.atur(0); await t.tunggu(.6); K._kombo = 1
+	for n in ["", "pipa"]:
+		if n != "": K.beri(n, 1); K.pakai = n; K._pasang(); await t.tunggu(.6)
+		Engine.time_scale = .04; K.serang(); var w0 := -1.0; var i := 0
+		while i < 9:
+			await get_tree().process_frame; if p.tinju != "" and p.waktu_tinju < i * .11: continue
+			print("ayun ", n, " ", i, " ", p.tinju, " ", snappedf(p.waktu_tinju, .01)); await sisi("%s%d" % ["p" if n else "t", i]); i += 1
+		Engine.time_scale = 1.0; await t.tunggu(1.0)

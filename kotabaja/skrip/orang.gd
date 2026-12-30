@@ -101,15 +101,18 @@ func pohon() -> void:
 	var geser := func(n: String): t.add_node(n, kl.call(n)); t.add_node("s" + n, AnimationNodeTimeSeek.new()); t.connect_node("s" + n, 0, n)
 	masuk.call("kaki", "kaki")
 	for n in ["Lompat", "LompatL", "LompatR"]: geser.call(n); masuk.call(n, "s" + n)
+	for n in PUKUL: geser.call(n); masuk.call(n, "s" + n)
 	for j in ["matic", "bebek", "sport"]:
 		for q in ["Kemudi_", "Henti_", "Naik_"]: geser.call(q + j)
 		t.add_node("b" + j, AnimationNodeBlend2.new()); t.connect_node("b" + j, 0, "sKemudi_" + j); t.connect_node("b" + j, 1, "sHenti_" + j); masuk.call("motor_" + j, "b" + j); masuk.call("naik_" + j, "sNaik_" + j)
 	for j in ["rendah", "mobil", "tinggi"]:
 		for q in ["Setir_", "Masuk_"]: geser.call(q + j); masuk.call(q + j, "s" + q + j)
 	t.connect_node("output", 0, "mode"); T = AnimationTree.new(); T.tree_root = t; akar.add_child(T); T.anim_player = T.get_path_to(A); T.active = true; luwes.active = true; mode("kaki")
-var md: AnimationNodeTransition
+var md: AnimationNodeTransition; const PUKUL := ["Punch_Jab", "Punch_Cross", "Hit_Chest"]
 func mode(n: String, campur := .22) -> void:
-	if n != _mode: _mode = n; md.xfade_time = campur; T["parameters/mode/transition_request"] = n
+	if n == _mode: return
+	if n in PUKUL or _mode in PUKUL: luwes.lebur(campur); campur = 0.0   # percampuran bawaan mesin melipat badan pada klip pukulan
+	_mode = n; md.xfade_time = campur; T["parameters/mode/transition_request"] = n
 ## tempatkan klip yang digeser tangan (lompat, setir, masuk mobil) pada detik t
 func di(n: String, t: float) -> void: T["parameters/s%s/seek_request" % n] = t
 func fase(f: float) -> void: T["parameters/fase/seek_request"] = f

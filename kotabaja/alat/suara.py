@@ -29,3 +29,8 @@ def terompet(f, d): t = np.arange(int(F * d)) / F; e = np.minimum(1, np.minimum(
 C4 = 311.1; not_ = lambda s: C4 * 2 ** (s / 12)   # telolet: nada buatan sendiri
 simpan('telolet', np.concatenate([terompet(not_(s), d) for s, d in ((0, .13), (7, .13), (4, .13), (12, .22), (7, .13), (9, .13), (4, .13), (7, .30))]), .6)
 t = np.arange(int(F * .5)) / F; simpan('klakson_besar', np.tanh(2 * sum(np.sin(2 * np.pi * f * t) + .4 * np.sin(4 * np.pi * f * t) for f in (185, 233, 277))) * np.minimum(1, np.minimum(t * 50, (t[-1] - t) * 25)), .65)
+# ---- berkelahi dan senjata ----
+t = np.arange(int(F * .20)) / F; simpan('pukulan', (saring(R.normal(size=len(t)), 90, 1300) * np.exp(-t * 60) + 1.1 * np.sin(2 * np.pi * (110 - 160 * t) * t) * np.exp(-t * 30)) * np.minimum(1, t * 1500), .8)
+t = np.arange(int(F * .24)) / F; simpan('ayun', saring(R.normal(size=len(t)), 500, 2600) * np.exp(-((t - .09) * 18) ** 2), .32)
+def letus(d, rendah, ekor): t = np.arange(int(F * d)) / F; return np.tanh(3.0 * (saring(R.normal(size=len(t)), 60, 8000) * np.exp(-t * 55) + .8 * np.sin(2 * np.pi * rendah * t) * np.exp(-t * 24) + ekor * saring(R.normal(size=len(t)), 70, 900) * np.exp(-t * 6.5))) * np.minimum(1, (t[-1] - t) * 20)
+simpan('tembak', letus(.7, 120, .22), .85); simpan('tembak_besar', letus(1.0, 70, .42), .92)

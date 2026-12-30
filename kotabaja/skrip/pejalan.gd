@@ -16,6 +16,7 @@ class Isi:
 	var jatuh := 0.0
 	var jatuh_lama := 1.0
 	var takut := 0.0
+	var pinjam := false   # sedang digerakkan Kelahi
 func siap(d: Dunia, u: Node) -> void:
 	dunia = d; utama = u; acak.seed = 5; var jalur := []
 	for r in d.D.jalan_kaki: var c := Curve3D.new(); c.bake_interval = 1.0; for p in r: c.add_point(Vector3(p[0], 0, p[1])); jalur.append(c); for s in range(1, int(c.get_baked_length()) - 1, 9): titik2.isi([c, float(s), c.sample_baked(s)])
@@ -45,8 +46,8 @@ func _physics_process(dt: float) -> void:
 	var pp: Vector3 = utama.pemain.global_position; var f := Engine.get_physics_frames(); var pm: Kendaraan = utama.pemain.motor; var lebar: float = Kendaraan.PANJANG[pm.jenis] if pm and not pm.dua else 0.0
 	for i in O.size():
 		var q: Isi = O[i]
-		if q.diam and (f + i) % 20 == 0: q.o.visible = q.o.position.distance_squared_to(pp) < 25600.0
-		if not q.o.visible: continue
+		if q.diam and not q.pinjam and (f + i) % 20 == 0: q.o.visible = q.o.position.distance_squared_to(pp) < 25600.0
+		if q.pinjam or not q.o.visible: continue
 		var j := q.o.position.distance_to(pp); var ke := pp - q.o.position
 		if (f + i) % 20 == 0: q.o.A.active = j < 85.0; q.o.luwes.active = j < 16.0
 		if j < 16.0:   # melirik pemain
@@ -59,7 +60,8 @@ func _physics_process(dt: float) -> void:
 		if q.diam: continue
 		if j > 105.0 and (f + i * 3) % 30 == 0: _sekitar(q, pp)
 		var t := (q.c.sample_baked(clampf(q.s + q.arah * .8, 0, q.c.get_baked_length())) - q.c.sample_baked(q.s)).normalized(); var h := 0.0; var mau := q.v; if q.takut > 0: q.takut -= dt; mau = 2.1; if ke.dot(t) > 0 and j < 14.0 and int(q.takut * 60) % 40 == 0: q.arah = -q.arah
-		if q.jeda > 0: q.jeda -= dt; mau = 0; if q.jeda <= 0: q.gaya = ""; q.lagi = acak.randf_range(15, 60)
+		if q.jeda > 0:
+			q.jeda -= dt; mau = 0; if q.jeda <= 0: q.gaya = ""; q.lagi = acak.randf_range(15, 60)
 		else:
 			q.lagi -= dt
 			if j < 2.6 + lebar and ke.dot(t) > 0: h = .8 + lebar * .8
@@ -73,7 +75,7 @@ func _physics_process(dt: float) -> void:
 		if l.length() > maks and l.length() < 3.0: z = P + l.normalized() * maks   # geser halus, tidak melompat
 		z.y = lerpf(P.y, dunia.tinggi(z.x, z.z), minf(1, dt * 10)) if absf(P.y - z.y) < 3 else dunia.tinggi(z.x, z.z); q.o.position = z; q.o.rotation.y = wrapf(q.o.rotation.y + clampf(beda * 4.0, -3.2, 3.2) * dt, -PI, PI)
 func jatuhkan(q: Isi, lama := 6.0) -> void: q.jatuh = lama; q.jatuh_lama = lama; q.jeda = 0; q.laju = 0; q.o.main_("Diam", 1.0, .1)
-func takut(P: Vector3) -> void: for q in O: if not q.diam and q.o.visible and q.o.position.distance_to(P) < 20.0: q.takut = 9.0; q.jeda = 0
+func takut(P: Vector3, r := 20.0) -> void: for q in O: if not q.diam and q.o.visible and q.o.position.distance_to(P) < r: q.takut = 9.0; q.jeda = 0
 ## pindahkan ke trotoar sekitar pemain, di belakang kamera atau cukup jauh
 func _sekitar(q: Isi, pp: Vector3) -> void:
 	var L := titik2.sekitar(pp, 98.0); var n := L.size(); if n == 0: return

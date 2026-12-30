@@ -18,9 +18,10 @@ func susun() -> void:
 		tombol.merge({"gas": [kn - Vector2(78, 84), 74.0], "rem": [kn - Vector2(236, 62), 56.0], "turun": [kn - Vector2(64, 232), 44.0], "klakson": [kn - Vector2(180, 188), 44.0]})
 		if utama.pemain.motor.garpu: tombol.merge({"garpu_naik": [kn - Vector2(352, 150), 44.0], "garpu_turun": [kn - Vector2(352, 50), 44.0]})
 	else: tombol.merge({"lari": [kn - Vector2(78, 84), 70.0], "lompat": [kn - Vector2(222, 62), 52.0], "naik": [kn - Vector2(168, 186), 54.0], "aksi": [kn - Vector2(52, 232), 50.0], "aksi2": [kn - Vector2(54, 340), 46.0]})
+	if not mtr and utama != null and utama.kelahi != null and utama.kelahi.aktif and not tombol.has("lewati"): tombol.merge({"pukul": [kn - Vector2(348, 60), 50.0], "tangkis": [kn - Vector2(290, 172), 42.0], "senjata": [kn - Vector2(458, 46), 40.0]})
 	pangkal = Vector2(aman.position.x + 128, kn.y - 126); kotak_peta.position = aman.position; kotak_peta.size = Vector2(150, 150); queue_redraw()
 func bersih() -> void: jari.clear(); stik = Vector2.ZERO; stik_jari = -1
-func _tidak(n: String) -> bool: return n == "naik" and utama.dekat == null and utama.rebut == null or n == "aksi" and utama.aksi.is_empty() or n == "aksi2" and utama.aksi2.is_empty()
+func _tidak(n: String) -> bool: return n == "naik" and utama.dekat == null and utama.rebut == null or n == "aksi" and utama.aksi.is_empty() or n == "aksi2" and utama.aksi2.is_empty() or n in ["pukul", "tangkis"] and not utama.kelahi.terlihat() or n == "tangkis" and utama.kelahi.pukul_terakhir > 12.0 and not utama.kelahi.ada_lawan() or n == "senjata" and (utama.cerita.V.senjata.is_empty() or not utama.kelahi.terlihat())
 func _di(p: Vector2) -> String:
 	for n in tombol:
 		if _tidak(n): continue
@@ -62,7 +63,7 @@ func _uk(n: String, r: float) -> int: return 15 if n == "garpu_turun" else (19 i
 func _draw() -> void:
 	if utama.pemain == null: return
 	draw_circle(pangkal, 92, DASAR); draw_arc(pangkal, 92, 0, TAU, 48, Color(1, 1, 1, .30), 2.5, true); draw_circle(pangkal + stik * 82, 38, Color(1, 1, 1, .72 if stik_jari >= 0 else .42))
-	var label := {"gas": "GAS", "rem": "REM", "turun": "Turun", "klakson": "Tiin", "lari": "Lari", "lompat": "Lompat", "naik": "Naik", "garpu_naik": "Angkat", "garpu_turun": "Turunkan", "lewati": "Lewati", "henti": "Turun", "aksi": utama.aksi[0] if utama.aksi.size() else "", "aksi2": utama.aksi2[0] if utama.aksi2.size() else ""}; var mb: bool = utama.pemain.motor != null and not utama.pemain.motor.dua
+	var label := {"gas": "GAS", "rem": "REM", "turun": "Turun", "klakson": "Tiin", "lari": "Lari", "lompat": "Lompat", "naik": "Naik", "garpu_naik": "Angkat", "garpu_turun": "Turunkan", "lewati": "Lewati", "pukul": "Tembak" if utama.kelahi.api() else "Pukul", "tangkis": "Tangkis", "senjata": utama.kelahi.ISI[utama.kelahi.pakai][0], "henti": "Turun", "aksi": utama.aksi[0] if utama.aksi.size() else "", "aksi2": utama.aksi2[0] if utama.aksi2.size() else ""}; var mb: bool = utama.pemain.motor != null and not utama.pemain.motor.dua
 	if utama.rebut != null: label.naik = "Rebut"
 	elif utama.dekat and not Hukum.milik(utama.dekat) and utama.hukum.aktif: label.naik = "Ambil"
 	elif utama.dekat and not utama.dekat.dua: label.naik = "Masuk"

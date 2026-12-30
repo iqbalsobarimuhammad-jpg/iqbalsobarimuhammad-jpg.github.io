@@ -6,6 +6,7 @@ var hadap := 0.0; var dorong := 0.0; var _putar := 0.0; var _lari := 0.0; var _m
 var urusan := ""; var tuju: Kendaraan = null; var waktu := 0.0; var henti := 1.0; var _dudukan := Vector2.ZERO; var _vdudukan := Vector2.ZERO
 const SISI := Vector3(-.17, 0, -.52); const LAMA_NAIK := 1.15; const LAMA_TURUN := .95; const KLIP := 1.25
 signal menabrak(kuat: float); signal langkah; signal ganti_mode; signal selesai_turun(m: Kendaraan); signal pintu_bunyi(k: float)
+var kelahi: Node; var tinju := ""; var waktu_tinju := 0.0; var lama_tinju := 1.0; var cepat_tinju := 1.0; var menghadap = null; var tangkis := false   # berkelahi
 var garpu := 0.0; var _lompat := ""; var _wl := 0.0; var _tabung: CapsuleShape3D; var _bunyi := 0
 const LUAR := .97; const Z_LUAR := -.30; const HADAP_LUAR := 1.15; const LAMA_MASUK := 1.75; const KLIP_MASUK := 1.9; const V_LOMPAT := 4.05   # harus sama dengan alat/gerak.py
 func siap(d: Dunia, u: Node) -> void:
@@ -61,10 +62,12 @@ func _kaki(dt: float) -> void:
 	var m := masukan.limit_length(1); var v := 0.0; _lari = move_toward(_lari, 1.0 if lari and m.length() > .3 else 0.0, dt * (.55 if lari else 2.0))
 	if m.length() > .12: v = lerpf(.75, 1.75, smoothstep(.15, .95, m.length())) if not lari else lerpf(3.1, 5.2, smoothstep(.25, 1.0, _lari))
 	if _lompat == "Lompat" and not udara: v *= .12
+	if tinju != "" or tangkis: v *= .30 if tangkis else .16
 	v *= 1.0 - .55 * smoothstep(.10, .85, dunia.rendam(global_position))   # berat melangkah di air
 	var lama := dorong; var beda := 0.0; var w := 0.0
 	if v > 0:   # badan berputar dulu, langkah mengikuti arah hadap: belokan jadi melengkung
 		var ke := Basis(Vector3.UP, utama.yaw) * Vector3(m.x, 0, m.y); beda = wrapf(atan2(ke.x, ke.z) - hadap, -PI, PI); w = clampf(beda * 9.0, -1, 1) * minf(absf(beda) * 9.0, lerpf(8.5, 4.6, clampf(dorong / 5.2, 0, 1))); v *= lerpf(.32, 1.0, clampf(cos(beda) * 1.3, 0, 1))
+	if menghadap != null: beda = wrapf(menghadap - hadap, -PI, PI); hadap = lerp_angle(hadap, menghadap, 1 - exp(-dt * 16)); w = 0.0; if absf(beda) < .05: menghadap = null
 	_putar = lerpf(_putar, w, 1 - exp(-dt * 13.0)); hadap = wrapf(hadap + _putar * dt, -PI, PI); dorong = move_toward(dorong, v, dt * ((5.2 if v < 2.5 else 6.5) if v > dorong else (7.5 if dorong < 2.5 else 9.0)) * (.3 if udara else 1.0))
 	if not udara: var e := dunia.eskalator(global_position); if e != Vector3.ZERO: global_position += e * dt   # dibawa eskalator
 	var dulu := global_position; velocity = Vector3(sin(hadap), 0, cos(hadap)) * dorong; move_and_slide()
@@ -73,6 +76,9 @@ func _kaki(dt: float) -> void:
 	if laju < dorong * .5: dorong = maxf(laju, minf(dorong, .9))   # tertahan dinding
 	if udara and _lompat == "" and y > tanah(global_position.x, global_position.z) + .25: _lompat = "Lompat"; _wl = .45; orang.mode(_lompat, .2)   # jatuh dari tepian
 	if _lompat != "": _pose_lompat(dt)
+	elif tinju != "":
+		waktu_tinju += dt * cepat_tinju; orang.di(tinju, minf(waktu_tinju, lama_tinju)); orang.mode(tinju, .09); if waktu_tinju >= lama_tinju - .10: tinju = ""; menghadap = null
+	elif tangkis: orang.di("Punch_Jab", .02); orang.mode("Punch_Jab", .12)
 	else: orang.mode("kaki")
 	orang.langkah(lerpf(dorong, laju, .3)); var mj := (dorong - lama) / dt
 	# condong: maju saat memacu, ke dalam saat berbelok; berpegas sedikit supaya tidak kaku
