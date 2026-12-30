@@ -14,6 +14,7 @@ class Isi:
 	var belok := 0.0
 	var geser := 0.0
 	var diam := 0.0
+	var silang := false
 	var setir := 0.0
 	var henti := 0.0
 	var lama := 0.0
@@ -41,13 +42,14 @@ func _physics_process(dt: float) -> void:
 		var q: Isi = K[i]; var P := q.k.position; var arah := q.k.basis.x; var batas := q.vmaks; var c: Curve3D = rute[q.r]; var ke_pusat := Vector2(P.x, P.z).distance_to(dunia.pusat)
 		if ke_pusat < 42.0: batas = minf(batas, 7.0)
 		if (Engine.get_physics_frames() + i) % 3 == 0:   # lihat ke depan
-			var jarak := 99.0; var pj: float = Kendaraan.PANJANG[q.k.jenis]
+			var jarak := 99.0; q.silang = false; var pj: float = Kendaraan.PANJANG[q.k.jenis]
 			for m in jumlah:
 				if m == i: continue
 				var o: Isi = K[m]; var d := o.k.position - P
 				if absf(d.x) > 26 or absf(d.z) > 26: continue
 				var maju := d.dot(arah); var samping := absf(d.dot(q.k.basis.z))
-				if maju > 0 and samping < (1.0 if q.k.dua and o.k.dua else (1.5 if q.k.dua or o.k.dua else 2.1)): jarak = minf(jarak, maju - pj - Kendaraan.PANJANG[o.k.jenis])
+				if maju > 0 and samping < (1.0 if q.k.dua and o.k.dua else (1.5 if q.k.dua or o.k.dua else 2.1)):
+					var j2: float = maju - pj - Kendaraan.PANJANG[o.k.jenis]; if j2 < jarak: jarak = j2; q.silang = i < m and o.v < .5 and arah.dot(o.k.basis.x) < .82   # saling menunggu dari arah berbeda: satu saja yang jalan duluan
 				elif ke_pusat > 27 and ke_pusat < 40 and o.r != q.r and maju > -1 and maju < 15 and samping < 13 and q.k.global_position.distance_to(Vector3(dunia.pusat.x, 0, dunia.pusat.y)) > o.k.position.distance_to(Vector3(dunia.pusat.x, 0, dunia.pusat.y)) + 3.0 and arah.dot(Vector3(dunia.pusat.x, 0, dunia.pusat.y) - P) > 0 and d.dot(o.k.basis.x) < 2: jarak = minf(jarak, 3.0 + maju * .35)   # dahulukan yang di bundaran
 			var e := pp - P
 			if absf(e.x) < 24 and absf(e.z) < 24: jarak = minf(jarak, e.dot(arah) - pj - .9) - lp if e.dot(arah) > 0 and absf(e.dot(q.k.basis.z)) < 1.7 + (lp if lp > 0 else 0.0) * .6 else jarak
@@ -55,9 +57,11 @@ func _physics_process(dt: float) -> void:
 		batas = minf(batas, q.belok)
 		if batas < .3: q.diam += dt
 		else: q.diam = 0
-		if q.diam > 9.0: batas = 2.5   # jangan macet selamanya
+		if q.diam > (2.5 if q.silang else 9.0): batas = 2.5   # jangan macet selamanya; yang saling menunggu di persilangan gantian lebih cepat
 		var lama := q.v; q.v = move_toward(q.v, batas, dt * (9.0 if batas < q.v else 2.6)); q.rem = q.v < lama - .02 or q.v < .3; q.s += q.v * dt
-		if q.s >= c.get_baked_length() - 1.0: _ulang(q, pp); continue
+		if q.s >= c.get_baked_length() - 1.0:
+			if not _lanjut(q): _ulang(q, pp)
+			continue
 		if (Engine.get_physics_frames() + i * 7) % 24 == 0 and P.distance_squared_to(pp) > LEPAS * LEPAS and _sekitar(q, pp, DEKAT): continue   # ikut pemain ke mana pun
 		var pr := q.k.as_ / 2; var a := c.sample_baked(q.s + pr); var b := c.sample_baked(maxf(q.s - pr, 0)); var t := (a - b).normalized(); var w := atan2(-t.z, t.x); var beda := wrapf(w - q.k.rotation.y, -PI, PI)
 		var z := (a + b) / 2 + Vector3(-t.z, 0, t.x) * q.geser - t * (q.k.poros + pr if not q.k.dua else 0.0); z.y = dunia.tinggi(z.x, z.z); q.k.position = z; q.k.rotation.y = w
@@ -83,6 +87,10 @@ func _sekitar(q: Isi, pp: Vector3, min_: float) -> bool:
 		for o: Isi in K: if o != q and o.k.visible and o.k.position.distance_to(t[2]) < 7.5 + Kendaraan.PANJANG[o.k.jenis] + Kendaraan.PANJANG[q.k.jenis]: ok = false; break
 		if ok: q.r = t[0]; q.s = t[1]; q.v = q.vmaks * .8; q.diam = 0; q.belok = 99; _pindah(q, q.s); return true
 	return false
+## ujung jalur yang bersambung ke jalur lain (misalnya Katamso ke pesisir Anyer): terus jalan tanpa putus
+func _lanjut(q: Isi) -> bool:
+	var L: Array = dunia.D.rute[q.r].get("lanjut", []); if L.is_empty(): return false
+	var a: Vector3 = rute[q.r].sample_baked(q.s); q.r = int(L[acak.randi() % L.size()]); var c: Curve3D = rute[q.r]; var p := c.sample_baked(0); q.s = maxf(0.0, (a - p).dot((c.sample_baked(2.0) - p).normalized())); return true
 func _ulang(q: Isi, pp: Vector3) -> void:
 	if _sekitar(q, pp, DEKAT): return
 	for coba in 6:

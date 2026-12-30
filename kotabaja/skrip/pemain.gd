@@ -30,7 +30,7 @@ func _physics_process(dt: float) -> void:
 			elif motor.dua: _motor(dt)
 			else: _mobil(dt)
 	var j := Vector2(global_position.x, global_position.z); var k := dunia.batas(j)
-	if j.distance_to(k) > .01: global_position.x = k.x; global_position.z = k.y; laju *= .9; utama.pesan("Sampai sini dulu ya. Jalan lanjutannya dibuka di tahap berikutnya.")
+	if j.distance_to(k) > .01: global_position.x = k.x; global_position.z = k.y; laju *= .9; utama.pesan("Sampai sini dulu ya. Ini batas petanya.")
 	guncang = move_toward(guncang, 0, dt * 2)
 func _naik_turun(dt: float) -> void:
 	var t := tanah(global_position.x, global_position.z)
@@ -61,6 +61,7 @@ func _kaki(dt: float) -> void:
 	var m := masukan.limit_length(1); var v := 0.0; _lari = move_toward(_lari, 1.0 if lari and m.length() > .3 else 0.0, dt * (.55 if lari else 2.0))
 	if m.length() > .12: v = lerpf(.75, 1.75, smoothstep(.15, .95, m.length())) if not lari else lerpf(3.1, 5.2, smoothstep(.25, 1.0, _lari))
 	if _lompat == "Lompat" and not udara: v *= .12
+	v *= 1.0 - .55 * smoothstep(.10, .85, dunia.rendam(global_position))   # berat melangkah di air
 	var lama := dorong; var beda := 0.0; var w := 0.0
 	if v > 0:   # badan berputar dulu, langkah mengikuti arah hadap: belokan jadi melengkung
 		var ke := Basis(Vector3.UP, utama.yaw) * Vector3(m.x, 0, m.y); beda = wrapf(atan2(ke.x, ke.z) - hadap, -PI, PI); w = clampf(beda * 9.0, -1, 1) * minf(absf(beda) * 9.0, lerpf(8.5, 4.6, clampf(dorong / 5.2, 0, 1))); v *= lerpf(.32, 1.0, clampf(cos(beda) * 1.3, 0, 1))

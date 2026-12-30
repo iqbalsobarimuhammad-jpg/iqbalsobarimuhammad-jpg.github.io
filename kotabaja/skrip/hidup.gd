@@ -45,18 +45,23 @@ func _buat(g: Dictionary) -> Node3D:
 			var l := OmniLight3D.new(); l.name = "cahaya"; l.light_color = Color(.62, .80, 1.0); l.omni_range = 5.5; l.shadow_enabled = false; l.light_energy = 2.0; l.position = Vector3(0, .35, 0); l.distance_fade_enabled = true; l.distance_fade_begin = 24.0; l.distance_fade_length = 6.0; n.add_child(l)
 		"barang":   # barang berjajar di atas ban berjalan
 			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; var b2 := BoxMesh.new(); b2.size = Vector3(g.u[0], g.u[1], g.u[2]); var w2 := StandardMaterial3D.new(); w2.albedo_color = Color(g.c[0], g.c[1], g.c[2]); w2.roughness = .7; b2.material = w2; mm.mesh = b2; mm.instance_count = int(g.n); var h2 := MultiMeshInstance3D.new(); h2.name = "deret"; h2.multimesh = mm; h2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; h2.custom_aabb = AABB(Vector3(-1, -1, -2), Vector3(u.length() + 2, 2, 4)); n.add_child(h2)
-		"api": p = _butir(16, .9, Color(1, .62, .16, .85), Color(1, .22, .04, .5), 1.7, 1.0, 5.5, 10.0, .3, 1.0, true); n.add_child(_nyala(Color(1, .45, .12, .35), 14.0 if gelap else 6.0))
-	if p: n.add_child(p); p.visibility_range_end = 900.0 if g.j in ["asap", "api"] else 110.0
+		"api": var b_: float = g.get("w", 1.0); p = _butir(16, .9, Color(1, .62, .16, .85), Color(1, .22, .04, .5), 1.7 * b_, 1.0 * b_, 5.5 * b_, 10.0, .3 * b_, 1.0, true); n.add_child(_nyala(Color(1, .55, .20, .55), (13.0 if gelap else 6.0) * b_))
+		"suar":   # sorot mercusuar yang berputar di malam hari
+			var pj := MeshInstance3D.new(); pj.name = "sorot"; var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for s: float in [1.0, -1.0]: for t: Vector3 in [Vector3(0, 0, 1), Vector3(0, 1, 0)]:
+				for v: Array in [[1.0, -.5, .30], [130.0, -7.0, 0.0], [130.0, 7.0, 0.0], [1.0, -.5, .30], [130.0, 7.0, 0.0], [1.0, .5, .30]]: st.set_color(Color(1, .95, .78, v[2])); st.add_vertex(Vector3(v[0] * s, 0, 0) + t * float(v[1]))
+			pj.mesh = st.commit(); var bh := _bahan(Color.WHITE, true); bh.vertex_color_use_as_albedo = true; bh.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; bh.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; bh.cull_mode = BaseMaterial3D.CULL_DISABLED; pj.material_override = bh; pj.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; pj.visible = gelap; n.add_child(pj); n.add_child(_nyala(Color(1, .92, .70, .8 if gelap else .25), 9.0 if gelap else 3.0))
+	if p: n.add_child(p); p.visibility_range_end = 900.0 if g.j in ["asap", "api", "suar"] else 110.0
 	n.set_meta("g", [g, a, b]); return n
 func _nyala(c: Color, u: float) -> MeshInstance3D: var m := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(u, u); var b := _bahan(c, true); b.albedo_texture = _bulat(); b.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; b.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; b.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED; q.material = b; m.mesh = q; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return m
-func _bulat() -> GradientTexture2D: var g := GradientTexture2D.new(); g.width = 64; g.height = 64; g.fill = GradientTexture2D.FILL_RADIAL; g.fill_from = Vector2(.5, .5); g.fill_to = Vector2(1, .5); var r := Gradient.new(); r.set_color(0, Color(1, 1, 1, 1)); r.set_color(1, Color(1, 1, 1, 0)); g.gradient = r; return g
+func _bulat() -> GradientTexture2D: var g := GradientTexture2D.new(); g.width = 64; g.height = 64; g.fill = GradientTexture2D.FILL_RADIAL; g.fill_from = Vector2(.5, .5); g.fill_to = Vector2(1, .5); var r := Gradient.new(); r.set_color(0, Color(1, 1, 1, 1)); r.set_color(1, Color(1, 1, 1, 0)); r.add_point(.18, Color(1, 1, 1, .55)); r.add_point(.42, Color(1, 1, 1, .13)); r.add_point(.72, Color(1, 1, 1, .025)); g.gradient = r; return g
 func _process(dt: float) -> void:
 	_t -= dt; _jam += dt; var P: Vector3 = utama.pemain.global_position
 	if _t <= 0:
 		_t = .6; var mau := {}
 		for t: Dunia.Bagian in dunia.tempat.values():
 			if not t.siap: continue
-			var G: Array = t.isi.get("gerak", []); for i in G.size(): var g: Dictionary = G[i]; if P.distance_to(Vector3(g.a[0], g.a[1], g.a[2])) < (900.0 if g.j in ["asap", "api"] else (75.0 if g.j in ["las", "barang"] else 170.0)): mau[t.nama + str(i)] = g
+			var G: Array = t.isi.get("gerak", []); for i in G.size(): var g: Dictionary = G[i]; if P.distance_to(Vector3(g.a[0], g.a[1], g.a[2])) < (900.0 if g.j in ["asap", "api", "suar"] else (75.0 if g.j in ["las", "barang"] else 170.0)): mau[t.nama + str(i)] = g
 		var W_: Array = dunia.D.get("gerak", []); for i in W_.size(): var g: Dictionary = W_[i]; if P.distance_to(Vector3(g.a[0], g.a[1], g.a[2])) < 700.0: mau["luas" + str(i)] = g
 		var tanda: bool = utama.atur.malam; if has_meta("malam") and get_meta("malam") != tanda: for k in _ada.keys(): if _ada[k].get_meta("g")[0].j in ["asap", "api"]: _ada[k].queue_free(); _ada.erase(k)
 		set_meta("malam", tanda)
@@ -66,7 +71,8 @@ func _process(dt: float) -> void:
 		if baru.size() > 2: _t = .12
 	for k in _ada:
 		var n: Node3D = _ada[k]; var m: Array = n.get_meta("g"); var g: Dictionary = m[0]
-		if g.j == "bilah": var f := fposmod(_jam / g.t, 1.0); n.position = (m[1] as Vector3).lerp(m[2], f); n.scale = Vector3(1.0 + f * 1.2, 1.0 - f * .7, 1)
+		if g.j == "suar": n.rotation.y = _jam * .55
+		elif g.j == "bilah": var f := fposmod(_jam / g.t, 1.0); n.position = (m[1] as Vector3).lerp(m[2], f); n.scale = Vector3(1.0 + f * 1.2, 1.0 - f * .7, 1)
 		elif g.j == "las":   # menyala beberapa detik, berhenti sebentar, menyala lagi
 			var f := fposmod(_jam + g.t * 2.3, 7.0) < 5.2; var kd := randf_range(.55, 1.0) if f else 0.0; n.get_node("busur").scale = Vector3.ONE * maxf(kd, .01); n.get_node("inti").scale = Vector3.ONE * maxf(kd, .01); n.get_node("cahaya").light_energy = 2.6 * kd; (n.get_child(n.get_child_count() - 1) as CPUParticles3D).emitting = f
 		elif g.j == "barang":

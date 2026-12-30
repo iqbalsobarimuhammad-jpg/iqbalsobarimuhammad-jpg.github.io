@@ -41,14 +41,14 @@ func _unhandled_input(e: InputEvent) -> void:
 			"stik": stik = ((e.position - pangkal) / 82.0).limit_length(1); queue_redraw()
 			"kamera": utama.geser_kamera(e.relative)
 const LINGKUP := 94.0   # meter yang tampak di peta mini, dari tepi ke tepi
-var _ip := -1   # peta mini yang terpasang: 0 kota, 1 jalan ke Merak
+var _ip := -1   # peta mini yang terpasang: 0 kota, 1 jalan ke Merak, 2 kawasan industri, 3 Ciwandan, 4 Anyer
 func ditekan(n: String) -> bool: return n in jari.values()
 func _process(dt: float) -> void:
 	var p: Pemain = utama.pemain
 	if p == null: return
 	var m := stik; var k := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down"); m = k if k != Vector2.ZERO else m; p.masukan = m; p.lari = ditekan("lari") or Input.is_key_pressed(KEY_SHIFT)
 	if p.motor: p.gas = 1.0 if ditekan("gas") or k.y < 0 else 0.0; p.rem_ = 1.0 if ditekan("rem") or k.y > 0 else 0.0; p.garpu = (1.0 if ditekan("garpu_naik") or Input.is_key_pressed(KEY_R) else 0.0) - (1.0 if ditekan("garpu_turun") or Input.is_key_pressed(KEY_F) else 0.0)
-	var a: float = utama.yaw; var ip := 0 if p.global_position.x > -1590.0 else (1 if p.global_position.z < -2170.0 else 2); var T: Array = utama.dunia.D.peta[ip]; var L := Vector2(T[2], T[3]); if ip != _ip: _ip = ip; bahan_peta.set_shader_parameter("t", load("res://aset/dunia/peta%s.jpg" % (str(ip) if ip else "")))
+	var a: float = utama.yaw; var gx := p.global_position.x; var ip := 0 if gx > -1590.0 else (1 if p.global_position.z < -2170.0 else (2 if gx > -6120.0 else (3 if gx > -12420.0 else 4))); var T: Array = utama.dunia.D.peta[ip]; var L := Vector2(T[2], T[3]); if ip != _ip: _ip = ip; bahan_peta.set_shader_parameter("t", load("res://aset/dunia/peta%s.jpg" % (str(ip) if ip else "")))
 	bahan_peta.set_shader_parameter("pos", (Vector2(p.global_position.x, p.global_position.z) - Vector2(T[0], T[1])) / L); bahan_peta.set_shader_parameter("z", Vector2.ONE * LINGKUP / L); bahan_peta.set_shader_parameter("a", -a); waktu_pesan = maxf(0, waktu_pesan - dt); queue_redraw()
 func _huruf(p: Vector2, t: String, u: int, w := TINTA, rata := HORIZONTAL_ALIGNMENT_CENTER) -> void:
 	var l := F.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, u).x; var q := p - Vector2(l / 2 if rata == HORIZONTAL_ALIGNMENT_CENTER else (l if rata == HORIZONTAL_ALIGNMENT_RIGHT else 0.0), -u * .36); draw_string_outline(F, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, u, 5, Color(0, 0, 0, .55)); draw_string(F, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, u, w)

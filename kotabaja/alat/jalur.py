@@ -43,7 +43,7 @@ def dua_badan(a, b):
     return ga, gb, satu
 
 # ---------------------------------------------------------------- kawasan industri dan jalan tembus ke arah Anyer
-BARAT = (-6420., 118.)   # ujung barat wilayah main di Jalan Brigjen Katamso; ke Anyer menyusul
+BARAT = (-17835., -9195.)   # ujung jalan di Anyer, lewat pantai; wilayah main berhenti sedikit sebelumnya
 SIMPANG_K = (-3718., 12.)   # jalan kawasan bertemu Katamso
 def _patah(L, d=5.):
     n = max(2, int(L.length / d)); Q = np.array([L.interpolate(x).coords[0] for x in np.linspace(0, L.length, n + 1)])
@@ -53,7 +53,7 @@ def kawasan(S, landmark, S_in):
     """-> (E_out, E_in) Asia Raya - Eropa - Australia, dari jalan Merak ke Katamso; (K_out, K_in) Suprapto - Katamso, dari Landmark ke barat; bagian yang menyatu"""
     kws = lambda s, n, g: any(k in n for k in ('Asia Raya', 'Eropa I', 'Australia I')) or (s['class'] == 'service' and g.distance(LineString([(-3718, 20), (-3718, 240)])) < 14 and g.length > 40 and abs(g.bounds[2] - g.bounds[0]) < 60)
     E = _graf(S, kws); ea, eb = _cari(E, (-1541, 2153), SIMPANG_K), _cari(E, SIMPANG_K, (-1548, 2162))
-    T = _graf(S, lambda s, n, g: s['class'] == 'trunk' and g.bounds[2] < 120 and g.bounds[0] > -9000 and g.bounds[1] < 420); ka = _cari(T, landmark, BARAT); kb = _cari(T, BARAT, shapely.get_coordinates(S_in)[-1])
+    T = _graf(S, lambda s, n, g: s['class'] == 'trunk' and 'Lingkar' not in n and g.bounds[2] < 120 and g.bounds[1] < 420); ka = _cari(T, landmark, BARAT); kb = _cari(T, BARAT, shapely.get_coordinates(S_in)[-1])
     k = shapely.get_coordinates(kb); i = next(i for i, p in enumerate(k) if Point(p).distance(S_in) < 1.); kb = LineString(k[:i + 1])   # berhenti saat masuk Sudirman
     k = shapely.get_coordinates(ka); i = max(i for i, p in enumerate(k[:60]) if np.hypot(*(p - [52.3, 45.2])) < 26.5); ka = LineString(k[i:])   # mulai saat keluar dari bundaran, bukan ikut memutarinya
     E2, K2 = dua_badan(_patah(ea), _patah(eb)), dua_badan(_patah(ka), _patah(kb)); return E2[:2], K2[:2], E2[2], K2[2]

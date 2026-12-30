@@ -81,7 +81,7 @@ def palang(line, d, sisi):
     p, q = np.array(line.interpolate(d).coords[0]), np.array(line.interpolate(d + 1).coords[0]); t = q - p; g = _mulai(p, np.degrees(np.arctan2(t[1], t[0])))
     y = sisi; g.kotak('polos', -.3, y - .3, .3, y + .3, 0, 1.3, (.92, .66, .06), .5, padat=True); [pipa(g, [(0, y - (z * .18), 1.1 + z), (0, y - (z + 1.1) * .18, 2.2 + z)], .07, (.80, .10, .07) if i % 2 else (.92, .92, .90), 5) for i, z in enumerate(np.arange(0, 6.6, 1.1))]
     pipa(g, [(-.6, y + .6, 0), (-.6, y + .6, 3.6)], .07, (.86, .86, .84), 5); [pipa(g, [(-.68, y + .6 - .8 * s, 3.2 - .35), (-.68, y + .6 + .8 * s, 3.2 + .35)], .08, (.92, .92, .90), 4) for s in (1, -1)]; g.tanda('AWAS KERETA', (-.70, y + 1.3), (-.70, y - .1), 2.1, 2.55, (.92, .66, .06), (.06, .06, .06), .03, 48); return g
-def pagar_kawasan(E, LJ, halang, R):
+def pagar_kawasan(E, LJ, halang, R, NAMA=NAMA):
     """pagar, papan nama perusahaan, pos jaga di kiri-kanan jalan kawasan; terputus di jalan masuk dan di depan lahan"""
     O = []; no = 0
     for sisi in (1, -1):

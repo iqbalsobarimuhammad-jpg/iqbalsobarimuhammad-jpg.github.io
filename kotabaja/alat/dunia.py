@@ -23,7 +23,7 @@ X0, Y0 = 106.0432, -6.0122; K = 111320 * np.cos(np.radians(6.0122)), 110574; M =
 C = np.array([52.3, 45.2]); PC = Point(C); RD, RJ, RB = 330., 640., 700.   # radius rinci, jalan, bangunan
 LK, LJ, LB = 75., 215., 205.   # setengah lebar koridor jalan utama: rinci, jalan, bangunan
 XT, XS = 3170., -1345.   # ujung timur (lewat mal) dan barat laut (lewat kampus) wilayah main
-LINGKAR = [(1090., -690., 205.), (2965., -1318., 152.), (-1245., 1722., 118.), *tempat.kws.LINGKAR, (-4676., 8548., 95.), (-4790., 8520., 90.), (-4880., 8480., 165.)]   # kampung sekitar masjid & sekolah, mal, kampus, empat pabrik, terminal bus, pelabuhan
+LINGKAR = [(1090., -690., 205.), (2965., -1318., 152.), (-1245., 1722., 118.), *tempat.kws.LINGKAR, *tempat.merak.anyer.LINGKAR, (-4676., 8548., 95.), (-4790., 8520., 90.), (-4880., 8480., 165.)]   # kampung sekitar masjid & sekolah, mal, kampus, empat pabrik, terminal bus, pelabuhan
 X2 = lambda a, b: a[..., 0] * b[..., 1] - a[..., 1] * b[..., 0]
 G = lambda g: list(getattr(g, 'geoms', [g])) if g is not None and not g.is_empty else []
 xy = lambda g: shapely.get_coordinates(g)
@@ -41,7 +41,7 @@ def petak(g, u=UB):   # potong dua berulang-ulang: daerah besar tidak dipotong d
         else: m = (j0 + j1) // 2; L = ((i0, i1, j0, m), (i0, i1, m, j1))
         A += [(shapely.clip_by_rect(g, a * u, c * u, b * u, d * u), a, b, c, d) for a, b, c, d in L[::-1]]
 # ---------------------------------------------------------------- jalan
-KOTAK = (-6900, -2150, 3560, 9500); kt_ = (X0 + KOTAK[0] / K[0], Y0 + KOTAK[1] / K[1], X0 + KOTAK[2] / K[0], Y0 + KOTAK[3] / K[1]); kena = lambda b: b['xmin'] < kt_[2] and b['xmax'] > kt_[0] and b['ymin'] < kt_[3] and b['ymax'] > kt_[1]
+ANY = tempat.merak.anyer; KOTAK = (-18700, -9500, 3560, 9500); kt_ = (X0 + KOTAK[0] / K[0], Y0 + KOTAK[1] / K[1], X0 + KOTAK[2] / K[0], Y0 + KOTAK[3] / K[1]); kena = lambda b: b['xmin'] < kt_[2] and b['xmax'] > kt_[0] and b['ymin'] < kt_[3] and b['ymax'] > kt_[1]
 def baca(f, kolom=None):   # saring kotak dulu, baru jadikan daftar python
     t = pq.read_table(f, columns=kolom); b = t['bbox'].combine_chunks(); f_ = lambda n: b.field(n).to_numpy(); return t.filter(pa.array((f_('xmin') < kt_[2]) & (f_('xmax') > kt_[0]) & (f_('ymin') < kt_[3]) & (f_('ymax') > kt_[1]))).to_pylist()
 SG = baca(PETA + 'segment.parquet'); S = [(s, M(shapely.from_wkb(s['geometry']))) for s in SG if s['subtype'] == 'road']; REL = [M(shapely.from_wkb(s['geometry'])) for s in SG if s['subtype'] == 'rail']; S2 = S
@@ -68,9 +68,9 @@ midE, midK = tengah(E_out, E_in, np.arange(4, E_out.length - 4, 3)), tengah(K_ou
 LJR = dict(E0=(E_out, 1.5), E1=(E_out, -1.4), e0=(E_in, 1.5), e1=(E_in, -1.4), S0=(S_out, 1.5), S1=(S_out, -1.4), s0=(S_in, 1.5), s1=(S_in, -1.4), K0=(K_out, 1.5), K1=(K_out, -1.4), k0=(K_in, 1.5), k1=(K_in, -1.4))   # huruf besar = badan jalan pergi, kecil = pulang; offset + = kiri
 def _lajur(g, off): q = max(G(g.offset_curve(off)), key=lambda z: z.length); return q if np.hypot(*(xy(q)[0] - xy(g)[0])) < np.hypot(*(xy(q)[-1] - xy(g)[0])) else q.reverse()
 LJR = {k: _lajur(*v) for k, v in LJR.items()}; BELOK = {a + b: jalur.belok(LJR[a], LJR[b], r) for a, b, r in (('S0', 'E0', 15), ('s1', 'E1', 21), ('e0', 'S0', 15), ('e1', 's1', 21), ('E0', 'k0', 15), ('E1', 'K1', 21), ('k0', 'e0', 15), ('K1', 'e1', 21), ('k0', 's0', 16), ('k1', 's1', 16))}; XE = [Point(-1546, 2158), Point(-3706, 26)]
-KORE, KORK = midE, midK.intersection(box(-6080, -500, -200, 600)); KOR = midT.intersection(box(0, -2500, XT, 200)); KORS = midS.intersection(box(-9000, 0, 200, 8690)); MASJID = Point(1066, -616); TMN = Point(1160, -646)
+KORE, KORK = midE, midK.intersection(box(-18000, ANY.UJUNG, -200, 600)); KOR = midT.intersection(box(0, -2500, XT, 200)); KORS = midS.intersection(box(-9000, 0, 200, 8690)); MASJID = Point(1066, -616); TMN = Point(1160, -646)
 def gab(*a): return unary_union(a)
-LAUT = gab(*[shapely.make_valid(M(shapely.from_wkb(w['geometry']))).intersection(box(-9500, 4500, -3500, 12500)) for w in pq.read_table(PETA + '../peta2/water.parquet').to_pylist() if w['subtype'] == 'ocean' or w['class'] in ('ocean', 'sea')]); LAUT = unary_union([z for z in G(LAUT) if z.geom_type == 'Polygon' and z.area > 2000]); JW = box(-4740, 5000, -3500, 9900); JW = JW.difference(gab(*[shapely.make_valid(M(shapely.from_wkb(w['geometry']))).intersection(JW.buffer(50)) for w in pq.read_table(PETA + 'detail_land.parquet').to_pylist() if w['subtype'] == 'land' and w['class'] == 'island' and w['bbox']['xmax'] > 107])); LAUT = tutup(gab(LAUT, JW), 1.); LAUT = LAUT.union(tempat.dermaga()[1]).difference(tempat.dermaga()[0]).difference(gab(S_in, S_out).buffer(11)); LAUT = unary_union([z for z in G(buka(LAUT.simplify(.4), 1.5)) if z.area > 3000]); print('laut', round(LAUT.area / 1e6, 1), 'km2'); shapely.prepare(LAUT)
+LAUT = gab(*[shapely.make_valid(M(shapely.from_wkb(w['geometry']))).intersection(box(-20000, -11500, -3500, 12500)) for w in pq.read_table(PETA + 'water.parquet').to_pylist() if w['subtype'] == 'ocean' or w['class'] in ('ocean', 'sea')]); LAUT = unary_union([z for z in G(LAUT) if z.geom_type == 'Polygon' and z.area > 2000]); JW = box(-4740, 5000, -3500, 9900); JW = JW.difference(gab(*[shapely.make_valid(M(shapely.from_wkb(w['geometry']))).intersection(JW.buffer(50)) for w in pq.read_table(PETA + 'land.parquet').to_pylist() if w['subtype'] == 'land' and w['class'] == 'island' and w['bbox']['xmax'] > 107])); LAUT = tutup(gab(LAUT, JW), 1.); LAUT = LAUT.union(tempat.dermaga()[1]).difference(tempat.dermaga()[0]).difference(gab(S_in, S_out, K_out, K_in).buffer(10.5)); LAUT = unary_union([z for z in G(buka(LAUT.simplify(.4), 1.5)) if z.area > 3000]); print('laut', round(LAUT.area / 1e6, 1), 'km2'); shapely.prepare(LAUT)
 WK = lambda r: gab(PC.buffer(RD + r), KOR.buffer(LK + r), KORS.buffer(LK - 5 + r), KORE.buffer(LK - 5 + r), KORK.buffer(48 + r), MASJID.buffer(62 + r), TMN.buffer(62 + r), *[Point(x, y).buffer(z + r) for x, y, z in LINGKAR])   # wilayah main + r meter
 WJ, WB = gab(PC.buffer(RJ), midT.buffer(LJ), midS.buffer(LJ), midE.buffer(LJ), midK.buffer(140), WK(110)), gab(PC.buffer(RB), midT.buffer(LB), midS.buffer(LB), midE.buffer(LB), midK.buffer(125), WK(100)); W0 = WK(0); shapely.prepare(W0); shapely.prepare(WB); shapely.prepare(WJ); S2 = [x for x in S2 if WJ.intersects(x[1])]
 SIMPANG = [Point(656, -360.5), Point(806.5, -443.5), Point(1167, -621.5)] + [p for s, g in S if s['class'] in ('trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified') and g.distance(PC) > 90 and g.length < 400 for m_ in (midT, midS) if g.intersects(m_) for p in G(g.intersection(m_)) if p.geom_type == 'Point' and not (s['class'] == 'trunk' and nm(s) != '')] + [p for s, g in S if g.intersects(midE) for p in G(g.intersection(midE)) if p.geom_type == 'Point']
@@ -97,11 +97,12 @@ jam('jalan')
 def baji(a, b, r, luar):   # daerah antara dua ruas mulai dari bundaran
     pa = [a.interpolate(d if np.hypot(*(xy(a)[0] - C)) < 40 else a.length - d) for d in np.linspace(0, r, 12)]; pb = [b.interpolate(d if np.hypot(*(xy(b)[0] - C)) < 40 else b.length - d) for d in np.linspace(0, r, 12)]; return Polygon([*[(p.x, p.y) for p in pa], *[(p.x, p.y) for p in pb[::-1]]]).buffer(0)
 PLZ1 = max(G(buka(baji(P_out, S_out, 88, 0).difference(JALAN.buffer(.0)), 1.2)), key=lambda g: g.area); PLZ2 = max(G(buka(baji(S_in, B_in, 62, 0).difference(UTAMA), 1.2)), key=lambda g: g.area); PLZ = unary_union([PLZ1, PLZ2]).buffer(-.02)
-TROT = UTAMA.buffer(3.1).difference(UTAMA).difference(KECIL.buffer(.6)).intersection(WK(80)); TROT = unary_union([q for q in G(buka(TROT, .7)) if q.area > 12]).difference(PLZ)
+TROT = UTAMA.buffer(3.1).difference(UTAMA).difference(KECIL.buffer(.6)).intersection(WK(80)); TROT = TROT.difference(box(-18900, -9900, ANY.AWAL, 700).difference(gab(*ANY.KAMPUNG))); TROT = unary_union([q for q in G(buka(TROT, .7)) if q.area > 12]).difference(PLZ)
 NAIK = unary_union([PLZ, TROT]); 
 # ---------------------------------------------------------------- bangunan
+TANAH_ = pq.read_table(PETA + 'land_use.parquet', columns=['class', 'geometry']).to_pylist(); INDUSTRI = gab(*[g_ for g_ in (shapely.make_valid(M(shapely.from_wkb(z['geometry']))) for z in TANAH_ if z['class'] in ('industrial', 'works', 'brownfield')) if -13600 < g_.centroid.x < -6500 and g_.centroid.y < 100 and g_.area < 3e6]).buffer(12); midC = max(G(midK.intersection(box(-13120, -4000, -7400, 300))), key=lambda q: q.length); print('kawasan kimia', round(INDUSTRI.area / 1e4), 'ha, jalan', round(midC.length)); shapely.prepare(INDUSTRI)
 W100 = WK(100); UTd, NKd = UTAMA.simplify(.2), NAIK.simplify(.2); [shapely.prepare(x) for x in (W100, UTd, NKd)]
-BG = []; KB_ = baca(PETA + 'building.parquet', ['geometry', 'bbox']); SEMUA_B = list(shapely.points((np.array([(x['xmin'] + x['xmax'], x['ymin'] + x['ymax']) for x in (b['bbox'] for b in KB_)]) / 2 - [X0, Y0]) * K)); GB_ = shapely.get_parts(M(shapely.from_wkb([b['geometry'] for b in KB_]))); GB_ = GB_[shapely.intersects(WB, GB_) | (shapely.area(GB_) > 1800) & (shapely.distance(GB_, midE) < 700)]; PBS = {}
+BG = []; KB_ = baca(PETA + 'building.parquet', ['geometry', 'bbox']); SEMUA_B = list(shapely.points((np.array([(x['xmin'] + x['xmax'], x['ymin'] + x['ymax']) for x in (b['bbox'] for b in KB_)]) / 2 - [X0, Y0]) * K)); GB_ = shapely.get_parts(M(shapely.from_wkb([b['geometry'] for b in KB_]))); b0_ = shapely.area(GB_) > 1800; b0_[b0_] = (shapely.distance(GB_[b0_], midE) < 700) | (shapely.distance(GB_[b0_], midC) < 480) & shapely.intersects(INDUSTRI, GB_[b0_]); GB_ = GB_[shapely.intersects(WB, GB_) | b0_]; PBS = {}
 for z, r_ in ((0, UTAMA.buffer(3.3).union(KECIL.buffer(.3))), (1, JALAN)): PBS[z] = [q for _, q in petak(r_, 60.)]; PBS[z] = (shapely.STRtree(PBS[z]), PBS[z])
 for g in GB_:
     if True:
@@ -119,8 +120,8 @@ tr = shapely.STRtree(BG); buang = set()
 for i, j in zip(*tr.query(BG, 'intersects')):
     if i < j and j not in buang and i not in buang and BG[i].intersection(BG[j]).area > .3 * min(BG[i].area, BG[j].area): buang.add(i if BG[i].area < BG[j].area else j)
 BG = [b for i, b in enumerate(BG) if i not in buang]
-KK_ = midE.buffer(260); KMK = tempat.kws.DAERAH.intersection(WB).difference(midS.buffer(60)).difference(midK.buffer(45)); shapely.prepare(KMK); RKW = np.random.default_rng(8); HL_ = lambda b, j, l: gab(*[z.buffer(b) for z in BG if KK_.intersects(z)], JALAN.intersection(KK_).buffer(j), SL.intersection(KK_).buffer(l), *[z.intersection(KK_).buffer(7) for z in REL])
-h_ = HL_(12, 9, 14); shapely.prepare(h_); HLK = tempat.kws.tambah_hall(midE, KMK, h_, 40, RKW); BG += HLK; h_ = HL_(4, 5, 6); shapely.prepare(h_); BSR = tempat.kws.rencana(midE, KMK, h_, RKW); SBS = gab(*[z[3] for z in BSR]); print('hall tambahan', len(HLK), 'benda besar', len(BSR)); print('bangunan', len(BG), 'dibuang', len(buang), round(time.time() - t0, 1))
+KK_ = midE.buffer(260); KMK = tempat.kws.DAERAH.intersection(WB).difference(midS.buffer(60)).difference(midK.buffer(45)); shapely.prepare(KMK); RKW = np.random.default_rng(8); HL_ = lambda b, j, l, KK_=KK_: gab(*[z.buffer(b) for z in BG if KK_.intersects(z)], JALAN.intersection(KK_).buffer(j), SL.intersection(KK_).buffer(l), *[z.intersection(KK_).buffer(7) for z in REL])
+h_ = HL_(12, 9, 14); shapely.prepare(h_); HLK = tempat.kws.tambah_hall(midE, KMK, h_, 40, RKW); BG += HLK; h_ = HL_(4, 5, 6); shapely.prepare(h_); BSR = tempat.kws.rencana(midE, KMK, h_, RKW); KKC = midC.buffer(260); shapely.prepare(KKC); KMC = INDUSTRI.intersection(WB).difference(midK.buffer(30)); shapely.prepare(KMC); h_ = HL_(12, 9, 14, KKC); shapely.prepare(h_); HL2 = tempat.kws.tambah_hall(midC, KMC, h_, 24, RKW); BG += HL2; HLK += HL2; h_ = HL_(4, 5, 6, KKC); shapely.prepare(h_); BSR += tempat.kws.rencana(midC, KMC, h_, RKW); KKU, KMU = gab(KK_, KKC), gab(KMK, KMC); shapely.prepare(KKU); shapely.prepare(KMU); SBS = gab(*[z[3] for z in BSR]); print('hall tambahan', len(HLK), 'benda besar', len(BSR)); print('bangunan', len(BG), 'dibuang', len(buang), round(time.time() - t0, 1))
 KAKI = Polygon([(1094.2, -606.4), (1055.4, -588.9), (1038.4, -625.8), (1077.2, -643.4)])   # denah Masjid Agung
 TAMAN = Polygon([(1127.2, -615.8), (1124.8, -624.2), (1114, -655.4), (1145.2, -661.9), (1146.7, -656.7), (1169.1, -663), (1170, -667.8), (1198.6, -674), (1204.2, -655.6), (1154.2, -633.4), (1156.7, -627.2)])
 HLM = shapely.convex_hull(gab(KAKI.buffer(9), Polygon([(1094.2, -606.4), (1077.2, -643.4), (1112, -662), (1130, -612)])))   # halaman depan masjid dikosongkan supaya gerbangnya terlihat
@@ -128,7 +129,9 @@ BG = [b for b in BG if not (b.area < 450 and b.intersection(HLM).area > .5 * b.a
 BG = [b for b in BG if b.intersection(KAKI.buffer(4)).area < .3 * b.area and b.intersection(TAMAN).area < .3 * b.area]
 KM_ = box(900, -800, 1300, -480); PLZ3 = gab(*[q for q in G(buka(gab(KAKI.buffer(11, join_style='mitre'), Polygon([(1094.2, -606.4), (1077.2, -643.4), (1112, -662), (1130, -612)]), TAMAN).difference(UTAMA.intersection(KM_).buffer(.02)).difference(KECIL.intersection(KM_).buffer(.4)).difference(unary_union([b for b in BG if KM_.intersects(b)]).buffer(.5)), 1.)) if q.area > 120]); jam('halaman')
 PLZ = gab(PLZ, PLZ3.buffer(-.02)); TROT = TROT.difference(PLZ3); NAIK = unary_union([PLZ, TROT]); BGN = BG + [KAKI]
-SB = unary_union(BGN); jam('SB'); SBk = SB.buffer(-.15); shapely.prepare(SBk); shapely.prepare(SB); UT08 = UTAMA.buffer(.8); shapely.prepare(UTAMA); shapely.prepare(KECIL)
+def _susut(g, r):   # buffer negatif tiap bagian sendiri-sendiri, empat utas
+    from concurrent.futures import ThreadPoolExecutor as T; P = np.array(G(g)); return shapely.MultiPolygon([q for A in T(4).map(lambda a: shapely.buffer(a, r, quad_segs=2), np.array_split(P[np.argsort(-shapely.get_num_coordinates(P))], 64)) for z in A for q in G(z)])
+SB = unary_union(BGN); jam('SB'); SBk = _susut(SB, -.15); shapely.prepare(SBk); shapely.prepare(SB); UT08 = UTAMA.buffer(.8); shapely.prepare(UTAMA); shapely.prepare(KECIL)
 jam('bangunan')
 # ---------------------------------------------------------------- gedung
 def sel(c, b): e = .003; return c / 8 + e, b / 4 + e, 1 / 8 - 2 * e, 1 / 4 - 2 * e
@@ -141,8 +144,8 @@ def taruh(n, x, y, h=0., a=0., s=1., t=None):
 def papan(sm_, a, b, h0, h1, o, i, eps=.12, sisi=False):
     u, v = (i % 2) / 2 + .002, (i // 2 % 8) / 8 + .001; w, k = .496, .123; a, b = a + o * eps, b + o * eps; J.quad(sm_, 'papan', [[*a, h0], [*b, h0], [*b, h1], [*a, h1]], [(u, v + k), (u + w, v + k), (u + w, v), (u, v)], (1, 1, 1, .4 + .6 * R.random()))
 WR = [(1, .97, .90), (.93, .90, .84), (1, .93, .78), (.86, .93, .95), (.98, .86, .80), (.88, .95, .82), (1, 1, 1), (.80, .82, .84)]
-KWS = tempat.kws.DAERAH; shapely.prepare(KWS)
-BAGI = lambda c: 0 if c.x >= -1440 else 1 if c.y > 2200 else 2
+KWS = gab(tempat.kws.DAERAH, INDUSTRI); shapely.prepare(KWS)
+BAGI = lambda c: 0 if c.x >= -1440 else 1 if c.y > 2200 else 2 if c.x > ANY.AWAL else 3 if c.x > -13000 else 4
 def gedung_semua(barat):   # dikerjakan proses anak, bersamaan dengan permukaan jalan
     global J, LAMPU, DND, R; J = Jaring(); LAMPU = []; DND = []; POSC = None; R = np.random.default_rng(21 + barat)
     LP = []; nr_ = 0; arah0 = lambda t: float(np.arctan2(t[1], t[0])); CAT = [(1, .84, .52), (.98, .68, .46), (.60, .82, .92), (.66, .88, .64), (.96, .62, .58), (1, 1, 1), (1, .95, .78), (.56, .72, .90), (.86, .78, .95), (.52, .80, .78), (1, .90, .62), (.93, .93, .95)]; LIS = [(.62, .14, .10), (.10, .24, .48), (.92, .92, .90), (.12, .38, .24), (.88, .58, .10), (.30, .30, .33)]
@@ -221,15 +224,15 @@ def DS(p, g):   # jarak titik ke daerah besar: daerahnya dipotong per 60 m dan d
 TGL = []
 def lantai(g, mat, h=0., k=1., Cw=(1, 1, 1, 1), pre='lantai', arah=None):
     for n, q in petak(g): J.poli(f'{pre}_{n}', mat, q, h, k, Cw, arah)
-AMBIL_ = [cabang(lambda i=i: gedung_semua(i)) for i in (0, 1, 2)]; dekat = WK(60)
+AMBIL_ = [cabang(lambda i=i: gedung_semua(i)) for i in range(5)]; dekat = WK(60)
 NAIK = NAIK.difference(SL); TROT = TROT.difference(SL)
 lantai(ASPAL_U, 'aspal'); lantai(KECIL, 'aspal_tambal')
-SISA = WB.buffer(40).difference(LAUT).difference(JALAN).difference(SL).difference(NAIK).difference(PULAU).difference(MED); HIJAU = gab(midS, midE).buffer(70).difference(PC.buffer(420)); PAV = SISA.intersection(gab(UTAMA.buffer(19).difference(HIJAU), LHN['mall'].buffer(26), LHN['untirta'].buffer(9))).intersection(dekat); PAV = gab(PAV, gab(*[z.buffer(13, join_style='mitre') for z in BG if z.area > 420 and KK_.intersects(z) and KMK.intersects(z)], SBS.buffer(2, join_style='mitre')).intersection(SISA).intersection(KMK))
+SISA = WB.buffer(40).difference(LAUT).difference(JALAN).difference(SL).difference(NAIK).difference(PULAU).difference(MED); midA = midK.intersection(box(-18200, -9400, ANY.AWAL, 400)); HIJAU = gab(gab(midS, midE).buffer(70).difference(PC.buffer(420)), midA.buffer(70).difference(gab(*ANY.KAMPUNG))); PAV = SISA.intersection(gab(UTAMA.buffer(19).difference(HIJAU), LHN['mall'].buffer(26), LHN['untirta'].buffer(9))).intersection(dekat); PAV = gab(PAV, gab(*[z.buffer(13, join_style='mitre') for z in BG if z.area > 420 and KKU.intersects(z) and KMU.intersects(z)], SBS.buffer(2, join_style='mitre')).intersection(SISA).intersection(KMU))
 GERBANG = {'rumah': (3.4, 4.6), 'tk': (-3, 3.6), 'sd': (0, 5.4), 'smp': (0, 6.), 'sma': (4, 6.), 'untirta': (0, 9.), **tempat.GERBANG}   # x tengah gerbang, lebar: disambung paving sampai jalan terdekat di depannya
 def sambungan(n):
     c, a, w, d, _ = tempat.LAHAN[n]; a = np.radians(a); u, v = np.array([np.cos(a), np.sin(a)]), np.array([np.sin(a), -np.cos(a)]); x, lb = GERBANG[n]; P = lambda x, y: tuple(np.array(c) + u * x + v * (d / 2 + y)); L = LineString([P(x, .5), P(x, 90)]).intersection(JALAN); j = LineString([P(x, 0), P(x, 0)]).distance(L) if not L.is_empty else 12.; print('gerbang', n, 'ke jalan', round(j, 1), 'm')
     return unary_union([Polygon([P(x - lb / 2 - .4, -.6), P(x + lb / 2 + .4, -.6), P(x + lb / 2 + 1., j + 1.5), P(x - lb / 2 - 1., j + 1.5)]), Polygon([P(-w / 2, -.6), P(w / 2, -.6), P(w / 2, 1.8), P(-w / 2, 1.8)])])
-SMB = unary_union([sambungan(n) for n in GERBANG]); shapely.prepare(SMB); print('gerbang terhalang gedung', [n for n in GERBANG if sambungan(n).buffer(-1).intersects(SB)]); PAV = PAV.union(SMB.intersection(SISA)); PAV = PAV.difference(unary_union([Polygon([(-75, 60), (-10, 40), (30, 45), (-60, 118)]), Polygon([(80, 50), (150, 45), (150, 100), (80, 118), (62, 95)])]).buffer(3)); TNH = SISA.difference(PAV).intersection(SB.simplify(1).buffer(5, quad_segs=1).simplify(1)); RPT = SISA.difference(PAV).difference(TNH)
+SMB = unary_union([sambungan(n) for n in GERBANG]); shapely.prepare(SMB); print('gerbang terhalang gedung', [n for n in GERBANG if sambungan(n).buffer(-1).intersects(SB)]); PAV = PAV.union(SMB.intersection(SISA)); PAV = PAV.difference(unary_union([Polygon([(-75, 60), (-10, 40), (30, 45), (-60, 118)]), Polygon([(80, 50), (150, 45), (150, 100), (80, 118), (62, 95)])]).buffer(3)); TNH = SISA.difference(PAV).intersection(gab(SB.simplify(1).buffer(5, quad_segs=1).simplify(1), midA.buffer(6.8))); RPT = SISA.difference(PAV).difference(TNH)
 lantai(PAV, 'paving'); lantai(SL.difference(unary_union(list(LHN.values()))).buffer(.05).intersection(unary_union([SMB, LHN['mall'].buffer(2)])), 'paving', .025); lantai(TNH, 'tanah'); lantai(RPT, 'rumput')
 HT = .16; lantai(TROT, 'trotoar', HT); lantai(PLZ, 'plaza', HT, 1 / 6, arah=.72); lantai(MED, 'rumput', .24)
 LUAR = ASPAL_U.buffer(.05); shapely.prepare(LUAR)
@@ -269,8 +272,8 @@ def tepi_marka():
     return J.d
 AMBIL_K = cabang(tepi_marka)
 # laut, tanggul, bukit: berkas sendiri yang selalu termuat
-HUTAN = tempat.dasar(OUT, LAUT, SEMUA_B, W0)
-for l in G(LAUT.boundary.intersection(WK(30))):   # tanggul rendah di bibir laut
+HUTAN = tempat.dasar(OUT, LAUT, SEMUA_B, W0, INDUSTRI)
+for l in G(LAUT.boundary.intersection(WK(30)).difference(LHN['pantai'].buffer(.5))):   # tanggul rendah di bibir laut
     for l in (G(linemerge(l)) if l.geom_type == 'MultiLineString' else [l]):
         if l.geom_type != 'LineString' or l.length < 1: continue
         P = xy(l.segmentize(12.)); 
@@ -332,7 +335,7 @@ for l in G(UTAMA.buffer(3.3).boundary.intersection(W0).difference(PC.buffer(40))
     if l.geom_type != 'LineString' or l.length < 30: continue
     X = [(p, t) for p, t, d in telusur(l, 31, 3) if PLZ.distance(Point(p)) > 3]
     for i, (p, t) in enumerate(X):
-        if SB.contains(Point(p)): continue
+        if SB.contains(Point(p)) or p[0] < ANY.AWAL and K_out.distance(Point(p)) < K_in.distance(Point(p)): continue   # ke Anyer: tiang di sisi darat saja
         taruh('tiang_listrik', *p, 0, arah(t))
         if i + 1 < len(X) and np.hypot(*(X[i + 1][0] - p)) < 40:
             z = X[i + 1][0]; o = np.array([-t[1], t[0]])
@@ -349,17 +352,20 @@ KPL = [(-62, 88), (-50, 74), (-38, 82), (-55, 100), (-40, 66), (-70, 72), (-26, 
 for x, y in KPL:
     p = np.array([x, y]) + R.normal(size=2) * 1.5
     if DS(p, SB) > 1.5 and DS(p, UTAMA) > 4 and DS(p, PLZ) > .5 and DS(p, KECIL) > .8: taruh(['rindang_a', 'rindang_b', 'rindang_b', 'sirip'][R.integers(4)], *p, 0, R.random() * 6, R.uniform(.85, 1.2))
-PSB, PJL, PNK = SB.buffer(1.8), JALAN.buffer(2.2), NAIK.buffer(1.5); [shapely.prepare(x) for x in (PSB, PJL, PNK, PAV)]
+shapely.prepare(PAV)
+def dekat_(P, g, r):   # titik mana yang lebih dekat dari r ke g
+    m = np.zeros(len(P), bool); m[np.unique(shapely.STRtree(shapely.buffer(np.array([z for _, q in petak(g) for z in G(q)]), r, quad_segs=2)).query(shapely.points(P), 'intersects')[0])] = True; return m
 for k, (p, t, d) in enumerate(telusur(gt(2.55).difference(PC.buffer(190)).difference(PLZ3.buffer(4)), 13, 6)):   # peneduh trotoar sepanjang Tirtayasa
     if DS(p, KECIL) < 3 or DS(p, SB) < 1.3 or R.random() < .30: continue
     n_ = ['sirip', 'glodokan', 'rindang_a', 'sirip', 'palem_kecil'][R.integers(5)]; taruh(n_, *p, HT, R.random() * 6, R.uniform(.50, .68) if n_ in ('sirip', 'rindang_a') else R.uniform(.8, 1.0))
-nk = 0; PSB = gab(PSB, SL.buffer(1), SBS.buffer(2)); shapely.prepare(PSB); PCK = PC.buffer(330)
-for _ in range(110000):   # pohon di sela rumah dan di tepi jalan, sepanjang kedua koridor
-    ms_ = (midS, midS, midS, midS, midS, midT, midT, midE, midK, midK)[_ % 10]; z = ms_.interpolate(R.uniform(240 if ms_ in (midS, midT) else 0, ms_.length)); p = np.array([z.x, z.y]) + R.uniform(-LB, LB, 2); q = Point(p)
-    if PSB.contains(q) or PJL.contains(q) or PNK.contains(q) or PAV.contains(q) or np.hypot(*(p - C)) < 330: continue
-    nk += 1
-    if nk > 11000: break
-    taruh('jauh' if q.distance(ms_) > 85 else ['rindang_a', 'sirip', 'palem', 'rindang_b'][R.integers(4)], *p, 0, R.random() * 6, R.uniform(.7, 1.1))
+# pohon di sela rumah dan di tepi jalan, sepanjang koridor; dihitung sekaligus supaya cepat
+N_ = 170000; ML_ = (midS, midS, midS, midS, midT, midE, midK, midK, midK, midK, midK); jl_ = np.arange(N_) % len(ML_); PH_ = np.zeros((N_, 2)); JD_ = np.zeros(N_)
+def pada_(m, d): q = xy(m); l = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]; return np.stack([np.interp(d, l, q[:, 0]), np.interp(d, l, q[:, 1])], 1)
+def jarak_(P, m): q = xy(m); return shapely.STRtree(shapely.linestrings(np.stack([q[:-1], q[1:]], 1))).query_nearest(shapely.points(P), return_distance=True, all_matches=False)[1]
+for u_, m_ in enumerate(ML_): m_ = max(G(m_), key=lambda z: z.length); k_ = np.where(jl_ == u_)[0]; PH_[k_] = pada_(m_, R.uniform(240 if u_ < 5 else 0, m_.length, len(k_))) + R.uniform(-LB, LB, (len(k_), 2)); JD_[k_] = jarak_(PH_[k_], m_)
+ok_ = np.hypot(*(PH_ - C).T) >= 330
+for g_, r_ in ((SB, 1.8), (SL, 1.), (SBS, 2.), (JALAN, 2.2), (NAIK, 1.5), (PAV, .01)): k_ = np.where(ok_)[0]; ok_[k_] = ~dekat_(PH_[k_], g_, r_)
+for p, j_ in zip(PH_[ok_][:15000], JD_[ok_][:15000]): taruh('jauh' if j_ > 85 else 'palem' if p[0] < -13000 and R.random() < .55 else ['rindang_a', 'sirip', 'palem', 'rindang_b'][R.integers(4)], *p, 0, R.random() * 6, R.uniform(.7, 1.1))
 nj = 0
 for _ in range(5200):
     r = RB * np.sqrt(R.random()) * .98; a = R.random() * 6.283; p = C + r * np.array([np.cos(a), np.sin(a)]); q = Point(p)
@@ -475,8 +481,8 @@ jam('tempat')
 # kawasan industri di luar lahan: pagar, papan nama, tangki, cerobong, gapura, papan arah, palang kereta
 KW = tempat.kws; HG = []; GERAK = []; PRK_ = []
 for f_, c_, a_, _ in BSR: g_ = KW._mulai(c_, a_); f_(g_, RKW); HG.append(g_)
-h_ = gab(KECIL.intersection(KK_).buffer(2.5), UTAMA.intersection(KK_).buffer(1.), SL.intersection(KK_).buffer(5), *[z.buffer(1.5) for z in BG if KK_.intersects(z)], SBS.buffer(1.), *[z.intersection(KK_).buffer(5) for z in REL], *[p.buffer(70) for p in XE]); shapely.prepare(h_); HG += KW.pagar_kawasan(midE, 21., h_, RKW)
-_d = lambda g, p: g.project(p); HG += [KW.papan_arah(S_out, _d(S_out, XE[0]) - 85, 'MERAK  ↑\n←  KAWASAN INDUSTRI - ANYER'), KW.papan_arah(S_in, _d(S_in, XE[0]) - 85, 'CILEGON  ↑\nKAWASAN INDUSTRI - ANYER  →'), KW.papan_arah(K_out, _d(K_out, XE[1]) - 85, 'ANYER  ↑\nKAWASAN INDUSTRI - MERAK  →'), KW.papan_arah(K_in, _d(K_in, XE[1]) - 85, 'CILEGON  ↑\n←  KAWASAN INDUSTRI - MERAK'), KW.papan_arah(E_out, E_out.length - 95, '←  CILEGON\nANYER  →'), KW.papan_arah(E_in, E_in.length - 120, '←  MERAK\nCILEGON  →'), KW.papan_arah(K_out, 330, 'ANYER  ↑\nLEWAT CIWANDAN'), KW.papan_arah(K_out, K_out.length - 300, 'JALUR KE ANYER\nSEDANG DIKERJAKAN', (.88, .46, .04))]
+h_ = gab(KECIL.intersection(KK_).buffer(2.5), UTAMA.intersection(KK_).buffer(1.), SL.intersection(KK_).buffer(5), *[z.buffer(1.5) for z in BG if KK_.intersects(z)], SBS.buffer(1.), *[z.intersection(KK_).buffer(5) for z in REL], *[p.buffer(70) for p in XE]); shapely.prepare(h_); HG += KW.pagar_kawasan(midE, 21., h_, RKW); h_ = gab(KECIL.intersection(KKC).buffer(2.5), SL.intersection(KKC).buffer(20), SMB.buffer(3), *[z.buffer(1.5) for z in BG if KKC.intersects(z)], SBS.buffer(1.), *[z.intersection(KKC).buffer(5) for z in REL], KKC.difference(INDUSTRI)); shapely.prepare(h_); HG += KW.pagar_kawasan(midC, 15.5, h_, RKW, ANY.NAMA)
+_d = lambda g, p: g.project(p); HG += [KW.papan_arah(S_out, _d(S_out, XE[0]) - 85, 'MERAK  ↑\n←  KAWASAN INDUSTRI - ANYER'), KW.papan_arah(S_in, _d(S_in, XE[0]) - 85, 'CILEGON  ↑\nKAWASAN INDUSTRI - ANYER  →'), KW.papan_arah(K_out, _d(K_out, XE[1]) - 85, 'ANYER  ↑\nKAWASAN INDUSTRI - MERAK  →'), KW.papan_arah(K_in, _d(K_in, XE[1]) - 85, 'CILEGON  ↑\n←  KAWASAN INDUSTRI - MERAK'), KW.papan_arah(E_out, E_out.length - 95, '←  CILEGON\nANYER  →'), KW.papan_arah(E_in, E_in.length - 120, '←  MERAK\nCILEGON  →'), KW.papan_arah(K_out, 330, 'ANYER  ↑\nLEWAT CIWANDAN'), *[KW.papan_arah(K_out if s_ else K_in, _d(K_out if s_ else K_in, Point(*p_)) - 40, t_, w_) for p_, s_, t_, w_ in (((-7500, -396), 1, 'CIWANDAN  ↑\nANYER  ↑', (.02, .30, .16)), ((-13150, -4140), 1, 'ANYER  ↑\nLEWAT PESISIR', (.02, .30, .16)), ((-17330, -6390), 1, 'MERCUSUAR  →\nPANTAI  ↑', (.36, .20, .08)), ((-17575, -7600), 1, 'PANTAI PASIR\n700 M  →', (.36, .20, .08)), ((-17760, -8800), 0, 'CIWANDAN  ↑\nCILEGON  ↑', (.02, .30, .16)), ((-14300, -4750), 0, 'KAWASAN KIMIA  ↑\nCILEGON  ↑', (.02, .30, .16)))]]
 for g, d, t1, t2 in ((E_out, 62, 'KAWASAN INDUSTRI KOTA BAJA', 'TERIMA KASIH - SELAMAT JALAN'), (E_in, 52, 'KAWASAN INDUSTRI KOTA BAJA', 'TERIMA KASIH - SELAMAT JALAN')): l_ = np.hypot(*(np.array(g.interpolate(d).coords[0]) - (E_in if g is E_out else E_out).interpolate((E_in if g is E_out else E_out).project(g.interpolate(d))).coords[0])); HG.append(KW.gapura(g, d, -7.2, l_ + 7.2, t1, t2) if g is E_out else KW.gapura(g, d, -7.2, l_ + 7.2, t1, t2))
 for m_, a_, b_ in ((midE, E_out, E_in), (midK, K_out, K_in)):
     for r_ in REL:
@@ -488,7 +494,7 @@ for g_ in HG:
         z_ = J.d.setdefault((n_, m_), [[], [], [], [], [], 0]); [z_[i].extend(q_[i]) for i in range(4)]; z_[4] += [t + z_[5] for t in q_[4]]; z_[5] += q_[5]
 print('hiasan kawasan', len(HG), 'gerak', len(GERAK)); jam('kawasan')
 # rel kereta
-bl = unary_union([r.buffer(1.7) for r in REL]).intersection(WB).difference(JALAN).difference(SB.buffer(.3)); lantai(bl, 'tanah', .05, Cw=(.62, .60, .58, 1), pre='kerb')
+bl = unary_union([r.buffer(1.7) for r in REL]).intersection(WB).difference(JALAN); shapely.prepare(bl); bl = bl.difference(gab(*[b.buffer(.3) for b in BGN if bl.intersects(b)])); lantai(bl, 'tanah', .05, Cw=(.62, .60, .58, 1), pre='kerb')
 for r in REL:
     if not WB.intersects(r): continue
     for of in (-.53, .53): pita(r.offset_curve(of).intersection(WK(60)), .09, 'rel', None, (.42, .36, .32, 1), .16)
@@ -512,12 +518,12 @@ def urut(P, awal):   # ambil potongan menerus dari ujung bundaran
         if np.hypot(*(p - o[-1])) > 9: break
         o.append(p)
     return np.array(o[::-1]) if not awal else np.array(o)
-masuk = {'T0': (T_in, 2.1), 'T1': (T_in, -1.3), 'S0': (S_in, 1.5), 'S1': (S_in, -1.4), 'B0': (B_in, 1.6), 'B1': (B_in, -1.5), 'K0': (GAB_[0], 0), 'K1': (GAB_[1], 0)}; keluar = {'T0': (T_out, 2.1), 'T1': (T_out, -1.3), 'S0': (S_out, 1.5), 'S1': (S_out, -1.4), 'P0': (P_out, 1.6), 'P1': (P_out, -1.5)}
-I = {k: urut(lajur(*v), False) for k, v in masuk.items()}; O = {k: urut(lajur(*v), True) for k, v in keluar.items()}; sud = lambda p: np.arctan2(*(p - C)[::-1])
+BRT = K_out.project(Point(-6420, 118)); masuk = {'T0': (T_in, 2.1), 'T1': (T_in, -1.3), 'S0': (S_in, 1.5), 'S1': (S_in, -1.4), 'B0': (B_in, 1.6), 'B1': (B_in, -1.5), 'K0': (GAB_[0], 0), 'K1': (GAB_[1], 0)}; keluar = {'T0': (T_out, 2.1), 'T1': (T_out, -1.3), 'S0': (S_out, 1.5), 'S1': (S_out, -1.4), 'P0': (P_out, 1.6), 'P1': (P_out, -1.5)}
+dkt_ = lambda P: P[(P[:, 0] > -5000) | (shapely.line_locate_point(K_out, shapely.points(P)) < BRT)]; I = {k: urut(dkt_(lajur(*v)) if k[0] == 'K' else lajur(*v), False) for k, v in masuk.items()}; O = {k: urut(dkt_(lajur(*v)) if k[0] == 'P' else lajur(*v), True) for k, v in keluar.items()}; sud = lambda p: np.arctan2(*(p - C)[::-1])
 def mulus(P, n=5):
     P = np.array(P)
     for _ in range(n): P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
-    l = LineString(P); return np.array([(z.x, z.y) for z in l.interpolate(np.linspace(0, l.length, int(l.length / 2.5) + 1))])
+    l = LineString(P); return pada_(l, np.linspace(0, l.length, int(l.length / 2.5) + 1))
 RUTE = []
 for ki, a in I.items():
     for ko, b in O.items():
@@ -527,7 +533,16 @@ for ki, a in I.items():
 for nr__, U_ in (('LINGKAR0', 'S0 E0 k0 s0'), ('ANYER1', 's1 E1 K1'), ('LINGKAR1', 'K1 e1 s1'), ('MERAK0', 'k0 e0 S0')):   # lewat kawasan: tiap pasang disambung di tikungannya
     U_ = U_.split(); q = LJR[U_[0]]
     for b in U_[1:]: q = jalur.belok(q, LJR[b], 16 if b[1] == '0' else 21)[0]
-    P = xy(q.segmentize(2.5)); P = P[np.hypot(*(P - C).T) > 34]; P = mulus(P, 2); RUTE.append(dict(n=nr__, p=[[round(float(x), 2), round(float(-y), 2)] for x, y in P]))
+    P = xy(q.segmentize(2.5)); P = dkt_(P[np.hypot(*(P - C).T) > 34]); P = mulus(P, 2); RUTE.append(dict(n=nr__, p=[[round(float(x), 2), round(float(-y), 2)] for x, y in P]))
+# ruas ke Anyer jadi jalur sendiri supaya titiknya tidak ditulis berulang; dunia menyambungnya di ujung (lanjut)
+for nr__, l_ in (('PESISIR0', 'K0'), ('PESISIR1', 'K1'), ('PULANG0', 'k0'), ('PULANG1', 'k1')):
+    P = xy(LJR[l_].segmentize(4.)); P = P[(P[:, 0] < -5000) & (shapely.line_locate_point(K_out, shapely.points(P)) > BRT - 3)]; P = P[np.r_[True, np.hypot(*np.diff(P, axis=0).T) > 1.]]; P = xy(LineString(P).simplify(.06)); print(nr__, len(P), P[0].round(), P[-1].round()); RUTE.append(dict(n=nr__, p=[[round(float(x), 1), round(float(-y), 1)] for x, y in P]))
+for a_ in RUTE:
+    ar_ = lambda p, q: (lambda v: v / np.hypot(*v))(np.subtract(q, p)); L_ = [i for i, b_ in enumerate(RUTE) if b_ is not a_ and np.hypot(*np.subtract(a_['p'][-1], b_['p'][0])) < 8 and np.dot(ar_(a_['p'][-2], a_['p'][-1]), ar_(b_['p'][0], b_['p'][1])) > .8 and abs(X2(ar_(a_['p'][-2], a_['p'][-1]), np.subtract(b_['p'][0], a_['p'][-1]))) < 1.2]
+    if L_:
+        a_['lanjut'] = L_; q_ = RUTE[L_[0]]['p'][0]; d_ = np.subtract(q_, a_['p'][-1])
+        if len(L_) == 1 and .3 < np.hypot(*d_) < 8 and np.dot(d_, ar_(a_['p'][-2], a_['p'][-1])) > 0: a_['p'].append(list(q_))   # celah di sambungan ditutup supaya kendaraan tidak melompat
+print('sambungan jalur', {a_['n']: [RUTE[i]['n'] for i in a_['lanjut']] for a_ in RUTE if 'lanjut' in a_})
 # jalur pejalan
 JP = []
 for l in G(linemerge(UTAMA.buffer(1.75).boundary.intersection(unary_union([TROT, PLZ, KECIL])).intersection(WK(-12)))):
@@ -535,7 +550,7 @@ for l in G(linemerge(UTAMA.buffer(1.75).boundary.intersection(unary_union([TROT,
 for z in (PLZ1, PLZ2): l = z.buffer(-4.3).exterior if z.buffer(-4.3).geom_type == 'Polygon' else z.buffer(-2.5).exterior; JP.append([[round(q.x, 2), round(-q.y, 2)] for q in l.interpolate(np.arange(0, l.length, 2.5))])
 jam('rute')
 # ---------------------------------------------------------------- peta tinggi (u8, 2 cm)
-PETA_KOTAK = [(-1920, -1680, 3360, 2400), (-5280, 1920, -1320, 8880), (-6240, -600, -1200, 2400)]; UP = 240; u = .5; b_ = W0.bounds; ox, oy = (np.floor((b_[k] - 30) / UP) * UP for k in (0, 1)); nx, ny = (int(np.ceil((b_[k + 2] + 30 - o) / UP) * UP / u) for k, o in ((0, ox), (1, oy))); HH = np.zeros((ny + 2, nx + 2), np.uint8); Hh = HH[1:-1, 1:-1]
+PETA_KOTAK = [(-1920, -1680, 3360, 2400), (-5280, 1920, -1320, 8880), (-6240, -600, -1200, 2400), (-12600, -3480, -6000, 480), (-18240, -9120, -12240, -2400)]; UP = 240; u = .5; b_ = W0.bounds; ox, oy = (np.floor((b_[k] - 30) / UP) * UP for k in (0, 1)); nx, ny = (int(np.ceil((b_[k + 2] + 30 - o) / UP) * UP / u) for k, o in ((0, ox), (1, oy))); HH = np.zeros((ny + 2, nx + 2), np.uint8); Hh = HH[1:-1, 1:-1]
 def isi(g, h):   # hanya di kotak tiap potongan, supaya cepat
     for p in G(g):
         q0, q1, q2, q3 = p.bounds
@@ -571,7 +586,7 @@ for x, y, h, r_, g_, b_, jj, kuat in LAMPU + LAMPU2:   # peta lampu per petak, z
 from PIL import Image
 jam('tinggi+lampu')
 # gabung bahan: nomor lapis di warna alfa, skala uv dibakar
-LANTAI = {'aspal': (0, .28), 'aspal_tambal': (1, .22), 'trotoar': (2, .45), 'paving': (3, .32), 'plaza': (4, 1.), 'tanah': (5, .25), 'rumput': (6, .30)}; ATAP = {'polos': 0, 'kerb': 1, 'genteng': 2, 'seng': 3, 'seng_atap': 4, 'seng_karat': 5, 'beton_atap': 6}
+LANTAI = {'aspal': (0, .28), 'aspal_tambal': (1, .22), 'trotoar': (2, .45), 'paving': (3, .32), 'plaza': (4, 1.), 'tanah': (5, .25), 'rumput': (6, .30), 'pasir': (7, .22)}; ATAP = {'polos': 0, 'kerb': 1, 'genteng': 2, 'seng': 3, 'seng_atap': 4, 'seng_karat': 5, 'beton_atap': 6}
 gedung.gabung_bahan(J, LANTAI, ATAP); [gedung.gabung_bahan(o_.J, LANTAI, ATAP, 1.8) for o_ in TPT.values()]; kl_ = tempat.merak.dmg.kapal_lain(); gedung.gabung_bahan(kl_.J, LANTAI, ATAP, 1.8); kl_.J.simpan(OUT + 'kapal.glb')
 for d_ in ('petak', 'tempat'):
     os.makedirs(OUT + d_, exist_ok=True); [os.remove(f) for f in glob.glob(OUT + d_ + '/*') if not f.endswith('.import')]
@@ -595,12 +610,12 @@ for n_, o_ in TPT.items(): o_.J.simpan(f'{OUT}tempat/{n_}.glb'); bungkus(f'{OUT}
 gedung.TANDA.simpan(ASET + '/tekstur/tanda.jpg')
 wl = lambda g: [[round(float(v), 1) for v in (x, -y)] for x, y in xy(g.simplify(1.))]
 json.dump(dict(pusat=[round(float(C[0]), 2), round(float(-C[1]), 2)], radius=RD, wilayah=[[wl(KOR), LK], [wl(KORS), LK - 5], [wl(KORE), LK - 5], [wl(KORK), 48]], lingkar=[[1066, 616, 62], [1160, 646, 62]] + [[x, -y, r] for x, y, r in LINGKAR], masjid=MSJ, tulisan=TLS, jpo=JPO, ukuran=UP, petak=[list(k) for k in sorted(set(PT) | set(JP_))], berjaring=[list(k) for k in sorted(JP_)],
-    tempat={n: dict(p=[round(float(c[0]), 2), round(float(-c[1]), 2)], a=a, w=w, d=d, muat=r, titik=TPT[n].TITIK) for n, (c, a, w, d, r) in tempat.LAHAN.items()}, peta=[[k[0], -k[3], k[2] - k[0], k[3] - k[1]] for k in PETA_KOTAK], parkir=parkir, layar=tempat.merak.LAYAR, gerak=GERAK, rute=RUTE, jalan_kaki=JP, bangku=letak['bangku'], lampu=[[round(float(v), 2) for v in (l[0], l[2], -l[1], *l[3:])] for l in LAMPU], pos=[round(float(POSC[0]), 2), round(float(-POSC[1]), 2)] if POSC is not None else None), open(OUT + 'dunia.json', 'w'), separators=(',', ':'))
+    tempat={n: dict(p=[round(float(c[0]), 2), round(float(-c[1]), 2)], a=a, w=w, d=d, muat=r, titik=TPT[n].TITIK) for n, (c, a, w, d, r) in tempat.LAHAN.items()}, peta=[[k[0], -k[3], k[2] - k[0], k[3] - k[1]] for k in PETA_KOTAK], parkir=parkir, layar=tempat.merak.LAYAR, landai=ANY.landai(), gerak=GERAK, rute=RUTE, jalan_kaki=JP, bangku=letak['bangku'], lampu=[[round(float(v), 2) for v in (l[0], l[2], -l[1], *l[3:])] for l in LAMPU], pos=[round(float(POSC[0]), 2), round(float(-POSC[1]), 2)] if POSC is not None else None), open(OUT + 'dunia.json', 'w'), separators=(',', ':'))
 print({k: len(v) for k, v in letak.items()}, 'petak', len(PT), 'parkir', len(parkir), 'rute', len(RUTE), 'jalan kaki', len(JP), 'lampu', len(LAMPU), 'dinding', len(DND), round(time.time() - t0, 1), 's')
 # peta mini: kota, jalan ke Merak, kawasan industri
 from PIL import ImageDraw
 def peta_mini(nama, x0, y0, x1, y1):
-    sk = 4000 / max(x1 - x0, y1 - y0); W_, H_ = int((x1 - x0) * sk), int((y1 - y0) * sk); pm = Image.new('RGB', (W_, H_), (58, 74, 60)); dr = ImageDraw.Draw(pm); tp = lambda c: [((x - x0) * sk, H_ - (y - y0) * sk) for x, y in c]; kt = box(x0, y0, x1, y1)
+    sk = (4000 if x0 > -7000 else 3400) / max(x1 - x0, y1 - y0); W_, H_ = int((x1 - x0) * sk), int((y1 - y0) * sk); pm = Image.new('RGB', (W_, H_), (58, 74, 60)); dr = ImageDraw.Draw(pm); tp = lambda c: [((x - x0) * sk, H_ - (y - y0) * sk) for x, y in c]; kt = box(x0, y0, x1, y1)
     for g, w in ((LAUT, (52, 92, 118)), (PAV, (92, 92, 90)), (bl, (96, 84, 74)), (KECIL, (150, 154, 160)), (TROT, (120, 122, 124)), (UTAMA, (214, 218, 224)), (MED, (88, 130, 84)), (PLZ, (196, 182, 150)), (PULAU, (240, 170, 50)), (SB, (112, 106, 100)), (SL.difference(LAUT), (146, 122, 96))):
         for p in G(shapely.clip_by_rect(g, x0, y0, x1, y1)):
             if p.geom_type != 'Polygon' or p.area < 6: continue

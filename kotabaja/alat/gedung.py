@@ -7,7 +7,7 @@ PUTIH, KREM, ABU, HTM, KAYU, KAYU2 = (.90, .89, .86), (.86, .80, .68), (.55, .56
 STN = (.62, .63, .65); PAPAN = (.03, .22, .13)
 class Tanda:   # noqa
     """atlas tulisan: tempat dipesan saat membangun, digambar di akhir"""
-    U, V = 3072, 4096
+    U, V = 4096, 4096
     def __init__(s): s.y = 0; s.L = []; s.ada = {}; s.rak = []   # satu rak per tinggi huruf
     def pesan(s, teks, rasio, bg, fg, tinggi=64, bentuk=''):
         k = (teks, round(rasio, 2), bg, fg, bentuk)

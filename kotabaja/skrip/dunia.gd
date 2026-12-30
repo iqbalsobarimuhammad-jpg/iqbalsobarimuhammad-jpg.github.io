@@ -29,12 +29,22 @@ func _ready() -> void:
 	for k in D.berjaring: _jaring[Vector2i(k[0], k[1])] = true
 	_lingkar = [[pusat, radius]]; for l in D.lingkar: _lingkar.append([Vector2(l[0], l[1]), float(l[2])])
 	for w in D.wilayah: for i in w[0].size() - 1: _garis.append([Vector2(w[0][i][0], w[0][i][1]), Vector2(w[0][i + 1][0], w[0][i + 1][1]), float(w[1])])
-	gabung = ShaderMaterial.new(); gabung.shader = load("res://aset/shader/gabung.gdshader"); _tetap(); _cahaya()
+	gabung = ShaderMaterial.new(); gabung.shader = load("res://aset/shader/gabung.gdshader"); _siapkan_landai(); _tetap(); _cahaya()
 func _exit_tree() -> void:
 	for p in petak.values() + tempat.values(): if p.tugas >= 0: WorkerThreadPool.wait_for_task_completion(p.tugas); p.tugas = -1
 # ---------------------------------------------------------------- tinggi tanah, pijakan, batas wilayah
+var _rl := Rect2(); var _ld: Array = [0.0, 0.0, 1.0, 0.0, 0.0]; var _landai := Curve.new(); var _landai_p := 1.0
+func _siapkan_landai() -> void:
+	for l in D.get("landai", []):
+		_ld = l; var h: Array = l[5]; _landai_p = h[-2]; _landai.min_value = -5.0; _landai.max_value = 1.0; for i in range(0, h.size(), 2): _landai.add_point(Vector2(h[i] / _landai_p, h[i + 1]), 0, 0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)
+		var a := Vector2(l[0], l[1]); var d := Vector2(l[2], l[3]); var n := Vector2(-d.y, d.x) * float(l[4]); _rl = Rect2(a + n, Vector2.ZERO).expand(a - n).expand(a + n + d * _landai_p).expand(a - n + d * _landai_p)
+## seberapa dalam kaki terendam air laut di pantai (0 = kering)
+func rendam(P: Vector3) -> float: return maxf(0.0, -1.5 - P.y) if P.x < -17000.0 and _rl.has_point(Vector2(P.x, P.z)) else 0.0
 var _kt := Vector2i(99999, 0); var _tt := PackedByteArray(); var _nt := 0
 func tinggi(x: float, z: float) -> float:
+	if x < -17000.0 and _rl.has_point(Vector2(x, z)):   # pasir pantai menurun sampai di bawah muka laut
+		var s: float = (x - _ld[0]) * _ld[2] + (z - _ld[1]) * _ld[3]
+		if s > 0.0 and absf((x - _ld[0]) * _ld[3] - (z - _ld[1]) * _ld[2]) < _ld[4]: return _landai.sample(s / _landai_p)
 	var k := Vector2i(floori(x / U), floori(z / U))
 	if k != _kt: _kt = k; var p: Bagian = petak.get(k); _tt = p.T if p and p.siap else PackedByteArray(); _nt = int(sqrt(_tt.size()))
 	if _nt == 0: return 0.0
@@ -92,6 +102,7 @@ func _bahan(n: String) -> Material:
 		"kaca_ruang": m = _shader("kaca_ruang", {}); m.render_priority = 2
 		"kaca_gedung": m = _shader("kaca_gedung", {})
 		"laut": m = _shader("laut", {})
+		"buih": m = _shader("buih", {}); m.render_priority = 1
 		_: push_error("bahan tidak dikenal: " + n)
 	bahan[n] = m; return m
 func _pasang(m: Mesh) -> void:
@@ -253,7 +264,7 @@ func _jendela_lampu() -> void:
 ## dua gambar saja untuk semua kilau dan halo lampu kota
 static func mm_lampu(n: int, sh: String) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; var q := QuadMesh.new(); q.size = Vector2(2, 2); mm.mesh = q; mm.instance_count = n
-	var h := MultiMeshInstance3D.new(); h.multimesh = mm; var m := ShaderMaterial.new(); m.shader = load("res://aset/shader/%s.gdshader" % sh); m.render_priority = 3; h.material_override = m; h.custom_aabb = AABB(Vector3(-6500, -10, -10500), Vector3(11000, 90, 14000)); h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return h
+	var h := MultiMeshInstance3D.new(); h.multimesh = mm; var m := ShaderMaterial.new(); m.shader = load("res://aset/shader/%s.gdshader" % sh); m.render_priority = 3; h.material_override = m; h.custom_aabb = AABB(Vector3(-19000, -10, -10500), Vector3(23500, 90, 20500)); h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return h
 func _cahaya() -> void:
 	var L: Array = D.lampu; kilau = mm_lampu(L.size() + 90, "kilau"); halo = mm_lampu(L.size() + 90, "halo"); add_child(kilau); add_child(halo); var i := 0
 	for l in L:
