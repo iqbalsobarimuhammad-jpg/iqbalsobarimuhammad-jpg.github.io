@@ -19,7 +19,7 @@ G0 = {UN[i]['name']: glob(i) for i in J}; IND = {n: next((UN[p]['name'] for p in
 def acc(k):
     a = U['accessors'][k]; v = U['bufferViews'][a['bufferView']]; n = {'SCALAR': 1, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}[a['type']]; assert a['componentType'] == 5126
     return np.frombuffer(UB, np.float32, a['count'] * n, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, n)
-PEMAIN = ('pemain', 'rp_pemain')
+PEMAIN = ('pemain', 'rp_pemain', 'rp_pemain2', 'rp_pemain3')
 PETA = {'pelvis': 'DEF-hips', 'spine_01': 'DEF-spine.001', 'spine_02': 'DEF-spine.002', 'spine_03': 'DEF-spine.003', 'neck_01': 'DEF-neck', 'head': 'DEF-head', 'Root': 'DEF-hips'}
 for a, A in (('l', 'L'), ('r', 'R')):
     for u, v in (('clavicle', 'shoulder'), ('upperarm', 'upper_arm'), ('lowerarm', 'forearm'), ('hand', 'hand'), ('thigh', 'thigh'), ('calf', 'shin'), ('foot', 'foot'), ('ball', 'toe')): PETA[f'{u}_{a}'] = f'DEF-{v}.{A}'

@@ -4,36 +4,60 @@ const WARNA := [Color(.010, .012, .015), Color(.80, .80, .78), Color(.42, .03, .
 ## [nama, harga, motif, warna kedua]
 const BAJU := {"kaos": ["Kaos polos", 0, 0, 1], "garis": ["Kaos garis", 85000, 1, 1], "dada": ["Kaos klub", 95000, 5, 1], "flanel": ["Kemeja flanel", 165000, 2, 0], "batik": ["Kemeja batik", 220000, 3, 11], "jaket": ["Jaket ojek", 180000, 4, 0]}
 const CELANA := [Color(1, 1, 1, 0), Color(.012, .014, .018), Color(.30, .24, .15), Color(.03, .05, .12), Color(.22, .22, .23), Color(.08, .11, .05)]
-const TOPI := {"": ["Tanpa topi", 0], "snap": ["Topi snapback", 75000], "balik": ["Topi dibalik", 75000], "bucket": ["Topi bucket", 90000], "kupluk": ["Kupluk", 60000], "peci": ["Peci hitam", 45000]}
+const TOPI := {"": ["Tanpa topi", 0], "snap": ["Topi snapback", 75000], "balik": ["Topi dibalik", 75000], "bucket": ["Topi bucket", 90000], "kupluk": ["Kupluk", 60000], "peci": ["Peci hitam", 45000], "kerudung": ["Kerudung", 55000]}
 const MATA := {"": ["Tanpa kacamata", 0], "hitam": ["Kacamata hitam", 80000], "bening": ["Kacamata baca", 65000]}
 const MASKER := {"": ["Tanpa masker", 0], "kain": ["Masker kain", 15000], "medis": ["Masker medis", 8000]}
-const RAMBUT := {"asli": ["Potongan sekarang", 0.0, 0], "cepak": ["Cepak", .5, 25000], "botak": ["Plontos", 1.0, 20000]}; const CAT_RAMBUT := [Color(0, 0, 0, 0), Color(.055, .022, .010), Color(.30, .165, .055), Color(.22, .022, .012), Color(.20, .21, .22), Color(.02, .07, .18)]
-const AWAL := {"baju": "kaos", "w": 0, "celana": 0, "topi": "", "wt": 0, "mata": "", "masker": "", "rambut": "asli", "cat": 0, "punya": ["kaos"]}
-var u: Node; var laci: Laci; var kios := ""; var _isi := Callable(); var pasangan := {}; var tempel: BoneAttachment3D; var _balik := Transform3D.IDENTITY; var _dulu := ""; var _k := {}
+const CAT_RAMBUT := [Color(0, 0, 0, 0), Color(.055, .022, .010), Color(.30, .165, .055), Color(.22, .022, .012), Color(.20, .21, .22), Color(.02, .07, .18), Color(.13, .055, .020), Color(.10, .006, .012), Color(.42, .10, .16), Color(.10, .03, .16), Color(.03, .14, .06), Color(.58, .56, .52)]
+const AWAL := {"baju": "kaos", "w": 0, "celana": 0, "topi": "", "wt": 0, "mata": "", "masker": "", "rambut": "asli", "cat": 0, "kulit": 3, "jenggot": "asli", "muka": {}, "badan": {}, "dasar": 0, "nama": "Dika", "jadi": false, "punya": ["kaos"]}
+var u: Node; var laci: Laci; var kios := ""; var _isi := Callable(); var pasangan := {}; var tempel: BoneAttachment3D; var _balik := Transform3D.IDENTITY; var _dulu := ""; var _coba := {}; var _awal := {}; var _pangkas := false
+static var NAMA := "Dika"; static var CEWEK := false; static var _rx: RegEx
+## tulisan cerita memanggil tokoh menurut nama dan tubuh yang dipilih; diri = kalimat tokoh sendiri (panggilan ke orang lain tidak ikut berubah)
+static func sapa(t: String, diri := false) -> String:
+	if CEWEK and not diri:
+		if _rx == null: _rx = RegEx.create_from_string("\\b(Mas|Bang|Abang)\\b(?! (?!Dika)[A-Z])")
+		var h := ""; var k := 0
+		for m in _rx.search_all(t): h += t.substr(k, m.get_start() - k) + {"Mas": "Mbak", "Bang": "Kak", "Abang": "Kakak"}[m.get_string(1)]; k = m.get_end()
+		t = (h + t.substr(k)).replace("kalau laki-laki saya", "kalau perempuan saya")
+	return t.replace("Dika", NAMA) if NAMA != "Dika" else t
 func siap(ut: Node) -> void: u = ut; pakai()
-func G() -> Dictionary: var g: Dictionary = AWAL.duplicate(true); g.merge(u.cerita.V.get("gaya", {}), true); return g
-func punya(n: String) -> bool: return n == "" or n in G().punya
-func ciri() -> String: var g := G(); return "%s %d %d %s %s %s %s %d" % [g.baju, g.w, g.celana, g.topi, g.mata, g.masker, g.rambut, g.cat]
+func simpanan() -> Dictionary: var g: Dictionary = AWAL.duplicate(true); g.merge(u.cerita.V.get("gaya", {}), true); return g
+## yang sedang dipakai; selama mencoba di toko = yang di cermin, belum tentu dibayar
+func G() -> Dictionary: return _coba if _coba.size() else simpanan()
+func punya(n: String) -> bool: return n == "" or n in simpanan().punya
+func ciri(g := G()) -> String: return "%s %d %d %s %s %s %s %d %s" % [g.baju, g.w, g.celana, g.topi, g.mata, g.masker, g.rambut, g.cat, g.jenggot]
+func nama() -> String: return str(G().nama)
+func cewek() -> bool: return Rupa.DASAR[int(G().dasar)].p
 ## muka tertutup: orang susah mengenali
 func tertutup() -> bool: var o: Orang = u.pemain.orang; return G().masker != "" or o.helm.visible
-func atur(k: String, v) -> void: var g := G(); g[k] = v; u.niaga.tulis("gaya", g); pakai()
+func atur(k: String, v) -> void:
+	var g := G(); g[k] = v
+	if _coba.is_empty(): u.niaga.tulis("gaya", g)
+	pakai()
 func pakai() -> void:
-	var g := G(); var o: Orang = u.pemain.orang; var b: Array = BAJU.get(g.baju, BAJU.kaos); var w: Color = WARNA[int(g.w) % WARNA.size()]; var c: Color = CELANA[int(g.celana) % CELANA.size()]
-	if o.asli:
-		var dua: Color = WARNA[b[3]] if b[3] != int(g.w) else WARNA[1 if int(g.w) != 1 else 0]; o.warna_asli(w, c); var m := o.badan; m.set_instance_shader_parameter("motif", float(b[2])); m.set_instance_shader_parameter("w_dua", dua); m.set_instance_shader_parameter("w_rambut", CAT_RAMBUT[int(g.cat) % CAT_RAMBUT.size()]); var ck := maxf(RAMBUT.get(g.rambut, RAMBUT.asli)[1], .5 if g.topi != "" else 0.0); m.set_instance_shader_parameter("cukur", ck); m.mesh = OrangAsli.ambil("rp_pemain")[0] if ck == 0 else OrangAsli.pangkas(1.05 if ck < 1 else 1.0)
-	else: o.warna(w, Color(.1, .1, .1), Color(.82, .59, .44), c if c.a > 0 else Color(.10, .14, .22))
-	_tempelkan(g)
+	var g := G().duplicate(); var i := int(g.dasar); NAMA = str(g.nama); CEWEK = Rupa.DASAR[i].p; var p: Pemain = u.pemain
+	if _pangkas: g.topi = ""; g.masker = ""; g.mata = ""
+	if Rupa.ada(i) and p.orang.jenis != Rupa.DASAR[i].m: p.ganti_orang(Rupa.DASAR[i].m); tempel = null; pasangan = {}; u.kelahi.lepas_alat()
+	var o := p.orang; kenakan(o, g); _tempelkan(g)
+static func kenakan(o: Orang, g: Dictionary) -> void:
+	var b: Array = BAJU.get(g.baju, BAJU.kaos); var w: Color = WARNA[int(g.w) % WARNA.size()]; var c: Color = CELANA[int(g.celana) % CELANA.size()]
+	if not o.asli: o.warna(w, Color(.1, .1, .1), Color(.82, .59, .44), c if c.a > 0 else Color(.10, .14, .22)); return
+	var dua: Color = WARNA[b[3]] if b[3] != int(g.w) else WARNA[1 if int(g.w) != 1 else 0]; o.warna_asli(w, c); var m := o.badan; m.set_instance_shader_parameter("motif", float(b[2])); m.set_instance_shader_parameter("w_dua", dua); Rupa.terapkan(o, g)
 # ---------------------------------------------------------------- topi, kacamata, masker menempel di tulang kepala
 func _tempelkan(g: Dictionary) -> void:
 	if tempel == null:
 		var r: Skeleton3D = u.pemain.orang.luwes.get_parent(); var i := -1; for b in r.get_bone_count(): if r.get_bone_name(b).replace("_", ".") == "DEF-head": i = b
 		tempel = BoneAttachment3D.new(); tempel.bone_name = r.get_bone_name(i); r.add_child(tempel); _balik = r.get_bone_global_rest(i).affine_inverse()
+	var letak := Rupa.letak(Rupa.DASAR[int(g.dasar)]) * Transform3D(Basis.from_scale(Vector3(1 + .075 * float(g.muka.get("lebar", 0.0)), 1, 1)), Vector3.ZERO) if u.pemain.orang.asli else Transform3D.IDENTITY
 	for k in ["topi", "mata", "masker"]:
-		var n: String = g[k]; if not pasangan.has(k) or pasangan[k][0] != n:
+		var n: String = g[k] if g[k] != "kerudung" else ""; if not pasangan.has(k) or pasangan[k][0] != n:
 			if pasangan.has(k) and pasangan[k][1]: pasangan[k][1].queue_free()
-			var m: MeshInstance3D = null; if n != "": m = MeshInstance3D.new(); m.mesh = bentuk(n); m.transform = _balik; tempel.add_child(m)
+			var m: MeshInstance3D = null; if n != "": m = MeshInstance3D.new(); m.mesh = bentuk(n); tempel.add_child(m)
 			pasangan[k] = [n, m]
-		var m_: MeshInstance3D = pasangan[k][1]; if m_: m_.material_override = _bahan(n, WARNA[int(g.wt) % WARNA.size()])
+		var m_: MeshInstance3D = pasangan[k][1]; if m_: m_.transform = _balik * letak * _longgar(k, g); m_.material_override = _bahan(n, WARNA[int(g.wt) % WARNA.size()])
+## topi dilonggarkan kalau rambutnya tebal
+func _longgar(k: String, g: Dictionary) -> Transform3D:
+	if k != "topi" or not Rupa.DASAR[int(g.dasar)].p or g.rambut != "asli": return Transform3D.IDENTITY
+	return Transform3D(Basis.from_scale(Vector3(1.10, 1.0, 1.06)), Vector3(0, .012, -.004))
 func _bahan(n: String, w: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.roughness = .85; m.albedo_color = Color.WHITE
 	match n:
@@ -94,34 +118,59 @@ func lemari(L: Laci) -> void:
 func buka_lemari() -> void: lemari(Laci.buka(u, "Lemari baju"))
 func pangkas(id: String) -> void:
 	if not _boleh_masuk(): return
-	_mulai(id, Niaga.TOKO[id][5]); _isi = _isi_pangkas; _isi.call()
+	_pangkas = true; _mulai(id, Niaga.TOKO[id][5]); _isi = _isi_pangkas; _isi.call()
 func _mulai(id: String, n: String) -> void:
-	kios = id; _dulu = ciri(); var k: Niaga.Kios = u.niaga.K[id]; var P := k.T * (Vector3(1.9, 0, -.4) if k.j == "baju" else Vector3(1.95, 0, .2)); u.pindah(P, k.g.rotation.y); laci = Laci.buka(u, n); laci.ditutup.connect(_selesai)
+	kios = id; _awal = simpanan(); _dulu = ciri(_awal); _coba = _awal.duplicate(true); pakai(); var k: Niaga.Kios = u.niaga.K[id]; var P := k.T * (Vector3(1.9, 0, -.4) if k.j == "baju" else Vector3(1.95, 0, .2)); u.pindah(P, k.g.rotation.y); laci = Laci.buka(u, n); laci.ditutup.connect(_selesai)
+## keluar toko: barang yang belum dibayar dilepas, warna dan barang milik sendiri tetap dipakai
 func _selesai() -> void:
-	if ciri() != _dulu and u.hukum.bintang > 0 and u.hukum.lihat > 2.0: u.hukum.mengecoh()
+	if _coba.size():
+		var g := _coba; var lepas := false
+		for z in _tagihan(): g[z[0]] = _awal[z[0]]; lepas = true
+		_coba = {}; _pangkas = false; u.niaga.tulis("gaya", g); pakai()
+		if lepas: u.pesan("Yang belum dibayar dilepas lagi.", 3)
+	if _dulu != "" and ciri() != _dulu and u.hukum.bintang > 0 and u.hukum.lihat > 2.0: u.hukum.mengecoh()
 	_dulu = ""; if not u.cerita.terikat() and u.hukum.bintang == 0 and kios != "": u.cerita.simpan_bebas()
 	kios = ""
-func _beli(k: String, n: String, harga: int) -> void:
-	if not punya(n):
-		if not u.niaga.bayar(harga): return
-		var g := G(); g.punya = g.punya + [n]; u.niaga.tulis("gaya", g)
-	atur(k, n); _isi.call()
+## [kunci, tulisan, harga] semua yang dicoba tapi belum dibayar
+func _tagihan() -> Array:
+	var L := []; if _coba.is_empty(): return L
+	for z in [["baju", BAJU], ["topi", TOPI], ["mata", MATA], ["masker", MASKER]]: if not punya(_coba[z[0]]): L.append([z[0], z[1][_coba[z[0]]][0], z[1][_coba[z[0]]][1]])
+	if _coba.rambut != _awal.rambut: L.append(["rambut", Rambut.GAYA[_coba.rambut][0], Rambut.GAYA[_coba.rambut][1]])
+	if int(_coba.cat) != int(_awal.cat): L.append(["cat", "Cat rambut" if int(_coba.cat) else "Kembali ke warna asli", 60000 if int(_coba.cat) else 20000])
+	if _coba.jenggot != _awal.jenggot: L.append(["jenggot", "Kumis dan jenggot", 15000])
+	return L
+func _total() -> int:
+	var n := 0
+	for z in _tagihan(): n += z[2]
+	return n
+func _bayar() -> void:
+	var L := _tagihan(); var n := _total(); if n == 0 or not u.niaga.bayar(n): return
+	for z in L: if z[0] in ["baju", "topi", "mata", "masker"]: _coba.punya = _coba.punya + [_coba[z[0]]]
+	_awal = _coba.duplicate(true); u.niaga.tulis("gaya", _coba.duplicate(true)); u._bunyi("klik"); u.pesan("Dibayar %s. Terima kasih!" % Layan.rp(n), 3); _isi.call()
+func _kasir() -> void:   # tombol bayar selalu di atas, menyebut totalnya
+	var L := _tagihan(); if L.is_empty(): laci.tulisan("Ketuk untuk mencoba di cermin. Uangmu baru berkurang kalau menekan Bayar.", 16); return
+	var b := laci.baris("bayar", "Bayar " + ", ".join(L.map(func(z): return z[1])), Layan.rp(_total()), _bayar); for n in ["normal", "hover"]: b.add_theme_stylebox_override(n, Dialog.gaya(Color(.13, .42, .30), 12, 13))
+	laci.baris("batal", "Batal, kembalikan seperti tadi", "", func(): _coba = _awal.duplicate(true); pakai(); _isi.call())
+func _coba_(k: String, v) -> void: atur(k, v); _isi.call()
 func _isi_toko(jualan: bool) -> void:
 	var g := G(); var geser := laci.gulir.scroll_vertical; laci.kosong(); laci.judul(Niaga.TOKO[kios][5] if kios != "" else "Lemari baju", u.niaga.uangmu() if jualan else "Pakai yang sudah kamu punya.")
-	for z in [["Baju", "baju", BAJU], ["Topi", "topi", TOPI], ["Kacamata", "mata", MATA], ["Masker", "masker", MASKER]]:
+	if jualan: _kasir()
+	else: laci.baris("rupa", "Ubah tokoh: muka, kulit, badan, nama", ">", func(): Pencipta.buka(u, false))
+	for z in [["Baju", "baju", BAJU], ["Topi dan kerudung", "topi", TOPI], ["Kacamata", "mata", MATA], ["Masker", "masker", MASKER]]:
 		laci.tulisan(z[0], 19, Kontrol.AKSEN)
-		for n in z[2]: if jualan or punya(n): laci.baris(z[1] + "_" + n, z[2][n][0], "dipakai" if g[z[1]] == n else ("punya" if punya(n) else Layan.rp(z[2][n][1])), _beli.bind(z[1], n, z[2][n][1]), false, g[z[1]] == n)
-		if z[1] == "baju": laci.tulisan("Warna baju", 17); laci.warna("wb", WARNA, int(g.w), func(i): atur("w", i); _isi.call()); laci.tulisan("Celana", 17); laci.warna("wc", [Color(.10, .16, .28)] + CELANA.slice(1), int(g.celana), func(i): atur("celana", i); _isi.call())
-		if z[1] == "topi" and g.topi not in ["", "peci"]: laci.tulisan("Warna topi", 17); laci.warna("wt", WARNA, int(g.wt), func(i): atur("wt", i); _isi.call())
+		for n in z[2]: if (jualan or punya(n)) and (n != "kerudung" or cewek()) and (n != "peci" or not cewek()): laci.baris(z[1] + "_" + n, z[2][n][0], ("dipakai" if punya(n) else "dicoba  " + Layan.rp(z[2][n][1])) if g[z[1]] == n else ("punya" if punya(n) else Layan.rp(z[2][n][1])), _coba_.bind(z[1], n), false, g[z[1]] == n)
+		if z[1] == "baju": laci.tulisan("Warna baju", 17); laci.warna("wb", WARNA, int(g.w), func(i): _coba_("w", i)); laci.tulisan("Celana", 17); laci.warna("wc", [Color(.10, .16, .28)] + CELANA.slice(1), int(g.celana), func(i): _coba_("celana", i))
+		if z[1] == "topi" and g.topi not in ["", "peci"]: laci.tulisan("Warna topi" if g.topi != "kerudung" else "Warna kerudung", 17); laci.warna("wt", WARNA, int(g.wt), func(i): _coba_("wt", i))
 	laci.tulisan("Masker dan helm menutup muka: orang lebih susah mengenalimu.", 16); laci.gulir.set_deferred("scroll_vertical", geser)
 func _isi_pangkas() -> void:
-	var g := G(); laci.kosong(); laci.judul(Niaga.TOKO[kios][5], u.niaga.uangmu()); laci.tulisan("Potongan", 19, Kontrol.AKSEN)
-	for n in RAMBUT: laci.baris("r_" + n, "Rapikan, tetap gondrong tipis" if n == "asli" else RAMBUT[n][0], "sekarang" if g.rambut == n else Layan.rp(maxi(RAMBUT[n][2], 15000)), _cukur.bind(n), g.rambut == n, g.rambut == n)
-	laci.tulisan("Cat rambut  Rp60.000", 19, Kontrol.AKSEN); laci.warna("cat", [Color(.02, .02, .02)] + CAT_RAMBUT.slice(1), int(g.cat), func(i): if i != int(G().cat) and u.niaga.bayar(60000 if i else 20000): atur("cat", i); _isi.call())
-	if g.topi != "": laci.tulisan("Topimu menutupi rambut.", 16); laci.baris("lepas", "Lepas topi", "", func(): atur("topi", ""); _isi.call())
-func _cukur(n: String) -> void:
-	if not u.niaga.bayar(maxi(RAMBUT[n][2], 15000)): return
-	atur("rambut", n); u._bunyi("klik"); _isi.call()
+	var g := G(); var geser := laci.gulir.scroll_vertical; laci.kosong(); laci.judul(Niaga.TOKO[kios][5], u.niaga.uangmu()); _kasir(); laci.tulisan("Potongan", 19, Kontrol.AKSEN)
+	for n in Rambut.GAYA: laci.baris("r_" + n, Rambut.GAYA[n][0], "sekarang" if _awal.rambut == n else Layan.rp(Rambut.GAYA[n][1]), _coba_.bind("rambut", n), false, g.rambut == n)
+	laci.tulisan("Cat rambut  Rp60.000", 19, Kontrol.AKSEN); laci.warna("cat", [Color(.02, .02, .02)] + CAT_RAMBUT.slice(1), int(g.cat), func(i): _coba_("cat", i))
+	if not cewek():
+		laci.tulisan("Kumis dan jenggot  Rp15.000", 19, Kontrol.AKSEN)
+		for n in Rupa.JENGGOT: laci.baris("j_" + n, Rupa.JENGGOT[n], "sekarang" if _awal.jenggot == n else "", _coba_.bind("jenggot", n), false, g.jenggot == n)
+	if _awal.topi != "": laci.tulisan("Topimu dilepas dulu selama dipangkas.", 16)
+	laci.gulir.set_deferred("scroll_vertical", geser)
 ## kamera di depan muka selagi memilih; rambut dari dekat, baju seluruh badan
 func kamera(_dt: float) -> bool:
 	if _dulu == "" or laci == null or not is_instance_valid(laci) or u.pilih_ != laci: return false

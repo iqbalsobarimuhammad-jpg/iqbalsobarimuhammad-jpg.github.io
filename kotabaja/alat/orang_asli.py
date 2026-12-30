@@ -6,8 +6,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import orang as 
 arg = lambda n: sys.argv[sys.argv.index(n) + 1]
 RP, TMP = arg('--rp'), arg('--mentah'); OR.OUT = os.path.join(os.path.dirname(OR.OUT), 'orang_rp'); os.makedirs(OR.OUT, exist_ok=True); os.makedirs(TMP, exist_ok=True); JN = OR.JN; GR.Badan.telunjuk = .96; GR.Badan.jempol = (.85, .05); GR.Badan.jok = (-.085, -.05); GR.Badan.bebas = .024; GR.Badan.telinga = np.array([-.012, -.032, -.050]); GR.Badan.hp = .36
 # nama: folder sumber, tinggi (m), sisa segitiga, jenis gerak
-DAFTAR = {'rp_pemain': ('manuel', 1.74, 1.0), 'rp_pria1': ('nathan', 1.76, .42), 'rp_pria2': ('manuel', 1.71, .40), 'rp_wanita': ('sophia', 1.63, .50), 'rp_hijab': ('posed', 1.62, .26)}
-for n, m in (('rp_pemain', 'pemain'), ('rp_pria1', 'pria1'), ('rp_pria2', 'pria2'), ('rp_wanita', 'wanita2')): OR.GERAK[n] = OR.GERAK[m]; OR.DIAM[n] = OR.DIAM[m]
+DAFTAR = {'rp_pemain': ('manuel', 1.74, 1.0), 'rp_pemain2': ('nathan', 1.76, 1.0), 'rp_pemain3': ('sophia', 1.65, 1.0), 'rp_pria1': ('nathan', 1.76, .42), 'rp_pria2': ('manuel', 1.71, .40), 'rp_wanita': ('sophia', 1.63, .50), 'rp_hijab': ('posed', 1.62, .26)}
+for n, m in (('rp_pemain', 'pemain'), ('rp_pemain2', 'pemain'), ('rp_pemain3', 'pemain'), ('rp_pria1', 'pria1'), ('rp_pria2', 'pria2'), ('rp_wanita', 'wanita2')): OR.GERAK[n] = OR.GERAK[m]; OR.DIAM[n] = OR.DIAM[m]
 PETA = {'root': 'DEF-hips', 'hip': 'DEF-hips', 'spine_01': 'DEF-spine.001', 'spine_02': 'DEF-spine.002', 'spine_03': 'DEF-spine.003', 'neck': 'DEF-neck', 'head': 'DEF-head'}
 for a, A in (('l', 'L'), ('r', 'R')):
     for u, v in (('shoulder', 'shoulder'), ('upperarm', 'upper_arm'), ('lowerarm', 'forearm'), ('hand', 'hand'), ('upperleg', 'thigh'), ('lowerleg', 'shin'), ('foot', 'foot'), ('ball', 'toe'), ('upperarm_twist', 'upper_arm'), ('lowerarm_twist', 'forearm'), ('upperleg_twist', 'thigh'), ('lowerleg_twist', 'shin')): PETA[f'{u}_{a}'] = f'DEF-{v}.{A}'
@@ -43,5 +43,12 @@ if jp:
     with open(OR.OUT + '/.kunci', 'w') as q: fcntl.flock(q, fcntl.LOCK_EX); g = json.load(open(f)) if os.path.exists(f) else {}; g.update(OR.INFO); json.dump(g, open(f, 'w'), sort_keys=True)
 N = OR.normal(V, T); ku = np.hstack([L.reshape(-1, 1) * 0 + T.reshape(-1, 1), np.round(uv[L.reshape(-1)] * 16384)]).astype(np.int64); u, i0, I = np.unique(ku, axis=0, return_index=True, return_inverse=True); v = T.reshape(-1)[i0]; UV = uv[L.reshape(-1)][i0] * [1, -1] + [0, 1]; k = np.argsort(-W[v], 1)[:, :4]; w = np.take_along_axis(W[v], k, 1); w /= np.maximum(w.sum(1, keepdims=True), 1e-9)
 I = I.reshape(-1, 3)[:, [0, 2, 1]]   # Godot: searah jarum jam
-lum = tekstur(nama, sumber); open(f'{TMP}/{nama}.raw', 'wb').write(b''.join([V[v].astype('<f4').tobytes(), N[v].astype('<f4').tobytes(), UV.astype('<f4').tobytes(), k.astype('<i4').tobytes(), w.astype('<f4').tobytes(), I.astype('<i4').tobytes()])); json.dump(dict(sumber=sumber, titik=len(v), segitiga=len(I), rangka=bool(jp), lum=lum), open(f'{TMP}/{nama}.json', 'w'))
+lum = tekstur(nama, sumber)
+def rambut_panjang():   # rambut Sophia terurai sampai dada: tandai titiknya supaya bisa diganti potongan lain
+    from PIL import Image, ImageFilter
+    w = Image.open(f'{TMP}/{nama}_w.png').convert('RGB').resize((1024, 1024)); a = (np.array(w, float) / 255) ** 2.2; k = np.array(Image.open(f'{TMP}/{nama}_k.png').convert('RGB'), float) / 255; l = a @ [.2126, .7152, .0722]; L = Image.fromarray((l.clip(0, 1) ** .45 * 255).astype(np.uint8)); r = np.array(L.filter(ImageFilter.GaussianBlur(3)), float); beda = np.array(Image.fromarray(np.abs(np.array(L, float) - r).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(6)), float)
+    m = ((l < .20) | (beda > 5)) & (k[..., 1] < .4) & (k[..., 2] < .4); m = np.array(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(9)).filter(ImageFilter.GaussianBlur(4)), float) / 255
+    p = V[v]; q = m[(UV[:, 1] * 1023).astype(int).clip(0, 1023), (UV[:, 0] * 1023).astype(int).clip(0, 1023)]; muka = ((p[:, 0] / .056) ** 2 + ((p[:, 1] - 1.522) / np.where(p[:, 1] > 1.522, .080, .088)) ** 2 < 1) & (p[:, 2] > .035); return ((q > .5) & ~muka & (p[:, 1] > 1.18) & (np.abs(p[:, 0]) < .20)).astype(np.uint8)
+RT = rambut_panjang().tobytes() if sumber == 'sophia' else b''
+open(f'{TMP}/{nama}.raw', 'wb').write(b''.join([V[v].astype('<f4').tobytes(), N[v].astype('<f4').tobytes(), UV.astype('<f4').tobytes(), k.astype('<i4').tobytes(), w.astype('<f4').tobytes(), I.astype('<i4').tobytes(), RT])); json.dump(dict(sumber=sumber, titik=len(v), segitiga=len(I), rangka=bool(jp), lum=lum, rambut=bool(RT)), open(f'{TMP}/{nama}.json', 'w'))
 print(nama, 'titik', len(v), 'segitiga', len(I), 'tinggi', round(V[:, 1].max(), 3), 'terang baju/celana', [round(x, 3) for x in lum])

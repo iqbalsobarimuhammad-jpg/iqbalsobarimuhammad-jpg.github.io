@@ -42,6 +42,7 @@ static func tangan(o: Orang) -> BoneAttachment3D:
 	if o.has_meta("tangan"): return o.get_meta("tangan")
 	var r: Skeleton3D = o.luwes.get_parent(); var a := BoneAttachment3D.new(); for b in r.get_bone_count(): if r.get_bone_name(b).replace("_", ".") == "DEF-hand.R": a.bone_name = r.get_bone_name(b)
 	r.add_child(a); o.set_meta("tangan", a); return a
+func lepas_alat() -> void: alat = {}; _pasang()   # badan pemain diganti: senjata dipasang ulang
 func _pasang() -> void:
 	var o: Orang = u.pemain.orang
 	for n in alat: alat[n].visible = false

@@ -6,10 +6,19 @@ func _initialize() -> void:
 	var asal: String = OS.get_cmdline_user_args()[0] + "/"; var kunci := Crypto.new().generate_random_bytes(24).hex_encode(); var f := FileAccess.open(TUJUAN + "kunci.gd", FileAccess.WRITE); f.store_string("extends RefCounted\nconst K := \"%s\"\n" % kunci); f.close(); var sudah := {}
 	for n in DirAccess.get_files_at(asal):
 		if not n.ends_with(".json"): continue
-		var nama := n.get_basename(); var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(asal + n)); var h := jaring(asal + nama + ".raw", int(j.titik), int(j.segitiga), j.rangka); h.lum = j.lum; h.sumber = j.sumber; tulis(nama, h, kunci)
+		var nama := n.get_basename(); var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(asal + n)); var h := jaring(asal + nama + ".raw", int(j.titik), int(j.segitiga), j.rangka); h.lum = j.lum; if j.get("rambut", false): h.rambut = _rambut(asal + nama + ".raw", int(j.titik), h)
+		h.sumber = j.sumber; tulis(nama, h, kunci)
 		if sudah.has(j.sumber): continue
-		sudah[j.sumber] = 1; tulis("t_" + j.sumber, {"w": gambar(asal + nama + "_w.png", Image.COMPRESS_SOURCE_SRGB, 1024 if nama == "rp_hijab" else 2048), "n": gambar(asal + nama + "_n.png", Image.COMPRESS_SOURCE_NORMAL, 1024 if j.sumber == "manuel" else 512), "k": gambar(asal + nama + "_k.png", Image.COMPRESS_SOURCE_GENERIC, 512)}, kunci)
+		sudah[j.sumber] = 1; tulis("t_" + j.sumber, {"w": gambar(asal + nama + "_w.png", Image.COMPRESS_SOURCE_SRGB, 1024 if nama == "rp_hijab" else 2048), "n": gambar(asal + nama + "_n.png", Image.COMPRESS_SOURCE_NORMAL, 512 if j.sumber == "posed" else 1024), "k": gambar(asal + nama + "_k.png", Image.COMPRESS_SOURCE_GENERIC, 512)}, kunci)
 	quit()
+## urutan titik berubah sewaktu LOD dibuat, jadi tandanya dicocokkan lewat letak titik
+func _rambut(p: String, n: int, h: Dictionary) -> PackedByteArray:
+	var f := FileAccess.open(p, FileAccess.READ); var P := f.get_buffer(n * 12).to_float32_array(); f.seek(f.get_length() - n); var r := f.get_buffer(n); var C := {}; for i in n: C[Vector3i((Vector3(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]) * 20000).round())] = r[i]
+	var o := PackedByteArray(); var hilang := 0
+	for q: Vector3 in h.a[Mesh.ARRAY_VERTEX]:
+		var k := Vector3i((q * 20000).round()); if not C.has(k): hilang += 1
+		o.append(C.get(k, 0))
+	print("titik rambut ", o.count(1), " dari ", o.size(), ", tidak ketemu ", hilang); return o
 func tulis(nama: String, isi: Dictionary, kunci: String) -> void:
 	var f := FileAccess.open_encrypted_with_pass(TUJUAN + nama + ".bin", FileAccess.WRITE, kunci); var b := var_to_bytes(isi); f.store_var([b.size(), b.compress(FileAccess.COMPRESSION_ZSTD)]); f.close(); print("kemas ", nama, " ", FileAccess.get_file_as_bytes(TUJUAN + nama + ".bin").size() / 1024, " KB")
 func gambar(p: String, s: int, maks: int) -> Array:

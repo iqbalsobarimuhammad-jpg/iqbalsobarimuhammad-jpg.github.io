@@ -1,0 +1,16 @@
+extends Node3D
+## alat lihat tokoh tanpa memuat kota: godot --path . res://uji/tokoh.tscn -- <keluaran.png> <kolom> <jarak kamera> <tinggi pusat> <json: [[jenis, sudut derajat, {gaya}], ...]>
+func _ready() -> void:
+	var a := OS.get_cmdline_user_args(); var e := WorldEnvironment.new(); var v := Environment.new(); v.background_mode = Environment.BG_COLOR; v.background_color = Color(.32, .35, .38); v.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; v.ambient_light_color = Color(.75, .8, .9); v.ambient_light_energy = .55; v.tonemap_mode = Environment.TONE_MAPPER_AGX; e.environment = v; add_child(e)
+	for z in [[Vector3(-30, -28, 0), 1.7], [Vector3(-12, 120, 0), .5]]: var l := DirectionalLight3D.new(); l.rotation_degrees = z[0]; l.light_energy = z[1]; l.shadow_enabled = z[1] > 1.0; l.directional_shadow_max_distance = 12; add_child(l)
+	var D: Array = JSON.parse_string(FileAccess.get_file_as_string(a[4])); var c := Camera3D.new(); add_child(c); c.fov = 22; c.current = true; var kol := int(a[1]); var n := D.size(); var U := Vector2i(1280 / kol, 0); U.y = int(U.x * (1.15 if float(a[2]) < 2.2 else 2.0)); var g := Image.create(U.x * kol, U.y * ceili(float(n) / kol), false, Image.FORMAT_RGB8); var R := RandomNumberGenerator.new(); get_window().size = U; get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	var bahan: Material = load("res://aset/shader/gabung.tres") if ResourceLoader.exists("res://aset/shader/gabung.tres") else StandardMaterial3D.new(); var simpan := {}
+	for i in n:
+		var d: Array = D[i]; R.seed = i * 7 + 1; var kunci := JSON.stringify([d[0], d[2], i if d[2].has("i") else 0]); var o: Orang = simpan.get(kunci)
+		if o == null: o = Orang.buat(d[0], bahan, R); add_child(o); if d.size() > 2 and d[2].size() and not d[2].has("i"): var tm := Time.get_ticks_usec(); Rupa.pasang(o, d[2]); print("bangun ", d[0], " ", (Time.get_ticks_usec() - tm) / 1000.0, " ms, helai ", (o.get_meta("helai") as MeshInstance3D).mesh.surface_get_array_index_len(0) / 3 if o.get_meta("berhelai", false) else 0)
+		simpan[kunci] = o; for x in simpan.values(): x.visible = x == o
+		if i == 0: print("ms ", Time.get_ticks_msec())
+		o.rotation.y = deg_to_rad(d[1]); o.main_("Diam", 0.0, 0); o.A.seek(.4, true); c.position = Vector3(0, float(a[3]) + .03, float(a[2])); c.look_at(Vector3(0, float(a[3]), 0))
+		for f in 4: await RenderingServer.frame_post_draw
+		var p := get_viewport().get_texture().get_image(); p.convert(Image.FORMAT_RGB8); p.resize(U.x, U.y); g.blit_rect(p, Rect2i(Vector2i.ZERO, U), Vector2i(i % kol, i / kol) * U)
+	g.save_png(a[0]); print("SELESAI"); get_tree().quit()

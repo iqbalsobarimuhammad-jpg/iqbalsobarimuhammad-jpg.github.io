@@ -75,7 +75,7 @@ func batal(t: String) -> void:
 	orang = null; fase = ""; tuju = null; teks = ""; saran = ""; _sisa = -1; _obr = []; O = {}; if pilar: pilar.visible = false
 	nyala_lagi()
 # ---- jalan ----
-func ucap(n: String, t: String) -> void: u.cerita.subjudul = [n, t, 5.5, Color(.80, .92, 1.0)]
+func ucap(n: String, t: String) -> void: u.cerita.subjudul = [n, Gaya.sapa(t), 5.5, Color(.80, .92, 1.0)]
 func _process(dt: float) -> void:
 	if u == null or u.kontrol == null: return
 	var c: Cerita = u.cerita; if c.subjudul.size() and not (c.aktif and c.L().has("obrolan")): c.subjudul[2] -= dt; if c.subjudul[2] <= 0: c.subjudul = []

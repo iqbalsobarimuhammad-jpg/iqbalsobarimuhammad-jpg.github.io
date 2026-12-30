@@ -38,7 +38,7 @@ func terapkan(S) -> void:
 	for k: String in S:
 		if not k.begins_with("+"): V[k] = S[k]; continue
 		var n := k.substr(1); V[n] = clampf(V[n] + S[k], 0, 100) if n == "nama" else V[n] + S[k]; nilai_berubah.emit(n, float(S[k]))
-func isi_teks(t: String) -> String: return t.replace("{bukti}", str(int(V.get("bukti", 0))))
+func isi_teks(t: String, siapa := "dika") -> String: return Gaya.sapa(t.replace("{bukti}", str(int(V.get("bukti", 0)))), siapa in ["dika", "udin"])
 func mulai(graf: Array, z: Rect2) -> void: _graf = graf; aman = z; visible = true; modulate.a = 1.0; _ke(0)
 func jalan() -> bool: return visible
 func _ke(i: int) -> void:
@@ -47,7 +47,7 @@ func _ke(i: int) -> void:
 	_i = i; var s: Dictionary = _graf[i]; terapkan(s.get("set")); for b in baris.get_children(): baris.remove_child(b); b.queue_free()
 	_pilihan = s.get("p", []).filter(func(p): return benar(V, p.get("if"))); var T: Dictionary = tokoh[s.s]; berbicara.emit(s.s)
 	kotak.visible = s.t != ""; baris.visible = _pilihan.size() > 0; _tunggu = .22
-	if s.t != "": nama.text = ("▣  " if T.get("hp", false) else "") + T.nama; nama.add_theme_color_override("font_color", Color(T.w[0], T.w[1], T.w[2])); isi.text = isi_teks(s.t); isi.visible_characters = 0; _huruf = 0; lanjut.modulate.a = 0
+	if s.t != "": nama.text = ("▣  " if T.get("hp", false) else "") + Gaya.sapa(T.nama, true); nama.add_theme_color_override("font_color", Color(T.w[0], T.w[1], T.w[2])); isi.text = isi_teks(s.t, s.s); isi.visible_characters = 0; _huruf = 0; lanjut.modulate.a = 0
 	for k in _pilihan.size(): var b := tombol(isi_teks(_pilihan[k].t)); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.custom_minimum_size.x = 700; baris.add_child(b); b.pressed.connect(pilih.bind(k))
 	_susun(); _susun.call_deferred()
 func pilih(k: int) -> void:

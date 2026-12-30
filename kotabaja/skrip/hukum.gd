@@ -29,7 +29,7 @@ func rebut(q) -> Kendaraan:   # kendaraan yang sedang berhenti di jalan, pengemu
 	salah(7, 6, k.global_position, 1, true, "%s kamu rebut dari yang punya." % Kendaraan.SIFAT[k.jenis][0]); u.radio.kabar("rebut", Kendaraan.SIFAT[k.jenis][0]); return k
 func _menabrak(kuat: float) -> void:
 	if not aktif or u.pemain.motor == null or _tabrak > 0: return
-	_tabrak = 2.0; if kuat > 7: u.nasib.terluka((kuat - 6) * (1.6 if u.pemain.motor.dua else .5))
+	_tabrak = 2.0; if kuat > 7 and not u.pemain.motor.dua: u.nasib.terluka((kuat - 6) * .8)   # naik motor: lukanya dihitung Tabrakan
 	var P: Vector3 = u.pemain.global_position; for i in u.lalu.jumlah: if u.lalu.K[i].k.position.distance_to(P) < 6.5 and kuat > 5: salah(2, 1, P, 1, kuat > 11, "Kamu menabrak kendaraan orang."); break
 func tertabrak(P: Vector3) -> void: salah(9, 7, P, 2 if bintang > 0 else 1, true, "Kamu menabrak orang!"); u.radio.kabar("tabrak")
 ## penampilan berganti waktu polisi kehilangan pandangan: ciri yang disiarkan sudah tidak cocok
@@ -41,7 +41,7 @@ func naikkan(n: int) -> void:
 	var b := clampi(bintang + n, 0, 5); if b > bintang: u.pesan("Polisi mencarimu.", 4)
 	bintang = b; lihat = 0.0
 func bersihkan() -> void:
-	bintang = 0; _khusus = false; _blokade = 4.0; lapor = -1; _lapor_n = 0; pegang = 0; for x in U: _buang(x)
+	bintang = 0; _pernah = false; _khusus = false; _blokade = 4.0; lapor = -1; _lapor_n = 0; pegang = 0; for x in U: _buang(x)
 	U.clear(); sirine.stop()
 func _buang(x: Unit) -> void:
 	if x.o: x.o.queue_free(); x.o = null
@@ -70,7 +70,7 @@ func _physics_process(dt: float) -> void:
 		if x.blok: continue
 		_gerak(x, dt, P, d); if x.o and u.kelahi.lawan(x.o) == null and _petugas(x, dt, P): kena = true
 	if U.size() and not sirine.playing: sirine.play()
-	lihat = 0.0 if terlihat or U.is_empty() else lihat + dt   # baru bisa lolos sesudah ada yang mengejar
+	_pernah = _pernah or terlihat; lihat = 0.0 if terlihat or U.is_empty() else lihat + dt * (1.0 if _pernah else .4)   # baru bisa lolos sesudah ada yang mengejar
 	if lihat > 9.0 + 5.0 * bintang: bersihkan(); u.pesan("Polisi kehilangan jejak. Aman, untuk sekarang.", 5); u.radio.kabar("lolos"); return
 	pegang = pegang + dt if kena else maxf(0, pegang - dt * .7)
 	if pegang > 1.3: tertangkap()
@@ -81,7 +81,7 @@ func _tambah(P: Vector3) -> void:
 		var t: Array = L[randi() % L.size()]; var d: Vector3 = t[2] - P; if d.length() < (85.0 if c < 40 else 70.0) or (c < 40 and d.length() < 130.0 and d.dot(h) > .3 * d.length()): continue
 		var ks: bool = bintang >= 5 and U.filter(func(x): return x.khusus).size() < 2; _mobil("safari" if ks else ("sedan" if U.size() % 3 != 1 else "matic"), t[2], atan2(d.z, -d.x), ks).v = 9.0; if ks and not _khusus: _khusus = true; u.pesan("Tim khusus diturunkan!", 5)
 		return
-var _khusus := false
+var _khusus := false; var _pernah := false   # polisi sudah pernah melihat pemain sejak dilaporkan
 func _mobil(j: String, A: Vector3, h: float, ks := false) -> Unit:
 		var x := Unit.new(); x.khusus = ks; x.k = Kendaraan.buat(j, u.dunia.gabung, Color(.012, .013, .016) if ks else Color(.84, .85, .87)); add_child(x.k); x.k.warna_dua(Color(.03, .03, .035) if ks else Color(.10, .16, .30)); x.k.satu(false); x.k.position = Vector3(A.x, u.dunia.tinggi(A.x, A.z), A.z); x.y = x.k.position.y; x.h = h; x.k.rotation.y = h
 		var b := AnimatableBody3D.new(); b.sync_to_physics = false; b.collision_layer = 4; b.collision_mask = 0; var s := CollisionShape3D.new(); s.shape = Kendaraan.kotak(j); s.position.y = s.shape.size.y / 2 + .1; b.add_child(s); x.k.add_child(b)

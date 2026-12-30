@@ -93,7 +93,8 @@ func _tombol(k: Node) -> Array: return k.find_children("*", "Button", true, fals
 func _sentuh(ukuran: String) -> void:   # "2712x1220" = bentuk layar HP
 	if ukuran: get_window().size = Vector2i(int(ukuran.split("x")[0]), int(ukuran.split("x")[1])); await t.tunggu(.3)
 	print("layar ", get_window().size, " ukuran ", get_viewport().get_visible_rect().size)
-	c.bebas(); c.buka_menu(); await t.tunggu(.5); var M := _tombol(c.menu); t.cek("menu: ada tombol", M.size() == 3 and M[-1].text == "Credit", M.size()); await _ketuk(_tengah(M[0])); await t.tunggu(.4)
+	c.bebas(); c.buka_menu(); await t.tunggu(.5); var M := _tombol(c.menu); t.cek("menu: ada tombol", M.size() == 3 and M[-1].text == "Credit", M.size()); await _ketuk(_tengah(M[0])); await t.tunggu(.8); t.cek("menu: Mulai membuka layar bikin tokoh", u.pilih_ is Pencipta); if u.pilih_ is Pencipta: await _ketuk(_tengah((u.pilih_ as Pencipta).laci.tutup_))
+	await t.tunggu(.8)
 	t.cek("menu: ketuk Mulai Bab 1", c.menu == null and c.kartu != null and c.aktif); await t.tunggu(1.0); await _ketuk(Vector2(640, 300)); await t.tunggu(.6)
 	t.cek("kartu judul: ketuk membuka percakapan", c.kartu == null and c.dlg.visible, c.i)
 	for q in [Vector2(640, 300), Vector2(640, 650), Vector2(120, 600), Vector2(1200, 60)]:   # di mana pun di layar, termasuk di atas kotak teks
@@ -159,7 +160,7 @@ func _main(n: int, awal := 0, henti := 0) -> void:   # "1" = dari awal; "1,0,13"
 				else: _setir(p)
 				diam = diam + 1 if absf(p.laju) < 1.1 and c.jarak > s.r and mundur <= 0 else 0
 				if diam == 90: mundur = 75; kali += 1; print("mundur di ", p.global_position, " langkah ", c.i, " ", p.arah, " ", p.masukan)   # mundur sebentar seperti pemain, lalu jalan lagi
-				if diam > 60 * 6 or kali > 12: t.cek("motor tersangkut, langkah %d" % c.i, false, [p.global_position, c.tuju, c.jarak, p.arah, p.masukan, p.gas, p.rem_, p.laju, p.get_slide_collision_count(), Array(c.lintas).slice(0, 5)]); return
+				if diam > 60 * 6 or kali > 12: t.cek("motor tersangkut, langkah %d" % c.i, false, [p.global_position, c.tuju, c.jarak, p.arah, p.masukan, p.gas, p.rem_, p.laju, p.get_slide_collision_count(), _yang_kena(p), Array(c.lintas).slice(0, 5)]); return
 			if p.motor and p.global_position.y < -1.5: t.cek("jatuh dari peta", false, p.global_position); return
 	t.cek("tamat, pilihan ke-%d" % (n + 1), c.tamat, "%d langkah, %.1f menit main, julukan \"%s\"" % [dilihat.size(), bingkai / 3600.0, c.gelar()]); t.cek("lanjut dari simpanan dicoba", uji_lanjut >= 1 or awal > 0, uji_lanjut)
 	var W := {}; for k in ["uang", "nama", "koneksi", "bukti", "ormas", "utang", "nota", "amplop", "calo", "rara", "tepat", "bintang"]: W[k] = c.V[k]
@@ -202,3 +203,6 @@ func _setir(p: Pemain) -> void:
 		return L[L.size() - 1]
 	var z: Vector2 = maju.call(3.2 + p.laju * .75) - a; var beda := wrapf(atan2(-z.y, z.x) - p.arah, -PI, PI); p.masukan = Vector2(clampf(-beda * 2.6, -1, 1), 0); var v := 17.0; var x: Vector2 = maju.call(24.0) - maju.call(12.0); var y: Vector2 = maju.call(40.0) - maju.call(26.0); v = minf(v, sqrt(55.0 / maxf(absf(x.angle_to(y)), .001))); v = minf(v, 2.0 + maxf(c.jarak - float(c.L().r) * .6, 0) * .5)
 	p.gas = 1.0 if p.laju < v and absf(beda) < .6 or p.laju < 4 else 0.0; p.rem_ = 1.0 if p.laju > v + 1.5 or (absf(beda) > .7 and p.laju > 7) else 0.0
+func _yang_kena(p: Pemain) -> Array:
+	var L := []; for i in p.get_slide_collision_count(): var k := p.get_slide_collision(i); var m := Tabrakan.pemilik(k.get_collider()); L.append([k.get_collider(), m.jenis if m else "", m.global_position if m else Vector3.ZERO, k.get_normal(), k.get_position()])
+	return L

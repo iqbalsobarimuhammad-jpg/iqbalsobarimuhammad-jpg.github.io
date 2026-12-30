@@ -46,7 +46,7 @@ func _uji() -> void:
 	# melaju di Tirtayasa menjauh dari bundaran
 	p.taruh(Vector3(112, 0, -5.4), 0.0); p.arah = -.62; p.gas = 1; await tunggu(3.0); cek("motor ngebut", p.laju > 9, p.laju); var h := p.arah; p.masukan = Vector2(1, 0); await tunggu(.35); cek("belok kanan", p.arah < h - .05, p.arah - h); p.masukan = Vector2.ZERO; p.gas = 0; p.rem_ = 1; await tunggu(2.2); cek("rem", absf(p.laju) < 2.4, p.laju); p.rem_ = 0; await tunggu(1.5)
 	# tabrak tembok ruko tegak lurus
-	var tembus := 0; var n := 0
+	var tembus := 0; var n := 0; utama.tabrakan.bisa_lempar = false
 	for d in _semua_dinding():
 		var A := Vector2(d[0], -d[1]); var B := Vector2(d[2], -d[3]); var m := (A + B) / 2
 		if A.distance_to(B) < 6 or m.distance_to(utama.dunia.pusat) > 200: continue
@@ -56,7 +56,7 @@ func _uji() -> void:
 		p.taruh(Vector3(mulai.x, 0, mulai.y), atan2(o.y, -o.x)); p.laju = 24; p.gas = 1; await tunggu(.7); n += 1; var j := (Vector2(p.global_position.x, p.global_position.z) - m).dot(o)
 		if j < 0 and absf((Vector2(p.global_position.x, p.global_position.z) - m).dot(t)) < A.distance_to(B) / 2: tembus += 1
 		if n >= 24: break
-	p.gas = 0; cek("tidak tembus tembok saat 86 km/jam", tembus == 0 and n >= 20, "%d dari %d" % [tembus, n]); p.laju = 0; var np: int = utama.parkir.size(); utama.tekan("turun"); utama.tekan("turun"); await tunggu(1.4); cek("turun motor", p.motor == null and p.orang.get_parent() == p and utama.parkir.any(func(z): return z.global_position.distance_to(p.global_position) < 2.5), [p.motor == null, p.orang.get_parent() == p, p.urusan, np, utama.parkir.size(), p.global_position])
+	p.gas = 0; utama.tabrakan.bisa_lempar = true; cek("tidak tembus tembok saat 86 km/jam", tembus == 0 and n >= 20, "%d dari %d" % [tembus, n]); p.laju = 0; var np: int = utama.parkir.size(); utama.tekan("turun"); utama.tekan("turun"); await tunggu(1.4); cek("turun motor", p.motor == null and p.orang.get_parent() == p and utama.parkir.any(func(z): return z.global_position.distance_to(p.global_position) < 2.5), [p.motor == null, p.orang.get_parent() == p, p.urusan, np, utama.parkir.size(), p.global_position])
 	p.taruh(Vector3(c.x + 500, 0, c.z), 0); await tunggu(.2); cek("batas wilayah", Vector2(p.global_position.x, p.global_position.z).distance_to(utama.dunia.pusat) < utama.dunia.radius + 1); p.taruh(Vector3(-20, 0, -60), 0)
 	# lalu lintas
 	await _uji_macet()

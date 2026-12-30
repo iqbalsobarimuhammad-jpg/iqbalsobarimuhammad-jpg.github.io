@@ -26,7 +26,7 @@ func _urutkan() -> void:
 		elif not sudah: sudah = true; for b in String(V.get("urut", "ABC")): U += A.filter(func(x): return x.get("blok", "") == b)
 	D.langkah = U
 func _isi_lain() -> void: u.bengkel.pasang(V.garasi); u.tarikan.pasang(V.tarikan); u.takdir.pasang(V.takdir); u.niaga.segar(); u.gaya.pakai(); u.sampingan.bubar(); _urutkan()
-func baru() -> void: _henti(); V = D["var"].duplicate(true); V.urut = URUT[randi() % URUT.size()] if urut_tetap == "" else urut_tetap; _isi_lain(); tamat = false; aktif = true; i = -1; motor = null; u.nasib.pasang({}); u.hukum.bersihkan(); u.tandai(null, ""); _maju()
+func baru(tokoh := {}) -> void: _henti(); V = D["var"].duplicate(true); V.gaya = tokoh.duplicate(true); V.urut = URUT[randi() % URUT.size()] if urut_tetap == "" else urut_tetap; _isi_lain(); tamat = false; aktif = true; i = -1; motor = null; u.nasib.pasang({}); u.hukum.bersihkan(); u.tandai(null, ""); _maju()
 func lanjut() -> bool:
 	var s := baca(berkas); if s.is_empty(): return false
 	_henti(); V = D["var"].duplicate(true); for k in s["var"]: if V.has(k): V[k] = s["var"][k]
@@ -36,8 +36,8 @@ func lanjut() -> bool:
 	aktif = true; _taruh(Vector3(p[0], p[1], p[2]), p[3])
 	if s.get("motor") != null: var q: Array = s.motor; _motor_di(Vector3(q[0], q[1], q[2]), q[3])
 	_mulai_langkah(false); return true
-func bebas() -> void:   # uang, nama, dan badan dibawa dari simpanan yang sama
-	_henti(); aktif = false; var s := baca(berkas); V = D["var"].duplicate(true); i = -1; tamat = false; if s.is_empty(): u.nasib.pasang({}); V0 = V.duplicate(true); _isi_lain(); return
+func bebas(tokoh := {}) -> void:   # uang, nama, dan badan dibawa dari simpanan yang sama
+	_henti(); aktif = false; var s := baca(berkas); V = D["var"].duplicate(true); i = -1; tamat = false; if s.is_empty(): V.gaya = tokoh.duplicate(true); u.nasib.pasang({}); V0 = V.duplicate(true); _isi_lain(); return
 	for k in s["var"]: if V.has(k): V[k] = s["var"][k]
 	_isi_lain()
 	i = int(s.langkah); tamat = s.get("tamat", false); V0 = V.duplicate(true); _jam_dari(s); u.hukum.bersihkan(); var p: Array = s.pos; _taruh(Vector3(p[0], p[1], p[2]), p[3])   # mulai lagi di tempat menyimpan
@@ -112,6 +112,7 @@ func L_sebelum() -> String: return D.langkah[i - 1].get("bonceng", "") if i > 0 
 func titik(t: Array) -> Array: return [t[0], u.dunia.tinggi_di(t[0], t[1], .5), t[1], t[2]] if t[0] is float else u.dunia.D.tempat[t[0]].titik[t[1]]
 func _taruh(p: Vector3, h: float) -> void:
 	var pm: Pemain = u.pemain
+	if pm.urusan in ["terpental", "bangkit"]: u.tabrakan.bubar()
 	if pm.motor or pm.urusan != "":   # turun paksa sebelum dipindah
 		if pm.motor: pm._lepas()
 		pm.urusan = ""; pm.tuju = null; pm.orang.helm.visible = false
@@ -157,7 +158,7 @@ func _process(dt: float) -> void:
 		match s.j:
 			"pergi", "bicara":
 				if jarak < s.r and absf(p.global_position.y - tuju.y) < 2.4:
-					if s.has("bonceng") and (p.motor == null or bonceng == null or bonceng.global_position.distance_to(p.global_position) > 4): saran = "Penumpangmu masih di motor"
+					if s.has("bonceng") and (p.motor == null or bonceng == null or bonceng.global_position.distance_to(p.global_position) > 4): saran = "Penumpangmu ikut jatuh. Naik lagi ke motormu" if bonceng and bonceng.get_parent() == u.tabrakan else "Penumpangmu masih di motor"
 					elif s.get("dua", false) and (p.motor == null or not p.motor.dua): saran = "Naik motor dulu. Penumpangnya mau dibonceng"
 					elif p.motor and not s.get("atas", false) and s.j == "bicara": saran = "Turun dulu dari kendaraan"
 					elif p.motor and absf(p.laju) > 3.0: saran = "Berhenti di sini"
@@ -180,7 +181,7 @@ func _obrolan(dt: float, s: Dictionary) -> void:
 	if not s.has("obrolan"): return
 	if u.pemain.motor and u.pemain.laju > 2.0 or _tob > 0.0: _tob += dt
 	if subjudul.size(): subjudul[2] -= dt; if subjudul[2] <= 0: subjudul = []
-	if _ob < s.obrolan.size() and _tob > 3.0 + _ob * 6.4: var b: Array = s.obrolan[_ob]; _ob += 1; subjudul = [D.tokoh[b[0]].nama, b[1], 6.0, Color(D.tokoh[b[0]].w[0], D.tokoh[b[0]].w[1], D.tokoh[b[0]].w[2])]
+	if _ob < s.obrolan.size() and _tob > 3.0 + _ob * 6.4: var b: Array = s.obrolan[_ob]; _ob += 1; subjudul = [Gaya.sapa(D.tokoh[b[0]].nama, true), Gaya.sapa(b[1], b[0] == "dika"), 6.0, Color(D.tokoh[b[0]].w[0], D.tokoh[b[0]].w[1], D.tokoh[b[0]].w[2])]
 # ---- tokoh ----
 func ada_di(x: float, z: float) -> bool:
 	for k in orang: if absf(orang[k].global_position.x - x) < .7 and absf(orang[k].global_position.z - z) < .7: return true
@@ -316,9 +317,15 @@ func buka_menu() -> void:
 	menu = _layar(Color(.02, .03, .045, .72)); u.kontrol.visible = false; var v := _tengah(menu, 560); _tulisan(v, "KOTA BAJA", 58, Kontrol.AKSEN); _tulisan(v, "Bab 1: Orang Dalam", 23, Color(.90, .92, .95)); var s := baca(berkas); if s.get("langkah", 0) < 0: s = {}
 	var P := []
 	if not s.is_empty() and not s.get("tamat", false): P.append(["Lanjut cerita", func(): lanjut(), Color(.13, .42, .30)])
-	P.append(["Mulai Bab 1" if s.is_empty() else "Ulang Bab 1 dari awal", func(): baru(), Color(.13, .42, .30) if s.is_empty() else Color(.13, .17, .23)]); P.append(["Jelajah bebas", func(): bebas(), Color(.13, .17, .23)]); if u.takdir.buku.size(): P.append(["Ending yang pernah kamu lihat", func(): _buka_ending(), Color(.13, .17, .23)])
+	P.append(["Mulai Bab 1" if s.is_empty() else "Ulang Bab 1 dari awal", func(): _bikin(baru), Color(.13, .42, .30) if s.is_empty() else Color(.13, .17, .23)]); P.append(["Jelajah bebas", func(): _mulai_bebas(), Color(.13, .17, .23)]); if u.takdir.buku.size(): P.append(["Ending yang pernah kamu lihat", func(): _buka_ending(), Color(.13, .17, .23)])
 	P.append(["Credit", func(): buka_credit(), Color(.13, .17, .23)])
 	for p in P: var b := Dialog.tombol(p[0], 26, p[2]); v.add_child(b); b.pressed.connect(func(): menu.queue_free(); menu = null; u.kontrol.visible = true; u._bunyi("klik"); p[1].call())
+## layar bikin tokoh dulu, sesudah Selesai baru mulai; tokoh dari simpanan lama jadi titik awalnya
+func _bikin(f: Callable) -> void:
+	var s := baca(berkas); V.gaya = s["var"].get("gaya", {}) if not s.is_empty() else {}; var p := Pencipta.buka(u, true); p.jadi.connect(func(g): f.call(g))
+func _mulai_bebas() -> void:
+	if baca(berkas).is_empty(): _bikin(bebas)
+	else: bebas()
 func _buka_ending() -> void:
 	var L := Laci.buka(u, "Ending yang pernah kamu lihat", "Main ulang dengan pilihan lain, ujungnya bisa lain."); L.ditutup.connect(buka_menu); for e in u.takdir.dilihat(): L.tulisan(e.judul, 22, Color(1, .86, .5)); L.tulisan(e.naskah[-1] if e.has("naskah") else "", 17)
 const CREDIT := [["Pembuat", "Iqbal%s\nCerita, ide, dan arahan. Dibuat bersama Claude Code."], ["Peta", "Bentuk jalan dan bangunan: © kontributor OpenStreetMap (ODbL), Overture Maps, Google Open Buildings (CC BY 4.0), Microsoft Buildings (ODbL)."], ["Orang", "Tubuh hasil pindai: Renderpeople. Tubuh lain: MakeHuman (CC0). Sebagian gerakan: Quaternius Universal Animation Library (CC0)."], ["Tekstur dan langit", "Poly Haven (CC0)."], ["Model", "Kendaraan, kereta, ekskavator, gedung, perabot, dan suara dibuat sendiri untuk game ini. Ukuran ekskavator mengikuti acuan dari pembuat game."], ["Mesin game", "Godot Engine (MIT), fisika Jolt (MIT)."], ["Catatan", "Cerita, tokoh, partai, ormas, perusahaan, sekolah, dan aplikasi di game ini karangan. Kemiripan dengan yang sungguhan cuma kebetulan."]]

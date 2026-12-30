@@ -83,4 +83,4 @@ func _draw() -> void:
 	_huruf(Vector2(aman.position.x + 2, aman.position.y + 226), info, 15, Color(.92, .95, .98), HORIZONTAL_ALIGNMENT_LEFT)
 	if waktu_pesan > 0: var w := Color(TINTA, minf(1, waktu_pesan)); _huruf(Vector2(L_.x / 2, aman.position.y + (212 if utama.tarikan.fase == "tawar" else 134 if utama.cerita and utama.cerita.aktif else 78)), teks_pesan, 23, w)
 var _segitiga := []
-func pesan(t: String, l := 3.5) -> void: teks_pesan = t; waktu_pesan = l
+func pesan(t: String, l := 3.5) -> void: teks_pesan = Gaya.sapa(t); waktu_pesan = l

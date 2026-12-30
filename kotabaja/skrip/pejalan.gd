@@ -16,6 +16,7 @@ class Isi:
 	var jatuh := 0.0
 	var jatuh_lama := 1.0
 	var takut := 0.0
+	var lemas := false   # sedang terpental (Tabrakan)
 	var pinjam := false   # sedang digerakkan Kelahi
 func siap(d: Dunia, u: Node) -> void:
 	dunia = d; utama = u; acak.seed = 5; var jalur := []
@@ -47,7 +48,7 @@ func _physics_process(dt: float) -> void:
 	for i in O.size():
 		var q: Isi = O[i]
 		if q.diam and not q.pinjam and (f + i) % 20 == 0: q.o.visible = q.o.position.distance_squared_to(pp) < 25600.0
-		if q.pinjam or not q.o.visible: continue
+		if q.pinjam or q.lemas or not q.o.visible: continue
 		var j := q.o.position.distance_to(pp); var ke := pp - q.o.position
 		if (f + i) % 20 == 0: q.o.A.active = j < 85.0; q.o.luwes.active = j < 16.0
 		if j < 16.0:   # melirik pemain
@@ -56,7 +57,7 @@ func _physics_process(dt: float) -> void:
 			q.jatuh -= dt; var b := smoothstep(0, .35, q.jatuh_lama - q.jatuh) * smoothstep(0, .9, q.jatuh); q.o.akar.rotation.x = -PI / 2 * b; q.o.akar.position.y = .12 * b; if q.jatuh <= 0: q.o.akar.rotation.x = 0; q.o.akar.position.y = 0; q.takut = 8.0
 			continue
 		if pm and absf(utama.pemain.laju) > 3.4 and j < lebar + 1.6 and absf(ke.y) < 1.5:   # ketabrak kendaraan pemain
-			var l: Vector3 = pm.global_transform.affine_inverse() * q.o.position; if absf(l.x) < Kendaraan.PANJANG[pm.jenis] + .25 and absf(l.z) < float(Kendaraan.LEBAR.get(pm.jenis, .35)) + .22 and not q.gaya.begins_with("Sitting"): jatuhkan(q); utama._bunyi("benturan", .5); utama.pemain.laju *= .82; utama.hukum.tertabrak(q.o.position); continue
+			var l: Vector3 = pm.global_transform.affine_inverse() * q.o.position; if absf(l.x) < Kendaraan.PANJANG[pm.jenis] + .25 and absf(l.z) < float(Kendaraan.LEBAR.get(pm.jenis, .35)) + .22 and not q.gaya.begins_with("Sitting"): jatuhkan(q); utama.tabrakan.orang(q, utama.pemain.depan() * utama.pemain.laju); utama._bunyi("benturan", .5); utama.pemain.laju *= .82; utama.pemain.oleng = .8 if pm.dua else 0.0; utama.pemain.guncang = .3; utama.hukum.tertabrak(q.o.position); continue
 		if q.diam: continue
 		if j > 105.0 and (f + i * 3) % 30 == 0: _sekitar(q, pp)
 		var t := (q.c.sample_baked(clampf(q.s + q.arah * .8, 0, q.c.get_baked_length())) - q.c.sample_baked(q.s)).normalized(); var h := 0.0; var mau := q.v; if q.takut > 0: q.takut -= dt; mau = 2.1; if ke.dot(t) > 0 and j < 14.0 and int(q.takut * 60) % 40 == 0: q.arah = -q.arah

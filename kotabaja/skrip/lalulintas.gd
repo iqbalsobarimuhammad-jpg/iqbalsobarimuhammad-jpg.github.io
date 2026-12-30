@@ -18,6 +18,16 @@ class Isi:
 	var setir := 0.0
 	var henti := 0.0
 	var lama := 0.0
+	var vo := Vector3.ZERO   # terdorong tabrakan: laju, geseran, putaran
+	var wo := 0.0
+	var off := Vector3.ZERO
+	var offr := 0.0
+	var kaget := 0.0
+	var geger := false
+	var roboh := false
+	var sisi := 1.0
+	var sudut := 0.0
+	var vs := 0.0
 func siap(d: Dunia, u: Node) -> void:
 	dunia = d; utama = u; acak.seed = 21
 	for r in d.D.rute:
@@ -58,23 +68,40 @@ func _physics_process(dt: float) -> void:
 		if batas < .3: q.diam += dt
 		else: q.diam = 0
 		if q.diam > (2.5 if q.silang else 9.0): batas = 2.5   # jangan macet selamanya; yang saling menunggu di persilangan gantian lebih cepat
+		if q.kaget > 0 or q.roboh: q.kaget -= dt; batas = 0; q.diam = 0; q.v = 0   # habis ditabrak: berhenti dulu
 		var lama := q.v; q.v = move_toward(q.v, batas, dt * (9.0 if batas < q.v else 2.6)); q.rem = q.v < lama - .02 or q.v < .3; q.s += q.v * dt
 		if q.s >= c.get_baked_length() - 1.0:
 			if not _lanjut(q): _ulang(q, pp)
 			continue
 		if (Engine.get_physics_frames() + i * 7) % 24 == 0 and P.distance_squared_to(pp) > LEPAS * LEPAS and _sekitar(q, pp, DEKAT): continue   # ikut pemain ke mana pun
 		var pr := q.k.as_ / 2; var a := c.sample_baked(q.s + pr); var b := c.sample_baked(maxf(q.s - pr, 0)); var t := (a - b).normalized(); var w := atan2(-t.z, t.x); var beda := wrapf(w - q.k.rotation.y, -PI, PI)
-		var z := (a + b) / 2 + Vector3(-t.z, 0, t.x) * q.geser - t * (q.k.poros + pr if not q.k.dua else 0.0); z.y = dunia.tinggi(z.x, z.z); q.k.position = z; q.k.rotation.y = w
+		var z := (a + b) / 2 + Vector3(-t.z, 0, t.x) * q.geser - t * (q.k.poros + pr if not q.k.dua else 0.0); if q.geger: z = _terdorong(q, z, t, dt); w += q.offr
+		z.y = dunia.tinggi(z.x, z.z); q.k.position = z; q.k.rotation.y = w
 		var dekat: bool = z.distance_squared_to(pp) < 1600.0; q.k.satu(not dekat)
 		var w_ := beda / maxf(dt, .001); q.setir = lerpf(q.setir, clampf(beda * 6.0, -.5, .5), .15)
 		if dekat: q.k.gelinding(q.v * dt, q.setir); q.k.rem(1.0 if q.rem else 0.0); q.k.ayun(dt, clampf((q.v - lama) / dt, -9, 5), clampf(w_ * q.v, -7, 7), q.v)
-		if q.k.dua:
+		if q.k.dua and not q.roboh:
 			q.k.miring.rotation.x = lerpf(q.k.miring.rotation.x, clampf(w_ * q.v / 9.8, -.5, .5) * -1.0, .09)
 			if dekat: q.henti = move_toward(q.henti, 1.0 if q.v < .7 else 0.0, dt * 4); q.orang.setang(q.k.jenis, q.henti > .5, q.setir)
 		if utama.gelap and z.distance_squared_to(pp) < 19600.0 and l < 46:
 			var L: Array = Kendaraan.LAMPU[q.k.jenis]; var de: float = L[0]
 			dunia.lampu_bebas(l, z + t * de + Vector3(0, L[1], 0), Color(1, .93, .8) * (1.0 if t.dot(utama.kamera.global_position - z) > 0 else 0.0), .8, 2.2 if not q.k.dua else 1.0); dunia.lampu_bebas(l + 1, z - t * de * 1.1 + Vector3(0, .85, 0), Color(1, .06, .03) * (.9 if t.dot(utama.kamera.global_position - z) < 0 else 0.0), .34, 1.6 if not q.k.dua else .7); l += 2
 	if utama.gelap: for i in range(l, 46): dunia.lampu_bebas(i, Vector3(0, -50, 0), Color.BLACK, 0)
+## geseran akibat ditabrak: meluncur dan berputar sampai habis tergesek, lalu pelan-pelan kembali ke lajurnya
+func _terdorong(q: Isi, z: Vector3, t: Vector3, dt: float) -> Vector3:
+	var j := q.vo.length()
+	if j > .02:
+		var ke := q.vo * dt; var P := q.k.position + Vector3(0, .6, 0); var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(P, P + ke + q.vo / j * float(Kendaraan.LEBAR.get(q.k.jenis, .4)), 2))
+		if h and h.normal.y < .7: var n := Vector3(h.normal.x, 0, h.normal.z).normalized(); q.vo = (q.vo - n * q.vo.dot(n) * 1.2) * .7; ke = q.vo * dt
+		var maju := maxf(ke.dot(t), -q.s); q.s += maju; z += t * maju; q.off += ke - t * ke.dot(t); q.vo = q.vo.move_toward(Vector3.ZERO, (5.2 if q.roboh else 7.0) * dt)
+	q.offr = clampf(q.offr + q.wo * dt, -2.4, 2.4); q.wo = move_toward(q.wo, 0, 3.2 * dt)
+	if q.roboh:
+		q.vs += q.sisi * (6.0 * sin(absf(q.sudut)) + .8) * dt; q.sudut += q.vs * dt; if absf(q.sudut) > Tabrakan.REBAH: q.sudut = Tabrakan.REBAH * q.sisi; q.vs *= -.22
+		Tabrakan.rebah(q.k, q.sudut)
+	elif q.kaget <= 0: q.off = q.off.move_toward(Vector3.ZERO, q.v * .30 * dt); q.offr = move_toward(q.offr, 0, q.v * .16 * dt); if q.off.length() < .01 and absf(q.offr) < .01: q.geger = false
+	return z + q.off
+func _biasa(q: Isi) -> void:
+	if q.geger or q.roboh: q.geger = false; q.vo = Vector3.ZERO; q.wo = 0; q.off = Vector3.ZERO; q.offr = 0; q.kaget = 0; q.vs = 0; q.sudut = 0; if q.roboh: q.roboh = false; Tabrakan.rebah(q.k, 0)
 ## taruh di jalan sekitar pemain, di luar pandangan atau cukup jauh. min_: jarak terdekat
 func _sekitar(q: Isi, pp: Vector3, min_: float) -> bool:
 	var L := titik2.sekitar(pp, JAUH); var n := L.size(); if n == 0: return false
@@ -98,4 +125,4 @@ func _ulang(q: Isi, pp: Vector3) -> void:
 		for o: Isi in K: if o != q and o.k.position.distance_to(p) < 6.5 + Kendaraan.PANJANG[o.k.jenis] + Kendaraan.PANJANG[q.k.jenis] * .3: ok = false
 		if ok: q.s = 0; q.v = 7; _pindah(q); return
 	q.s = 0; q.v = 0; _pindah(q)
-func _pindah(q: Isi, s := 0.0) -> void: q.k.position = rute[q.r].sample_baked(s); q.k.rotation.y = atan2(-(rute[q.r].sample_baked(s + 1).z - q.k.position.z), rute[q.r].sample_baked(s + 1).x - q.k.position.x); q.k.reset_physics_interpolation()
+func _pindah(q: Isi, s := 0.0) -> void: _biasa(q); q.k.position = rute[q.r].sample_baked(s); q.k.rotation.y = atan2(-(rute[q.r].sample_baked(s + 1).z - q.k.position.z), rute[q.r].sample_baked(s + 1).x - q.k.position.x); q.k.reset_physics_interpolation()
