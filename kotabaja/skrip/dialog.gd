@@ -8,7 +8,7 @@ static func tombol(t: String, u := 22, w := Color(.13, .17, .23, .96)) -> Button
 	var b := Button.new(); b.text = t; b.focus_mode = Control.FOCUS_NONE; b.add_theme_font_size_override("font_size", u); b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.add_theme_stylebox_override("normal", gaya(w, 12, 13)); b.add_theme_stylebox_override("hover", gaya(w.lightened(.10), 12, 13)); b.add_theme_stylebox_override("pressed", gaya(Color(.62, .42, .10, .98), 12, 13)); return b
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP; visible = false
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP; visible = false
 	kotak = PanelContainer.new(); kotak.add_theme_stylebox_override("panel", gaya(Color(.035, .045, .065, .90), 18, 20)); kotak.mouse_filter = MOUSE_FILTER_IGNORE; add_child(kotak)
 	var v := VBoxContainer.new(); v.mouse_filter = MOUSE_FILTER_IGNORE; v.add_theme_constant_override("separation", 6); kotak.add_child(v)
 	nama = Label.new(); nama.add_theme_font_size_override("font_size", 21); v.add_child(nama)

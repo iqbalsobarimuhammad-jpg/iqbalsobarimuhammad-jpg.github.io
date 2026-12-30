@@ -9,7 +9,7 @@ static func rp(n: int) -> String:
 	while s.length() > 3: r = "." + s.right(3) + r; s = s.left(-3)
 	return ("-" if n < 0 else "") + "Rp" + s + r
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP; visible = false; kotak = PanelContainer.new(); kotak.add_theme_stylebox_override("panel", Dialog.gaya(Color(.035, .045, .065, .92), 18, 20)); add_child(kotak)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP; visible = false; kotak = PanelContainer.new(); kotak.add_theme_stylebox_override("panel", Dialog.gaya(Color(.035, .045, .065, .92), 18, 20)); add_child(kotak)
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 24); kotak.add_child(h); var v := VBoxContainer.new(); v.custom_minimum_size.x = 300; v.add_theme_constant_override("separation", 8); h.add_child(v)
 	judul = Label.new(); judul.add_theme_font_size_override("font_size", 24); judul.add_theme_color_override("font_color", Kontrol.AKSEN); v.add_child(judul); daftar = Label.new(); daftar.add_theme_font_size_override("font_size", 22); daftar.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; daftar.size_flags_vertical = SIZE_EXPAND_FILL; v.add_child(daftar)
 	angka = Label.new(); angka.add_theme_font_size_override("font_size", 27); v.add_child(angka); var k := VBoxContainer.new(); k.add_theme_constant_override("separation", 12); h.add_child(k); kisi = GridContainer.new(); kisi.columns = 3; kisi.add_theme_constant_override("h_separation", 10); kisi.add_theme_constant_override("v_separation", 10); k.add_child(kisi); bawah = HBoxContainer.new(); bawah.alignment = BoxContainer.ALIGNMENT_END; bawah.add_theme_constant_override("separation", 10); k.add_child(bawah); get_viewport().size_changed.connect(_susun)

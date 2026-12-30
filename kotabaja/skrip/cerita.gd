@@ -256,7 +256,7 @@ func buka_menu() -> void:
 ## papan kecil di layar: tujuan, jarak, nilai, kabar, dan obrolan di jalan
 class Papan extends Control:
 	var c: Cerita; var F: Font
-	func _ready() -> void: set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; F = ThemeDB.fallback_font
+	func _ready() -> void: set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; F = ThemeDB.fallback_font
 	func _process(_d: float) -> void: visible = c.u != null and c.u.kontrol != null and (c.aktif or c.kabar.size() > 0); queue_redraw()
 	func _t(p: Vector2, t: String, n: int, w: Color, rata := 0) -> float:
 		var l := F.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, n).x; var q := p - Vector2(l * rata * .5, 0); draw_string_outline(F, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, n, 5, Color(0, 0, 0, .6)); draw_string(F, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, n, w); return l
