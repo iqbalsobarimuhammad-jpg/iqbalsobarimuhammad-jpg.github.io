@@ -1,7 +1,7 @@
-"""Mobil buatan sendiri: MPV, hatchback, angkot, pikap boks. Depan = +X."""
+"""Mobil buatan sendiri. Depan = +X. Sedan, sport, Bullet 70, Terra Safari, Cargo Master ada di mobil2.py."""
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from bantu import *
-def badan(nama, st, kaca, pilar, halus=2):
+def badan(nama, st, kaca, pilar, halus=2, lipat={}, lipat_i={}):
     """st: tiap potongan x -> 9 titik (y,z) dari bawah-tengah ke atap-tengah."""
     n = len(st); bm = bmesh.new(); mats = ['cat', 'kaca', 'plastik']; G = []
     for x, prof in st: G.append([bm.verts.new((x + (p[2] if len(p) > 2 else 0), p[0], p[1])) for p in prof])
@@ -18,6 +18,11 @@ def badan(nama, st, kaca, pilar, halus=2):
     for e in bm.edges:
         ms = {w.material_index for w in e.link_faces}
         if len(ms) > 1: e[cr] = .75
+    for i in range(n):   # garis bodi yang tegas: sepanjang mobil (lipat) dan melintang (lipat_i)
+        for j in range(m):
+            for q, a in ((G[i + 1][j] if i + 1 < n else None, lipat.get(j, 0)), (G[i][j + 1] if j + 1 < m else None, lipat_i.get(i, 0))):
+                e = q and a and bm.edges.get((G[i][j], q))
+                if e: e[cr] = max(e[cr], a)
     me = bpy.data.meshes.new(nama); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); [me.materials.append(mat(k)) for k in mats]
     o = bpy.data.objects.new(nama, me); bpy.context.scene.collection.objects.link(o)
     r = o.modifiers.new('cermin', 'MIRROR'); r.use_axis = (False, True, False); r.use_clip = True; r.merge_threshold = .004
@@ -26,8 +31,12 @@ def potong(o, pusat, r, lebar):
     for x, z in pusat:
         bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=lebar, vertices=28, location=(x, 0, z), rotation=(math.pi / 2, 0, 0)); c = bpy.context.object; c.data.materials.append(mat('plastik'))
         b = o.modifiers.new('p', 'BOOLEAN'); b.object = c; b.operation = 'DIFFERENCE'; b.solver = 'EXACT'; b.material_mode = 'TRANSFER'; c.hide_render = True
-def roda(nama, r, w, gaya=5, kap=False):
-    k = Rakit(nama); T = Matrix.Rotation(-math.pi / 2, 4, 'X')
+def roda(nama, r, w, gaya=5, lumpur=False):
+    k = Rakit(nama)
+    if lumpur:   # kembang ban besar untuk medan berat
+        for i in range(22):
+            for s in (1, -1): a = 2 * math.pi * (i + .5 * (s > 0)) / 22; k.kotak((0, 0, 0), (.034, w * .50, r * .16), 'ban', Matrix.Rotation(a, 4, 'Y') @ Matrix.Translation((r * .995, s * w * .27, 0)) @ Matrix.Rotation(s * .35, 4, 'X'))
+    T = Matrix.Rotation(-math.pi / 2, 4, 'X')
     q = r * .66
     k.putar([(q, -w * .42), (r * .93, -w * .5), (r, -w * .36), (r, w * .36), (r * .93, w * .5), (q, w * .42), (q * .95, w * .3), (q * .95, -w * .42), (q, -w * .42)], 'ban', 26, T)
     k.putar([(q, w * .43), (q * .92, w * .40), (q * .88, w * .12)], 'velg', 26, T); k.putar([(q * .9, w * .1), (.001, w * .1)], 'plastik', 20, T); k.putar([(r * .13, w * .36), (r * .11, w * .42), (.001, w * .42)], 'velg', 10, T)
@@ -43,6 +52,8 @@ def tempel(o, vs, fs, m, tebal=.012, halus=False, bagi=3):
     if bagi: bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=bagi, use_grid_fill=True)
     me = bpy.data.meshes.new('t'); bm.to_mesh(me); bm.free(); me.materials.append(mat(m)); t = bpy.data.objects.new('t', me); bpy.context.scene.collection.objects.link(t)
     s = t.modifiers.new('s', 'SHRINKWRAP'); s.target = o; s.wrap_method = 'NEAREST_SURFACEPOINT'; s.wrap_mode = 'ABOVE_SURFACE'; s.offset = tebal
+    if all(abs(v[2] - 2.2) < 1e-6 for v in vs) or (len(vs) < 8 and all(abs(v[1] - 1.3) < 1e-6 for v in vs)):   # panel atas dan samping dijatuhkan lurus, tidak meloncat ke kaca
+        s.wrap_method = 'PROJECT'; s.use_positive_direction = False; s.use_negative_direction = True; s.use_project_x = False; s.use_project_z = abs(vs[0][2] - 2.2) < 1e-6; s.use_project_y = not s.use_project_z
     k = t.modifiers.new('c', 'MIRROR'); k.use_axis = (False, True, False)
     for p in me.polygons: p.use_smooth = True
     return t
@@ -58,7 +69,7 @@ def garis(pts, l=.012):
 def buat(j):
     bersih(); k = Rakit(j['nama'])
     if 'st' in j:
-        o = badan('badan', j['st'], j['kaca'], j['pilar']); bpy.context.view_layer.update(); T = []
+        o = badan('badan', j['st'], j['kaca'], j['pilar'], 2, j.get('lipat', {}), j.get('lipat_i', {})); bpy.context.view_layer.update(); T = []
         polos = o.copy(); polos.data = o.data; bpy.context.scene.collection.objects.link(polos); polos.modifiers['halus'].levels = 3
         for vs, fs, m, *r in j['tempel']: T.append(tempel(polos, vs, fs, m, *(r or [.008])))
         for a in j['as']:
@@ -69,7 +80,7 @@ def buat(j):
     if 'tambah' in j: j['tambah'](k)
     b = k.jadi(sudut=35); obs = [b]
     for i, a in enumerate(j['as']):   # (x, z[, jari-jari, lebar, jarak tengah])
-        r, w, t = a[2:] if len(a) > 2 else (j['r'], j['w'], j['t']); rd = roda('roda', r, w, j.get('gaya', 5))
+        r, w, t = a[2:] if len(a) > 2 else (j['r'], j['w'], j['t']); rd = roda('roda', r, w, j.get('gaya', 5), j.get('lumpur', False))
         for s in (1, -1):
             q = rd.copy(); q.name = f"roda_{'dbc'[i]}{'ka' if s < 0 else 'ki'}"; bpy.context.scene.collection.objects.link(q); q.location = (a[0], s * t, a[1])
             if s < 0: q.data = q.data.copy(); q.data.transform(Matrix.Rotation(math.pi, 4, 'Z'))
@@ -179,29 +190,6 @@ def truk():
         for y in (-.93, .93): k.kotak((-.2, y, .52), (1.5, .03, .22), 'plastik')
     return dict(nama='truk', st=st, kaca=g, pilar=p, tempel=t, **{'as': [(1.42, .38), (-1.45, .38)]}, r=.38, w=.24, t=.74, gaya=8, tambah=boks, kabin=dict(pose='tinggi', x=1.05, y=.39, lebar=.80, ruang=(.60, 1.98), pintu=(.98, 1.78, .60, 1.88), dalam=1.17, dinding=1.85, dasbor=1.80, dasbor_z=1.15), ukuran=(2.7, .95, 2.72), kotak=[((1.86, 1.0, 1.42), (.06, .16, .34), 'plastik', .025), ((2.16, 0, .50), (.1, 1.66, .2), 'plastik', .03)])
 def muka(z0, z1, x, y0, y1): return [(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], [(0, 1, 2, 3)]
-def sedan(taksi=False):
-    st = [(-2.24, kap(.64, .46, .70, .78, .90, .60, .34)), (-2.12, kap(.78, .42, .82, .90, .985, .72, .28)), (-1.66, pot(.80, .40, .85, .945, 1.02, .72, gelas=1.005)), (-1.00, pot(.80, .38, .86, .94, 1.415, .57)), (-.62, pot(.80, .38, .86, .93, 1.455, .58)), (-.26, pot(.80, .38, .86, .925, 1.462, .585)), (-.17, pot(.80, .38, .86, .925, 1.46, .585)), (.36, pot(.80, .38, .86, .91, 1.415, .57)), (1.16, pot(.80, .39, .855, .89, .955, .74, gelas=.94)),
-          (1.28, kap(.80, .40, .85, .87, .945, .74)), (1.78, kap(.78, .42, .83, .78, .86, .72, .26)), (2.10, kap(.70, .44, .77, .68, .75, .62, .28)), (2.22, kap(.58, .46, .62, .60, .66, .50, .32))]
-    g = {(i, 5) for i in (2, 3, 4, 6, 7)} | {(2, 6), (2, 7), (7, 6), (7, 7)}
-    t = [([(2.32, .40, .62), (2.32, .62, .62), (1.88, .95, .70), (1.82, .95, .78), (2.04, .74, .78), (2.27, .44, .705)], [(0, 1, 4, 5), (1, 2, 3, 4)], 'lampu_depan', .012), ([(-2.34, .42, .74), (-2.2, .82, .74), (-2.0, .95, .78), (-2.3, .44, .90), (-2.16, .82, .92), (-2.0, .95, .92)], [(0, 1, 4, 3), (1, 2, 5, 4)], 'lampu_belakang', .02), (*muka(.56, .70, 2.45, 0, .36), 'plastik', .008), (*muka(.34, .47, 2.45, 0, .52), 'plastik', .006), (*muka(.695, .712, 2.45, 0, .38), 'krom', .014), (*muka(.47, .57, 2.45, 0, .23), 'pelat', .02), (*muka(.60, .71, -2.5, 0, .23), 'pelat', .02), (*muka(.82, .845, -2.5, 0, .40), 'krom', .012),
-         (*garis([(1.08, .90), (1.02, .62), (.96, .37)]), 'plastik', .004), (*garis([(-.215, .93), (-.215, .37)]), 'plastik', .004), (*garis([(-1.12, .95), (-1.16, .8), (-.96, .56), (-.88, .37)]), 'plastik', .004), (*garis([(.96, .37), (-.88, .37)]), 'plastik', .004), (*garis([(-1.62, .965), (1.05, .925)], .016), 'krom', .006), (*quad(.10, .78, .28, .803, 1.2), 'krom', .03), (*quad(-.86, .79, -.68, .813, 1.2), 'krom', .03)]
-    K = [((.90, .945, .96), (.13, .19, .12), 'cat', .035), ((-2.20, 0, .42), (.10, .9, .08), 'plastik', .02)]
-    if taksi: t += [(*quad(-1.0, .56, .94, .70, 1.2), 'strip', .005)]; K += [((-.30, 0, 1.535), (.17, .46, .13), 'lampu_hangat', .03), ((-.30, 0, 1.475), (.22, .52, .03), 'plastik', .01)]
-    return dict(nama='taksi' if taksi else 'sedan', st=st, kaca=g, pilar={(5, 5)}, tempel=t, **{'as': [(1.36, .315), (-1.34, .315)]}, r=.315, w=.21, t=.745, gaya=5 if not taksi else 10, kabin=dict(pose='mobil', x=-.10, y=.37, lebar=.77, ruang=(-1.45, 1.0), pintu=(-.215, .95, .385, 1.385), dalam=.89, baris=[-.98], dasbor_z=.87, dz=-.05), ukuran=(2.25, .88, 1.48), kotak=K)
-def balap():
-    st = [(-2.20, kap(.72, .40, .80, .76, .90, .66, .30)), (-2.08, kap(.86, .34, .93, .84, .955, .78, .22)), (-1.50, pot(.88, .30, .965, .85, .985, .76, .18, gelas=.965)), (-.62, pot(.88, .28, .955, .80, 1.165, .55, .16)), (-.42, pot(.88, .28, .945, .79, 1.185, .555, .16)), (-.34, pot(.88, .28, .94, .785, 1.188, .555, .16)), (.10, pot(.88, .28, .935, .77, 1.165, .55, .16)), (1.02, pot(.88, .28, .945, .75, .815, .76, .16, gelas=.80)),
-          (1.16, kap(.88, .28, .95, .745, .80, .76, .16)), (1.72, kap(.87, .30, .945, .66, .70, .74, .18)), (2.08, kap(.80, .30, .87, .52, .57, .62, .2)), (2.24, kap(.62, .30, .68, .42, .47, .46, .24))]
-    g = {(i, 5) for i in (3, 5, 6)} | {(2, 6), (2, 7), (6, 6), (6, 7)}
-    t = [([(2.25, .46, .50), (2.12, .74, .53), (1.80, .92, .60), (1.72, .92, .645), (1.98, .74, .60), (2.12, .48, .555)], [(0, 1, 4, 5), (1, 2, 3, 4)], 'lampu_depan', .012), ([(-2.4, .20, .80), (-2.3, .80, .80), (-2.05, .98, .78), (-2.05, .98, .84), (-2.3, .80, .86), (-2.4, .20, .86)], [(0, 1, 4, 5), (1, 2, 3, 4)], 'lampu_belakang', .018), (*muka(.26, .40, 2.45, 0, .60), 'plastik', .008), (*muka(.36, .56, -2.5, 0, .62), 'plastik', .008), (*muka(.60, .71, -2.5, 0, .23), 'pelat', .02), (*muka(.40, .50, 2.45, 0, .22), 'pelat', .02),
-         (*garis([(.96, .76), (.92, .5), (.84, .30)]), 'plastik', .004), (*garis([(-.38, .80), (-.44, .55), (-.36, .30)]), 'plastik', .004), ([(-.52, .99, .72), (-.95, .99, .76), (-1.02, .99, .56), (-.62, .99, .50)], [(0, 1, 2, 3)], 'plastik', .006), (*quad(-.30, .66, -.12, .68, 1.2), 'plastik', .02), ([(1.05, 0, 1.0), (1.05, .16, 1.0), (2.2, .10, 1.0), (2.2, 0, 1.0)], [(0, 1, 2, 3)], 'strip', .006), ([(-1.55, 0, 1.3), (-1.55, .16, 1.3), (-2.1, .16, 1.3), (-2.1, 0, 1.3)], [(0, 1, 2, 3)], 'strip', .006)]
-    def sayap(k):
-        k.kotak((-2.02, 0, 1.17), (.26, 1.62, .025), 'plastik', Matrix.Rotation(.10, 4, 'Y'), bevel=.008)
-        for y in (.56, -.56): k.kotak((-1.98, y, 1.06), (.14, .02, .22), 'plastik')
-        for y in (.80, -.80): k.kotak((-2.03, y, 1.16), (.28, .02, .12), 'plastik')
-        for y in (.42, .54, -.42, -.54): k.pipa([(-2.0, y, .30), (-2.27, y, .30)], .045, 'krom', 12)
-        for y in (.92, -.92): k.kotak((0, y, .24), (1.7, .07, .07), 'plastik', bevel=.02)
-        k.kotak((2.16, 0, .25), (.20, 1.35, .025), 'plastik', bevel=.008)
-    return dict(nama='balap', st=st, kaca=g, pilar={(4, 5)}, tempel=t, **{'as': [(1.38, .335), (-1.36, .345, .345, .29, .80)]}, r=.335, w=.25, t=.81, gaya=10, tambah=sayap, kabin=dict(pose='rendah', x=-.12, y=.36, lebar=.82, ruang=(-.75, .95), pintu=(-.38, .88, .30, 1.10), dalam=.76, dasbor=.62, dasbor_z=.72, dinding=.80), ukuran=(2.27, .97, 1.24), kotak=[((.78, 1.0, .85), (.12, .20, .10), 'cat', .03)])
 def pikap():
     D = .10; q = lambda *a, **k: pot(*[v + (D if i in (1, 3, 4) else 0) for i, v in enumerate(a[:6])], .24 + D * 1.6, **{x: v + D for x, v in k.items()}); r = lambda *a: kap(*[v + (D if i in (1, 3, 4) else 0) for i, v in enumerate(a[:6])], a[6] + D * 1.4)
     st = [(-.72, q(.80, .42, .85, .96, 1.58, .60)), (-.64, q(.81, .41, .87, .96, 1.64, .62)), (-.52, q(.81, .41, .87, .96, 1.655, .625)), (-.44, q(.81, .41, .87, .955, 1.655, .625)), (.30, q(.81, .41, .87, .94, 1.61, .61)), (1.02, q(.81, .42, .87, .93, .995, .76, gelas=.98)), (1.14, r(.81, .42, .87, .92, .99, .76, .26)), (1.86, r(.80, .44, .86, .88, .94, .75, .28)), (2.20, r(.76, .46, .81, .80, .87, .66, .30)), (2.32, r(.66, .48, .70, .70, .76, .54, .34))]
@@ -262,7 +250,8 @@ def forklift():
         return k.jadi(sudut=35)
     return dict(nama='forklift', **{'as': [(.72, .34, .34, .22, .50), (-.80, .27, .27, .18, .44)]}, r=.34, w=.22, t=.5, gaya=6, tambah=isi, garpu=garpu, belok=[1], kabin=dict(pose='tinggi', x=-.16, y=0, lebar=.40, ruang=(.05, .55), sebelah=False, dasbor=0), ukuran=(1.35, .60, 2.2), kotak=[])
 WARNA['boks'] = ((.75, .76, .77), .2, .45, 0)
-WARNA['strip'] = ((.1, .2, .5), .1, .3, 0); SEMUA = dict(mpv=mpv, hatch=hatch, angkot=angkot, truk=truk, sedan=sedan, taksi=lambda: sedan(True), balap=balap, pikap=pikap, bus=bus, tronton=tronton, forklift=forklift)
+WARNA['strip'] = ((.1, .2, .5), .1, .3, 0); import mobil2 as M2
+SEMUA = dict(bullet=M2.bullet, safari=M2.safari, cargo=M2.cargo, mpv=mpv, hatch=hatch, angkot=angkot, truk=truk, sedan=M2.sedan, taksi=lambda: M2.sedan(True), balap=M2.balap, pikap=pikap, bus=bus, tronton=tronton, forklift=forklift)
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
     n = a[0]; j = SEMUA[n](); obs = buat(j)

@@ -1,12 +1,12 @@
 class_name Kendaraan extends Node3D
 ## Jaring mobil/motor yang sudah digabung. Muka menghadap +X seperti modelnya. Data mobil (roda, kabin) ditulis oleh alat/mobil.py.
 static var RODA := {"matic": [["roda_d", .64, .265, 0], ["roda_b", -.62, .265, 0]], "listrik": [["roda_d", .64, .255, 0], ["roda_b", -.62, .255, 0]], "bebek": [["roda_d", .66, .285, 0], ["roda_b", -.62, .285, 0]], "sport": [["roda_d", .70, .30, 0], ["roda_b", -.68, .30, 0]]}
-static var LAMPU := {"matic": [.75, .82, 0.0], "listrik": [.72, .845, 0.0], "bebek": [.72, .84, 0.0], "sport": [.8, .82, 0.0], "mpv": [2.1, .72, .72], "hatch": [1.8, .7, .68], "angkot": [1.9, .75, .62], "truk": [2.15, .85, .72], "sedan": [2.15, .70, .72], "taksi": [2.15, .70, .72], "balap": [2.1, .57, .75], "pikap": [2.3, .84, .74], "bus": [3.75, .82, .74], "tronton": [4.1, .78, .86], "forklift": [.66, 1.98, .37]}
+static var LAMPU := {"matic": [.75, .82, 0.0], "listrik": [.72, .845, 0.0], "bebek": [.72, .84, 0.0], "sport": [.8, .82, 0.0], "mpv": [2.1, .72, .72], "hatch": [1.8, .7, .68], "angkot": [1.9, .75, .62], "truk": [2.15, .85, .72], "sedan": [2.15, .70, .72], "taksi": [2.15, .70, .72], "balap": [2.15, .57, .78], "bullet": [2.46, .70, .60], "safari": [2.22, .90, .62], "cargo": [2.8, .92, .74], "pikap": [2.3, .84, .74], "bus": [3.75, .82, .74], "tronton": [4.1, .78, .86], "forklift": [.66, 1.98, .37]}
 static var PANJANG := {"matic": 1.0, "listrik": 1.0, "bebek": 1.0, "sport": 1.0}; static var LEBAR := {}; static var TINGGI := {}; static var KABIN := {}; static var BELOK := {}
 const POSE := {"listrik": "matic"}   # motor yang posisi duduknya sama
 ## nama, laju maks (m/s), tenaga (m/s2), sudut roda (derajat), cengkeraman (m/s2), rem (m/s2), jarak kamera, suara
 const SIFAT := {"matic": ["Motor matic", 21.0, 5.2, 38, 8.5, 13.0, 4.7, "motor"], "listrik": ["Skuter listrik", 19.0, 6.4, 38, 8.5, 13.0, 4.7, "listrik"], "bebek": ["Motor bebek", 23.0, 5.6, 38, 8.5, 13.0, 4.7, "motor"], "sport": ["Motor sport", 31.0, 8.0, 38, 8.5, 13.0, 4.7, "motor"],
-	"mpv": ["Mobil keluarga", 28.0, 4.4, 34, 7.6, 11.0, 6.4, "mobil"], "hatch": ["Mobil kota", 27.0, 4.3, 36, 7.8, 11.0, 6.0, "mobil"], "sedan": ["Sedan", 32.0, 5.2, 34, 8.2, 12.0, 6.3, "mobil"], "taksi": ["Taksi", 29.0, 4.6, 34, 7.8, 11.5, 6.3, "mobil"], "balap": ["Mobil sport", 48.0, 9.5, 33, 11.5, 15.0, 6.0, "balap"], "angkot": ["Angkot", 23.0, 3.6, 37, 6.4, 9.5, 6.4, "mobil"], "pikap": ["Pikap", 28.0, 4.4, 34, 6.8, 10.5, 6.8, "diesel"], "truk": ["Truk boks", 22.0, 2.9, 36, 5.2, 8.5, 8.2, "diesel"], "bus": ["Bus", 24.0, 2.5, 40, 4.8, 7.5, 11.0, "diesel"], "tronton": ["Truk baja", 20.0, 1.9, 40, 4.2, 6.5, 12.0, "diesel"], "forklift": ["Forklift", 5.2, 2.4, 62, 3.6, 6.0, 5.2, "listrik"]}
+	"mpv": ["Mobil keluarga", 28.0, 4.4, 34, 7.6, 11.0, 6.4, "mobil"], "hatch": ["Mobil kota", 27.0, 4.3, 36, 7.8, 11.0, 6.0, "mobil"], "sedan": ["BajaSedan LX", 34.0, 5.2, 34, 8.2, 12.0, 6.3, "mobil"], "taksi": ["Taksi", 29.0, 4.6, 34, 7.8, 11.5, 6.3, "mobil"], "bullet": ["Bullet 70 Rebel", 43.0, 8.6, 32, 7.4, 10.5, 6.5, "balap"], "safari": ["Terra Safari 4x4", 31.0, 5.4, 36, 7.4, 11.0, 6.9, "diesel"], "cargo": ["Cargo Master UT", 32.0, 5.6, 33, 7.0, 10.5, 7.6, "diesel"], "balap": ["Apex V8", 48.0, 9.5, 33, 11.5, 15.0, 6.0, "balap"], "angkot": ["Angkot", 23.0, 3.6, 37, 6.4, 9.5, 6.4, "mobil"], "pikap": ["Pikap", 28.0, 4.4, 34, 6.8, 10.5, 6.8, "diesel"], "truk": ["Truk boks", 22.0, 2.9, 36, 5.2, 8.5, 8.2, "diesel"], "bus": ["Bus", 24.0, 2.5, 40, 4.8, 7.5, 11.0, "diesel"], "tronton": ["Truk baja", 20.0, 1.9, 40, 4.2, 6.5, 12.0, "diesel"], "forklift": ["Forklift", 5.2, 2.4, 62, 3.6, 6.0, 5.2, "listrik"]}
 var jenis := ""; var badan: MeshInstance3D; var roda: Array[MeshInstance3D] = []; var putar := 0.0; var dua := false; var miring: Node3D; var utuh := false; var _m := []; var gantung: Node3D; var stang: Node3D; var pegas := [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]; var _kasar := 0.0
 var kabin := {}; var _isi: Node3D; var pintu: Node3D; var setir: Node3D; var garpu: MeshInstance3D; var angkat := 0.0; var bahan: Material; var _w := Color.WHITE; var _w2 := Color(.1, .1, .1); var _rem := 0.0; var as_ := 2.6; var poros := 0.0; var tubuh: StaticBody3D
 const POROS := Vector3(.44, 1.0, 0); const SUMBU := Vector3(-.2707, .9627, 0)
@@ -17,7 +17,7 @@ static func muat() -> void:   # sekali saja: gabungkan data mobil dari alat/mobi
 static func jaring(n: String) -> Mesh: var p := "res://aset/gabung/%s.res" % n; return load(p) if ResourceLoader.exists(p) else null
 static func buat(j: String, b: Material, w: Color) -> Kendaraan:
 	muat(); var k := Kendaraan.new(); k.jenis = j; k.bahan = b; k.dua = RODA[j].size() == 2; k.kabin = KABIN.get(j, {}); k.miring = Node3D.new(); k.add_child(k.miring); k.gantung = Node3D.new(); k.miring.add_child(k.gantung); var tutup := jaring("%s_%s" % [j, j]); k.badan = k._bagian(tutup if tutup else jaring(j + "_badan"), k.gantung); k.badan.lod_bias = 3.0 if j == "forklift" else 1.0
-	for r in RODA[j]: var m := k._bagian(jaring("%s_%s" % [j, r[0]]), k.miring); m.position = Vector3(r[1], r[2], r[3]); m.lod_bias = .5; k.roda.append(m)
+	for r in RODA[j]: var m := k._bagian(jaring("%s_%s" % [j, r[0]]), k.miring); m.position = Vector3(r[1], r[2], r[3]); m.lod_bias = .5 if RODA[j].size() == 2 else 1.6; k.roda.append(m)
 	if k.dua: k.stang = Node3D.new(); k.stang.position = POROS; k.gantung.add_child(k.stang); var g := k._bagian(jaring(j + "_stang"), k.stang); g.position = -POROS; g.lod_bias = .6; k.as_ = RODA[j][0][1] - RODA[j][1][1]
 	else:   # jarak sumbu & letak poros yang tidak berbelok
 		var bl := 0.0; var tt := 0.0; var nt := 0
@@ -83,7 +83,10 @@ static func warna_acak(j: String, a: RandomNumberGenerator) -> Color:
 		"angkot": return Color(.05, .22, .62) if a.randf() < .7 else Color(.72, .1, .06)
 		"truk": return [Color(.75, .55, .06), Color(.08, .25, .55), Color(.8, .8, .78)][a.randi() % 3]
 		"taksi": return Color(.10, .36, .72) if a.randf() < .7 else Color(.86, .87, .88)
-		"balap": return [Color(.72, .03, .02), Color(.86, .50, .02), Color(.05, .05, .06), Color(.04, .16, .55), Color(.82, .84, .86)][a.randi() % 5]
+		"balap": return [Color(.72, .03, .02), Color(.90, .56, .02), Color(.05, .05, .06), Color(.04, .16, .55), Color(.82, .84, .86)][a.randi() % 5]
+		"bullet": return [Color(.36, .02, .025), Color(.03, .03, .035), Color(.60, .28, .02), Color(.05, .10, .28)][a.randi() % 4]
+		"safari": return [Color(.16, .22, .12), Color(.52, .45, .32), Color(.80, .81, .80), Color(.10, .11, .12)][a.randi() % 4]
+		"cargo": return [Color(.82, .83, .84), Color(.05, .05, .06), Color(.42, .04, .03), Color(.06, .12, .26)][a.randi() % 4]
 		"pikap": return [Color(.80, .81, .82), Color(.05, .05, .06), Color(.45, .06, .04), Color(.22, .27, .30)][a.randi() % 4]
 		"bus": return [Color(.88, .89, .90), Color(.05, .28, .50), Color(.62, .06, .05)][a.randi() % 3]
 		"tronton": return [Color(.62, .06, .04), Color(.78, .46, .03), Color(.07, .24, .45), Color(.10, .33, .18)][a.randi() % 4]
@@ -93,6 +96,8 @@ static func warna_acak(j: String, a: RandomNumberGenerator) -> Color:
 static func warna_dua_acak(j: String, a: RandomNumberGenerator) -> Color:
 	match j:
 		"taksi": return Color(.86, .87, .88)
+		"safari": return Color(.10, .13, .09)
+		"cargo": return Color(.13, .14, .15)
 		"bus": return [Color(.85, .42, .03), Color(.80, .82, .84), Color(.88, .68, .08)][a.randi() % 3]
 		"tronton": return Color(.10, .11, .12)
 		"balap": return Color(.04, .04, .045) if a.randf() < .5 else Color(.85, .86, .88)

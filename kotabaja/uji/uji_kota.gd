@@ -6,7 +6,7 @@ func main_(a: Array) -> void:
 	for x in a:
 		if x.begins_with("foto="): foto = x.substr(5)
 		elif x.begins_with("hanya="): hanya = Array(x.substr(6).split(","))
-	u.cerita.berkas = "user://uji_kota.json"; for e in ["", ".bak"]: if FileAccess.file_exists(u.cerita.berkas + e): DirAccess.remove_absolute(u.cerita.berkas + e)
+	u.cerita.berkas = "user://uji_kota_%d.json" % OS.get_process_id(); for e in ["", ".bak"]: if FileAccess.file_exists(u.cerita.berkas + e): DirAccess.remove_absolute(u.cerita.berkas + e)
 	u.lalu.acak.seed = 4; await t.tunggu(.4); u.cerita.bebas(); u.cerita.V.uang = 200000; if foto != "": Engine.max_physics_steps_per_frame = 40; u.atur.mutu = 2; u.atur.info = false; u.terapkan(); RenderingServer.render_loop_enabled = false
 	print("siap ", Time.get_ticks_msec()); for b in a[0].split(","): await call(b)
 func ketuk(p: Vector2) -> void: var w := get_window().get_screen_transform(); for x in [true, false]: await t.jari(0, w * p, x)
@@ -159,3 +159,21 @@ func ayun() -> void:   # gerak lambat satu ayunan penuh, tangan kosong lalu pipa
 			await get_tree().process_frame; if p.tinju != "" and p.waktu_tinju < i * .11: continue
 			print("ayun ", n, " ", i, " ", p.tinju, " ", snappedf(p.waktu_tinju, .01)); await sisi("%s%d" % ["p" if n else "t", i]); i += 1
 		Engine.time_scale = 1.0; await t.tunggu(1.0)
+func pamer() -> void:   # potret tiap mobil di plaza, dari depan dan belakang
+	u.lalu.atur(0); u.nasib.beku = true; u.pindah(Vector3(30, 0, -36), 0); await t.tunggu(1.0); u.set_process(false); u.kontrol.get_parent().visible = false
+	var W := {"sedan": Color(.03, .12, .42), "balap": Color(.92, .55, .02), "bullet": Color(.36, .02, .025), "safari": Color(.17, .23, .12), "cargo": Color(.82, .83, .84)}; var x := 0.0; var K := {}
+	for j in W: var k := Kendaraan.buat(j, u.dunia.gabung, W[j]); u.add_child(k); k.warna_dua(Kendaraan.warna_dua_acak(j, RandomNumberGenerator.new()) if j != "bullet" else Color(.03, .03, .03)); k.satu(false); k.position = Vector3(20 + x, u.dunia.tinggi(20 + x, -30), -30); k.rotation.y = -1.25; x += 3.6; K[j] = k
+	u.kamera.fov = 40; u.kamera.look_at_from_position(Vector3(27.5, 6.2, -14.5), Vector3(27.3, .5, -30)); await t.tunggu(.5); await jepret("jajar")
+	for j in W:
+		var P: Vector3 = K[j].position; for q in W: K[q].visible = q == j
+		for i in 2: var a := 1.25 + .62 + i * 2.2; u.kamera.look_at_from_position(P + Vector3(cos(a) * 7.2, 1.9, sin(a) * 7.2), P + Vector3(0, .7, 0)); await jepret("%s%d" % [j, i])
+func duduk() -> void:   # sopir di dalam tiap mobil baru: pintu terbuka, menyetir, dari luar dan dari kaca depan
+	u.lalu.atur(0); u.nasib.beku = true; u.pindah(Vector3(30, 0, -36), 0); await t.tunggu(1.0); var p: Pemain = u.pemain
+	for j in ["sedan", "balap", "bullet", "safari", "cargo"]:
+		var k := Kendaraan.buat(j, u.dunia.gabung, {"sedan": Color(.03, .12, .42), "balap": Color(.92, .55, .02), "bullet": Color(.36, .02, .025), "safari": Color(.17, .23, .12), "cargo": Color(.82, .83, .84)}[j]); u.add_child(k); k.warna_dua(Color(.05, .05, .06)); k.position = Vector3(24, u.dunia.tinggi(24, -31), -31); k.rotation.y = -.35; k.satu(false); k.keras(true); p.taruh(k.to_global(Vector3(.2, 0, float(Kendaraan.LEBAR[j]) + 1.0)), 0); await t.tunggu(.3); p.naik(k); var n := 0.0
+		while p.motor == null and n < 9: await t.tunggu(.1); n += .1; if k.pintu and k.pintu.rotation.y > .9 and not k.has_meta("f"): k.set_meta("f", 1); await pot_(k, "duduk_%s_a" % j, Vector3(1.2, 1.7, 4.4), Vector3(0, .8, .3))
+		while p.urusan != "" and n < 14: await t.tunggu(.1); n += .1
+		await t.tunggu(.4); await pot_(k, "duduk_%s_b" % j, Vector3(2.9, 1.75, 2.6), Vector3(0, .95, .2)); print("naik ", j, " ", p.motor == k, " ", p.urusan); p.laju = 0; p.turun(); await t.tunggu(3.0); k.position.y = -90; await t.tunggu(.2)
+func pot_(k: Kendaraan, n: String, a: Vector3, b: Vector3) -> void:
+	if foto == "": return
+	u.set_process(false); u.kontrol.get_parent().visible = false; u.kamera.fov = 45; u.kamera.look_at_from_position(k.to_global(a), k.to_global(b)); await jepret(n); u.set_process(true); u.kontrol.get_parent().visible = true

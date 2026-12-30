@@ -54,9 +54,9 @@ const DEKAT := 125.0; const JAUH := 165.0
 var slot: Array = []; var _acak_p := RandomNumberGenerator.new(); var _giliran := 0
 func _parkir() -> void:
 	var a := _acak_p; a.seed = 9; Kendaraan.muat(); var letak: Array = dunia.D.parkir.duplicate(); letak.append([6.5, 40.5, 2.4, "sport"]); letak.append([4.6, 41.4, 2.4, "matic"]); letak.append([2.7, 42.2, 2.4, "listrik"]); letak.append([.9, 43.0, 2.4, "bebek"])
-	for p in letak: if p[3] in ["mpv", "hatch"]: p[3] = ["mpv", "hatch", "sedan", "pikap", "mpv", "taksi", "hatch", "balap"][a.randi() % 8]
+	for p in letak: if p[3] in ["mpv", "hatch"]: p[3] = ["mpv", "hatch", "sedan", "pikap", "mpv", "taksi", "hatch", "balap", "safari", "cargo", "bullet"][a.randi() % 11]
 	var baris := Vector2(17, -50); var arah_b := Vector2(-24.5, -17.5).normalized(); var hadap := Vector2(arah_b.y, -arah_b.x); var maju := 0.0   # deretan kendaraan di plaza, moncong sejajar menghadap jalan
-	for j in ["balap", "sedan", "pikap", "taksi", "angkot", "truk", "forklift", "bus", "tronton"]: var l: float = Kendaraan.LEBAR[j]; maju += l; var c := baris + arah_b * maju - hadap * float(Kendaraan.PANJANG[j]); letak.append([c.x, -c.y, atan2(-hadap.y, hadap.x), j]); maju += l + 1.75
+	for j in ["balap", "bullet", "safari", "cargo", "sedan", "pikap", "taksi", "angkot", "truk", "forklift", "bus", "tronton"]: var l: float = Kendaraan.LEBAR[j]; maju += l; var c := baris + arah_b * maju - hadap * float(Kendaraan.PANJANG[j]); letak.append([c.x, -c.y, atan2(-hadap.y, hadap.x), j]); maju += l + 1.75
 	for p in letak: slot.append({"p": Vector2(p[0], -p[1]), "a": p[2], "j": p[3], "w": Kendaraan.warna_acak(p[3], a), "w2": Kendaraan.warna_dua_acak(p[3], a), "h": p[4] if p.size() > 4 else -9.0, "k": null, "habis": false})
 	urus_parkir(Vector2(_awal()[0].x, _awal()[0].z), 9999)
 func urus_parkir(q: Vector2, banyak: int) -> void:
