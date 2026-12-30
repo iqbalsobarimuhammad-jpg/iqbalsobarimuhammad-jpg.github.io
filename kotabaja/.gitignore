@@ -9,3 +9,6 @@ __pycache__/
 *renderpeople*
 rp_*
 aset/orang_rp/
+
+# alamat pembuat untuk halaman Credit: ada di APK, tidak di repo yang terbuka
+aset/pembuat.txt

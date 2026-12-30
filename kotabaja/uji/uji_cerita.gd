@@ -92,7 +92,7 @@ func _tombol(k: Node) -> Array: return k.find_children("*", "Button", true, fals
 func _sentuh(ukuran: String) -> void:   # "2712x1220" = bentuk layar HP
 	if ukuran: get_window().size = Vector2i(int(ukuran.split("x")[0]), int(ukuran.split("x")[1])); await t.tunggu(.3)
 	print("layar ", get_window().size, " ukuran ", get_viewport().get_visible_rect().size)
-	c.bebas(); c.buka_menu(); await t.tunggu(.5); var M := _tombol(c.menu); t.cek("menu: ada tombol", M.size() == 2, M.size()); await _ketuk(_tengah(M[0])); await t.tunggu(.4)
+	c.bebas(); c.buka_menu(); await t.tunggu(.5); var M := _tombol(c.menu); t.cek("menu: ada tombol", M.size() == 3 and M[-1].text == "Credit", M.size()); await _ketuk(_tengah(M[0])); await t.tunggu(.4)
 	t.cek("menu: ketuk Mulai Bab 1", c.menu == null and c.kartu != null and c.aktif); await t.tunggu(1.0); await _ketuk(Vector2(640, 300)); await t.tunggu(.6)
 	t.cek("kartu judul: ketuk membuka percakapan", c.kartu == null and c.dlg.visible, c.i)
 	for q in [Vector2(640, 300), Vector2(640, 650), Vector2(120, 600), Vector2(1200, 60)]:   # di mana pun di layar, termasuk di atas kotak teks
@@ -102,7 +102,7 @@ func _sentuh(ukuran: String) -> void:   # "2712x1220" = bentuk layar HP
 	await t.tunggu(.5); t.cek("sesudah percakapan bisa main lagi", c.i == 2 and k.visible and not c.kunci(), [c.i, f]); var a := p.global_position; var R := get_viewport().get_screen_transform()
 	await t.jari(0, R * Vector2(200, 560), true); await t.geser(0, R * Vector2(200, 470), Vector2(0, -90)); await t.tunggu(1.0); await t.jari(0, R * Vector2(200, 470), false); t.cek("stik jalan di tengah cerita", p.global_position.distance_to(a) > .5, p.global_position.distance_to(a))
 	await _ketuk(k.tombol.atur[0]); await t.tunggu(.2); t.cek("tombol menu saat cerita", u.panel.visible); var B := _tombol(u.panel).filter(func(b): return b.text == "Buka menu cerita"); await _ketuk(_tengah(B[0])); await t.tunggu(.3); t.cek("buka menu cerita", c.menu != null and not u.panel.visible)
-	M = _tombol(c.menu); t.cek("ada Lanjut cerita", M.size() == 3 and M[0].text == "Lanjut cerita", M.map(func(b): return b.text)); await _ketuk(_tengah(M[0])); await t.tunggu(.5); t.cek("ketuk Lanjut cerita", c.menu == null and c.aktif and c.i == 2 and not c.kunci(), c.i)
+	M = _tombol(c.menu); t.cek("ada Lanjut cerita", M.size() == 4 and M[0].text == "Lanjut cerita", M.map(func(b): return b.text)); await _ketuk(_tengah(M[0])); await t.tunggu(.5); t.cek("ketuk Lanjut cerita", c.menu == null and c.aktif and c.i == 2 and not c.kunci(), c.i)
 	c.orang.clear(); var z: Array = c.titik(["toko", "motor"]); p.taruh(Vector3(z[0], z[1], z[2]), 0); c.V.merge({"ormas": "bayar", "utang": "catat", "nota": "foto"}, true); c._motor_di(p.global_position + Vector3(1.0, 0, 1.0), z[3]); c.i = 12; c._maju(); await t.tunggu(.6)
 	t.cek("tombol Naik ada", k.tombol.has("naik")); await _ketuk(k.tombol.naik[0]); await t.tunggu(5.0); t.cek("ketuk Naik: di atas motor", p.motor != null and p.urusan == "", p.urusan); a = p.global_position
 	await t.jari(1, R * k.tombol.gas[0], true); await t.tunggu(1.6); await t.jari(1, R * k.tombol.gas[0], false); t.cek("tahan GAS: motor jalan", p.global_position.distance_to(a) > 2, p.global_position.distance_to(a)); await t.jari(1, R * k.tombol.rem[0], true); await t.tunggu(1.5); await t.jari(1, R * k.tombol.rem[0], false); await _ketuk(k.tombol.turun[0]); await t.tunggu(3.5); t.cek("ketuk Turun", p.motor == null)
@@ -120,7 +120,7 @@ func _main(n: int, awal := 0) -> void:   # "1" = dari awal; "1,14" = pilihan ke-
 			li = c.i; lama = 0; dilihat.append(li); dari = p.global_position; diam = 0
 			if li % 4 == n % 4 and c.L().j in ["bicara", "pergi"] and p.motor == null and not c.kunci():   # keluar dari cerita lalu lanjut dari simpanan
 				var V0 := JSON.stringify(c.V); var i0 := c.i; c.bebas(); await t.tunggu(.2); var ok := c.lanjut(); t.cek("lanjut dari simpanan, langkah %d" % i0, ok and c.i == i0 and JSON.parse_string(JSON.stringify(c.V)) == JSON.parse_string(V0) and p.global_position.distance_to(dari) < 1.0, p.global_position.distance_to(dari)); uji_lanjut += 1
-		if jejak and bingkai % 600 == 0: print("jejak ", c.i, " ", p.global_position, " ", snappedf(p.laju, .1), " ", Array(c.lintas).slice(1, 4))
+		if jejak and bingkai % 60 == 0: print("jejak ", Time.get_ticks_msec(), " ", c.i, " ", c.L().j, " d", c.dlg.visible, c.kartu != null, " j", c.jarak, " ", c.saran, " u", p.urusan, p.udara, " ", p.global_position, " ", snappedf(p.laju, .1), " ", Array(c.lintas).slice(1, 4))
 		if lama > 60 * 330: t.cek("macet di langkah %d %s" % [c.i, c.L().j], false, [p.global_position, c.tuju, c.saran, c.bab, p.urusan]); return
 		if c.kartu and lama > 40: await _ketuk(L_TENGAH)
 		elif c.kartu: pass
@@ -128,7 +128,7 @@ func _main(n: int, awal := 0) -> void:   # "1" = dari awal; "1,14" = pilihan ke-
 			p.masukan = Vector2.ZERO
 			if bingkai % 22 == 0:
 				if c.dlg._pilihan.size(): await _ketuk(_tengah(c.dlg.baris.get_child(n % c.dlg._pilihan.size())))
-				else: await _ketuk([L_TENGAH, Vector2(640, 640), Vector2(90, 90)][bingkai % 3])   # di mana pun di layar
+				else: await _ketuk([L_TENGAH, Vector2(640, 640), Vector2(90, 330)][bingkai % 3])   # di mana pun di layar
 		elif c.layan.visible:
 			if bingkai % 8 == 0: await _layani(n)
 		elif c.tuju != null:

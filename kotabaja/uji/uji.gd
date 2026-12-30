@@ -2,7 +2,8 @@ extends Node
 ## Otomatis: foto beberapa sudut & uji gerak. -- foto <awalan> | -- uji
 var utama: Node
 func _ready() -> void:
-	var a := OS.get_cmdline_user_args(); await get_tree().create_timer(.3).timeout
+	var a := OS.get_cmdline_user_args(); if a[0] == "ujikota" and "foto=" in " ".join(a): RenderingServer.render_loop_enabled = false
+	await get_tree().create_timer(.3).timeout
 	if a[0] == "foto": await _foto(a[1], a[2] if a.size() > 2 else "siang", a[3] if a.size() > 3 else "")
 	if a[0] == "uji": await _uji()
 	if a[0] == "lod":
@@ -16,6 +17,7 @@ func _ready() -> void:
 	if a[0] == "ujigedung": await _uji_gedung(a[1].split(",")); print("GAGAL " if gagal else "SELESAI ", gagal)
 	if a[0] == "memori": await _memori()
 	if a[0] == "ukurduduk": await _ukur_duduk()
+	if a[0] == "fotobonceng": await _foto_bonceng(a[1])
 	if a[0] == "ujipergi": await _uji_pergi(a[1] if a.size() > 1 else "", a[2] if a.size() > 2 else ""); print("GAGAL " if gagal else "SELESAI ", gagal)
 	if a[0] == "telusur": await _telusur(a[1], a[2].split_floats(","), a[3].split_floats(","))
 	if a[0] == "ujimacet": utama.lalu.acak.seed = int(a[1]); for q in utama.lalu.K: utama.lalu._sekitar(q, Vector3(-20, 0, -60), 30.0)
@@ -24,6 +26,7 @@ func _ready() -> void:
 	if a[0] == "ujijauh": await _uji_jauh(a[1], float(a[2]), float(a[3])); print("GAGAL " if gagal else "SELESAI ", gagal)
 	if a[0] == "lihat": await _lihat(a[1], a[2], a.slice(3))
 	if a[0] == "naik": await _naik(a[1], a[2])
+	if a[0] == "ujikota": var c: Node = load("res://uji/uji_kota.gd").new(); c.t = self; add_child(c); await c.main_(a.slice(1)); print("GAGAL " if gagal else "SELESAI ", gagal)
 	if a[0] == "ujicerita": var c: Node = load("res://uji/uji_cerita.gd").new(); c.t = self; add_child(c); await c.main_(a[1], a[2] if a.size() > 2 else ""); print("GAGAL " if gagal else "SELESAI ", gagal)
 	get_tree().quit()
 var gagal := 0
@@ -181,10 +184,10 @@ func _sentuh() -> void:
 	await jari(1, u * Vector2(900, 300), false); await jari(2, u * k.tombol.lari[0], true); await tunggu(2.2); cek("tahan Lari jadi sprint", p.laju > 5, p.laju); await jari(2, u * k.tombol.lari[0], false); await jari(0, u * Vector2(200, 470), false); await tunggu(.8); cek("lepas jari berhenti", p.laju < .2, p.laju)
 	for x in 2: await jari(0, u * Vector2(200, 560), true)
 	await geser(0, u * Vector2(200, 470), Vector2(0, -90)); cek("tekan ganda tetap jadi stik", k.stik.y < -.9, k.stik); await jari(0, u * Vector2(200, 470), false); await tunggu(.5)
-	await jari(3, u * k.tombol.atur[0], true); await jari(3, u * k.tombol.atur[0], false); cek("menu terbuka", utama.panel.visible); var B: Array = utama.panel.find_children("*", "Button", true, false); var tb: Button = B[1]
-	for x in [true, false]: await jari(0, u * tb.get_global_rect().get_center(), x)
-	cek("tombol malam", utama.gelap, tb.text); for x in [true, false]: await jari(0, u * B[0].get_global_rect().get_center(), x)
-	cek("tombol siang", not utama.gelap); for x in [true, false]: await jari(0, u * B[-1].get_global_rect().get_center(), x)
+	await jari(3, u * k.tombol.atur[0], true); await jari(3, u * k.tombol.atur[0], false); cek("menu terbuka", utama.panel.visible); var B: Array = utama.panel.find_children("*", "Button", true, false); var m0: int = utama.atur.mutu
+	for x in [true, false]: await jari(0, u * B[0].get_global_rect().get_center(), x)
+	cek("tombol grafik ringan", utama.atur.mutu == 0, B[0].text); for x in [true, false]: await jari(0, u * B[1].get_global_rect().get_center(), x)
+	cek("tombol grafik sedang", utama.atur.mutu == 1); utama.atur.mutu = m0; utama.terapkan(); for x in [true, false]: await jari(0, u * B[-1].get_global_rect().get_center(), x)
 	cek("menu tertutup", not utama.panel.visible and k.stik == Vector2.ZERO); k.set_process(false); p.masukan = Vector2.ZERO
 func _dekat(k: String) -> void:
 	utama.atur.malam = false; utama.atur.mutu = 2; utama.terapkan(); utama.set_process(false); utama.kontrol.get_parent().visible = false; utama.kontrol.set_process(false); var p: Pemain = utama.pemain; p.set_physics_process(false); var A := RandomNumberGenerator.new(); var i := 0; var c := Vector3(-14, .16, -52)
@@ -244,7 +247,7 @@ func _uji_gedung(L: Array) -> void:
 		var jatuh := []; for o in d.tempat[n].isi.orang: if absf(d.tinggi_di(o[0], o[2], o[1] + .1) - o[1]) > (.47 if str(o[5]).begins_with("Sitting") else .12): jatuh.append([d.setempat(n, Vector3(o[0], 0, o[2])).snapped(Vector2(.1, .1)), o[1], d.tinggi_di(o[0], o[2], o[1] + .1)])
 		cek(n + ": orang berdiri di lantai", jatuh.is_empty(), jatuh)
 		# pemain sungguhan berjalan mengikuti jalur terjauh
-		for t in {"toko": ["dalam", "kasir", "pangkalan"], "posko": ["dalam", "jefri"], "rumah": ["bangun"], "tk": ["dalam"], "sd": ["dalam"], "smp": ["atas"], "sma": ["atas"], "untirta": ["puncak", "bengkel"], "mall": ["lantai1", "bioskop", "studio"], "baja": ["kendali", "tanur", "gudang"], "fabrikasi": ["las", "potong", "cat"], "kemasan": ["kemas", "adonan", "gudang"], "pembangkit": ["turbin", "kendali", "ketel"], "terminal": ["atas", "jembatan"], "sosoro": ["pintu_kapal", "bermain"], "pelabuhan": ["geladak", "penumpang", "anjungan"], "etilena": ["proses", "kendali", "gudang", "bola"], "klorin": ["elektrolisis", "garam", "tangki"], "mercusuar": ["pintu", "puncak"], "pantai": ["pasir", "air", "warung"]}[n]:
+		for t in {"toko": ["dalam", "kasir", "pangkalan"], "posko": ["dalam", "jefri"], "rumah": ["bangun"], "tk": ["dalam"], "sd": ["dalam"], "smp": ["atas"], "sma": ["atas"], "untirta": ["puncak", "bengkel"], "mall": ["lantai1", "bioskop", "studio"], "baja": ["kendali", "tanur", "gudang"], "bengkel": ["dalam", "mono", "servis"], "polsek": ["dalam"], "st_cilegon": ["loket", "peron", "naik"], "st_krenceng": ["loket", "peron", "naik"], "st_merak": ["loket", "peron", "naik"], "fabrikasi": ["las", "potong", "cat"], "kemasan": ["kemas", "adonan", "gudang"], "pembangkit": ["turbin", "kendali", "ketel"], "terminal": ["atas", "jembatan"], "sosoro": ["pintu_kapal", "bermain"], "pelabuhan": ["geladak", "penumpang", "anjungan"], "etilena": ["proses", "kendali", "gudang", "bola"], "klorin": ["elektrolisis", "garam", "tangki"], "mercusuar": ["pintu", "puncak"], "pantai": ["pasir", "air", "warung"]}[n]:
 			var tj := Vector3(T[t][0], T[t][1], T[t][2]); var k = _cari(G, tj, 1.5); if k == null: cek(n + " ke " + t, false, "tidak ada jalur"); continue
 			var J := []; while k != null: J.push_front(G[k][0]); k = G[k][1]
 			p.taruh(m, 0); p.lari = true; var i := 0; var f := 0; var mandek := 0; var maks := -9.0
@@ -396,6 +399,19 @@ func _film(k: String, w: String) -> void:
 		RenderingServer.render_loop_enabled = true; await RenderingServer.frame_post_draw; RenderingServer.render_loop_enabled = false; get_viewport().get_texture().get_image().save_jpg("%s_%s_%03d.jpg" % [k, w, n]); n += 1
 
 ## pemakaian memori di beberapa tempat (MB): biasa, gambar kartu, tekstur, bufer
+func _foto_bonceng(k: String) -> void:
+	utama.atur.mutu = 2; utama.terapkan(); utama.set_process(false); utama.kontrol.get_parent().visible = false; utama.pemain.visible = false; utama.pemain.set_physics_process(false); var c := Vector3(-14, .16, -52); var A := RandomNumberGenerator.new(); var i := 0
+	for j in ["bebek", "matic", "listrik", "sport"]:
+		for n in 2:
+			var m := Kendaraan.buat(j, utama.dunia.gabung, Color(.5, .06, .05)); utama.add_child(m); m.position = c + Vector3(n * 3.2, 0, i * 2.4); m.satu(false); var o := Orang.buat("rp_pemain", utama.dunia.gabung, A, true); m.gantung.add_child(o); o.rotation.y = PI / 2; o.setang(j, false, 0); m.gelinding(0, 0)
+			var b := Orang.buat("wanita2" if n == 0 else "bapak", utama.dunia.gabung, A, true); m.gantung.add_child(b); Cerita.dudukkan(b, m, n == 0)
+		i += 1
+	var km: Camera3D = utama.kamera; await tunggu(1.0); i = 0
+	for s in 4:
+		for v in 2:
+			for n in 2:
+				var q := c + Vector3(n * 3.2 - .2, .85, s * 2.4); km.fov = 40; km.global_position = q + (Vector3(-.6, .5, -2.3) if v == 0 else Vector3(-2.2, .6, 1.0)); km.look_at(q); for f in 3: await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("%s_%d.png" % [k, i]); i += 1
 ## letak pinggul, lutut, dan punggung tiap model saat duduk, supaya pas di kursi (z+ = depan)
 func _ukur_duduk() -> void:
 	for j in ["wanita1", "wanita2", "pria1", "pria2", "bapak"]:
@@ -438,9 +454,9 @@ func _uji_pergi(k: String, satu := "") -> void:
 	var p: Pemain = utama.pemain; RenderingServer.render_loop_enabled = k == ""; utama.kontrol.set_process(false); await tunggu(1.0)
 	if k != "" and satu == "":
 		utama.tekan("atur"); await tunggu(.5); RenderingServer.render_loop_enabled = true; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg(k + "_panel.jpg"); RenderingServer.render_loop_enabled = false; utama.panel.visible = false
-	for x in utama.PERGI:
+	for x in [["Rumah", "rumah", "bangun"]] + ["baja", "fabrikasi", "kemasan", "pembangkit", "terminal", "sosoro", "pelabuhan", "etilena", "klorin", "mercusuar", "pantai", "st_cilegon", "st_krenceng", "st_merak"].map(func(n): return [n, n, "masuk"]):
 		if satu != "" and x[1] != satu: continue
-		RenderingServer.render_loop_enabled = k == ""; utama.pergi(x[1], x[2]); var t0 := Time.get_ticks_msec(); var lam := 0; var tl := t0; var kapan := 0
+		RenderingServer.render_loop_enabled = k == ""; var z_: Array = utama.dunia.D.tempat[x[1]].titik[x[2]]; utama.pindah(Vector3(z_[0], z_[1], z_[2]), z_[3]); var t0 := Time.get_ticks_msec(); var lam := 0; var tl := t0; var kapan := 0
 		for i in 180:
 			await get_tree().physics_frame; var tk := Time.get_ticks_msec()
 			if tk - tl > lam: lam = tk - tl; kapan = i

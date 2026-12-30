@@ -12,19 +12,23 @@ func susun() -> void:
 		var sf := Rect2(DisplayServer.get_display_safe_area()); var w := Vector2(DisplayServer.window_get_size()); var k := u.x / maxf(w.x, 1); aman = Rect2(sf.position * k, sf.size * k).intersection(aman)
 	aman = aman.grow_individual(-22, -16, -22, -18); var kn := aman.end; var mtr: bool = utama != null and utama.pemain != null and utama.pemain.motor != null
 	tombol = {"atur": [Vector2(kn.x - 30, aman.position.y + 30), 30.0]}
-	if mtr:
+	if utama != null and utama.angkutan != null and utama.angkutan.di_atas():
+		tombol["lewati"] = [kn - Vector2(78, 84), 64.0]; if utama.angkutan.ka.is_empty(): tombol["henti"] = [kn - Vector2(222, 62), 50.0]
+	elif mtr:
 		tombol.merge({"gas": [kn - Vector2(78, 84), 74.0], "rem": [kn - Vector2(236, 62), 56.0], "turun": [kn - Vector2(64, 232), 44.0], "klakson": [kn - Vector2(180, 188), 44.0]})
 		if utama.pemain.motor.garpu: tombol.merge({"garpu_naik": [kn - Vector2(352, 150), 44.0], "garpu_turun": [kn - Vector2(352, 50), 44.0]})
-	else: tombol.merge({"lari": [kn - Vector2(78, 84), 70.0], "lompat": [kn - Vector2(222, 62), 52.0], "naik": [kn - Vector2(168, 186), 54.0]})
+	else: tombol.merge({"lari": [kn - Vector2(78, 84), 70.0], "lompat": [kn - Vector2(222, 62), 52.0], "naik": [kn - Vector2(168, 186), 54.0], "aksi": [kn - Vector2(52, 232), 50.0], "aksi2": [kn - Vector2(54, 340), 46.0]})
 	pangkal = Vector2(aman.position.x + 128, kn.y - 126); kotak_peta.position = aman.position; kotak_peta.size = Vector2(150, 150); queue_redraw()
 func bersih() -> void: jari.clear(); stik = Vector2.ZERO; stik_jari = -1
+func _tidak(n: String) -> bool: return n == "naik" and utama.dekat == null and utama.rebut == null or n == "aksi" and utama.aksi.is_empty() or n == "aksi2" and utama.aksi2.is_empty()
 func _di(p: Vector2) -> String:
 	for n in tombol:
-		if n == "naik" and utama.dekat == null: continue
+		if _tidak(n): continue
 		if p.distance_to(tombol[n][0]) < tombol[n][1] * 1.18: return n
+	if p.distance_to(kotak_peta.position + kotak_peta.size / 2) < 78.0: return "peta"
 	return ""
 func _unhandled_input(e: InputEvent) -> void:
-	if utama.cerita and utama.cerita.kunci(): return
+	if utama.cerita and utama.cerita.kunci() or not visible: return
 	if utama.panel == null or (utama.panel.visible and not (e is InputEventScreenTouch and not e.pressed)): return
 	if e is InputEventScreenTouch:
 		if e.pressed:
@@ -58,19 +62,22 @@ func _uk(n: String, r: float) -> int: return 15 if n == "garpu_turun" else (19 i
 func _draw() -> void:
 	if utama.pemain == null: return
 	draw_circle(pangkal, 92, DASAR); draw_arc(pangkal, 92, 0, TAU, 48, Color(1, 1, 1, .30), 2.5, true); draw_circle(pangkal + stik * 82, 38, Color(1, 1, 1, .72 if stik_jari >= 0 else .42))
-	var label := {"gas": "GAS", "rem": "REM", "turun": "Turun", "klakson": "Tiin", "lari": "Lari", "lompat": "Lompat", "naik": "Naik", "garpu_naik": "Angkat", "garpu_turun": "Turunkan"}; var mb: bool = utama.pemain.motor != null and not utama.pemain.motor.dua
-	if utama.dekat and not utama.dekat.dua: label.naik = "Masuk"
+	var label := {"gas": "GAS", "rem": "REM", "turun": "Turun", "klakson": "Tiin", "lari": "Lari", "lompat": "Lompat", "naik": "Naik", "garpu_naik": "Angkat", "garpu_turun": "Turunkan", "lewati": "Lewati", "henti": "Turun", "aksi": utama.aksi[0] if utama.aksi.size() else "", "aksi2": utama.aksi2[0] if utama.aksi2.size() else ""}; var mb: bool = utama.pemain.motor != null and not utama.pemain.motor.dua
+	if utama.rebut != null: label.naik = "Rebut"
+	elif utama.dekat and not Hukum.milik(utama.dekat) and utama.hukum.aktif: label.naik = "Ambil"
+	elif utama.dekat and not utama.dekat.dua: label.naik = "Masuk"
 	if mb: label.turun = "Keluar"; label.rem = "REM" if utama.pemain.laju > .5 else "MUNDUR"
 	for n in tombol:
-		if n == "naik" and utama.dekat == null: continue
-		var c: Vector2 = tombol[n][0]; var r: float = tombol[n][1]; var t := ditekan(n); var utm: bool = n in ["gas", "naik"]; draw_circle(c, r, Color(AKSEN, .92 if t else .70) if utm else (Color(1, 1, 1, .35) if t else DASAR)); draw_arc(c, r, 0, TAU, 48, Color(1, 1, 1, .45), 2.5, true)
+		if _tidak(n): continue
+		var c: Vector2 = tombol[n][0]; var r: float = tombol[n][1]; var t := ditekan(n); var utm: bool = n in ["gas", "naik", "aksi", "lewati"]; draw_circle(c, r, Color(AKSEN, .92 if t else .70) if utm else Color(.16, .62, .40, .85) if n == "aksi2" else (Color(1, 1, 1, .35) if t else DASAR)); draw_arc(c, r, 0, TAU, 48, Color(1, 1, 1, .45), 2.5, true)
 		if n == "atur": for i in 3: draw_line(c + Vector2(-12, (i - 1) * 9), c + Vector2(12, (i - 1) * 9), TINTA, 3.0, true)
+		elif " " in label[n]: var W: PackedStringArray = label[n].split(" "); for i in W.size(): draw_string(F, c + Vector2(-F.get_string_size(W[i], 0, -1, 18).x / 2, 7 + (i - (W.size() - 1) * .5) * 20), W[i], 0, -1, 18, Color(.10, .07, .02) if utm else TINTA)
 		else: draw_string(F, c + Vector2(-F.get_string_size(label[n], HORIZONTAL_ALIGNMENT_LEFT, -1, _uk(n, r)).x / 2, 7), label[n], HORIZONTAL_ALIGNMENT_LEFT, -1, _uk(n, r), Color(.10, .07, .02) if utm else TINTA)
-	if utama.dekat and tombol.has("naik") and utama.pemain.motor == null: _huruf(tombol.naik[0] - Vector2(0, 66), Kendaraan.SIFAT[utama.dekat.jenis][0], 18)
+	var kd: Kendaraan = utama.dekat if utama.dekat else (utama.rebut.k if utama.rebut != null else null); if kd and tombol.has("naik") and utama.pemain.motor == null: _huruf(tombol.naik[0] - Vector2(0, 66), Kendaraan.SIFAT[kd.jenis][0] + ("" if Hukum.milik(kd) or not utama.hukum.aktif else "  (punya orang)"), 18)
 	var pt := kotak_peta.position + kotak_peta.size / 2; var h: float = (utama.pemain.arah + PI / 2 if true else 0.0); var d := Vector2(cos(utama.pemain.arah), -sin(utama.pemain.arah)).rotated(utama.yaw); draw_set_transform(Vector2.ZERO)
 	_segitiga = [pt, d]
-	if utama.pemain.motor: _huruf(Vector2(L_.x / 2, aman.end.y - 34), "%d" % roundi(absf(utama.pemain.laju) * 3.6), 46); _huruf(Vector2(L_.x / 2, aman.end.y - 2), "km/jam", 16)
-	_huruf(Vector2(aman.position.x + 2, aman.position.y + 172), info, 15, Color(.92, .95, .98), HORIZONTAL_ALIGNMENT_LEFT)
-	if waktu_pesan > 0: var w := Color(TINTA, minf(1, waktu_pesan)); _huruf(Vector2(L_.x / 2, aman.position.y + (134 if utama.cerita and utama.cerita.aktif else 34)), teks_pesan, 23, w)
+	if utama.pemain.motor or utama.angkutan.di_atas(): _huruf(Vector2(L_.x / 2, aman.end.y - 34), "%d" % roundi(absf(utama.pemain.laju) * 3.6), 46); _huruf(Vector2(L_.x / 2, aman.end.y - 2), "km/jam", 16)
+	_huruf(Vector2(aman.position.x + 2, aman.position.y + 226), info, 15, Color(.92, .95, .98), HORIZONTAL_ALIGNMENT_LEFT)
+	if waktu_pesan > 0: var w := Color(TINTA, minf(1, waktu_pesan)); _huruf(Vector2(L_.x / 2, aman.position.y + (134 if utama.cerita and utama.cerita.aktif else 78)), teks_pesan, 23, w)
 var _segitiga := []
 func pesan(t: String, l := 3.5) -> void: teks_pesan = t; waktu_pesan = l

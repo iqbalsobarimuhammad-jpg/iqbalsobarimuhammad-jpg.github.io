@@ -1,6 +1,6 @@
 {
 "versi": 1, "bab": 1, "judul": "ORANG DALAM",
-"var": {"uang": 25000, "nama": 50, "koneksi": 0, "bukti": 0, "ormas": "", "utang": "", "nota": "", "amplop": "", "calo": "", "rara": "", "sikap": "", "tepat": 0, "bintang": 5.0},
+"var": {"jahat": 0, "uang": 25000, "nama": 50, "koneksi": 0, "bukti": 0, "ormas": "", "utang": "", "nota": "", "amplop": "", "calo": "", "rara": "", "sikap": "", "tepat": 0, "bintang": 5.0},
 "tokoh": {
  "dika": {"nama": "Dika", "w": [0.55, 0.80, 1.0]},
  "hp": {"nama": "Pesan masuk", "w": [0.62, 0.90, 0.66], "hp": true},
@@ -16,7 +16,7 @@
  "ujang": {"nama": "Kang Ujang", "jenis": "pria1", "gaya": "Ngobrol", "diam": "Tunggu", "baju": [0.95, 0.45, 0.05], "celana": [0.10, 0.11, 0.14], "w": [1.0, 0.74, 0.35]},
  "kasir": {"nama": "Penjual nasi sumsum", "jenis": "wanita1", "gaya": "Ngobrol", "diam": "Diam", "baju": [0.80, 0.30, 0.10], "celana": [0.1, 0.1, 0.1], "dua": [0.20, 0.24, 0.30], "w": [1.0, 0.80, 0.55]},
  "fajar": {"nama": "Fajar", "jenis": "pria2", "gaya": "Ngobrol", "diam": "Hp", "baju": [0.10, 0.24, 0.45], "celana": [0.09, 0.10, 0.14], "w": [0.60, 0.80, 1.0]},
- "ningsih": {"nama": "Bu Ningsih", "jenis": "wanita2", "gaya": "Ngobrol", "diam": "Hp", "baju": [0.42, 0.26, 0.50], "celana": [0.12, 0.10, 0.16], "dua": [0.70, 0.60, 0.78], "w": [0.90, 0.76, 1.0]},
+ "ningsih": {"nyamping": true, "nama": "Bu Ningsih", "jenis": "wanita2", "gaya": "Ngobrol", "diam": "Hp", "baju": [0.42, 0.26, 0.50], "celana": [0.12, 0.10, 0.16], "dua": [0.70, 0.60, 0.78], "w": [0.90, 0.76, 1.0]},
  "jefri": {"nama": "Mas Jefri", "jenis": "pria1", "gaya": "Ngobrol", "diam": "Pinggang", "baju": [0.90, 0.89, 0.86], "celana": [0.10, 0.11, 0.16], "w": [1.0, 0.86, 0.50]},
  "mukhlis": {"nama": "Pak RT Mukhlis", "jenis": "bapak", "gaya": "Ngobrol", "diam": "Tunggu", "baju": [0.52, 0.40, 0.22], "celana": [0.14, 0.12, 0.10], "w": [0.86, 0.84, 0.66]},
  "rara": {"nama": "Rara", "jenis": "wanita1", "gaya": "Ngobrol", "diam": "Tunggu", "baju": [0.10, 0.30, 0.34], "celana": [0.10, 0.13, 0.22], "dua": [0.12, 0.13, 0.15], "w": [0.55, 0.92, 0.86]}

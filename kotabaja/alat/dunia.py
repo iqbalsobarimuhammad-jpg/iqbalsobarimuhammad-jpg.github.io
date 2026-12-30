@@ -6,7 +6,7 @@ from shapely import Point, Polygon, LineString, MultiPolygon, box
 from shapely.ops import unary_union, linemerge
 import pyarrow as pa, pyarrow.parquet as pq
 from jaring import Jaring
-import gedung, tempat, jalur, susut, gzip, io, glob
+import gedung, tempat, jalur, susut, rel, gzip, io, glob
 t0 = time.time(); PETA = sys.argv[sys.argv.index('--peta') + 1] + '/'; ASET = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'aset')); OUT = ASET + '/dunia/'; os.makedirs(OUT, exist_ok=True)
 def cabang(f):   # jalankan f di proses anak; hasilnya diambil belakangan
     fd, p = tempfile.mkstemp(); os.close(fd); sys.stdout.flush(); a = os.fork()
@@ -62,7 +62,7 @@ print('Sudirman + Merak', S_in.length, S_out.length, xy(S_in)[0], xy(S_out)[-1],
 SATU_K = shapely.MultiLineString(SATU_K); print('kawasan', round(E_out.length), 'Suprapto + Katamso', round(K_out.length)); B_in = rantai(lambda s, g: 'Beji' in nm(s))
 if '--asli' not in sys.argv:   # rapatkan jarak antar lokasi (alat/susut.py); data asli dipakai sampai sini
     T_in, T_out, S_in, S_out, E_out, E_in, K_out, K_in, B_in = (susut.garis(g, n) for n, g in dict(T_in=T_in, T_out=T_out, S_in=S_in, S_out=S_out, E_out=E_out, E_in=E_in, K_out=K_out, K_in=K_in, B_in=B_in).items()); SATU, SATU_K = susut.bentuk(SATU), susut.bentuk(SATU_K); KCL_ = ('trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'service')
-    TMB_ = susut.ujung_kecil([z for z in S if z[0]['class'] in KCL_[1:] and susut.JAHIT_ASAL.intersects(z[1])]); S = [(s, q) for s, g in S for q in G(susut.bentuk(g)) if q.geom_type == 'LineString' and q.length > 3] + TMB_; S2 = S; UT = [(s, g) for s, g in S if s['class'] in ('trunk', 'tertiary') and g.distance(PC) < RJ]; REL = [q for g in REL for q in G(susut.bentuk(g)) if q.geom_type == 'LineString']
+    TMB_ = susut.ujung_kecil([z for z in S if z[0]['class'] in KCL_[1:] and susut.JAHIT_ASAL.intersects(z[1])]); S = [(s, q) for s, g in S for q in G(susut.bentuk(g)) if q.geom_type == 'LineString' and q.length > 3] + TMB_; S2 = S; UT = [(s, g) for s, g in S if s['class'] in ('trunk', 'tertiary') and g.distance(PC) < RJ]; REL = rel.sambung([q for g in REL for q in G(susut.bentuk(g)) if q.geom_type == 'LineString'])
 P_out = K_out
 LEN = dict(T=4.5, S=3.9, P=4.6, B=4.0, K=3.9)
 midT = LineString([((T_in.interpolate(T_in.project(p)).x + p.x) / 2, (T_in.interpolate(T_in.project(p)).y + p.y) / 2) for p in (T_out.interpolate(d) for d in np.arange(20, T_out.length, 3))])
@@ -146,9 +146,10 @@ jam('bangunan')
 def sel(c, b): e = .003; return c / 8 + e, b / 4 + e, 1 / 8 - 2 * e, 1 / 4 - 2 * e
 UB = 120.; LAUTAN = (); LAMPU = []; letak = {}; DND = []; DND3 = []; ATAS = []; TUTUPU = UTAMA
 CELAH = gab(*[LineString([np.array(g) - np.array(d) / np.hypot(*d) * 10, np.array(g) + np.array(d) / np.hypot(*d) * 5]).buffer(3.1) for g, d in (((-7.1, 41.9), (.24, -.97)), ((26.5, 40.2), (20.5, -15.8)), ((23.2, 53.9), (17.2, -2.1)))]); shapely.prepare(CELAH)   # celah mobil keluar dari plaza (dunia.gd KELUAR): tidak boleh ada benda
+POHON_KOTA = {'glodokan', 'rindang_a', 'rindang_b', 'sirip', 'palem', 'palem_kecil', 'jauh'}; LAPANG = gab(LHN['polsek'].buffer(3.), LHN['bengkel'].buffer(2.), *[z.buffer(1.5) for n, z in LHN.items() if n.startswith('st_')]); shapely.prepare(LAPANG)   # tidak boleh ada pohon
 def taruh(n, x, y, h=0., a=0., s=1., t=None):
     if n in ('bangku', 'lampu_hias', 'bola', 'perdu', 'lampu_jalan', 'sampah', 'palem') and shapely.contains_xy(CELAH, x, y): return
-    if n != 'rumput' and shapely.contains_xy(SMB, x, y) or x < -600 and shapely.contains_xy(LAUT, x, y) and n not in LAUTAN: return   # mulut gerbang harus kosong, benda tidak di laut
+    if n != 'rumput' and shapely.contains_xy(SMB, x, y) or x < -600 and shapely.contains_xy(LAUT, x, y) and n not in LAUTAN or n in POHON_KOTA and shapely.contains_xy(LAPANG, x, y): return   # mulut gerbang harus kosong, benda tidak di laut
     letak.setdefault(n, []).append([round(float(v), 3) for v in (x, h, -y, a, s)] + ([t] if t is not None else []))
 def papan(sm_, a, b, h0, h1, o, i, eps=.12, sisi=False):
     u, v = (i % 2) / 2 + .002, (i // 2 % 8) / 8 + .001; w, k = .496, .123; a, b = a + o * eps, b + o * eps; J.quad(sm_, 'papan', [[*a, h0], [*b, h0], [*b, h1], [*a, h1]], [(u, v + k), (u + w, v + k), (u + w, v), (u, v)], (1, 1, 1, .4 + .6 * R.random()))
@@ -621,7 +622,7 @@ for n_, o_ in TPT.items(): o_.J.simpan(f'{OUT}tempat/{n_}.glb'); bungkus(f'{OUT}
 gedung.TANDA.simpan(ASET + '/tekstur/tanda.jpg')
 wl = lambda g: [[round(float(v), 1) for v in (x, -y)] for x, y in xy(g.simplify(1.))]
 json.dump(dict(pusat=[round(float(C[0]), 2), round(float(-C[1]), 2)], radius=RD, wilayah=[[wl(KOR), LK], [wl(KORS), LK - 5], [wl(KORE), LK - 5], [wl(KORK), 48]], lingkar=[[1066, 616, 62], [1160, 646, 62]] + [[x, -y, r] for x, y, r in LINGKAR], masjid=MSJ, tulisan=TLS, jpo=JPO, ukuran=UP, petak=[list(k) for k in sorted(set(PT) | set(JP_))], berjaring=[list(k) for k in sorted(JP_)],
-    tempat={n: dict(p=[round(float(c[0]), 2), round(float(-c[1]), 2)], a=a, w=w, d=d, muat=r, titik=TPT[n].TITIK) for n, (c, a, w, d, r) in tempat.LAHAN.items()}, peta=[[k[0], -k[3], k[2] - k[0], k[3] - k[1]] for k in PETA_KOTAK], parkir=parkir, layar=tempat.merak.LAYAR, landai=ANY.landai(), gerak=GERAK, rute=RUTE, jalan_kaki=JP, bangku=letak['bangku'], lampu=[[round(float(v), 2) for v in (l[0], l[2], -l[1], *l[3:])] for l in LAMPU], pos=[round(float(POSC[0]), 2), round(float(-POSC[1]), 2)] if POSC is not None else None), open(OUT + 'dunia.json', 'w'), separators=(',', ':'))
+    tempat={n: dict(p=[round(float(c[0]), 2), round(float(-c[1]), 2)], a=a, w=w, d=d, muat=r, titik=TPT[n].TITIK) for n, (c, a, w, d, r) in tempat.LAHAN.items()}, peta=[[k[0], -k[3], k[2] - k[0], k[3] - k[1]] for k in PETA_KOTAK], parkir=parkir, layar=tempat.merak.LAYAR, rel=rel.semua(REL, LHN), gerobak=[[round(float(v), 1) for v in (q[0], q[2])] for q in letak.get('gerobak', [])], landai=ANY.landai(), gerak=GERAK, rute=RUTE, jalan_kaki=JP, bangku=letak['bangku'], lampu=[[round(float(v), 2) for v in (l[0], l[2], -l[1], *l[3:])] for l in LAMPU], pos=[round(float(POSC[0]), 2), round(float(-POSC[1]), 2)] if POSC is not None else None), open(OUT + 'dunia.json', 'w'), separators=(',', ':'))
 import gps; gps.ke_berkas(GANG, ASPAL_U)   # penunjuk jalan misi
 print({k: len(v) for k, v in letak.items()}, 'petak', len(PT), 'parkir', len(parkir), 'rute', len(RUTE), 'jalan kaki', len(JP), 'lampu', len(LAMPU), 'dinding', len(DND), round(time.time() - t0, 1), 's')
 # peta mini: kota, jalan ke Merak, kawasan industri

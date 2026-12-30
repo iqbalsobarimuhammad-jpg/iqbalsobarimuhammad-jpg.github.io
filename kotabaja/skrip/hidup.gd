@@ -2,7 +2,9 @@ class_name Hidup extends Node3D
 ## Benda bergerak di dalam tempat: lembaran baja menyala, derek, percikan, asap, api obor, dan kapal yang berlayar.
 var dunia: Dunia; var utama: Node; var _ada := {}; var _t := 0.0; var _jam := 0.0; var _kabut: ImageTexture; var kapal: Array = []
 func siap(d: Dunia, u: Node) -> void:
-	dunia = d; utama = u; var im := Image.create_empty(64, 64, false, Image.FORMAT_RGBA8); var R := RandomNumberGenerator.new(); R.seed = 3; var B: Array = []
+	dunia = d; utama = u; if not dunia.D.has("gerak"): dunia.D.gerak = []
+	for e in [[-1436, -742, .6, 0.0], [-3192, 20, 2.4, 4.0]]: var y: float = dunia.tinggi(e[0], e[1]); dunia.D.gerak.append({"j": "ekskavator", "a": [e[0], y, e[1]], "b": [e[0] + cos(e[2]), y, e[1] - sin(e[2])], "t": e[3], "w": 1.0})
+	var im := Image.create_empty(64, 64, false, Image.FORMAT_RGBA8); var R := RandomNumberGenerator.new(); R.seed = 3; var B: Array = []
 	for i in 9: B.append(Vector3(R.randf_range(18, 46), R.randf_range(18, 46), R.randf_range(9, 18)))
 	for y in 64: for x in 64:
 		var a := 0.0
@@ -27,7 +29,7 @@ func _butir(n: int, umur: float, c0: Color, c1: Color, u0: float, u1: float, nai
 	q.material = m; p.mesh = q; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; p.fixed_fps = 20; return p
 func _buat(g: Dictionary) -> Node3D:
 	var n := Node3D.new(); add_child(n); var a := Vector3(g.a[0], g.a[1], g.a[2]); var b := Vector3(g.b[0], g.b[1], g.b[2]); n.position = a; var u := b - a; u.y = 0; if u.length() > .1: n.rotation.y = atan2(-u.z, u.x)
-	var gelap: bool = utama.atur.malam; var p: CPUParticles3D
+	var gelap: bool = utama.gelap; var p: CPUParticles3D
 	match g.j:
 		"bilah": _balok(n, Vector3(0, .05, 0), Vector3(6.5, .24, g.w), Color(1.0, .42, .10) * 1.3, true)
 		"derek":
@@ -51,8 +53,27 @@ func _buat(g: Dictionary) -> Node3D:
 			for s: float in [1.0, -1.0]: for t: Vector3 in [Vector3(0, 0, 1), Vector3(0, 1, 0)]:
 				for v: Array in [[1.0, -.5, .30], [130.0, -7.0, 0.0], [130.0, 7.0, 0.0], [1.0, -.5, .30], [130.0, 7.0, 0.0], [1.0, .5, .30]]: st.set_color(Color(1, .95, .78, v[2])); st.add_vertex(Vector3(v[0] * s, 0, 0) + t * float(v[1]))
 			pj.mesh = st.commit(); var bh := _bahan(Color.WHITE, true); bh.vertex_color_use_as_albedo = true; bh.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; bh.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; bh.cull_mode = BaseMaterial3D.CULL_DISABLED; pj.material_override = bh; pj.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; pj.visible = gelap; n.add_child(pj); n.add_child(_nyala(Color(1, .92, .70, .8 if gelap else .25), 9.0 if gelap else 3.0))
+		"ekskavator": _alat(n)
 	if p: n.add_child(p); p.visibility_range_end = 900.0 if g.j in ["asap", "api", "suar"] else 110.0
 	n.set_meta("g", [g, a, b]); return n
+## ekskavator: rantai, rumah atas yang berputar, lengan, stik, ember. Tumpukan tanah di depannya dikeruk lalu dibuang ke samping
+func _alat(n: Node3D) -> void:
+	var kuning := Color(.93, .62, .05); var induk: Node3D = n
+	for x in [["bawah", Vector3.ZERO], ["atas", Vector3.ZERO], ["boom", Vector3(1.05, 1.45, 0)], ["stik", Vector3(4.8, .05, 0)], ["ember", Vector3(0, -2.55, 0)]]:
+		var m := MeshInstance3D.new(); m.name = x[0]; m.mesh = Kendaraan.jaring("ekskavator_" + x[0]); m.material_override = dunia.gabung; m.position = x[1]; m.visibility_range_end = 240.0; m.set_instance_shader_parameter("w_utama", kuning); m.set_instance_shader_parameter("w_dua", Color(.06, .06, .07)); (n if x[0] in ["bawah", "atas"] else induk).add_child(m); induk = m
+	var b := StaticBody3D.new(); b.collision_layer = 2; b.collision_mask = 0; n.add_child(b); var c := CollisionShape3D.new(); var q := BoxShape3D.new(); q.size = Vector3(4.6, 2.8, 3.0); c.shape = q; c.position.y = 1.4; b.add_child(c)
+	for t in [[Vector3(6.3, 0, 0), 2.1, 1.25], [Vector3(.8, 0, 6.0), 1.7, 1.0]]:   # tumpukan tanah
+		var g := MeshInstance3D.new(); g.mesh = _gundukan(t[1], t[2]); var w := StandardMaterial3D.new(); w.albedo_color = Color(.78, .74, .70); w.roughness = 1.0; w.albedo_texture = load("res://aset/tekstur/tanah_w.jpg"); w.uv1_triplanar = true; w.uv1_scale = Vector3.ONE * .45; g.material_override = w; g.position = t[0]; g.visibility_range_end = 200.0; n.add_child(g)
+static func _gundukan(r: float, h: float) -> ArrayMesh:   # kerucut tanah curah yang tidak rata
+	var N := FastNoiseLite.new(); N.seed = int(r * 100); N.frequency = .55; var S := SurfaceTool.new(); S.begin(Mesh.PRIMITIVE_TRIANGLES); S.set_smooth_group(0); const A := 28; const B := 9
+	var p := func(i: int, j: int) -> Vector3: var u := TAU * (i % A) / A; var f := float(j) / B; var q := r * f * (1.0 + .16 * N.get_noise_2d(cos(u) * 3.0, sin(u) * 3.0)); var x := cos(u) * q; var z := sin(u) * q; return Vector3(x, h * (pow(1.0 - f, 1.15) + .16 * N.get_noise_2d(x * 2.4, z * 2.4) * (1.0 - f)) - .03, z)
+	for j in B: for i in A: for v: Array in [[i, j], [i, j + 1], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i + 1, j]]: S.add_vertex(p.call(v[0], v[1]))
+	S.index(); S.generate_normals(); return S.commit()
+const KERUK := [[0.0, 0.0, .30, .10, .9], [1.6, 0.0, -.22, .55, .6], [3.0, 0.0, -.20, -.35, -.5], [4.4, 0.0, .42, -.30, -.7], [6.4, -1.45, .42, -.10, -.7], [7.6, -1.45, .34, .25, 1.0], [8.6, -1.45, .42, .15, .9], [10.6, 0.0, .30, .10, .9]]   # detik, putar rumah atas, boom, stik, ember
+func _keruk(n: Node3D, t: float) -> void:
+	var i := 0; while i < KERUK.size() - 2 and KERUK[i + 1][0] <= t: i += 1
+	var a: Array = KERUK[i]; var b: Array = KERUK[i + 1]; var f := smoothstep(0, 1, (t - a[0]) / (b[0] - a[0])); var v := func(k: int) -> float: return lerpf(a[k], b[k], f)
+	var atas: Node3D = n.get_node("atas"); atas.rotation.y = v.call(1); var bm: Node3D = atas.get_node("boom"); bm.rotation.z = v.call(2); var st: Node3D = bm.get_node("stik"); st.rotation.z = v.call(3) - v.call(2); st.get_node("ember").rotation.z = v.call(4)
 func _nyala(c: Color, u: float) -> MeshInstance3D: var m := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(u, u); var b := _bahan(c, true); b.albedo_texture = _bulat(); b.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; b.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; b.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED; q.material = b; m.mesh = q; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return m
 func _bulat() -> GradientTexture2D: var g := GradientTexture2D.new(); g.width = 64; g.height = 64; g.fill = GradientTexture2D.FILL_RADIAL; g.fill_from = Vector2(.5, .5); g.fill_to = Vector2(1, .5); var r := Gradient.new(); r.set_color(0, Color(1, 1, 1, 1)); r.set_color(1, Color(1, 1, 1, 0)); r.add_point(.18, Color(1, 1, 1, .55)); r.add_point(.42, Color(1, 1, 1, .13)); r.add_point(.72, Color(1, 1, 1, .025)); g.gradient = r; return g
 func _process(dt: float) -> void:
@@ -63,7 +84,7 @@ func _process(dt: float) -> void:
 			if not t.siap: continue
 			var G: Array = t.isi.get("gerak", []); for i in G.size(): var g: Dictionary = G[i]; if P.distance_to(Vector3(g.a[0], g.a[1], g.a[2])) < (900.0 if g.j in ["asap", "api", "suar"] else (75.0 if g.j in ["las", "barang"] else 170.0)): mau[t.nama + str(i)] = g
 		var W_: Array = dunia.D.get("gerak", []); for i in W_.size(): var g: Dictionary = W_[i]; if P.distance_to(Vector3(g.a[0], g.a[1], g.a[2])) < 700.0: mau["luas" + str(i)] = g
-		var tanda: bool = utama.atur.malam; if has_meta("malam") and get_meta("malam") != tanda: for k in _ada.keys(): if _ada[k].get_meta("g")[0].j in ["asap", "api"]: _ada[k].queue_free(); _ada.erase(k)
+		var tanda: bool = utama.gelap; if has_meta("malam") and get_meta("malam") != tanda: for k in _ada.keys(): if _ada[k].get_meta("g")[0].j in ["asap", "api"]: _ada[k].queue_free(); _ada.erase(k)
 		set_meta("malam", tanda)
 		for k in _ada.keys(): if not mau.has(k): _ada[k].queue_free(); _ada.erase(k)
 		var baru := mau.keys().filter(func(k): return not _ada.has(k)); baru.sort_custom(func(a, b): return P.distance_squared_to(Vector3(mau[a].a[0], mau[a].a[1], mau[a].a[2])) < P.distance_squared_to(Vector3(mau[b].a[0], mau[b].a[1], mau[b].a[2])))
@@ -72,6 +93,7 @@ func _process(dt: float) -> void:
 	for k in _ada:
 		var n: Node3D = _ada[k]; var m: Array = n.get_meta("g"); var g: Dictionary = m[0]
 		if g.j == "suar": n.rotation.y = _jam * .55
+		elif g.j == "ekskavator": _keruk(n, fposmod(_jam + g.t, 10.6))
 		elif g.j == "bilah": var f := fposmod(_jam / g.t, 1.0); n.position = (m[1] as Vector3).lerp(m[2], f); n.scale = Vector3(1.0 + f * 1.2, 1.0 - f * .7, 1)
 		elif g.j == "las":   # menyala beberapa detik, berhenti sebentar, menyala lagi
 			var f := fposmod(_jam + g.t * 2.3, 7.0) < 5.2; var kd := randf_range(.55, 1.0) if f else 0.0; n.get_node("busur").scale = Vector3.ONE * maxf(kd, .01); n.get_node("inti").scale = Vector3.ONE * maxf(kd, .01); n.get_node("cahaya").light_energy = 2.6 * kd; (n.get_child(n.get_child_count() - 1) as CPUParticles3D).emitting = f

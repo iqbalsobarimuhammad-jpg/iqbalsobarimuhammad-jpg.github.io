@@ -84,6 +84,10 @@ func _buat_hp() -> void:   # HP di genggaman tangan kanan
 	k.transform = t.affine_inverse() * Transform3D(Basis(u.cross(m), u, m).orthonormalized(), t.origin + u * .095 + m * .032); hp.add_child(k)
 ## langkah pejalan: ayunan kaki dipaskan dengan laju supaya telapak tidak meluncur
 func jalan(v: float, campur := .4) -> void: var c: Array = catat.Jalan1; main_("Jalan1", clampf(v / c[0], .35, 1.7) / c[1], campur)
+func lari(v: float) -> void:
+	var n := "Lari3" if v > 4.6 else ("Lari2" if v > 3.4 else "Lari1")
+	if catat.has(n): main_(n, v / float(catat[n][0]) / float(catat[n][1]), .2)
+	else: jalan(v)
 func setang(j: String, henti: bool, belok: float) -> void:
 	main_(("Henti_" if henti else "Kemudi_") + Kendaraan.POSE.get(j, j), 0.0, .35); A.seek(clampf(1.0 + belok / .61, 0, 2), false)
 const LAJU := [["Jalan1", .9], ["Jalan2", 1.45], ["Jalan3", 2.05], ["Lari1", 2.9], ["Lari2", 4.0], ["Lari3", 5.2]]

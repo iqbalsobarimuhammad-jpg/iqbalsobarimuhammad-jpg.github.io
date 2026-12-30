@@ -4,7 +4,7 @@ extends SceneTree
 const CELAH := {"cat": 1, "kulit": 2, "baju": 3, "celana": 4, "kerudung": 5, "helm": 6, "lampu_depan": 7, "lampu_belakang": 8, "lampu_hangat": 9, "lampu_putih": 10, "strip": 11, "kaca_hijau": 12}
 func _initialize() -> void:
 	var B: Node = load("res://skrip/bahan.gd").new(); var jumlah := 0
-	for f in ["model/mpv", "model/hatch", "model/angkot", "model/truk", "model/sedan", "model/taksi", "model/balap", "model/pikap", "model/bus", "model/tronton", "model/forklift", "model/listrik", "model/matic", "model/bebek", "model/sport", "model/perabot", "model/landmark", "model/masjid", "orang/pemain", "orang/pria1", "orang/pria2", "orang/bapak", "orang/wanita1", "orang/wanita2", "orang_rp/rp_pemain", "orang_rp/rp_pria1", "orang_rp/rp_pria2", "orang_rp/rp_wanita"]:
+	for f in ["model/mpv", "model/hatch", "model/angkot", "model/truk", "model/sedan", "model/taksi", "model/balap", "model/pikap", "model/bus", "model/tronton", "model/forklift", "model/lok", "model/gerbong", "model/ekskavator", "model/listrik", "model/matic", "model/bebek", "model/sport", "model/perabot", "model/landmark", "model/masjid", "orang/pemain", "orang/pria1", "orang/pria2", "orang/bapak", "orang/wanita1", "orang/wanita2", "orang_rp/rp_pemain", "orang_rp/rp_pria1", "orang_rp/rp_pria2", "orang_rp/rp_wanita"]:
 		if not ResourceLoader.exists("res://aset/%s.glb" % f): continue
 		var s: Node = load("res://aset/%s.glb" % f).instantiate(); var nama: String = f.get_file()
 		for m in s.find_children("*", "MeshInstance3D", true, false):
@@ -16,7 +16,7 @@ func _initialize() -> void:
 			var L := []
 			for m in s.find_children("*", "MeshInstance3D", true, false):
 				if m.name == "garpu" or m.name.begins_with("roda") or m.name == "stang" or m.name == nama or (m.name == "badan" and s.find_child(nama, true, false) == null): L.append([m.mesh, m.transform])
-			ResourceSaver.save(satukan(L[0][0], B, false, false, L), "res://aset/gabung/%s_utuh.res" % nama, ResourceSaver.FLAG_COMPRESS)
+			if L.size(): ResourceSaver.save(satukan(L[0][0], B, false, false, L), "res://aset/gabung/%s_utuh.res" % nama, ResourceSaver.FLAG_COMPRESS)
 		s.free()
 	print("gabung ", jumlah, " jaring"); B.free(); quit()
 func satukan(m: Mesh, B: Node, polos: bool, rangka: bool, banyak := []) -> ArrayMesh:
