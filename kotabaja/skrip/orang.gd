@@ -27,6 +27,10 @@ func warna_asli(b: Color, c: Color) -> void: badan.set_instance_shader_parameter
 func warna(b: Color, d: Color, k: Color, c: Color) -> void:
 	if asli: return
 	badan.set_instance_shader_parameter("w_utama", b); badan.set_instance_shader_parameter("w_dua", d); badan.set_instance_shader_parameter("w_kulit", k); badan.set_instance_shader_parameter("w_celana", c)
+## geseran supaya a tidak menembus b
+static func sela(a: Vector3, b: Vector3, r := .72) -> Vector3:
+	var d := Vector3(a.x - b.x, 0, a.z - b.z); var j := d.length(); if j >= r or absf(a.y - b.y) > 1.5: return Vector3.ZERO
+	return (d / j if j > .01 else Vector3(.7, 0, .7)) * minf(r - j, .05)
 func main_(n: String, laju := 1.0, campur := .22) -> void:
 	A.speed_scale = laju
 	if n == kini: return

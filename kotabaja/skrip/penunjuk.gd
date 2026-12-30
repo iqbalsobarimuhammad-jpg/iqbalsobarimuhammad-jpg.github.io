@@ -7,6 +7,8 @@ func _draw() -> void:
 	_tarung(u)
 	var G := []; var diri := Vector2(u.pemain.global_position.x, u.pemain.global_position.z); var L: Array = u.TUJUAN.filter(func(t): return diri.distance_to(Vector2(t[1], t[2])) < 3500.0)
 	for n in u.GEDUNG: var z: Array = u.dunia.D.tempat[n].p; var j := diri.distance_to(Vector2(z[0], z[1])); if j < 420.0 or n not in ["tk", "sd", "smp", "sma"]: G.append([u.GEDUNG[n][0], z[0], z[1], u.GEDUNG[n][1], j])
+	for t in u.niaga.tempat(): var j := diri.distance_to(t[1]); if j < 260.0: L.push_front([t[0], t[1].x, t[1].y, t[3]])
+	for t in u.sampingan.tempat(): if diri.distance_to(t[1]) < 600.0: L.append([t[0], t[1].x, t[1].y, t[3]])
 	G.sort_custom(func(a, b): return a[4] < b[4])
 	for i in G.size(): if i < 6 or G[i][4] < 420.0 or G[i][0] == "R": L.push_front(G[i])   # yang terdekat saja, ditambah rumah
 	for gr in [[u.lintas_tanda, Color(.25, .75, 1.0), Color(.02, .08, .14, .8)], [u.cerita.lintas if u.cerita and u.cerita.aktif else PackedVector2Array(), Kontrol.AKSEN, Color(.10, .08, .02, .8)]]:   # garis petunjuk jalan: tujuan pilihan sendiri dan misi
@@ -23,6 +25,8 @@ func _draw() -> void:
 			draw_line(a, b, gr[2], 8.0); draw_line(a, b, gr[1], 5.0)
 	if u.cerita and u.cerita.aktif and u.cerita.tuju != null: L.append(["!", u.cerita.tuju.x, u.cerita.tuju.z, Color(.92, .52, .04)])
 	if u.tanda != null: L.append(["•", u.tanda.x, u.tanda.z, Color(.10, .52, .85)])
+	if u.sampingan.copet and is_instance_valid(u.sampingan.copet.o): L.append(["!", u.sampingan.copet.o.global_position.x, u.sampingan.copet.o.global_position.z, Color(.85, .08, .06)])
+	for x in u.sampingan.L: L.append(["", x.k.position.x, x.k.position.z, Color(.80, .20, .55)])
 	for x in u.hukum.U: L.append(["!!", x.k.position.x, x.k.position.z, Color(.85, .08, .06) if fmod(u.hukum.kedip * 2.0, 1.0) < .5 else Color(.08, .20, .85)])
 	for t in L:   # penunjuk arah tempat penting di tepi peta mini
 		var q := ((Vector2(t[1], t[2]) - Vector2(u.pemain.global_position.x, u.pemain.global_position.z)).rotated(u.yaw) * 150.0 / Kontrol.LINGKUP).limit_length(67.0)
@@ -37,7 +41,7 @@ func _tarung(u: Node) -> void:
 	for f in K.F:
 		if f.mode != "lawan" or not is_instance_valid(f.o): continue
 		var P := f.o.get_global_transform_interpolated().origin + Vector3(0, 1.95, 0); if P.distance_to(u.kamera.global_position) > 22 or u.kamera.is_position_behind(P): continue
-		var q: Vector2 = u.kamera.unproject_position(P); var penuh := 130.0 if f.asal is Hukum.Unit else (110.0 if f.preman else 100.0); draw_rect(Rect2(q.x - 34, q.y - 5, 68, 9), Color(.03, .04, .05, .8)); draw_rect(Rect2(q.x - 32, q.y - 3, 64 * clampf(f.darah / penuh, 0, 1), 5), Color(.92, .22, .14))
+		var q: Vector2 = u.kamera.unproject_position(P); var penuh := (200.0 if f.asal.khusus else 130.0) if f.asal is Hukum.Unit else (110.0 if f.preman else 100.0); draw_rect(Rect2(q.x - 34, q.y - 5, 68, 9), Color(.03, .04, .05, .8)); draw_rect(Rect2(q.x - 32, q.y - 3, 64 * clampf(f.darah / penuh, 0, 1), 5), Color(.92, .22, .14))
 	if K.api() and u.pemain.motor == null and not u.cerita.kunci():
 		var c := size / 2; for a in 4: var d := Vector2.from_angle(a * PI / 2); draw_line(c + d * 9, c + d * 19, Color(0, 0, 0, .5), 5); draw_line(c + d * 9, c + d * 19, Color(1, 1, 1, .9), 2.5)
 		if k.tombol.has("senjata"): var t := str(K.peluru(K.pakai)); var q: Vector2 = k.tombol.senjata[0] + Vector2(-k.F.get_string_size(t, 0, -1, 24).x / 2, -52); draw_string_outline(k.F, q, t, 0, -1, 24, 6, Color(0, 0, 0, .7)); draw_string(k.F, q, t, 0, -1, 24, Color.WHITE)

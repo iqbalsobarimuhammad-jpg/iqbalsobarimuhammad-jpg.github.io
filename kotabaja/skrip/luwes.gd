@@ -1,7 +1,7 @@
 class_name Luwes extends SkeletonModifier3D
 ## Lapisan hidup di atas klip: badan condong, kepala menoleh, kaki menapak ke tanah yang tidak rata, badan mengeper saat mendarat.
 var tanah := Callable(); var condong := Vector2.ZERO; var tengok := Vector2.ZERO; var turun := 0.0; var tapak := 0.0; var akar: Node3D; var pegang := false
-var bidik := 0.0; var laras := false; const LARAS := [Vector3(-.03, 1.36, .50), Vector3(-.11, 1.32, .27)]   # letak pegangan senjata di depan badan (kanan orang = -x)
+var angkat := 0.0; var bidik := 0.0; var laras := false; const LARAS := [Vector3(-.03, 1.36, .50), Vector3(-.11, 1.32, .27)]   # letak pegangan senjata di depan badan (kanan orang = -x)
 var _t := Vector2.ZERO; var _p := 0.0; var _k := [0.0, 0.0]; var B := {}
 func _siap(s: Skeleton3D) -> void:
 	for n in ["hips", "spine.001", "spine.002", "spine.003", "neck", "head", "thigh.L", "shin.L", "foot.L", "thigh.R", "shin.R", "foot.R", "upper_arm.L", "forearm.L", "hand.L", "upper_arm.R", "forearm.R", "hand.R"]:
@@ -26,6 +26,8 @@ func _process_modification_with_delta(dt: float) -> void:
 	if _t.length_squared() > .0004:
 		_putar(s, B["spine.003"], Basis(Vector3.UP, _t.x * .18)); _putar(s, B["neck"], Basis(Vector3.UP, _t.x * .32) * Basis(Vector3.RIGHT, _t.y * .4)); _putar(s, B["head"], Basis(Vector3.UP, _t.x * .5) * Basis(Vector3.RIGHT, _t.y * .6))
 	if pegang: _ik(s, ["upper_arm.L", "forearm.L", "hand.L"], G[0]); _ik(s, ["upper_arm.R", "forearm.R", "hand.R"], G[1])   # tangan tetap di setang
+	if angkat > .01:   # angkat tangan
+		var m := s.global_transform.affine_inverse() * akar.global_transform; for i in 2: var kk := ["upper_arm.L", "forearm.L", "hand.L"] if i == 0 else ["upper_arm.R", "forearm.R", "hand.R"]; _ik(s, kk, s.get_bone_global_pose(B[kk[2]]).origin.lerp(m * Vector3(.30 if i == 0 else -.30, 1.70, .16), smoothstep(0, 1, angkat)))
 	if bidik > .01:   # kedua tangan memegang senjata yang terarah lurus ke depan badan
 		var m := s.global_transform.affine_inverse() * akar.global_transform; var P: Vector3 = LARAS[1 if laras else 0]; var z := [P + (Vector3(.055, -.012, .27) if laras else Vector3(.045, -.02, -.085)), P + Vector3(-.012, -.012, -.085)]
 		for i in 2: var kk := ["upper_arm.L", "forearm.L", "hand.L"] if i == 0 else ["upper_arm.R", "forearm.R", "hand.R"]; _ik(s, kk, s.get_bone_global_pose(B[kk[2]]).origin.lerp(m * z[i], bidik)); var mb := m.basis.orthonormalized(); _putar(s, B[kk[2]], mb * Basis(Vector3.RIGHT, -1.45 * bidik) * mb.inverse())

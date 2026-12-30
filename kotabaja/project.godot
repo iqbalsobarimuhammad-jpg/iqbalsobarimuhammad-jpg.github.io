@@ -13,6 +13,10 @@ boot_splash/show_image=false
 [autoload]
 Bahan="*res://skrip/bahan.gd"
 
+[audio]
+
+general/text_to_speech=true
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720

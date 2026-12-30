@@ -77,7 +77,7 @@ func _pinjam(c: Array) -> Petarung:
 	var f := lawan(c[0]); if f: return f
 	f = Petarung.new(); f.o = c[0]; f.asal = c[1]; f.dulu = f.o.global_transform; siapkan(f.o); f.wanita = f.o.jenis.contains("wanita") or f.o.jenis.contains("hijab"); f.o.A.active = true
 	if f.asal is Pejalan.Isi: f.asal.pinjam = true; f.dompet = randi_range(8, 60) * 1000; f.mode = "lari" if f.wanita or randf() < .5 else "lawan"; u.hukum.salah(5, 8 if f.wanita else 5, f.o.global_position, 1, false, "Kamu memukul orang.")
-	elif f.asal is Hukum.Unit: f.darah = 130; u.hukum.salah(8, 6, f.o.global_position, 1, true, "Kamu menyerang polisi!"); if u.hukum.bintang < 2: u.hukum.naikkan(1)
+	elif f.asal is Hukum.Unit: f.darah = 200 if f.asal.khusus else 130; u.hukum.salah(8, 6, f.o.global_position, 1, true, "Kamu menyerang polisi!"); if u.hukum.bintang < 2: u.hukum.naikkan(1)
 	F.append(f); return f
 # ---------------------------------------------------------------- pemain menyerang
 func serang() -> void:
@@ -108,7 +108,7 @@ func _tembak() -> void:
 	p.menghadap = atan2(ke.x - dari.x, ke.z - dari.z); bidik = 1.4; for W in [u.cerita.V, u.cerita.V0]: W.senjata = W.senjata.duplicate(); W.senjata[pakai] = maxi(0, int(W.senjata.get(pakai, 0)) - 1)
 	_isi += 1; _jeda = ISI[pakai][2]; if _isi >= ISI[pakai][1]: _isi = 0; _jeda = 1.5; u.pesan("Isi ulang...", 1.4)
 	var g := (ke - dari).normalized(); var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(dari, ke, 2)); letusan(dari + g * (.62 if pakai == "pistol" else .95), h.position if h else ke, pakai == "senapan"); p.guncang = .22 if pakai == "pistol" else .45; pukul_terakhir = 0
-	u.pejalan.takut(p.global_position, 48.0); if _bunyi_tembak <= 0: _bunyi_tembak = 5.0; u.hukum.salah(3, 2, p.global_position, 2, false, "Suara tembakan terdengar.")
+	u.pejalan.takut(p.global_position, 48.0); if _bunyi_tembak <= 0: _bunyi_tembak = 5.0; u.hukum.salah(3, 2, p.global_position, 2, false, "Suara tembakan terdengar."); u.radio.kabar("tembak")
 	if c.size() and not h: var f := _pinjam(c); var j := dari.distance_to(ke); luka(f, 70.0 if pakai == "pistol" else lerpf(150.0, 25.0, clampf((j - 5.0) / 22.0, 0, 1)), Vector3(g.x, 0, g.z)); if f.mode == "lawan" and f.asal is Pejalan.Isi: f.mode = "lari"
 func letusan(a: Vector3, b: Vector3, besar := false) -> void:   # kilat di moncong, garis peluru, debu di ujungnya
 	bunyi("tembak_besar" if besar else "tembak", a); var L := OmniLight3D.new(); L.light_color = Color(1, .78, .42); L.omni_range = 7; L.light_energy = 3.0; add_child(L); L.global_position = a; _efek.append([L, .05])
@@ -153,6 +153,7 @@ func _gerak(f: Petarung, dt: float, p: Pemain) -> void:
 	if not is_instance_valid(f.o): F.erase(f); return
 	var o := f.o; var g := p.global_position - o.global_position; var dy := absf(g.y); g.y = 0; var j := g.length(); var h := g / maxf(j, .01); f.t += dt; o.luwes.active = j < 16.0
 	if j > 70.0: _selesai(f); return
+	if f.mode != "jatuh": for b in F: if b != f and b.mode != "jatuh" and is_instance_valid(b.o): o.global_position += Orang.sela(o.global_position, b.o.global_position, .8)
 	if f.mode == "jatuh":   # rebah, lalu bangun dan kabur
 		var b := smoothstep(0, .4, f.t) * (1 - smoothstep(16.0, 17.2, f.t)); o.akar.rotation.x = -PI / 2 * b; o.akar.position.y = .12 * b
 		if f.t > 17.2: f.mode = "lari"; f.darah = 40; f.t = 0

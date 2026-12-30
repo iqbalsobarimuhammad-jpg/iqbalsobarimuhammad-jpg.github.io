@@ -9,7 +9,7 @@ func pasang(d) -> void: H = {"tangkap": 0, "pingsan": 0, "jual": 0, "gelut": 0, 
 func data() -> Dictionary: return H.duplicate(true)
 func tambah(k: String) -> void: H[k] = int(H[k]) + 1; periksa.call_deferred()
 func catat(id: String, pilih: int) -> void: H.jawab[id] = pilih
-func nilai() -> Dictionary: var V: Dictionary = u.cerita.V; return {"order": u.tarikan.T.n, "garasi": u.bengkel.G.size(), "hari": u.nasib.hari, "tangkap": H.tangkap, "pingsan": H.pingsan, "jual": H.jual, "gelut": H.gelut, "uang": V.uang, "nama": V.nama, "jahat": V.jahat, "bukti": V.bukti, "bintang": V.bintang, "koneksi": V.koneksi}
+func nilai() -> Dictionary: var V: Dictionary = u.cerita.V; return {"order": u.tarikan.T.n, "garasi": u.bengkel.G.size(), "hari": u.nasib.hari, "tangkap": H.tangkap, "pingsan": H.pingsan, "jual": H.jual, "gelut": H.gelut, "uang": V.uang + V.bank, "nama": V.nama, "jahat": V.jahat, "bukti": V.bukti, "bintang": V.bintang, "koneksi": V.koneksi}
 func terbuka(e: Dictionary) -> bool: return e.has("syarat") and Dialog.benar(nilai(), e.syarat)
 func dilihat() -> Array: return D.filter(func(e): return buku.has(e.id))
 ## dipanggil sesudah hal penting terjadi; menawarkan ending yang baru terbuka

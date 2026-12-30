@@ -25,7 +25,7 @@ func _urutkan() -> void:
 		if not l.has("blok"): U.append(l)
 		elif not sudah: sudah = true; for b in String(V.get("urut", "ABC")): U += A.filter(func(x): return x.get("blok", "") == b)
 	D.langkah = U
-func _isi_lain() -> void: u.bengkel.pasang(V.garasi); u.tarikan.pasang(V.tarikan); u.takdir.pasang(V.takdir); _urutkan()
+func _isi_lain() -> void: u.bengkel.pasang(V.garasi); u.tarikan.pasang(V.tarikan); u.takdir.pasang(V.takdir); u.niaga.segar(); u.gaya.pakai(); u.sampingan.bubar(); _urutkan()
 func baru() -> void: _henti(); V = D["var"].duplicate(true); V.urut = URUT[randi() % URUT.size()] if urut_tetap == "" else urut_tetap; _isi_lain(); tamat = false; aktif = true; i = -1; motor = null; u.nasib.pasang({}); u.hukum.bersihkan(); u.tandai(null, ""); _maju()
 func lanjut() -> bool:
 	var s := baca(berkas); if s.is_empty(): return false
@@ -199,23 +199,34 @@ func _gaya(id: String, bicara: bool) -> void:
 func _hapus(id: String) -> void: orang[id].queue_free(); orang.erase(id); _jalan.erase(id)
 func _datangkan(id: String, ke: String) -> void:
 	var a := titik(["toko", "antre"]); var b := titik(["toko", ke]); var g := Vector3(0, 0, -.9) if ke == "ormas2" else Vector3.ZERO; _hadirkan(id, Vector3(a[0], a[1], a[2]) + g, 0); _jalan[id] = [Vector3(b[0], b[1], b[2]), b[3] + PI / 2, false]
-func _pulangkan(id: String) -> void: var a := titik(["toko", "antre"]); _jalan[id] = [Vector3(a[0], a[1], a[2]), 0.0, true]
+## pulang: keluar toko, naik ke trotoar, lalu jalan menjauh. Tiap orang ke arah dan titik yang berbeda supaya tidak menumpuk
+const TROTOAR := [Vector2(1142.7, 599.2), Vector2(.928, .371)]; var _ke_pulang := 0
+func _pulangkan(id: String) -> void:
+	var a := titik(["toko", "antre"]); var n := _ke_pulang; _ke_pulang = (_ke_pulang + 1) % 6; var s := 1.0 if n % 2 else -1.0; var L := [Vector3(a[0], a[1], a[2])]
+	for j in [s * (1.2 + n * .5), s * (19.0 + n * 2.2)]: var q: Vector2 = TROTOAR[0] + TROTOAR[1] * j; L.append(Vector3(q.x, u.dunia.tinggi(q.x, q.y), q.y))
+	_jalan[id] = [L[0], 0.0, true, L.slice(1)]
 func _gerakkan(dt: float) -> void:
 	var pp: Vector3 = u.pemain.global_position
 	for id in _jalan.keys():
 		var o: Orang = orang[id]; var z: Array = _jalan[id]; var g: Vector3 = z[0] - o.global_position; g.y = 0; var v := 1.35 * dt
 		if g.length() <= v + .03:
+			if z.size() > 3 and z[3].size(): z[0] = z[3].pop_front(); continue
 			_jalan.erase(id)
 			if z[2]: o.set_meta("usang", true)
 			else: o.global_position = z[0]
 			_gaya(id, false); continue
 		g = g.normalized(); var q := o.global_position + g * v; q.y = lerpf(o.global_position.y, u.dunia.tinggi_di(q.x, q.z, q.y + .3), minf(1, dt * 12)); o.global_position = q; o.rotation.y = lerp_angle(o.rotation.y, atan2(g.x, g.z), 1 - exp(-dt * 8)); o.jalan(1.35)
 	for id in orang.keys():
-		var o: Orang = orang[id]; if _jalan.has(id): continue
+		var o: Orang = orang[id]
+		if o.has_meta("usang") or (_jalan.has(id) and _jalan[id][2]): _jaga_jarak(o)
+		if _jalan.has(id): if _jalan[id][2] and o.global_position.distance_to(pp) > 34.0: _hapus(id)
+		if not orang.has(id) or _jalan.has(id): continue
 		var ke := pp - o.global_position; var j := ke.length()
 		if o.has_meta("usang") and j > 16.0: _hapus(id); continue
 		if j < 9.0 and not D.tokoh[id].gaya.begins_with("Sitting"): o.rotation.y = lerp_angle(o.rotation.y, atan2(ke.x, ke.z), 1 - exp(-dt * 4))
 		elif j < 6.0: o.luwes.tengok = Vector2(clampf(wrapf(atan2(ke.x, ke.z) - o.rotation.y, -PI, PI), -1.1, 1.1) * .8, 0)
+func _jaga_jarak(o: Orang) -> void:   # orang tidak berdiri menembus orang lain
+	for k in orang: var b: Orang = orang[k]; if b != o and is_instance_valid(b): o.global_position += Orang.sela(o.global_position, b.global_position)
 ## jok belakang tiap motor: [mundur, tinggi pinggul]. Pinggul pada gerakan duduk ada 29 cm di belakang dan 47 cm di atas titik orangnya.
 const JOK := {"bebek": [-.47, .90], "matic": [-.46, .90], "listrik": [-.46, .90], "sport": [-.50, .98]}
 static func dudukkan(o: Orang, m: Kendaraan, nyamping: bool) -> void:

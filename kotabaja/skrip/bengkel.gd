@@ -63,8 +63,7 @@ func aksi() -> Array:
 static func boleh_modif(m: Kendaraan) -> bool: return HARGA.has(m.jenis) or m.jenis == "taksi"
 static func kali(m: Kendaraan) -> int: return 1 if m.dua else 4
 func bayar(n: int) -> bool:
-	if u.cerita.V.uang < n: u.pesan("Uangmu kurang. Butuh %s." % Layan.rp(n), 3); return false
-	u.cerita.bayar(n); return true
+	return u.niaga.bayar(n)   # dompet dulu, sisanya kartu bank
 # ---- modifikasi ----
 func buka_modif() -> void:
 	sasar = u.pemain.motor; u.pemain.laju = 0; if sasar.dua == false: sasar.rinci(true)

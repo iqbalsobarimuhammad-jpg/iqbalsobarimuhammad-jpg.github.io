@@ -48,6 +48,8 @@ func _pilih(x: Dictionary, P: Vector3, n: String) -> void:
 func _tempat() -> Array:   # [huruf, titik, nama, warna]
 	var L := []; for t in u.TUJUAN: L.append([t[0], Vector2(t[1], t[2]), t[4], t[3]])
 	for k in u.GEDUNG: var p: Array = u.dunia.D.tempat[k].p; L.append([u.GEDUNG[k][0], Vector2(p[0], p[1]), u.GEDUNG[k][2], u.GEDUNG[k][1]])
+	for t in u.sampingan.tempat(): L.append(t)
+	if skala > .16: for t in u.niaga.tempat(): L.append([t[0], t[1], t[2], t[3]])
 	return L
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
