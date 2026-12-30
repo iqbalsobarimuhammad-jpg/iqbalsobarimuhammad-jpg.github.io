@@ -1,15 +1,16 @@
 """Kawasan industri: lahan pabrik yang bisa dimasuki (baja, fabrikasi, pembangkit listrik, pengemasan) dan daerah kawasannya. Semua nama perusahaan karangan."""
-import numpy as np, shapely
+import numpy as np, shapely, susut
 from shapely import Polygon, LineString, Point
 from shapely.ops import unary_union
 from gedung import *
 from gedung import KERJA, ORANYE, KNG, PTH, MRH, BRU, BIRU, silinder
 from pabrik2 import fabrikasi, kemasan, pembangkit
 from pabrik import baja, pipa, garis, aula, rel_derek, gulung, rol
-DAERAH = Polygon([(-1610, 2150), (-1250, 1500), (-700, 900), (-420, 440), (-900, 300), (-1700, 420), (-2400, 330), (-3000, 130), (-3700, 60), (-4200, 45), (-5300, 265), (-6900, 60), (-6900, 2750), (-1900, 2750)])
+DAERAH = susut.bentuk(Polygon([(-1610, 2150), (-1250, 1500), (-700, 900), (-420, 440), (-900, 300), (-1700, 420), (-2400, 330), (-3000, 130), (-3700, 60), (-4200, 45), (-5300, 265), (-6900, 60), (-6900, 2750), (-1900, 2750)]))
 LAHAN = {'baja': [(-2190., 1682.), 180., 200, 220, 420], 'fabrikasi': [(-3194., 1590.), 90., 124, 112, 330], 'kemasan': [(-3034., 1690.), -90., 124, 112, 330], 'pembangkit': [(-3812., 140.), 90., 150, 150, 380]}
 GERBANG = {'baja': (-30., 13.), 'fabrikasi': (-38., 11.), 'kemasan': (38., 11.), 'pembangkit': (-48., 11.)}
 LINGKAR = [(-2190., 1682., 160.), (-3194., 1590., 100.), (-3034., 1690., 100.), (-3812., 140., 118.)]
+LAHAN = {n: [susut.titik(*c), *r] for n, (c, *r) in LAHAN.items()}; LINGKAR = [(*susut.titik(x, y), r) for x, y, r in LINGKAR]
 BANGUN = {'baja': baja, 'fabrikasi': fabrikasi, 'kemasan': kemasan, 'pembangkit': pembangkit}
 
 # -------------------------------------------------------------------- isi kawasan di luar lahan: pabrik karangan, pagar, papan nama, tangki, cerobong

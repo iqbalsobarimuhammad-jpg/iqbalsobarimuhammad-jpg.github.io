@@ -39,10 +39,10 @@ func _siapkan_landai() -> void:
 		_ld = l; var h: Array = l[5]; _landai_p = h[-2]; _landai.min_value = -5.0; _landai.max_value = 1.0; for i in range(0, h.size(), 2): _landai.add_point(Vector2(h[i] / _landai_p, h[i + 1]), 0, 0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)
 		var a := Vector2(l[0], l[1]); var d := Vector2(l[2], l[3]); var n := Vector2(-d.y, d.x) * float(l[4]); _rl = Rect2(a + n, Vector2.ZERO).expand(a - n).expand(a + n + d * _landai_p).expand(a - n + d * _landai_p)
 ## seberapa dalam kaki terendam air laut di pantai (0 = kering)
-func rendam(P: Vector3) -> float: return maxf(0.0, -1.5 - P.y) if P.x < -17000.0 and _rl.has_point(Vector2(P.x, P.z)) else 0.0
+func rendam(P: Vector3) -> float: return maxf(0.0, -1.5 - P.y) if P.x < -6200.0 and _rl.has_point(Vector2(P.x, P.z)) else 0.0
 var _kt := Vector2i(99999, 0); var _tt := PackedByteArray(); var _nt := 0
 func tinggi(x: float, z: float) -> float:
-	if x < -17000.0 and _rl.has_point(Vector2(x, z)):   # pasir pantai menurun sampai di bawah muka laut
+	if x < -6200.0 and _rl.has_point(Vector2(x, z)):   # pasir pantai menurun sampai di bawah muka laut
 		var s: float = (x - _ld[0]) * _ld[2] + (z - _ld[1]) * _ld[3]
 		if s > 0.0 and absf((x - _ld[0]) * _ld[3] - (z - _ld[1]) * _ld[2]) < _ld[4]: return _landai.sample(s / _landai_p)
 	var k := Vector2i(floori(x / U), floori(z / U))
@@ -264,7 +264,7 @@ func _jendela_lampu() -> void:
 ## dua gambar saja untuk semua kilau dan halo lampu kota
 static func mm_lampu(n: int, sh: String) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; var q := QuadMesh.new(); q.size = Vector2(2, 2); mm.mesh = q; mm.instance_count = n
-	var h := MultiMeshInstance3D.new(); h.multimesh = mm; var m := ShaderMaterial.new(); m.shader = load("res://aset/shader/%s.gdshader" % sh); m.render_priority = 3; h.material_override = m; h.custom_aabb = AABB(Vector3(-19000, -10, -10500), Vector3(23500, 90, 20500)); h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return h
+	var h := MultiMeshInstance3D.new(); h.multimesh = mm; var m := ShaderMaterial.new(); m.shader = load("res://aset/shader/%s.gdshader" % sh); m.render_priority = 3; h.material_override = m; h.custom_aabb = AABB(Vector3(-9000, -10, -6000), Vector3(14000, 90, 11500)); h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return h
 func _cahaya() -> void:
 	var L: Array = D.lampu; kilau = mm_lampu(L.size() + 90, "kilau"); halo = mm_lampu(L.size() + 90, "halo"); add_child(kilau); add_child(halo); var i := 0
 	for l in L:

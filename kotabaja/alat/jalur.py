@@ -59,7 +59,7 @@ def kawasan(S, landmark, S_in):
     E2, K2 = dua_badan(_patah(ea), _patah(eb)), dua_badan(_patah(ka), _patah(kb)); return E2[:2], K2[:2], E2[2], K2[2]
 def belok(a, b, r):
     """dari garis a pindah ke garis b lewat tikungan licin; -> (jalur utuh, tikungannya saja)"""
-    p = lambda g: (lambda P: LineString([P[0] - (P[1] - P[0]) / np.hypot(*(P[1] - P[0])) * 30, *P, P[-1] + (P[-1] - P[-2]) / np.hypot(*(P[-1] - P[-2])) * 30]))(shapely.get_coordinates(g)); a, b = p(a), p(b)
+    p = lambda g: (lambda P: LineString([P[0] - (P[1] - P[0]) / np.hypot(*(P[1] - P[0])) * 30, *P, P[-1] + (P[-1] - P[-2]) / np.hypot(*(P[-1] - P[-2])) * 30]))(shapely.get_coordinates(shapely.remove_repeated_points(g, .05))); a, b = p(a), p(b)
     X = a.intersection(b); X = X if X.geom_type == 'Point' and not X.is_empty else (min(X.geoms, key=lambda q: b.project(q.centroid)).centroid if hasattr(X, 'geoms') and not X.is_empty else shapely.ops.nearest_points(a, b)[0])
     da, db = max(a.project(X) - r, 1), min(b.project(X) + r, b.length - 1); A, B = shapely.ops.substring(a, 30, da), shapely.ops.substring(b, db, b.length - 30); p0, p1, p2 = np.array(A.coords[-1]), np.array(X.coords[0]), np.array(B.coords[0]); t = np.linspace(0, 1, 11)[:, None]; L = p0 * (1 - t) ** 2 + 2 * p1 * t * (1 - t) + p2 * t ** 2
     return LineString(np.vstack([shapely.get_coordinates(A)[:-1], L, shapely.get_coordinates(B)[1:]])), LineString(L)

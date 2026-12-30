@@ -1,9 +1,9 @@
 """Tempat-tempat yang bisa dimasuki pemain. Letaknya dari peta terbuka; bentuk, isi, dan nama toko/sekolah karangan."""
-import numpy as np, merak, kawasan as kws
+import numpy as np, susut, merak, kawasan as kws
 from gedung import Gd, blok, isi_ruang, tiang_bendera, pagar_keliling, kios, lapangan, KREM, PUTIH, ABU, KAYU, KAYU2, STN, HTM, SERAGAM
 KRM = (.86, .82, .72)
 # nama: [pusat (x, y), sudut sumbu x (derajat), lebar, dalam, jarak muat]
-LAHAN = {'rumah': [(1112.8, -559.5), 76.4, 13, 21, 260], 'tk': [(1153.5, -536.5), -103.6, 24, 24, 260], 'sd': [(1099.5, -519.), 73., 38, 52, 280], 'smp': [(1212., -790.), -100., 44, 62, 300], 'sma': [(962., -716.), -16., 56, 40, 300], 'untirta': [(-1228., 1746.), 124.5, 58, 92, 360], 'mall': [(2966., -1320.), -6.1, 52, 172, 460]}
+LAHAN = {'rumah': [(1112.8, -559.5), 76.4, 13, 21, 260], 'tk': [(1153.5, -536.5), -103.6, 24, 24, 260], 'sd': [(1099.5, -519.), 73., 38, 52, 280], 'smp': [(1212., -790.), -100., 44, 62, 300], 'sma': [(962., -716.), -16., 56, 40, 300], 'untirta': [susut.titik(-1228., 1746.), 124.5, 58, 92, 360], 'mall': [susut.titik(2966., -1320.), -6.1, 52, 172, 460]}
 LAHAN.update(merak.LAHAN); GERBANG, JALAN_TAMBAH, dermaga, dasar = merak.GERBANG, merak.JALAN_TAMBAH, merak.tepi_dermaga, merak.dasar
 def rumah(g):
     """rumah awal tokoh utama: teras, ruang tamu, dua kamar, dapur, kamar mandi"""

@@ -75,10 +75,18 @@ func pergi(t: String, n: String) -> void:
 	var a: Array = dunia.D.tempat[t].titik[n]; pemain.taruh(Vector3(a[0], a[1], a[2]), a[3]); yaw = a[3] - PI / 2; _diam_kamera = 0; pusat_kamera = pemain.global_position + Vector3(0, 1.5, 0); urus_parkir(Vector2(a[0], a[2]), 6); pesan(GEDUNG[t][2])
 var _tempat := ""
 func _nama_tempat(q: Vector2) -> void:
-	var n := "Jalan Sultan Ageng Tirtayasa" if q.x > 130 and q.x < 1900 else ("Jalan Ahmad Yani" if q.x >= 1900 else (("Jalan Raya Merak" if q.y < -8000 else "Jalan Raya Cilegon - Merak") if q.y < -2250 else ("Jalan Jenderal Sudirman" if q.y < -110 and q.x < -20 else _tempat)))
-	if q.x < -1575 and q.y > -2250: n = "Jalan Brigjen Katamso" if q.y > (-420.0 if q.x > -2900 else (-290.0 if q.x < -4600 else -75.0)) else ("Jalan Asia Raya - Kawasan Industri" if q.y < -1775 else ("Jalan Eropa I - Kawasan Industri" if q.y < -1310 and q.x < -2950 else ("Jalan Australia I - Kawasan Industri" if q.x < -2600 else "Kawasan Industri Kota Baja")))
-	elif q.x < -70 and q.x >= -1575 and -q.y < 95.0 - q.x * .19: n = "Jalan R. Suprapto"
-	if q.x < -6300.0: n = "Jalan Raya Anyer - Ciwandan" if q.x > -13100.0 else ("Jalan Raya Anyer" if q.x > -13600.0 else "Pesisir Anyer")
+	var n := _tempat; var u := -q.y   # u: ke utara
+	if q.x < -5640.0: n = "Jalan Raya Anyer" if u > -2180.0 else "Pesisir Anyer"
+	elif q.x < -3357.0: n = "Jalan Raya Anyer - Ciwandan"
+	elif u > 1513.0: n = "Jalan Raya Merak"
+	elif u > 1180.0 or (u > 620.0 and q.x > -880.0 + (1180.0 - u) * .75 - 60.0): n = "Jalan Raya Cilegon - Merak"
+	elif q.x < -700.0 and u > 330.0: n = "Jalan Asia Raya - Kawasan Industri" if u > 760.0 else ("Jalan Eropa I - Kawasan Industri" if q.x < -2230.0 else "Kawasan Industri Kota Baja")
+	elif q.x < -2560.0 and u > 60.0: n = "Jalan Australia I - Kawasan Industri"
+	elif q.x < -640.0: n = "Jalan Brigjen Katamso"
+	elif q.x < -70.0 and u < 95.0 - q.x * .19: n = "Jalan R. Suprapto"
+	elif q.x < -20.0 and u > 110.0: n = "Jalan Jenderal Sudirman"
+	elif q.x > 1690.0: n = "Jalan Ahmad Yani"
+	elif q.x > 130.0: n = "Jalan Sultan Ageng Tirtayasa"
 	for t in TUJUAN: if q.distance_to(Vector2(t[1], t[2])) < t[5]: n = t[4]
 	for t in TEMPAT: if q.distance_to(Vector2(t[1], t[2])) < t[3]: n = t[0]
 	for t in GEDUNG: if dunia.di_lahan(t, Vector3(q.x, 0, q.y), 1.0): n = GEDUNG[t][2]
