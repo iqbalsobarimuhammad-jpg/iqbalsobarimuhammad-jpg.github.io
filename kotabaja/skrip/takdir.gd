@@ -31,7 +31,7 @@ func mainkan(e: Dictionary) -> void:
 	_layar.gui_input.connect(func(x): if x is InputEventMouseButton and x.pressed and _t > .5: _maju()); _putar = u.pemain.hadap + .5; _n = -1; _maju(); u.terangkan()
 func _maju() -> void:
 	_n += 1; _t = 0; var N: Array = _main.e.naskah
-	if _n < N.size(): _isi.text = N[_n]; _isi.modulate.a = 0; return
+	if _n < N.size(): _isi.text = N[_n]; _isi.modulate.a = 0; _putar = _sudut(3.4 + minf(_n, 4) * .7); return
 	if _n > N.size(): return
 	buku[_main.e.id] = Time.get_date_string_from_system(); Cerita.tulis(berkas, buku); _isi.text = ""; var k := ColorRect.new(); k.color = Color(.01, .015, .025, .78); k.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); k.mouse_filter = Control.MOUSE_FILTER_IGNORE; _layar.add_child(k); var c := CenterContainer.new(); c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; _layar.add_child(c); var v := VBoxContainer.new(); v.custom_minimum_size.x = 700; v.add_theme_constant_override("separation", 14); c.add_child(v)
 	for x in [["TAMAT", 20, Color(.8, .85, .9)], [_main.e.judul, 48, Kontrol.AKSEN], ["Ini ujung dari pilihan-pilihanmu. Pilihan lain, ujungnya lain.", 21, Color(.86, .9, .94)]]: var l := Label.new(); l.text = x[0]; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.add_theme_font_size_override("font_size", x[1]); l.add_theme_color_override("font_color", x[2]); v.add_child(l)
@@ -44,6 +44,15 @@ func _selesai(ulang: bool) -> void:
 func _process(dt: float) -> void:
 	if _main.is_empty() or _isi == null: return
 	_t += dt; if _n < _main.e.naskah.size(): _isi.modulate.a = minf(1, _t / .8); if _t > 8.5: _maju()
+## arah kamera yang pandangannya paling lega, lebih suka dari depan, dan ganti sudut tiap kalimat
+func _sudut(j: float) -> float:
+	var P: Vector3 = u.pemain.global_position + Vector3(0, 1.35, 0); var r := get_world_3d().direct_space_state; var baik := -1e9; var ps := _putar
+	for i in 24:
+		var a: float = u.pemain.hadap + i * TAU / 24; var d := j
+		for g in [-.22, 0.0, .22, .44]:   # termasuk arah geser kamera
+			var q := PhysicsRayQueryParameters3D.create(P, P + Vector3(sin(a + g), .06, cos(a + g)) * j, 2 | 32); q.hit_from_inside = true; var h := r.intersect_ray(q); if h: d = minf(d, h.position.distance_to(P))
+		var n := d * 1.6 + 1.1 * cos(a - u.pemain.hadap) - (1.2 if _n > 0 and absf(wrapf(a - _putar, -PI, PI)) < .6 else 0.0); if n > baik: baik = n; ps = a
+	return ps
 func kamera(dt: float) -> bool:   # berputar pelan mengelilingi tokoh utama
 	if _main.is_empty() or _isi == null: return false
 	_putar += dt * .07; var P: Vector3 = u.pemain.global_position + Vector3(0, 1.35, 0); var j := 3.4 + minf(_n, 4) * .7; var ke := P + Vector3(sin(_putar), .10 + .05 * _n, cos(_putar)) * j; var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(P, ke, 2 | 32)); if h: ke = P + (ke - P) * maxf(.3, (h.position.distance_to(P) - .25) / ke.distance_to(P))
