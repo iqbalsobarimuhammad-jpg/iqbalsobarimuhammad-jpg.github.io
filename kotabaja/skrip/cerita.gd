@@ -15,19 +15,20 @@ func siap(ut: Node, lap: CanvasLayer) -> void:
 	pilar = MeshInstance3D.new(); var m := CylinderMesh.new(); m.top_radius = 1.0; m.bottom_radius = 1.0; m.height = 2.2; m.cap_top = false; m.cap_bottom = false; m.radial_segments = 28; m.rings = 1
 	var s := Shader.new(); s.code = "shader_type spatial; render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled; uniform vec3 w = vec3(1.,.66,.12); void fragment(){ ALBEDO=w; ALPHA=pow(UV.y*2.,1.5)*(.34+.10*sin(TIME*3.))*smoothstep(1.2,5.,-VERTEX.z); }"; var w := ShaderMaterial.new(); w.shader = s; m.material = w; pilar.mesh = m; pilar.visible = false; add_child(pilar); terang = OmniLight3D.new(); terang.omni_range = 3.6; terang.light_energy = .75; terang.light_color = Color(1, .90, .78); terang.visible = false; add_child(terang)   # cahaya lembut ke wajah saat bicara malam di luar
 # ---- mulai, lanjut, simpan ----
-func baru() -> void: _henti(); V = D["var"].duplicate(true); tamat = false; aktif = true; i = -1; motor = null; u.nasib.pasang({}); u.hukum.bersihkan(); u.tandai(null, ""); _maju()
+func baru() -> void: _henti(); V = D["var"].duplicate(true); u.bengkel.pasang([]); tamat = false; aktif = true; i = -1; motor = null; u.nasib.pasang({}); u.hukum.bersihkan(); u.tandai(null, ""); _maju()
 func lanjut() -> bool:
 	var s := baca(berkas); if s.is_empty(): return false
 	_henti(); V = D["var"].duplicate(true); for k in s["var"]: if V.has(k): V[k] = s["var"][k]
 	if int(s.langkah) < 0: return false
-	tamat = s.get("tamat", false); i = clampi(int(s.langkah), 0, D.langkah.size() - 1); var p: Array = s.pos; _jam_dari(s)
+	u.bengkel.pasang(V.garasi); tamat = s.get("tamat", false); i = clampi(int(s.langkah), 0, D.langkah.size() - 1); var p: Array = s.pos; _jam_dari(s)
 	if tamat: aktif = false; return true
 	aktif = true; _taruh(Vector3(p[0], p[1], p[2]), p[3])
 	if s.get("motor") != null: var q: Array = s.motor; _motor_di(Vector3(q[0], q[1], q[2]), q[3])
 	_mulai_langkah(false); return true
 func bebas() -> void:   # uang, nama, dan badan dibawa dari simpanan yang sama
-	_henti(); aktif = false; var s := baca(berkas); V = D["var"].duplicate(true); i = -1; tamat = false; if s.is_empty(): u.nasib.pasang({}); V0 = V.duplicate(true); return
+	_henti(); aktif = false; var s := baca(berkas); V = D["var"].duplicate(true); i = -1; tamat = false; if s.is_empty(): u.nasib.pasang({}); V0 = V.duplicate(true); u.bengkel.pasang([]); return
 	for k in s["var"]: if V.has(k): V[k] = s["var"][k]
+	u.bengkel.pasang(V.garasi)
 	i = int(s.langkah); tamat = s.get("tamat", false); V0 = V.duplicate(true); _jam_dari(s); u.hukum.bersihkan(); var p: Array = s.pos; _taruh(Vector3(p[0], p[1], p[2]), p[3])   # mulai lagi di tempat menyimpan
 	if s.get("motor") != null: var q: Array = s.motor; _motor_di(Vector3(q[0], q[1], q[2]), q[3])
 func _jam_dari(s: Dictionary) -> void:
@@ -47,6 +48,7 @@ func _henti() -> void:
 func simpan() -> void: V0 = V.duplicate(true); _tulis(V)
 func simpan_bebas() -> void: _tulis(V0 if aktif else V)   # di titik simpan, sesudah tidur, dan sesudah satu kerjaan selesai
 func _tulis(W: Dictionary) -> void:
+	W.garasi = u.bengkel.data(); if motor and is_instance_valid(motor): W.mod_motor = {"mod": motor.mod.duplicate(), "w": Bengkel.warna_data(motor._w), "w2": Bengkel.warna_data(motor._w2), "rusak": motor.rusak}
 	var p: Vector3 = u.pemain.global_position; var d := {"versi": VERSI, "bab": 1, "langkah": i, "tamat": tamat, "malam": u.gelap, "nasib": u.nasib.data(), "var": W, "pos": [p.x, p.y, p.z, u.pemain.arah], "motor": null}
 	if motor and is_instance_valid(motor) and motor.is_inside_tree(): var q := motor.global_position; d.motor = [q.x, q.y, q.z, u.pemain.arah if u.pemain.motor == motor else motor.rotation.y]
 	if tulis(berkas, d) != OK: u.pesan("Simpanan gagal ditulis. Cek ruang di HP ya.", 5)
@@ -98,9 +100,10 @@ func _taruh(p: Vector3, h: float) -> void:
 		pm.urusan = ""; pm.tuju = null; pm.orang.helm.visible = false
 	pm.taruh(p, h); u.yaw = h - PI / 2; u._yaw = u.yaw; u._diam_kamera = 0; u.pusat_kamera = pm.global_position + Vector3(0, 1.5, 0); u.urus_parkir(Vector2(p.x, p.z), 6)
 func _motor_di(p: Vector3, h: float) -> void:
-	if motor == null or not is_instance_valid(motor): motor = Kendaraan.buat("bebek", u.dunia.gabung, Color(.10, .22, .16)); u.add_child(motor); motor.set_meta("cerita", true); motor.miring.rotation.x = -.12; motor.keras(true)
+	if motor == null or not is_instance_valid(motor): motor = Kendaraan.buat("bebek", u.dunia.gabung, Color(.10, .22, .16)); u.add_child(motor); motor.set_meta("cerita", true); motor.miring.rotation.x = -.12; motor.keras(true); _dandani(motor)
 	if u.pemain.motor == motor: return
 	motor.global_position = Vector3(p.x, u.dunia.tinggi_di(p.x, p.z, p.y + .3), p.z); motor.rotation = Vector3(0, h, 0); motor.reset_physics_interpolation(); if motor not in u.parkir: u.parkir.append(motor)
+func _dandani(m: Kendaraan) -> void: var d: Dictionary = V.get("mod_motor", {}); if d.size(): m.warna(Bengkel.data_warna(d.w)); m.warna_dua(Bengkel.data_warna(d.w2)); m.pasang_mod(d["mod"]); m.rusak = float(d.rusak)
 func _buka(id: String) -> void:
 	u.pemain.masukan = Vector2.ZERO; u.pemain.gas = 0; u.pemain.rem_ = 0; u.kontrol.bersih(); dlg.V = V; dlg.mulai(D.dialog[id], u.kontrol.aman); u.kontrol.visible = false
 func _dialog_selesai() -> void:

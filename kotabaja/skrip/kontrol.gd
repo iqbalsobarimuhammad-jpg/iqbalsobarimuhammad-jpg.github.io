@@ -15,7 +15,7 @@ func susun() -> void:
 	if utama != null and utama.angkutan != null and utama.angkutan.di_atas():
 		tombol["lewati"] = [kn - Vector2(78, 84), 64.0]; if utama.angkutan.ka.is_empty(): tombol["henti"] = [kn - Vector2(222, 62), 50.0]
 	elif mtr:
-		tombol.merge({"gas": [kn - Vector2(78, 84), 74.0], "rem": [kn - Vector2(236, 62), 56.0], "turun": [kn - Vector2(64, 232), 44.0], "klakson": [kn - Vector2(180, 188), 44.0]})
+		tombol.merge({"gas": [kn - Vector2(78, 84), 74.0], "rem": [kn - Vector2(236, 62), 56.0], "turun": [kn - Vector2(64, 232), 44.0], "klakson": [kn - Vector2(180, 188), 44.0], "aksi": [kn - Vector2(66, 342), 52.0]})
 		if utama.pemain.motor.garpu: tombol.merge({"garpu_naik": [kn - Vector2(352, 150), 44.0], "garpu_turun": [kn - Vector2(352, 50), 44.0]})
 	else: tombol.merge({"lari": [kn - Vector2(78, 84), 70.0], "lompat": [kn - Vector2(222, 62), 52.0], "naik": [kn - Vector2(168, 186), 54.0], "aksi": [kn - Vector2(52, 232), 50.0], "aksi2": [kn - Vector2(54, 340), 46.0]})
 	if not mtr and utama != null and utama.kelahi != null and utama.kelahi.aktif and not tombol.has("lewati"): tombol.merge({"pukul": [kn - Vector2(348, 60), 50.0], "tangkis": [kn - Vector2(290, 172), 42.0], "senjata": [kn - Vector2(458, 46), 40.0]})

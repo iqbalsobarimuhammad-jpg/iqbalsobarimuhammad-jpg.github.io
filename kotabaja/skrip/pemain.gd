@@ -89,11 +89,11 @@ func _kaki(dt: float) -> void:
 		_langkah += laju * dt
 		if _langkah > (.66 if dorong < 2.3 else 1.12): _langkah = 0; langkah.emit()
 func _motor(dt: float) -> void:
-	var lama := laju; var sf: Array = Kendaraan.SIFAT[motor.jenis]; var maks: float = sf[1]; var tenaga: float = sf[2]; var ps: String = Kendaraan.POSE.get(motor.jenis, motor.jenis)
+	var lama := laju; var sf: Array = motor.sifat(); var maks: float = sf[1]; var tenaga: float = sf[2]; var ps: String = Kendaraan.POSE.get(motor.jenis, motor.jenis)
 	if gas > 0: laju += gas * tenaga * (1.0 - clampf(laju / maks, 0, 1) ** 1.6) * dt if laju >= -.1 else 14.0 * dt
-	if rem_ > 0: laju = move_toward(laju, 0, 13.0 * dt) if laju > .1 else maxf(laju - 3.0 * dt, -2.2)
+	if rem_ > 0: laju = move_toward(laju, 0, float(sf[5]) * dt) if laju > .1 else maxf(laju - 3.0 * dt, -2.2)
 	laju = move_toward(laju, 0, (.35 + laju * laju * .0035 + (1.6 if gas <= 0 else 0.0)) * dt)
-	belok = lerpf(belok, clampf(masukan.x, -1, 1), 1 - exp(-dt * lerpf(7.0, 4.2, clampf(absf(laju) / 20.0, 0, 1)))); var sudut := belok * deg_to_rad(lerpf(38, 5.5, clampf(absf(laju) / 20.0, 0, 1))); var putar := laju / 1.28 * tan(sudut); putar = clampf(putar, -8.5 / maxf(absf(laju), 1), 8.5 / maxf(absf(laju), 1)); arah -= putar * dt
+	belok = lerpf(belok, clampf(masukan.x, -1, 1), 1 - exp(-dt * lerpf(7.0, 4.2, clampf(absf(laju) / 20.0, 0, 1)))); var sudut := belok * deg_to_rad(lerpf(38, 5.5, clampf(absf(laju) / 20.0, 0, 1))); var putar := laju / 1.28 * tan(sudut); putar = clampf(putar, -float(sf[4]) / maxf(absf(laju), 1), float(sf[4]) / maxf(absf(laju), 1)); arah -= putar * dt
 	var dulu := global_position; velocity = depan() * laju; move_and_slide(); _naik_turun(dt)
 	if get_slide_collision_count() > 0:
 		var n := get_slide_collision(0).get_normal(); var tegak := -depan().dot(n) * signf(laju)
@@ -107,7 +107,7 @@ func _motor(dt: float) -> void:
 	var lh := wrapf(utama.yaw - PI / 2 + PI - arah, -PI, PI); orang.luwes.tengok = Vector2(clampf(-belok * .45 + clampf(lh, -1, 1) * (.5 if absf(lh) < 2.0 else 0.0), -.9, .9), -_dudukan.x * .7)
 # ---- mobil ----
 func _mobil(dt: float) -> void:
-	var lama := laju; var sf: Array = Kendaraan.SIFAT[motor.jenis]; var maks: float = sf[1]; var tenaga: float = sf[2]; var mundur := -4.0 if motor.jenis == "forklift" else -6.0
+	var lama := laju; var sf: Array = motor.sifat(); var maks: float = sf[1]; var tenaga: float = sf[2]; var mundur := -4.0 if motor.jenis == "forklift" else -6.0
 	if gas > 0: laju += gas * tenaga * (1.0 - clampf(laju / maks, 0, 1) ** 1.6) * dt if laju >= -.1 else float(sf[5]) * dt
 	if rem_ > 0: laju = move_toward(laju, 0, float(sf[5]) * dt) if laju > .1 else maxf(laju - minf(tenaga, 3.2) * dt, mundur)
 	laju = move_toward(laju, 0, (.25 + laju * laju * .0016 + (1.1 if gas <= 0 and rem_ <= 0 else 0.0)) * dt)

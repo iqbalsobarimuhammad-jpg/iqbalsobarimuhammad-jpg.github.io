@@ -31,6 +31,7 @@ func _menabrak(kuat: float) -> void:
 	_tabrak = 2.0; if kuat > 7: u.nasib.terluka((kuat - 6) * (1.6 if u.pemain.motor.dua else .5))
 	var P: Vector3 = u.pemain.global_position; for i in u.lalu.jumlah: if u.lalu.K[i].k.position.distance_to(P) < 6.5 and kuat > 5: salah(2, 1, P, 1, kuat > 11, "Kamu menabrak kendaraan orang."); break
 func tertabrak(P: Vector3) -> void: salah(9, 7, P, 2 if bintang > 0 else 1, true, "Kamu menabrak orang!")
+func terlihat() -> bool: return bintang > 0 and U.size() > 0 and lihat < .5
 func naikkan(n: int) -> void:
 	var b := clampi(bintang + n, 0, 5); if b > bintang: u.pesan("Polisi mencarimu.", 4)
 	bintang = b; lihat = 0.0

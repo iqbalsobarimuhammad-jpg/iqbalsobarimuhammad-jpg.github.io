@@ -195,6 +195,7 @@ func belanja() -> void:
 	var V: Dictionary = u.cerita.V; var L := []
 	for d in DAGANGAN: if not V.senjata.has(d[0]): L.append(["%s   %s" % [d[3], Layan.rp(d[2])], _beli.bind(d[0], d[1], d[2], d[3])])
 	for n in PELURU: if V.senjata.has(n): L.append(["%s   %s" % [PELURU[n][2], Layan.rp(PELURU[n][1])], _beli.bind(n, PELURU[n][0], PELURU[n][1], PELURU[n][2])])
+	var cu: Kendaraan = u.bengkel.curian_dekat(u.pemain.global_position); if cu: L.append(["Jual %s curian   +%s" % [Kendaraan.SIFAT[cu.jenis][0], Layan.rp(int(Bengkel.harga_jual(cu) * .35 / 5000.0) * 5000)], u.bengkel.jual_curian.bind(cu)])
 	L.append(["Tidak jadi", func(): pass]); u.pilihan("Orang di bawah jembatan", "\"Barang gelap. Ketahuan polisi, tanggung sendiri.\"\nUangmu %s" % Layan.rp(int(V.uang)), L)
 func _beli(n: String, k: int, harga: int, nama: String) -> void:
 	if u.cerita.V.uang < harga: u.pesan("\"Uangnya mana? Jangan main-main sama saya.\"", 4); return
