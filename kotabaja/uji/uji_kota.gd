@@ -762,3 +762,11 @@ func paket_foto() -> void:
 	if _perlu(["polisi_runduk"]): await _lin_polisi(p.global_position)
 	u.kelahi.aktif = true
 	for n: String in ["smg", "laras", "kayu"]: if _perlu(["senjata_" + n]): u.kelahi.beri(n, 50); u.kelahi.pakai = n; u.kelahi._pasang(); u.kelahi.bidik = 4.0; await t.tunggu(.5); await sisi("senjata_" + n)
+## kendaraan kerja berdiri di lajur kiri yang searah, tidak menindih garis tengah
+func lajur_kerja() -> void:
+	var S: Sampingan = u.sampingan; u.nasib.beku = true
+	for id: String in ["angkot_c", "angkot_m", "truk_k", "ambulans_c"]:
+		u.pemain.taruh(S.K[id].P + Vector3(1.4, 0, 0), 0); await t.tunggu(.3); await u.kerja.mulai(id, false); if u.kerja.k == null: t.cek(id + ": dapat kendaraan", false); continue
+		var k: Kendaraan = u.kerja.k; var P := Vector2(k.global_position.x, k.global_position.z); var f := Vector2(cos(k.rotation.y), -sin(k.rotation.y)); var L := []
+		for l: Curve3D in u.lalu.rute: var o := l.get_closest_offset(Vector3(P.x, 0, P.y)); var z := l.sample_baked(o); var e := l.sample_baked(o + 2.0) - z; var j := Vector2(z.x, z.z).distance_to(P); if j < 14.0: L.append([snappedf(j, .1), snappedf(Vector2(e.x, e.z).normalized().dot(f), .01), snappedf((Vector2(z.x, z.z) - P).dot(Vector2(-f.y, f.x)), .1)])
+		var c: Vector2 = u.cerita.jaring.get_closest_position_in_segment(P); t.cek(id + ": di lajur searah", L.any(func(z): return z[0] < .6 and z[1] > .8), [P, "jaring", snappedf(c.distance_to(P), .1), L]); S.bubar(); if u.pemain.motor: u.pemain.motor.remove_meta("curian"); u.cerita._taruh(u.pemain.global_position, 0)

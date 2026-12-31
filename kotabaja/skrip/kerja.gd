@@ -23,11 +23,11 @@ func mulai(id: String, lebih: bool) -> void:
 	if not _rencana(j): S.bubar("\"Enggak jadi, jalannya ditutup. Besok lagi, ya.\""); u.terangkan(); return
 	var p: Pemain = u.pemain; var asal := p.motor; if asal: u.cerita._taruh(p.global_position, p.arah)
 	var P: Vector3 = S.K[id].P; var a := Vector2(P.x, P.z); var J: AStar2D = u.cerita.jaring; var c := J.get_closest_position_in_segment(a); var r: PackedVector2Array = S.D.lintas; var i := 0; while i < r.size() - 2 and r[i + 1].distance_to(c) < 9.0: i += 1
-	var t := (r[i + 1] - c).normalized(); var q := c + Vector2(t.y, -t.x) * 1.9 + t * 3.0; var dkt := 9.0
+	var t := (r[i + 1] - c).normalized(); var q := c + Vector2(t.y, -t.x) * 1.9 + t * 3.0; var dkt := 9.0; var lj := q; var arah_ := t
 	for l: Curve3D in u.lalu.rute:   # berdiri di lajur lalu lintas yang searah, bukan di garis tengah jalan
 		var of := l.get_closest_offset(Vector3(q.x, 0, q.y)); var z := l.sample_baked(of); var e := l.sample_baked(of + 2.0) - z; var jr := Vector2(z.x, z.z).distance_to(q)
-		if jr < dkt and Vector2(e.x, e.z).normalized().dot(t) > .8: dkt = jr; q = Vector2(z.x, z.z)
-	var h := atan2(-t.y, t.x)
+		if jr < dkt and Vector2(e.x, e.z).normalized().dot(t) > .3: dkt = jr; lj = Vector2(z.x, z.z); arah_ = Vector2(e.x, e.z).normalized()
+	q = lj; t = arah_; var h := atan2(-t.y, t.x)
 	k = Kendaraan.buat(KENDARAAN[j][0], u.dunia.gabung, KENDARAAN[j][1]); u.add_child(k); k.warna_dua(Color(.75, .06, .05) if j == "ambulans" else Color(.90, .72, .10)); k.set_meta("dinas", true); k.bensin = 100.0; k.beban = .9 if lebih else (.25 if j == "truk" else (-.55 if j == "ambulans" else 0.0)); k.global_position = Vector3(q.x, u.dunia.tinggi_di(q.x, q.y, 1.0), q.y); k.rotation.y = h; k.keras(true); k.reset_physics_interpolation(); u.parkir.append(k); if j == "ambulans": _ambulans()
 	var kn := Vector2(-t.y, t.x); p.taruh(Vector3(q.x + kn.x * 2.1, k.global_position.y + .1, q.y + kn.y * 2.1), h); u.yaw = h - PI / 2; u._yaw = u.yaw; u._diam_kamera = 0; u.pusat_kamera = p.global_position + Vector3(0, 1.5, 0); p.naik(k); _jauh = 0; _oceh = 16.0; S.tahap = "jalan"; _tunggu = 0
 	match j:
@@ -120,7 +120,7 @@ func _angkot_setor() -> void:
 	O.append(["Bilang jalanan sepi, setor separuh", func(): u.cerita.ubah("uang", maxi(0, n - SETORAN / 2)); u.cerita.ubah("jahat", 2); S.catat("angkot_bohong", S.jumlah("angkot_bohong") + 1); _pulang("Kamu kantongi %s. Juragan melirik bangku yang penuh remah gorengan." % Layan.rp(maxi(0, n - SETORAN / 2)), true)]); u.pilihan(bos, "\"Dapat berapa hari ini?\"\nDi laci ada %s." % Layan.rp(n), O)
 # ---------------------------------------------------------------- truk
 func _truk(dt: float) -> void:
-	var D: Dictionary = S.D; var p: Pemain = u.pemain; S.judul = "Muatan utuh %d%%" % roundi(D.isi); S.isi = "Balikkan truknya" if D.balik else "%s   upah %s" % [D.nama, Layan.rp(int(D.upah * D.isi / 100000.0) * 1000)]; S.bagian = D.isi / 100.0
+	var D: Dictionary = S.D; var p: Pemain = u.pemain; S.judul = "Muatan utuh %d%%" % roundi(D.isi); S.isi = "Balikkan truknya" if D.balik else "Upah " + Layan.rp(int(D.upah * D.isi / 100000.0) * 1000); S.bagian = D.isi / 100.0
 	if D.isi <= 0 and not D.balik: _pulang("Muatannya hancur semua. Upahnya hangus, mandornya marah besar.", false); u.cerita.ubah("koneksi", -1); return
 	var j := Vector2(p.global_position.x - S.tuju.x, p.global_position.z - S.tuju.z).length()
 	if D.timbang and j < D.m * .5 and p.motor == k and absf(p.laju) > 3.0: D.timbang = false; _timbang(); return
