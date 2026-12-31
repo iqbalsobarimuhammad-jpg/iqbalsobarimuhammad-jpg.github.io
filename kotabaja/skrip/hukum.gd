@@ -25,7 +25,7 @@ func ambil(k: Kendaraan) -> void:   # kendaraan parkir milik orang
 	k.set_meta("curian", true); salah(4, 3, k.global_position, 1, false, "%s orang kamu bawa." % Kendaraan.SIFAT[k.jenis][0]); u.radio.kabar("curi", Kendaraan.SIFAT[k.jenis][0])
 func rebut(q) -> Kendaraan:   # kendaraan yang sedang berhenti di jalan, pengemudinya disuruh turun
 	var a: Kendaraan = q.k; var k := Kendaraan.buat(a.jenis, u.dunia.gabung, a._w); u.add_child(k); k.warna_dua(a._w2); k.global_transform = a.global_transform; k.keras(true); k.set_meta("curian", true); k.set_meta("bekas", true); k.reset_physics_interpolation(); var kn := a.global_basis.z
-	var o := Orang.buat(q.orang.jenis if q.orang else ["pria1", "pria2", "bapak"][randi() % 3], u.dunia.gabung, u.lalu.acak, a.dua); add_child(o); o.A.active = true; o.global_position = a.global_position - kn * (float(Kendaraan.LEBAR.get(a.jenis, .4)) + .7); korban.append([o, 14.0]); if not u.lalu._sekitar(q, u.pemain.global_position, 60.0): q.k.position += Vector3(0, -60, 0); q.s = 0; q.v = 0
+	var o := Orang.buat(Orang.warga(q.orang.jenis if q.orang else ["pria1", "pria2", "bapak"][randi() % 3]), u.dunia.gabung, u.lalu.acak, a.dua); add_child(o); o.A.active = true; o.global_position = a.global_position - kn * (float(Kendaraan.LEBAR.get(a.jenis, .4)) + .7); korban.append([o, 14.0]); if not u.lalu._sekitar(q, u.pemain.global_position, 60.0): q.k.position += Vector3(0, -60, 0); q.s = 0; q.v = 0
 	salah(7, 6, k.global_position, 1, true, "%s kamu rebut dari yang punya." % Kendaraan.SIFAT[k.jenis][0]); u.radio.kabar("rebut", Kendaraan.SIFAT[k.jenis][0]); return k
 func _menabrak(kuat: float) -> void:
 	if not aktif or u.pemain.motor == null or _tabrak > 0: return

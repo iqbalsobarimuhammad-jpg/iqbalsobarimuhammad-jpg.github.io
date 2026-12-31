@@ -10,7 +10,7 @@ const MASKER := {"": ["Tanpa masker", 0], "kain": ["Masker kain", 15000], "medis
 const CAT_RAMBUT := [Color(0, 0, 0, 0), Color(.055, .022, .010), Color(.30, .165, .055), Color(.22, .022, .012), Color(.20, .21, .22), Color(.02, .07, .18), Color(.13, .055, .020), Color(.10, .006, .012), Color(.42, .10, .16), Color(.10, .03, .16), Color(.03, .14, .06), Color(.58, .56, .52)]
 const AWAL := {"baju": "kaos", "w": 0, "celana": 0, "topi": "", "wt": 0, "mata": "", "masker": "", "rambut": "asli", "cat": 0, "kulit": 3, "jenggot": "asli", "muka": {}, "badan": {}, "dasar": 0, "nama": "Dika", "jadi": false, "punya": ["kaos"]}
 var u: Node; var laci: Laci; var kios := ""; var _isi := Callable(); var pasangan := {}; var tempel: BoneAttachment3D; var _balik := Transform3D.IDENTITY; var _dulu := ""; var _coba := {}; var _awal := {}; var _pangkas := false
-static var NAMA := "Dika"; static var CEWEK := false; static var _rx: RegEx
+var _dulu_kain := false; static var NAMA := "Dika"; static var CEWEK := false; static var _rx: RegEx
 ## tulisan cerita memanggil tokoh menurut nama dan tubuh yang dipilih; diri = kalimat tokoh sendiri (panggilan ke orang lain tidak ikut berubah)
 static func sapa(t: String, diri := false) -> String:
 	if CEWEK and not diri:
@@ -47,18 +47,19 @@ func _tempelkan(g: Dictionary) -> void:
 	if tempel == null:
 		var r: Skeleton3D = u.pemain.orang.luwes.get_parent(); var i := -1; for b in r.get_bone_count(): if r.get_bone_name(b).replace("_", ".") == "DEF-head": i = b
 		tempel = BoneAttachment3D.new(); tempel.bone_name = r.get_bone_name(i); r.add_child(tempel); _balik = r.get_bone_global_rest(i).affine_inverse()
-	var letak := Rupa.letak(Rupa.DASAR[int(g.dasar)]) * Transform3D(Basis.from_scale(Vector3(1 + .075 * float(g.muka.get("lebar", 0.0)), 1, 1)), Vector3.ZERO) if u.pemain.orang.asli else Transform3D.IDENTITY
-	for k in ["topi", "mata", "masker"]:
-		var n: String = g[k] if g[k] != "kerudung" else ""; if not pasangan.has(k) or pasangan[k][0] != n:
+	var letak := Rupa.letak(Rupa.DASAR[int(g.dasar)]) * Transform3D(Basis.from_scale(Vector3(1 + .075 * (float(g.muka.get("lebar", 0.0)) + .5 * float(g.badan.get("gemuk", 0.0))), 1, 1)), Vector3.ZERO) if u.pemain.orang.asli else Transform3D.IDENTITY
+	for k in ["mata", "topi", "masker"]:
+		var n: String = g[k] if g[k] != "kerudung" else ""; if not pasangan.has(k) or pasangan[k][0] != n or k == "mata" and _dulu_kain != (g.topi == "kerudung"):
 			if pasangan.has(k) and pasangan[k][1]: pasangan[k][1].queue_free()
-			var m: MeshInstance3D = null; if n != "": m = MeshInstance3D.new(); m.mesh = bentuk(n); tempel.add_child(m)
+			var m: MeshInstance3D = null; if n != "": m = MeshInstance3D.new(); m.mesh = bentuk(n, g.topi != "kerudung"); tempel.add_child(m)
 			pasangan[k] = [n, m]
 		var m_: MeshInstance3D = pasangan[k][1]; if m_: m_.transform = _balik * letak * _longgar(k, g); m_.material_override = _bahan(n, WARNA[int(g.wt) % WARNA.size()])
+	_dulu_kain = g.topi == "kerudung"
 ## topi dilonggarkan kalau rambutnya tebal
 func _longgar(k: String, g: Dictionary) -> Transform3D:
 	if k != "topi" or not Rupa.DASAR[int(g.dasar)].p or g.rambut != "asli": return Transform3D.IDENTITY
 	return Transform3D(Basis.from_scale(Vector3(1.10, 1.0, 1.06)), Vector3(0, .012, -.004))
-func _bahan(n: String, w: Color) -> StandardMaterial3D:
+static func _bahan(n: String, w: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.roughness = .85; m.albedo_color = Color.WHITE
 	match n:
 		"peci": m.albedo_color = Color(.012, .012, .014); m.roughness = .95
@@ -67,8 +68,14 @@ func _bahan(n: String, w: Color) -> StandardMaterial3D:
 		"medis": m.albedo_color = Color(.35, .62, .72)
 		_: m.albedo_color = w
 	return m
+## topi, kacamata, masker untuk tokoh cerita: sekali pasang, tidak berganti
+static func pasangkan(o: Orang, g: Dictionary) -> void:
+	var r: Skeleton3D = o.luwes.get_parent(); var i := Rambut.tulang(r); var L := Rupa.letak(Rupa.dasar(o.jenis)) if o.asli else Transform3D.IDENTITY; var lebar: float = float(g.get("muka", {}).get("lebar", 0.0)) + .5 * float(g.get("badan", {}).get("gemuk", 0.0))
+	for k in ["topi", "mata", "masker"]:
+		var n: String = g.get(k, ""); if n in ["", "kerudung"]: continue
+		var t := BoneAttachment3D.new(); t.bone_name = r.get_bone_name(i); r.add_child(t); var m := MeshInstance3D.new(); m.mesh = bentuk(n, g.get("topi", "") != "kerudung"); m.material_override = _bahan(n, WARNA[int(g.get("wt", 0)) % WARNA.size()]); m.transform = r.get_bone_global_rest(i).affine_inverse() * L * Transform3D(Basis.from_scale(Vector3(1 + .075 * lebar, 1, 1)), Vector3.ZERO); t.add_child(m)
 ## bentuk dibuat dari ukuran kepala model pemain (puncak 1,74; lebar +-0,085; muka z 0,10)
-static func bentuk(n: String) -> ArrayMesh:
+static func bentuk(n: String, gagang := true) -> ArrayMesh:
 	var S := SurfaceTool.new(); S.begin(Mesh.PRIMITIVE_TRIANGLES); S.set_color(Color.WHITE); const N := 28; const Z := .006
 	var kotak := func(p: Vector3, q: Vector3, r: Vector3, s: Vector3) -> void: for v: Vector3 in [p, r, q, p, s, r]: S.add_vertex(v)
 	var titik_ := func(a: Array, k: int) -> Vector3: return Vector3(a[1] * sin(TAU * k / N), a[0], Z + a[2] * cos(TAU * k / N))
@@ -92,9 +99,9 @@ static func bentuk(n: String) -> ArrayMesh:
 			S.set_smooth_group(-1); var kaca := Color(.008, .009, .012) if n == "hitam" else Color(.55, .62, .66); var r := Color(.012, .012, .014)
 			for s in [1, -1]:
 				if n == "hitam": B.call(Vector3(s * .034, 1.614, .1035), Vector3(.052, .036, .004), kaca)
-				else: for q in [[Vector3(s * .034, 1.632, .1035), Vector3(.054, .004, .005)], [Vector3(s * .034, 1.597, .1035), Vector3(.054, .004, .005)], [Vector3(s * .060, 1.6145, .1035), Vector3(.004, .036, .005)], [Vector3(s * .009, 1.6145, .1035), Vector3(.004, .036, .005)]]: B.call(q[0], q[1], r)
-				B.call(Vector3(s * .068, 1.624, .100), Vector3(.018, .006, .008), r); B.call(Vector3(s * .0775, 1.622, .046), Vector3(.004, .006, .112), r)
-			B.call(Vector3(0, 1.622, .1055), Vector3(.016, .005, .005), r)
+				else: for q in [[Vector3(s * .034, 1.632, .1035), Vector3(.050, .0022, .004)], [Vector3(s * .034, 1.597, .1035), Vector3(.050, .0022, .004)], [Vector3(s * .058, 1.6145, .1035), Vector3(.0022, .034, .004)], [Vector3(s * .010, 1.6145, .1035), Vector3(.0022, .034, .004)]]: B.call(q[0], q[1], r)
+				B.call(Vector3(s * .067, 1.624, .100), Vector3(.018, .004, .005), r); if gagang: B.call(Vector3(s * .0755, 1.622, .050), Vector3(.0025, .004, .104), r)
+			B.call(Vector3(0, 1.620, .1055), Vector3(.020, .003, .004), r)
 		"kain", "medis":
 			S.set_smooth_group(0); const A := 12; const E := 6
 			var t := func(i: int, j: int) -> Vector3: var a := lerpf(-1.0, 1.0, float(i) / A); var v := float(j) / E; var hidung := exp(-a * a / .10) * smoothstep(.25, .8, v) * .021; var y := lerpf(1.496 + .010 * a * a, 1.594 - .016 * a * a, v); return Vector3(.070 * sin(a * 1.35) / sin(1.35), y, lerpf(.098, .111, smoothstep(0, .5, v)) + hidung - .060 * (1.0 - cos(a * 1.35)) / (1.0 - cos(1.35)))

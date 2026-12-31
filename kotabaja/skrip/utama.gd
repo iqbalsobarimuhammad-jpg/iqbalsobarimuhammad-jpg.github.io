@@ -1,7 +1,7 @@
 extends Node3D
 ## Kota Baja: dari Fakultas Teknik Untirta, Landmark, Masjid Agung, sampai Cilegon Center Mall.
 var cerita: Cerita; var penunjuk: Control; var nasib: Nasib; var peta: PetaBesar; var angkutan: Angkutan; var hukum: Hukum; var tabrakan: Tabrakan; var kelahi: Kelahi; var bengkel: Bengkel; var tarikan: Tarikan; var takdir: Takdir; var niaga: Niaga; var gaya: Gaya; var radio: Radio; var sampingan: Sampingan; var tanda = null; var nama_tanda := ""; var lintas_tanda := PackedVector2Array(); var aksi := []; var rebut = null; var tirai: ColorRect; var pilih_: Control = null; var _lap: CanvasLayer
-const VERSI := "0.14.0"
+const VERSI := "0.15.0"
 var dunia: Dunia; var pemain: Pemain; var lalu: LaluLintas; var pejalan: Pejalan; var penghuni: Penghuni; var kontrol: Kontrol; var kamera: Camera3D; var env: Environment; var langit: ShaderMaterial; var surya: DirectionalLight3D; var senter: SpotLight3D
 var yaw := 0.0; var pitch := -.16; var _diam_kamera := 9.0; var gelap := false; var mutu := 1; var dekat: Kendaraan = null; var parkir: Array[Kendaraan] = []; var atur := {"malam": false, "mutu": 1, "info": true, "suara": true, "halus": false}; var S := {}; var panel: PanelContainer; var _jarak := 4.2; var _fov := 62.0; var kapan := 0.0; var pusat_kamera := Vector3.ZERO
 var _yaw := 0.0; var _pitch := -.16; var _guling := 0.0; var _ayun_k := 0.0
@@ -176,8 +176,8 @@ func _nama_tempat(q: Vector2) -> void:
 ## seberapa di dalam ruangan: dari ada tidaknya plafon di atas kepala
 var ruang := 0.0; var _beratap := false
 func _suara() -> void:
-	for n in ["kota", "malam", "mesin_motor", "mesin_mobil", "mesin_listrik", "mesin_diesel", "mesin_balap", "ban"]: var p := AudioStreamPlayer.new(); var w: AudioStreamWAV = load("res://aset/suara/%s.wav" % n).duplicate(); w.loop_mode = AudioStreamWAV.LOOP_FORWARD; w.loop_end = int(w.get_length() * w.mix_rate); p.stream = w; p.volume_db = -80; add_child(p); p.play(); S[n] = p
-	for n in ["langkah0", "langkah1", "klakson", "klakson_besar", "telolet", "pintu", "benturan", "klik"]: var p := AudioStreamPlayer.new(); p.stream = load("res://aset/suara/%s.wav" % n); p.max_polyphony = 3; add_child(p); S[n] = p
+	for n in ["kota", "malam", "mesin_motor", "mesin_mobil", "mesin_listrik", "mesin_diesel", "mesin_balap", "ban", "las"]: var p := AudioStreamPlayer.new(); var w: AudioStreamWAV = load("res://aset/suara/%s.wav" % n).duplicate(); w.loop_mode = AudioStreamWAV.LOOP_FORWARD; w.loop_end = int(w.get_length() * w.mix_rate); p.stream = w; p.volume_db = -80; add_child(p); p.play(); S[n] = p
+	for n in ["langkah0", "langkah1", "klakson", "klakson_besar", "telolet", "pintu", "benturan", "klik", "ketok"]: var p := AudioStreamPlayer.new(); p.stream = load("res://aset/suara/%s.wav" % n); p.max_polyphony = 3; add_child(p); S[n] = p
 func _bunyi(n: String, k := 1.0, t := 1.0) -> void: S[n].volume_db = linear_to_db(k); S[n].pitch_scale = t; S[n].play()
 func pesan(t: String, l := 3.5) -> void: kontrol.pesan(t, l)
 func geser_kamera(d: Vector2) -> void: yaw -= d.x * .0052; pitch = clampf(pitch - d.y * .0042, -1.15, .75); _diam_kamera = 0

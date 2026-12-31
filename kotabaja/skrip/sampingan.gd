@@ -74,7 +74,7 @@ func _balap(id: String, taruhan: int) -> void:
 		if i == 3: _taruh_pemain(c, g, l); break
 		var x := Lawan.new(); var j: String = J[(i + acak.randi()) % 4]; x.k = Kendaraan.buat(j, u.dunia.gabung, Kendaraan.warna_acak(j, acak)); add_child(x.k); x.k.warna_dua(Kendaraan.warna_dua_acak(j, acak)); x.k.satu(false); x.n = ["Si Jabrik", "Mat Gober", "Yudi Racing"][i]; x.s = g; x.geser = l; x.mau = l; x.maks = sf[1] * [.775, .735, .69][i] * (1.0 if taruhan < 1000000 else 1.05)
 		var b := AnimatableBody3D.new(); b.sync_to_physics = false; b.collision_layer = 4; b.collision_mask = 0; var q := CollisionShape3D.new(); q.shape = Kendaraan.kotak(j); q.position.y = q.shape.size.y / 2 + .1; b.add_child(q); x.k.add_child(b)
-		if x.k.dua: x.o = Orang.buat(["rp_pria1", "rp_pria2", "bapak"][i], u.dunia.gabung, acak, true); x.k.gantung.add_child(x.o); x.o.rotation.y = PI / 2; x.o.setang(j, false, 0.0)
+		if x.k.dua: x.o = Orang.buat(Orang.warga(["rp_pria1", "rp_pria2", "bapak"][i]), u.dunia.gabung, acak, true); x.k.gantung.add_child(x.o); x.o.rotation.y = PI / 2; x.o.setang(j, false, 0.0)
 		L.append(x); _letak(x, 0.0, true)
 	tahap = "hitung"; hitung = 3.99; _t = 0; _cek_berikut(); await u.terangkan()
 func _taruh_pemain(c: Curve3D, s: float, l: float) -> void:
@@ -124,7 +124,7 @@ func _antar(dt: float) -> void:
 		if u.hukum.bintang > 0: isi = "Lepaskan polisinya dulu"; return
 		var n: int = D.upah; u.cerita.ubah("uang", n); u.cerita.ubah("jahat", 6); u.cerita.ubah("koneksi", 1); catat("paket", jumlah("paket") + 1); bubar("Paket diterima tanpa kata-kata. Dapat %s." % Layan.rp(n)); if not u.cerita.aktif: u.cerita.simpan_bebas()
 func _lapor() -> void: u.cerita.ubah("nama", 8); u.cerita.ubah("jahat", -6); u.cerita.ubah("bukti", 1); u.hukum.bersihkan(); catat("lapor", jumlah("lapor") + 1); u.cerita.ubah("uang", 100000); bubar("Isinya oli palsu dan pita cukai palsu. Petugas mencatat namamu baik-baik. Uang lelah %s." % Layan.rp(100000)); if not u.cerita.aktif: u.cerita.simpan_bebas()
-func _hadir(j: String, q: Vector2, g: String) -> void: orang = Orang.buat(j, u.dunia.gabung, acak); add_child(orang); orang.global_position = _tinggi(q); orang.A.active = true; orang.main_(g, 1.0, 0.0); var a: Vector3 = u.pemain.global_position; orang.rotation.y = atan2(a.x - q.x, a.z - q.y); orang.reset_physics_interpolation()
+func _hadir(j: String, q: Vector2, g: String) -> void: orang = Orang.buat(Orang.warga(j), u.dunia.gabung, acak); add_child(orang); orang.global_position = _tinggi(q); orang.A.active = true; orang.main_(g, 1.0, 0.0); var a: Vector3 = u.pemain.global_position; orang.rotation.y = atan2(a.x - q.x, a.z - q.y); orang.reset_physics_interpolation()
 # ---------------------------------------------------------------- tagih utang
 func _utang(id: String) -> void:
 	var a := Vector2(K[id].P.x, K[id].P.z); var b = u.tarikan._di_tepi(a, 250, 900); if b == null: return
@@ -155,8 +155,8 @@ func _dekat_trotoar(P: Vector2) -> Variant:   # titik trotoar sekitar 14 m dari 
 	return b
 func munculkan_copet() -> bool:
 	var p: Pemain = u.pemain; var q = _dekat_trotoar(Vector2(p.global_position.x, p.global_position.z)); if q == null: return false
-	_mulai("copet", ""); tahap = "kejar"; korban = Orang.buat("wanita2", u.dunia.gabung, acak); add_child(korban); korban.global_position = _tinggi(q); korban.A.active = true; korban.main_("Diam", 1.0, 0); korban.rotation.y = atan2(p.global_position.x - q.x, p.global_position.z - q.y); korban.reset_physics_interpolation()
-	var f := Kelahi.Petarung.new(); f.o = Orang.buat("pria2", u.dunia.gabung, acak); u.kelahi.add_child(f.o); f.o.warna(Color(.06, .06, .07), Color(.1, .1, .1), Orang.KULIT[2], Color(.05, .06, .09)); f.preman = true; f.dompet = 0; f.darah = 60; f.mode = "lari"; Kelahi.siapkan(f.o); f.o.A.active = true; var a: Vector3 = (korban.global_position - p.global_position); a.y = 0; f.o.global_position = korban.global_position + a.normalized() * 2.0; f.o.reset_physics_interpolation(); u.kelahi.F.append(f); copet = f
+	_mulai("copet", ""); tahap = "kejar"; korban = Orang.buat(Orang.warga("wanita2"), u.dunia.gabung, acak); add_child(korban); korban.global_position = _tinggi(q); korban.A.active = true; korban.main_("Diam", 1.0, 0); korban.rotation.y = atan2(p.global_position.x - q.x, p.global_position.z - q.y); korban.reset_physics_interpolation()
+	var f := Kelahi.Petarung.new(); f.o = Orang.buat(Orang.warga("pria2"), u.dunia.gabung, acak); u.kelahi.add_child(f.o); f.o.warna(Color(.06, .06, .07), Color(.1, .1, .1), Orang.KULIT[2], Color(.05, .06, .09)); f.preman = true; f.dompet = 0; f.darah = 60; f.mode = "lari"; Kelahi.siapkan(f.o); f.o.A.active = true; var a: Vector3 = (korban.global_position - p.global_position); a.y = 0; f.o.global_position = korban.global_position + a.normalized() * 2.0; f.o.reset_physics_interpolation(); u.kelahi.F.append(f); copet = f
 	waktu = 45.0; u.pesan("\"Copet! Tolong, tas saya!\" Kejar dan pepet orangnya.", 5); return true
 func _kejar(dt: float) -> void:
 	waktu -= dt; var P: Vector3 = u.pemain.global_position; judul = "Kejar copetnya"; isi = _jam(maxf(0, waktu)); bagian = clampf(waktu / 45.0, 0, 1)
@@ -188,7 +188,7 @@ func _physics_process(dt: float) -> void:
 func _hadirkan() -> void:   # pemberi kerja berdiri di tempatnya pada jamnya
 	for id in K:
 		var z: Dictionary = K[id]; var d: float = Vector2(z.P.x - u.pemain.global_position.x, z.P.z - u.pemain.global_position.z).length(); var ada: bool = d < 60.0 and (buka(id) or D.get("id", "") == id)
-		if ada and z.o == null: var a: Array = ORANG[id]; acak.seed = hash(id); var o := Orang.buat(a[2], u.dunia.gabung, acak); acak.randomize(); add_child(o); z.P.y = u.dunia.tinggi_di(z.P.x, z.P.z, 1.0); o.global_position = z.P; o.A.active = true; o.main_("Tunggu" if a[0] != "paket" else "Hp", 1.0, 0); var j: Vector2 = u.cerita.jaring.get_point_position(u.cerita.jaring.get_closest_point(Vector2(z.P.x, z.P.z))); o.rotation.y = atan2(j.x - z.P.x, j.y - z.P.z); o.reset_physics_interpolation(); z.o = o
+		if ada and z.o == null: var a: Array = ORANG[id]; acak.seed = hash(id); var o := Orang.buat(Orang.warga(a[2]), u.dunia.gabung, acak); acak.randomize(); add_child(o); z.P.y = u.dunia.tinggi_di(z.P.x, z.P.z, 1.0); o.global_position = z.P; o.A.active = true; o.main_("Tunggu" if a[0] != "paket" else "Hp", 1.0, 0); var j: Vector2 = u.cerita.jaring.get_point_position(u.cerita.jaring.get_closest_point(Vector2(z.P.x, z.P.z))); o.rotation.y = atan2(j.x - z.P.x, j.y - z.P.z); o.reset_physics_interpolation(); z.o = o
 		elif not ada and z.o and d > 45.0: z.o.queue_free(); z.o = null
 ## kotak kecil di atas layar: posisi balapan, sisa waktu, atau isi tas saat merampok
 class Papan extends Control:

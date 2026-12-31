@@ -238,19 +238,79 @@
   "id": "kursi32",
   "bab": 2,
   "judul": "Kursi Ketiga Puluh Dua",
-  "petunjuk": "Tiga puluh satu kursi sudah ada namanya. Kamu tahu cara menambah satu."
+  "petunjuk": "Tiga puluh satu kursi sudah ada namanya. Kamu tahu cara menambah satu.",
+  "syarat": [
+   [
+    "kerja",
+    "==",
+    "ya"
+   ],
+   [
+    "jalur",
+    "==",
+    "orang"
+   ]
+  ],
+  "tempat": "fabrikasi",
+  "jam": 6.4,
+  "naskah": [
+   "Hari Senin kamu masuk lewat gerbang yang sama dengan semua orang. Kartumu nomor tiga puluh dua.",
+   "Tidak ada yang bertanya caranya. Mereka cuma bertanya, orangnya siapa.",
+   "Setahun kemudian ada anak baru menitip map cokelat. Dia memanggilmu Bang, dan matanya ke lantai.",
+   "Kamu tahu kursinya cuma dua belas. Kamu mengambil map itu, dan menambah satu nama."
+  ]
  },
  {
   "id": "bara_pertama",
   "bab": 2,
   "judul": "Bara Pertama",
-  "petunjuk": "Tes las bisa dilewati tanpa amplop. Susah, tapi bisa."
+  "petunjuk": "Tes las bisa dilewati tanpa amplop. Susah, tapi bisa.",
+  "syarat": [
+   [
+    "kerja",
+    "==",
+    "ya"
+   ],
+   [
+    "jalur",
+    "==",
+    "tes"
+   ],
+   [
+    "lulus",
+    "==",
+    1
+   ]
+  ],
+  "tempat": "fabrikasi",
+  "jam": 17.4,
+  "naskah": [
+   "Upah pertamamu tidak besar. Tapi di slipnya tidak ada potongan untuk siapa-siapa.",
+   "Kedok Bapak kamu gantung di bilik paling ujung. Pak Broto membersihkan kacanya waktu kamu tidak melihat.",
+   "Di kampus, Pak Sardi menagih janji: sekarang ada lima anak yang menunggu diajari.",
+   "Sambungan pertamamu ada di dalam pipa, di tempat yang tidak akan dilihat orang. Kamu tahu dia rapat."
+  ]
  },
  {
   "id": "kembali_aspal",
   "bab": 2,
   "judul": "Kembali ke Aspal",
-  "petunjuk": "Gerbang pabrik dibuka. Kamu yang tidak masuk."
+  "petunjuk": "Gerbang pabrik dibuka. Kamu yang tidak masuk.",
+  "syarat": [
+   [
+    "kerja",
+    "==",
+    "tidak"
+   ]
+  ],
+  "tempat": "st_cilegon",
+  "jam": 17.2,
+  "naskah": [
+   "Jaket ojeknya masih muat. Baunya masih sama, hujan dan bensin.",
+   "Tiap pagi kamu lewat di depan gerbang itu, mengantar orang yang masuk ke sana.",
+   "Yang duduk di belakangmu bercerita: lembur, titipan, potongan. Kamu mendengar satu pabrik penuh dari spion.",
+   "Kamu tidak pernah masuk. Tapi tidak ada yang lebih hafal isinya."
+  ]
  },
  {
   "id": "mandor_diam",

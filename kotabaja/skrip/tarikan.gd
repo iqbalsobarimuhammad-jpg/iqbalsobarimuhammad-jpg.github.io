@@ -75,7 +75,7 @@ func batal(t: String) -> void:
 	orang = null; fase = ""; tuju = null; teks = ""; saran = ""; _sisa = -1; _obr = []; O = {}; if pilar: pilar.visible = false
 	nyala_lagi()
 # ---- jalan ----
-func ucap(n: String, t: String) -> void: u.cerita.subjudul = [n, Gaya.sapa(t), 5.5, Color(.80, .92, 1.0)]
+func ucap(n: String, t: String) -> void: u.cerita.subjudul = [n, Gaya.sapa(t), 5.5, Color(.80, .92, 1.0)]; if orang and is_instance_valid(orang): Cerita._wajah(orang, t)
 func _process(dt: float) -> void:
 	if u == null or u.kontrol == null: return
 	var c: Cerita = u.cerita; if c.subjudul.size() and not (c.aktif and c.L().has("obrolan")): c.subjudul[2] -= dt; if c.subjudul[2] <= 0: c.subjudul = []
@@ -110,7 +110,7 @@ func _process(dt: float) -> void:
 			elif absf(p.laju) > 1.5: saran = "Berhenti di sini"
 			elif p.urusan == "": _sampai()
 func _hadir(P: Vector3) -> void:
-	orang = Orang.buat(O.orang[1], u.dunia.gabung, acak); add_child(orang); orang.global_position = P; orang.A.active = true; orang.main_("Hp" if O.jenis == "orang" else "Tunggu", 1.0, 0.0); var a: Vector3 = u.pemain.global_position; orang.rotation.y = atan2(a.x - P.x, a.z - P.z); orang.reset_physics_interpolation()
+	orang = Orang.buat(Orang.warga(O.orang[1]), u.dunia.gabung, acak); add_child(orang); orang.global_position = P; orang.A.active = true; orang.main_("Hp" if O.jenis == "orang" else "Tunggu", 1.0, 0.0); var a: Vector3 = u.pemain.global_position; orang.rotation.y = atan2(a.x - P.x, a.z - P.z); orang.reset_physics_interpolation()
 func _jalan_ke(dt: float) -> void:   # penumpang jalan kaki ke kendaraan lalu naik; barang diserahkan
 	u.pemain.gas = 0; u.pemain.rem_ = 1; var g := kendaraan.global_position - orang.global_position; g.y = 0; waktu += dt
 	if g.length() > (1.0 if kendaraan.dua else 1.7) and waktu < 6.0: var a := g.normalized(); var q := orang.global_position + a * 1.9 * dt; q.y = u.dunia.tinggi_di(q.x, q.z, q.y + .3); orang.global_position = q; orang.rotation.y = lerp_angle(orang.rotation.y, atan2(a.x, a.z), 1 - exp(-dt * 8)); orang.jalan(1.9); return

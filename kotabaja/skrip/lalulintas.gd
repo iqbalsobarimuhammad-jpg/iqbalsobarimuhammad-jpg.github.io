@@ -39,7 +39,7 @@ func siap(d: Dunia, u: Node) -> void:
 func _tambah(i: int) -> void:
 	var q := Isi.new(); var j: String = ["matic", "mpv", "bebek", "angkot", "listrik", "taksi", "sport", "bus", "matic", "safari", "cargo", "sedan", "bebek", "tronton", "matic", "bullet", "balap", "truk", "matic", "hatch", "pikap", "mpv", "angkot", "listrik", "sedan", "bebek", "hatch"][i % 27]; q.k = Kendaraan.buat(j, dunia.gabung, Kendaraan.warna_acak(j, acak)); add_child(q.k); q.k.warna_dua(Kendaraan.warna_dua_acak(j, acak)); q.r = acak.randi() % rute.size(); q.s = acak.randf() * rute[q.r].get_baked_length(); q.vmaks = acak.randf_range(9.5, 13.0) if q.k.dua else (acak.randf_range(7.5, 11.0) if Kendaraan.PANJANG[j] < 3.0 else acak.randf_range(6.0, 7.5)); q.geser = acak.randf_range(-.9, .9) if q.k.dua else 0.0
 	if q.k.dua:
-		q.orang = Orang.buat(["rp_pria1", "rp_pria2", "wanita2", "bapak"][acak.randi() % 4], dunia.gabung, acak, true); q.k.gantung.add_child(q.orang); q.orang.rotation.y = PI / 2; q.orang.setang(j, false, 0.0)
+		q.orang = Orang.buat(Orang.warga(["rp_pria1", "rp_pria2", "wanita2", "bapak"][acak.randi() % 4]), dunia.gabung, acak, true); q.k.gantung.add_child(q.orang); q.orang.rotation.y = PI / 2; q.orang.setang(j, false, 0.0)
 	q.tubuh = AnimatableBody3D.new(); q.tubuh.sync_to_physics = false; q.tubuh.collision_layer = 4; q.tubuh.collision_mask = 0; var c := CollisionShape3D.new(); var b := Kendaraan.kotak(j); c.shape = b; c.position.y = b.size.y / 2 + .1; q.tubuh.add_child(c); q.k.add_child(q.tubuh); K.append(q)
 func atur(n: int) -> void:
 	jumlah = n

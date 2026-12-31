@@ -43,7 +43,7 @@ func pesan(id: String, P: Vector3, n: String, harga: int) -> void:
 	var j: String = {"angkot": "angkot", "motor": "matic", "mobil": "mpv"}[id]; var m := Kendaraan.buat(j, u.dunia.gabung, {"angkot": Color(.05, .22, .62), "motor": Color(.05, .05, .06), "mobil": Color(.62, .64, .66)}[id]); m.warna_dua(Color(.88, .40, .05)); m.satu(false); p.set_physics_process(false); p.bentuk.disabled = true; p.add_child(m); p.motor = m; p.urusan = "tumpang"; p.gas = 0; p.laju = 0
 	naik = {"id": id, "c": c, "s": 0.0, "v": 0.0, "L": c.get_baked_length(), "ke": P if ke.distance_to(P) < 140.0 or id != "angkot" else ke, "n": n, "macet": 0.0, "terobos": 0.0}
 	if m.dua:
-		var a := RandomNumberGenerator.new(); a.randomize(); var o := Orang.buat(["rp_pria1", "rp_pria2", "bapak"][a.randi() % 3], u.dunia.gabung, a, true); if o.asli: o.warna_asli(Color(.80, .32, .03), Color(.05, .05, .06))
+		var a := RandomNumberGenerator.new(); a.randomize(); var o := Orang.buat(Orang.warga(["rp_pria1", "rp_pria2", "bapak"][a.randi() % 3]), u.dunia.gabung, a, true); if o.asli: o.warna_asli(Color(.80, .32, .03), Color(.05, .05, .06))
 		else: o.warna(Color(.80, .32, .03), Color(.1, .1, .1), Orang.KULIT[1], Color(.05, .05, .06))
 		m.gantung.add_child(o); o.rotation.y = PI / 2; o.setang(j, false, 0.0); o.luwes.active = true; naik.sopir = o; p.remove_child(p.orang); m.gantung.add_child(p.orang); p.orang.T.active = false; p.orang.akar.rotation = Vector3.ZERO; p.orang.kini = ""; Cerita.dudukkan(p.orang, m, false); p.orang.helm.visible = true; p.orang.luwes.tapak = 0; p.orang.luwes.condong = Vector2.ZERO
 	else: p.orang.visible = false

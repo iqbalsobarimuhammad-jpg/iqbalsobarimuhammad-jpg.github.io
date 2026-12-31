@@ -5,8 +5,11 @@ const BAJU := [Color(.75, .74, .70), Color(.08, .09, .12), Color(.55, .08, .07),
 const KERUDUNG := [Color(.62, .42, .40), Color(.20, .24, .30), Color(.78, .70, .58), Color(.45, .20, .26), Color(.12, .12, .13), Color(.38, .44, .34), Color(.85, .82, .78)]
 const CELANA := [Color(.07, .10, .17), Color(.05, .05, .055), Color(.30, .26, .19), Color(.18, .19, .20)]
 const KULIT := [Color(.86, .63, .47), Color(.74, .52, .37), Color(.70, .48, .34), Color(.92, .71, .56), Color(.80, .57, .42)]
-var A: AnimationPlayer; var badan: MeshInstance3D; var helm: MeshInstance3D; var jenis := ""; var kini := ""; var luwes: Luwes; var akar: Node3D; var T: AnimationTree; var catat := {}; var _mode := ""; var hp: Node3D; var asli := false
+var A: AnimationPlayer; var badan: MeshInstance3D; var helm: MeshInstance3D; var jenis := ""; var kini := ""; var luwes: Luwes; var akar: Node3D; var T: AnimationTree; var catat := {}; var _mode := ""; var hp: Node3D; var asli := false; var wajah: Wajah
 const GANTI := {"rp_pemain": "pemain", "rp_pria1": "pria1", "rp_pria2": "pria2", "rp_wanita": "wanita2", "rp_pemain2": "pria2", "rp_pemain3": "wanita2"}   # kalau model hasil pindai tidak ada
+const PINDAI := {"pria1": "rp_pria2", "pria2": "rp_pria1", "bapak": "rp_pria1", "wanita1": "rp_wanita", "wanita2": "rp_wanita"}
+## orang di jalan memakai tubuh hasil pindai kalau ada (gerak Kerja dan Las hanya ada di model lama)
+static func warga(j: String) -> String: return PINDAI[j] if PINDAI.has(j) and OrangAsli.ada(PINDAI[j]) else j
 static var GERAK: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://aset/orang/gerak.json"))
 static func buat(j: String, bahan: Material, acak: RandomNumberGenerator, pakai_helm := false) -> Orang:
 	if j.begins_with("rp_") and not OrangAsli.ada(j): j = GANTI[j]
@@ -20,12 +23,15 @@ static func buat(j: String, bahan: Material, acak: RandomNumberGenerator, pakai_
 		else: o.badan = m
 	o.A = g.find_children("*", "AnimationPlayer", true, false)[0]; o.luwes = Luwes.new(); o.luwes.akar = g; g.find_children("*", "Skeleton3D", true, false)[0].add_child(o.luwes); o.luwes.active = false; var r := func(a: Array): return a[acak.randi() % a.size()]
 	o.helm.set_instance_shader_parameter("w_dua", r.call([Color(.03, .03, .035), Color(.6, .05, .05), Color(.75, .75, .75), Color(.05, .30, .12), Color(.08, .14, .4)]))
-	if o.asli: o.warna_asli(r.call(BAJU) if acak.randf() < .75 else Color(1, 1, 1, 0), r.call(CELANA) if acak.randf() < .5 else Color(1, 1, 1, 0)); var a := RandomNumberGenerator.new(); a.seed = hash([j, acak.state]); Rupa.warga(o, a); Rambut.helm(o); return o
+	if o.asli:
+		o.warna_asli(r.call(BAJU) if acak.randf() < .75 else Color(1, 1, 1, 0), r.call(CELANA) if acak.randf() < .5 else Color(1, 1, 1, 0)); var a := RandomNumberGenerator.new(); a.seed = hash([j, acak.state]); Rupa.warga(o, a)
+		if a.randf() < .36: o.badan.set_instance_shader_parameter("motif", float([1, 2, 2, 3, 5][a.randi() % 5])); o.badan.set_instance_shader_parameter("w_dua", BAJU[a.randi() % BAJU.size()])
+		Rambut.helm(o); return o
 	var kr: bool = j.begins_with("wanita"); o.warna(r.call(BAJU), r.call(KERUDUNG) if kr else Color(.1, .1, .1), r.call(KULIT) if not kr else KULIT[[0, 3, 4][acak.randi() % 3]], r.call(CELANA)); return o
 ## alfa 0 = pakai warna asli kainnya
 func warna_asli(b: Color, c: Color) -> void: badan.set_instance_shader_parameter("w_baju", b); badan.set_instance_shader_parameter("w_celana", c)
 func warna(b: Color, d: Color, k: Color, c: Color) -> void:
-	if asli: return
+	if asli: warna_asli(b, c); return
 	badan.set_instance_shader_parameter("w_utama", b); badan.set_instance_shader_parameter("w_dua", d); badan.set_instance_shader_parameter("w_kulit", k); badan.set_instance_shader_parameter("w_celana", c)
 ## geseran supaya a tidak menembus b
 static func sela(a: Vector3, b: Vector3, r := .72) -> Vector3:

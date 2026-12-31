@@ -1,6 +1,6 @@
 class_name Cerita extends Node3D
 ## Penjalan cerita: langkah demi langkah dari berkas naskah, tokoh di tempatnya, kamera percakapan, penunjuk jalan, dan simpanan.
-const NASKAH := "res://aset/cerita/bab1.json"; const SIMPANAN := "user://cerita.json"; const VERSI := 2
+const NASKAH := ["res://aset/cerita/bab1.json", "res://aset/cerita/bab2.json"]; const JUDUL := ["Orang Dalam", "Tes Las"]; const SIMPANAN := "user://cerita.json"; const VERSI := 3
 var u: Node; var D := {}; var V := {}; var V0 := {};   # V0: nilai saat langkah dimulai, yang ditulis bila menyimpan di tengah langkah
 var i := 0; var aktif := false; var tamat := false; var dlg: Dialog; var layan: Layan; var papan: Papan; var kartu: Control; var menu: Control
 var orang := {}; var motor: Kendaraan; var bonceng: Orang; var tuju = null; var teks := ""; var jarak := 0.0; var sisa := -1.0; var bab := ""   # bab: bagian dari langkah yang sedang berjalan
@@ -8,13 +8,38 @@ var _sorot := ""; var _lawan := ""; var _acak := RandomNumberGenerator.new(); va
 var jaring := AStar2D.new(); var lintas := PackedVector2Array(); var _tg := 0.0; var pilar: MeshInstance3D; var terang: OmniLight3D; var saran := ""
 var urut_tetap := ""
 func siap(ut: Node, lap: CanvasLayer) -> void:
-	u = ut; D = JSON.parse_string(FileAccess.get_file_as_string(NASKAH)); _acak.seed = 5
-	papan = Papan.new(); papan.c = self; lap.add_child(papan); dlg = Dialog.new(); dlg.tokoh = D.tokoh; lap.add_child(dlg); layan = Layan.new(); lap.add_child(layan); V = D["var"].duplicate(true); V0 = V.duplicate(true)
+	u = ut; _acak.seed = 5
+	papan = Papan.new(); papan.c = self; lap.add_child(papan); dlg = Dialog.new(); muat(1); lap.add_child(dlg); layan = Layan.new(); lap.add_child(layan); V = D["var"].duplicate(true); V0 = V.duplicate(true)
 	dlg.selesai.connect(_dialog_selesai); dlg.berbicara.connect(_berbicara); dlg.nilai_berubah.connect(_kabari); layan.beres.connect(_layan_beres)
 	var g: Dictionary = u.dunia.D.gps; for k in g.n.size(): jaring.add_point(k, Vector2(g.n[k][0], g.n[k][1]))
 	for e in g.e: jaring.connect_points(int(e[0]), int(e[1]), e[2] > 0)
 	pilar = MeshInstance3D.new(); var m := CylinderMesh.new(); m.top_radius = 1.0; m.bottom_radius = 1.0; m.height = 2.2; m.cap_top = false; m.cap_bottom = false; m.radial_segments = 28; m.rings = 1
 	var s := Shader.new(); s.code = "shader_type spatial; render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled; uniform vec3 w = vec3(1.,.66,.12); void fragment(){ ALBEDO=w; ALPHA=pow(UV.y*2.,1.5)*(.34+.10*sin(TIME*3.))*smoothstep(1.2,5.,-VERTEX.z); }"; var w := ShaderMaterial.new(); w.shader = s; m.material = w; pilar.mesh = m; pilar.visible = false; add_child(pilar); terang = OmniLight3D.new(); terang.omni_range = 3.6; terang.light_energy = .75; terang.light_color = Color(1, .90, .78); terang.visible = false; add_child(terang)   # cahaya lembut ke wajah saat bicara malam di luar
+# ---- bab ----
+var nobab := 0; var las: Las; var _semua := []
+## naskah satu bab. Tokoh dan peubah semua bab digabung: orang yang sama muncul lagi, dan pilihan lama selalu punya tempat di simpanan
+func muat(n: int) -> void:
+	if _semua.is_empty(): for f in NASKAH: _semua.append(JSON.parse_string(FileAccess.get_file_as_string(f)))
+	n = clampi(n, 1, NASKAH.size()); if n == nobab: return
+	nobab = n; D = _semua[n - 1]; if not D.has("gabung"):
+		D.gabung = true; var T := {}; var W := {}; for b in _semua: T.merge(b.tokoh); W.merge(b["var"])
+		D.tokoh = T; D["var"] = W; D.barang = _semua[0].barang
+	dlg.tokoh = D.tokoh
+## pilihan cerita dari bab sebelumnya, disalin di awal bab supaya bab ini bisa diulang dengan bekal yang sama
+const BEKAL := ["ormas", "utang", "nota", "amplop", "calo", "rara", "sikap", "bukti", "koneksi", "nama"]
+func mulai_bab(n: int) -> void:
+	var s := baca(berkas); _henti(); if not s.is_empty(): V = _isi_var(s)
+	muat(n); var W: Dictionary = _semua[n - 1].get("lewat", {}); if V.calo == "" or V.rara == "": var ug: float = V.uang; V.merge(W, true); V.uang = maxf(ug, V.uang)   # belum pernah main bab sebelumnya: pakai jalan yang umum
+	if int(V.mula.get("bab", 0)) == n: for k in BEKAL: V[k] = V.mula.get(k, V[k])
+	else: V.mula = {"bab": n}; for k in BEKAL: V.mula[k] = V[k]
+	for k in _asli(n): V[k] = _asli(n)[k]
+	if not s.is_empty(): _jam_dari(s); var p: Array = s.pos; _taruh(Vector3(p[0], p[1], p[2]), p[3])
+	else: u.nasib.pasang({})
+	_isi_lain(); tamat = false; aktif = true; i = -1; u.hukum.bersihkan(); u.tandai(null, ""); _maju()
+static func _asli(n: int) -> Dictionary: return JSON.parse_string(FileAccess.get_file_as_string(NASKAH[n - 1]))["var"]
+func _isi_var(s: Dictionary) -> Dictionary:
+	var W: Dictionary = D["var"].duplicate(true); if not s.is_empty(): for k in s["var"]: if W.has(k): W[k] = s["var"][k]
+	return W
 # ---- mulai, lanjut, simpan ----
 ## urutan orderan cerita berbeda tiap permainan: blok A, B, C di langkahnya disusun menurut V.urut
 const URUT := ["ABC", "BAC", "BCA"]
@@ -26,10 +51,10 @@ func _urutkan() -> void:
 		elif not sudah: sudah = true; for b in String(V.get("urut", "ABC")): U += A.filter(func(x): return x.get("blok", "") == b)
 	D.langkah = U
 func _isi_lain() -> void: u.bengkel.pasang(V.garasi); u.tarikan.pasang(V.tarikan); u.takdir.pasang(V.takdir); u.niaga.segar(); u.gaya.pakai(); u.sampingan.bubar(); _urutkan()
-func baru(tokoh := {}) -> void: _henti(); V = D["var"].duplicate(true); V.gaya = tokoh.duplicate(true); V.urut = URUT[randi() % URUT.size()] if urut_tetap == "" else urut_tetap; _isi_lain(); tamat = false; aktif = true; i = -1; motor = null; u.nasib.pasang({}); u.hukum.bersihkan(); u.tandai(null, ""); _maju()
+func baru(tokoh := {}) -> void: _henti(); muat(1); V = D["var"].duplicate(true); V.gaya = tokoh.duplicate(true); V.urut = URUT[randi() % URUT.size()] if urut_tetap == "" else urut_tetap; _isi_lain(); tamat = false; aktif = true; i = -1; motor = null; u.nasib.pasang({}); u.hukum.bersihkan(); u.tandai(null, ""); _maju()
 func lanjut() -> bool:
 	var s := baca(berkas); if s.is_empty(): return false
-	_henti(); V = D["var"].duplicate(true); for k in s["var"]: if V.has(k): V[k] = s["var"][k]
+	_henti(); muat(int(s.get("bab", 1))); V = _isi_var(s)
 	if int(s.langkah) < 0: return false
 	_isi_lain(); tamat = s.get("tamat", false); i = clampi(int(s.langkah), 0, D.langkah.size() - 1); var p: Array = s.pos; _jam_dari(s)
 	if tamat: aktif = false; return true
@@ -37,7 +62,7 @@ func lanjut() -> bool:
 	if s.get("motor") != null: var q: Array = s.motor; _motor_di(Vector3(q[0], q[1], q[2]), q[3])
 	_mulai_langkah(false); return true
 func bebas(tokoh := {}) -> void:   # uang, nama, dan badan dibawa dari simpanan yang sama
-	_henti(); aktif = false; var s := baca(berkas); V = D["var"].duplicate(true); i = -1; tamat = false; if s.is_empty(): V.gaya = tokoh.duplicate(true); u.nasib.pasang({}); V0 = V.duplicate(true); _isi_lain(); return
+	_henti(); aktif = false; var s := baca(berkas); muat(int(s.get("bab", 1))); V = D["var"].duplicate(true); i = -1; tamat = false; if s.is_empty(): V.gaya = tokoh.duplicate(true); u.nasib.pasang({}); V0 = V.duplicate(true); _isi_lain(); return
 	for k in s["var"]: if V.has(k): V[k] = s["var"][k]
 	_isi_lain()
 	i = int(s.langkah); tamat = s.get("tamat", false); V0 = V.duplicate(true); _jam_dari(s); u.hukum.bersihkan(); var p: Array = s.pos; _taruh(Vector3(p[0], p[1], p[2]), p[3])   # mulai lagi di tempat menyimpan
@@ -57,11 +82,12 @@ func _henti() -> void:
 	for k in orang.keys(): _hapus(k)
 	if bonceng: bonceng.queue_free(); bonceng = null
 	tuju = null; teks = ""; saran = ""; sisa = -1; lintas = PackedVector2Array(); subjudul = []; kabar = []; _antre = []; _jalan = {}; bab = ""; _sorot = ""; dlg.visible = false; layan.visible = false; pilar.visible = false; if kartu: kartu.queue_free(); kartu = null
+	if las: las.queue_free(); las = null; u.kontrol.visible = true
 func simpan() -> void: V0 = V.duplicate(true); _tulis(V)
 func simpan_bebas() -> void: _tulis(V0 if aktif else V)   # di titik simpan, sesudah tidur, dan sesudah satu kerjaan selesai
 func _tulis(W: Dictionary) -> void:
 	W.garasi = u.bengkel.data(); W.tarikan = u.tarikan.data(); W.takdir = u.takdir.data(); if motor and is_instance_valid(motor): W.mod_motor = {"mod": motor.mod.duplicate(), "w": Bengkel.warna_data(motor._w), "w2": Bengkel.warna_data(motor._w2), "rusak": motor.rusak}
-	var p: Vector3 = u.pemain.global_position; var d := {"versi": VERSI, "bab": 1, "langkah": i, "tamat": tamat, "malam": u.gelap, "nasib": u.nasib.data(), "var": W, "pos": [p.x, p.y, p.z, u.pemain.arah], "motor": null}
+	var p: Vector3 = u.pemain.global_position; var d := {"versi": VERSI, "bab": nobab, "langkah": i, "tamat": tamat, "malam": u.gelap, "nasib": u.nasib.data(), "var": W, "pos": [p.x, p.y, p.z, u.pemain.arah], "motor": null}
 	if motor and is_instance_valid(motor) and motor.is_inside_tree(): var q := motor.global_position; d.motor = [q.x, q.y, q.z, u.pemain.arah if u.pemain.motor == motor else motor.rotation.y]
 	if tulis(berkas, d) != OK: u.pesan("Simpanan gagal ditulis. Cek ruang di HP ya.", 5)
 static func tulis(f: String, d: Dictionary) -> Error:   # berkas sementara dulu, simpanan lama jadi cadangan, baru ganti nama
@@ -80,10 +106,11 @@ static func baca(f: String) -> Dictionary:
 ## simpanan versi 1: belum ada langkah keliling cari orderan
 static func _pindahkan(d: Dictionary) -> Dictionary:
 	if int(d.versi) == 1: var n := int(d.langkah); d.langkah = n if n < 13 else (n + 1 if n < 15 else (n + 2 if n < 18 else n + 3)); d["var"]["urut"] = "ABC"; d.versi = 2
+	if int(d.versi) == 2: d.versi = 3   # versi 3: ada bab 2; simpanan lama selalu bab 1
 	return d
 # ---- langkah ----
 func L() -> Dictionary: return D.langkah[i]
-func kunci() -> bool: return dlg.visible or layan.visible or kartu != null or menu != null or u.pilih_ != null or (u.peta != null and u.peta.visible)   # pemain tidak boleh bergerak
+func kunci() -> bool: return dlg.visible or layan.visible or kartu != null or menu != null or las != null or u.pilih_ != null or (u.peta != null and u.peta.visible)   # pemain tidak boleh bergerak
 func terikat() -> bool: return aktif and (kunci() or sisa >= 0 or bonceng != null or bab in ["datang", "layani", "antre"])
 func _maju() -> void:
 	i += 1; while i < D.langkah.size() and not Dialog.benar(V, L().get("if")): i += 1
@@ -98,7 +125,9 @@ func _mulai_langkah(simpan_: bool) -> void:
 	match s.j:
 		"kartu": _kartu(s)
 		"dialog": _buka(s.id)
-		"bicara": var t := titik(s.di); _hadirkan(s.siapa, Vector3(t[0], t[1], t[2]), t[3] + PI / 2); tuju = Vector3(t[0], t[1], t[2])
+		"bicara", "las":
+			var t := titik(s.di); _hadirkan(s.siapa, Vector3(t[0], t[1], t[2]), t[3] + PI / 2); tuju = Vector3(t[0], t[1], t[2])
+			if s.has("temandi"): var q := titik(s.temandi); _hadirkan(s.teman, Vector3(q[0], q[1], q[2]), q[3] + PI / 2)
 		"pergi":
 			var t := titik(s.ke); tuju = Vector3(t[0], t[1], t[2]); if s.has("bonceng"): _naikkan(s.bonceng)
 		"layani": var t := titik(["toko", "kasir"]); tuju = Vector3(t[0], t[1], t[2]); teks = "Layani pembeli di meja kasir"; _datangkan(s.siapa, "pembeli")
@@ -125,7 +154,8 @@ func _dandani(m: Kendaraan) -> void: var d: Dictionary = V.get("mod_motor", {});
 func _buka(id: String) -> void:
 	u.pemain.masukan = Vector2.ZERO; u.pemain.gas = 0; u.pemain.rem_ = 0; u.kontrol.bersih(); dlg.V = V; dlg.mulai(D.dialog[id], u.kontrol.aman); u.kontrol.visible = false
 func _dialog_selesai() -> void:
-	var s := L(); _sorot = ""; u.kontrol.visible = true; for k in orang: _gaya(k, false)
+	var s := L(); _sorot = ""; u.kontrol.visible = true; for k in orang: _gaya(k, false); if orang[k].wajah: orang[k].wajah.diam()
+	if u.pemain.orang.wajah: u.pemain.orang.wajah.diam()
 	match s.j:
 		"layani":
 			if bab == "antre": bab = "ambil"; layan.mulai(D.barang, s.minta, int(s.bayar), D.tokoh[s.siapa].nama, u.kontrol.aman, s.get("diam", false)); u.kontrol.visible = false; _sorot = s.siapa; _lawan = s.siapa; _potong = true; return
@@ -156,14 +186,15 @@ func _process(dt: float) -> void:
 		if sisa >= 0: sisa = maxf(0, sisa - dt); V.tepat = 1 if sisa > 0 else 0
 		_obrolan(dt, s); saran = ""
 		match s.j:
-			"pergi", "bicara":
+			"pergi", "bicara", "las":
 				if jarak < s.r and absf(p.global_position.y - tuju.y) < 2.4:
 					if s.has("bonceng") and (p.motor == null or bonceng == null or bonceng.global_position.distance_to(p.global_position) > 4): saran = "Penumpangmu ikut jatuh. Naik lagi ke motormu" if bonceng and bonceng.get_parent() == u.tabrakan else "Penumpangmu masih di motor"
 					elif s.get("dua", false) and (p.motor == null or not p.motor.dua): saran = "Naik motor dulu. Penumpangnya mau dibonceng"
-					elif p.motor and not s.get("atas", false) and s.j == "bicara": saran = "Turun dulu dari kendaraan"
+					elif p.motor and not s.get("atas", false) and s.j != "pergi": saran = "Turun dulu dari kendaraan"
 					elif p.motor and absf(p.laju) > 3.0: saran = "Berhenti di sini"
 					elif p.urusan != "" or p.udara: pass
 					elif s.j == "pergi": u._bunyi("klik"); _maju()
+					elif s.j == "las": _las(s)
 					else: _buka(s.id)
 				elif s.has("motor") and p.motor == null and p.urusan == "" and jarak > 60 and motor and motor.global_position.distance_to(p.global_position) > 3: saran = "Naik motor dulu biar cepat"
 			"layani", "datang":
@@ -171,6 +202,10 @@ func _process(dt: float) -> void:
 				teks = ("Pembeli sudah menunggu di meja kasir" if s.j == "layani" else "Hadapi tamu dari balik meja kasir") if datang and not di else ("Layani pembeli di meja kasir" if s.j == "layani" else "Ada yang datang ke toko")
 				if datang and di: bab = "antre"; _buka(s.id)
 	pilar.visible = tuju != null and not kunci() and jarak < 260; if pilar.visible: pilar.global_position = tuju + Vector3(0, 1.1, 0); var r: float = clampf(float(s.get("r", 1.2)) * .35, .5, 1.7); pilar.scale = Vector3(r, 1, r)
+func _las(s: Dictionary) -> void:
+	if las: return
+	u.pemain.masukan = Vector2.ZERO; las = Las.buka(u, s.mode == "tes"); las.beres.connect(_las_beres.bind(s.mode == "tes"))
+func _las_beres(n: int, tes: bool) -> void: las = null; V["las" if tes else "latih"] = n; _maju()
 func _tahan(dt: float) -> void:
 	var p: Pemain = u.pemain; p.gas = 0; p.rem_ = 0; p.masukan = Vector2.ZERO; p.lari = false; if p.motor: p.laju = move_toward(p.laju, 0, 13.0 * dt)
 	var o: Orang = orang.get(_lawan)
@@ -181,14 +216,18 @@ func _obrolan(dt: float, s: Dictionary) -> void:
 	if not s.has("obrolan"): return
 	if u.pemain.motor and u.pemain.laju > 2.0 or _tob > 0.0: _tob += dt
 	if subjudul.size(): subjudul[2] -= dt; if subjudul[2] <= 0: subjudul = []
-	if _ob < s.obrolan.size() and _tob > 3.0 + _ob * 6.4: var b: Array = s.obrolan[_ob]; _ob += 1; subjudul = [Gaya.sapa(D.tokoh[b[0]].nama, true), Gaya.sapa(b[1], b[0] == "dika"), 6.0, Color(D.tokoh[b[0]].w[0], D.tokoh[b[0]].w[1], D.tokoh[b[0]].w[2])]
+	if _ob < s.obrolan.size() and _tob > 3.0 + _ob * 6.4: var b: Array = s.obrolan[_ob]; _ob += 1; var bo: Orang = u.pemain.orang if b[0] == "dika" else bonceng; _wajah(bo, b[1]); subjudul = [Gaya.sapa(D.tokoh[b[0]].nama, true), Gaya.sapa(b[1], b[0] == "dika"), 6.0, Color(D.tokoh[b[0]].w[0], D.tokoh[b[0]].w[1], D.tokoh[b[0]].w[2])]
 # ---- tokoh ----
 func ada_di(x: float, z: float) -> bool:
 	for k in orang: if absf(orang[k].global_position.x - x) < .7 and absf(orang[k].global_position.z - z) < .7: return true
 	return false
-func _orang(id: String) -> Orang:
-	var T: Dictionary = D.tokoh[id]; var o := Orang.buat(T.jenis, u.dunia.gabung, _acak); add_child(o); var w := func(c: Array) -> Color: return Color(c[0], c[1], c[2])
-	o.helm.visible = false; o.warna(w.call(T.baju), w.call(T.get("dua", [.1, .1, .1])), Orang.KULIT[absi(id.hash()) % 5] if not T.jenis.begins_with("wanita") else Orang.KULIT[0], w.call(T.celana)); o.scale = Vector3.ONE * float(T.get("skala", 1.0)); o.A.active = true; o.luwes.active = true; o.badan.lod_bias = 2.0; return o
+func _orang(id: String) -> Orang: var o := buat_tokoh(D.tokoh[id], id, u.dunia.gabung, _acak); add_child(o); return o
+static func buat_tokoh(T: Dictionary, id: String, bahan: Material, acak: RandomNumberGenerator) -> Orang:
+	var j: String = T.jenis if OrangAsli.ada(T.jenis) else T.get("cadangan", T.jenis); var o := Orang.buat(j, bahan, acak); var w := func(c: Array) -> Color: return Color(c[0], c[1], c[2])
+	o.helm.visible = false; o.scale = Vector3.ONE * float(T.get("skala", 1.0)); o.A.active = true; o.luwes.active = true; o.badan.lod_bias = 2.0; if T.has("helm"): o.pakai_helm_proyek(w.call(T.helm))
+	if not o.asli: o.warna(w.call(T.baju), w.call(T.get("dua", [.1, .1, .1])), Orang.KULIT[absi(id.hash()) % 5] if not j.begins_with("wanita") else Orang.KULIT[0], w.call(T.celana)); return o
+	var g := Gaya.AWAL.duplicate(true); g.merge(T.get("rupa", {}), true); if g.topi == "kerudung": g.kain = w.call(T.get("dua", [.5, .5, .5]))
+	o.warna_asli(w.call(T.baju), w.call(T.celana)); o.badan.set_instance_shader_parameter("motif", float(T.get("motif", 0))); o.badan.set_instance_shader_parameter("w_dua", w.call(T.get("dua", [.7, .6, .42]))); Rupa.terapkan(o, g); Gaya.pasangkan(o, g); return o
 func _hadirkan(id: String, p: Vector3, h: float) -> void:
 	if orang.has(id) and is_instance_valid(orang[id]): _jalan.erase(id); orang[id].remove_meta("usang")
 	else: orang[id] = _orang(id)
@@ -250,6 +289,12 @@ func _berbicara(s: String) -> void:
 	if orang.has(s): _lawan = s
 	var baru_ := s if orang.has(s) else "pemain"; if baru_ != _sorot: _potong = true
 	_sorot = baru_; for k in orang: _gaya(k, k == s)
+	var n: Dictionary = dlg._graf[dlg._i]; for k in orang: _wajah(orang[k], dlg.isi_teks(n.t, s) if k == s else "", n.get("m", ""))
+	_wajah(u.pemain.orang, dlg.isi_teks(n.t, s) if s == "dika" else "", n.get("m", "")); if bonceng: _wajah(bonceng, dlg.isi_teks(n.t, s) if s == L().get("bonceng", "") else "", n.get("m", ""))
+static func _wajah(o: Orang, t: String, m := "") -> void:
+	if o == null or o.wajah == null: return
+	if t != "": o.wajah.bicara(t, m)
+	else: o.wajah.teks = ""
 func kepala(o: Orang) -> Vector3:
 	var r: Skeleton3D = o.luwes.get_parent(); if not r.has_meta("kpl"): for b in r.get_bone_count(): if r.get_bone_name(b).replace("_", ".") == "DEF-head": r.set_meta("kpl", b)
 	return r.global_transform * r.get_bone_global_pose(r.get_meta("kpl", 0)).origin + Vector3(0, .08, 0)
@@ -292,7 +337,7 @@ func _kartu(s: Dictionary) -> void:
 	kartu = _layar(Color(.02, .025, .035)); u.kontrol.visible = false; var v := _tengah(kartu, 820); _tulisan(v, s.judul, 52, Kontrol.AKSEN); _tulisan(v, s.isi, 25, Color(.90, .92, .95)); _tulisan(v, "ketuk untuk mulai", 16, Color(1, 1, 1, .5))
 	var N: Nasib = u.nasib; if N.beku: u.atur.malam = s.get("malam", false); u.terapkan()
 	else:   # kartu menandai hari dan jam baru
-		var h: int = Nasib.HARI.find(String(s.judul).capitalize()); if h >= 0: N.jam = 6.5; N.hari += 1; while N.hari % 7 != h: N.hari += 1
+		var h: int = Nasib.HARI.find(String(s.get("hari", s.judul)).capitalize()); if h >= 0: N.jam = 6.5; N.hari += 1; while N.hari % 7 != h: N.hari += 1
 		else: N.jam = 19.0 if s.get("malam", false) else 6.5
 		if h >= 0: N.tenaga = 100; N.kenyang = maxf(N.kenyang, 85); N.sehat = maxf(N.sehat, 80)
 		N.segar(true)
@@ -303,26 +348,41 @@ func tutup_kartu() -> void:
 	if kartu == null: return
 	kartu.queue_free(); kartu = null; u.kontrol.visible = true; _maju()
 func gelar() -> String:
+	if nobab == 2:
+		if V.yuda == "kursi": return "Kursinya buat Yuda"
+		if V.kerja != "ya": return "Tahu kapan harus pulang"
+		return {"tes": "Nilainya ditulis tangan", "amplop": "Nomor yang dilingkari merah", "orang": "Nomor tiga puluh dua"}[V.jalur]
 	if V.rara == "kasih" and V.calo in ["rekam", "tantang", "tolak"]: return "Saksi yang tidak minta nama"
 	if V.calo == "rekam" or V.bukti >= 4: return "Diam-diam mencatat"
 	if V.calo == "terima": return "Lewat pintu samping"
 	if V.nama >= 65: return "Jalan jauh, kepala tegak"
 	return "Masih menimbang-nimbang"
 func _tamat() -> void:
-	tamat = true; aktif = false; simpan(); kartu = _layar(Color(.02, .025, .035, .96)); u.kontrol.visible = false; var v := _tengah(kartu, 820); _tulisan(v, "BAB 1 SELESAI", 46, Kontrol.AKSEN); _tulisan(v, "\"" + gelar() + "\"", 30, Color.WHITE)
+	tamat = true; aktif = false; simpan(); kartu = _layar(Color(.02, .025, .035, .96)); u.kontrol.visible = false; var v := _tengah(kartu, 820); _tulisan(v, "BAB %d SELESAI" % nobab, 46, Kontrol.AKSEN); _tulisan(v, "\"" + gelar() + "\"", 30, Color.WHITE)
 	_tulisan(v, "Uang %s     Nama baik %d     Koneksi %d     Bukti %d     Bintang %.1f" % [Layan.rp(int(V.uang)), V.nama, V.koneksi, V.bukti, V.bintang], 21, Color(.82, .87, .92))
-	_tulisan(v, "Bersambung ke Bab 2: Tes Las.\nPilihanmu di bab ini tersimpan dan dibawa ke sana.", 21, Color(.82, .87, .92)); var b := Dialog.tombol("Jelajah bebas", 24, Color(.13, .42, .30)); v.add_child(b); b.pressed.connect(func(): kartu.queue_free(); kartu = null; u.kontrol.visible = true; _henti())
+	var lanjut_: bool = nobab < NASKAH.size(); _tulisan(v, ("Pilihanmu tersimpan dan dibawa ke Bab %d: %s." % [nobab + 1, JUDUL[nobab]]) if lanjut_ else "Bersambung ke Bab 3, di balik gerbang pabrik.\nPilihanmu di bab ini tersimpan dan dibawa ke sana.", 21, Color(.82, .87, .92))
+	var tutup_ := func(): kartu.queue_free(); kartu = null; u.kontrol.visible = true; _henti()
+	if lanjut_: var bl := Dialog.tombol("Lanjut ke Bab %d: %s" % [nobab + 1, JUDUL[nobab]], 24, Color(.13, .42, .30)); v.add_child(bl); bl.pressed.connect(func(): tutup_.call(); mulai_bab(nobab + 1))
+	var b := Dialog.tombol("Jelajah bebas", 24, Color(.13, .17, .23) if lanjut_ else Color(.13, .42, .30)); v.add_child(b); b.pressed.connect(func(): tutup_.call(); u.takdir.periksa.call_deferred())
 func buka_menu() -> void:
 	if menu: return
-	menu = _layar(Color(.02, .03, .045, .72)); u.kontrol.visible = false; var v := _tengah(menu, 560); _tulisan(v, "KOTA BAJA", 58, Kontrol.AKSEN); _tulisan(v, "Bab 1: Orang Dalam", 23, Color(.90, .92, .95)); var s := baca(berkas); if s.get("langkah", 0) < 0: s = {}
-	var P := []
-	if not s.is_empty() and not s.get("tamat", false): P.append(["Lanjut cerita", func(): lanjut(), Color(.13, .42, .30)])
-	P.append(["Mulai Bab 1" if s.is_empty() else "Ulang Bab 1 dari awal", func(): _bikin(baru), Color(.13, .42, .30) if s.is_empty() else Color(.13, .17, .23)]); P.append(["Jelajah bebas", func(): _mulai_bebas(), Color(.13, .17, .23)]); if u.takdir.buku.size(): P.append(["Ending yang pernah kamu lihat", func(): _buka_ending(), Color(.13, .17, .23)])
+	menu = _layar(Color(.02, .03, .045, .72)); u.kontrol.visible = false; var v := _tengah(menu, 560); v.add_theme_constant_override("separation", 11); var s := baca(berkas); if s.get("langkah", 0) < 0: s = {}
+	var nb := int(s.get("bab", 1)); var ta: bool = s.get("tamat", false); var naik: bool = ta and nb < NASKAH.size(); var hj := Color(.13, .42, .30); var ab := Color(.13, .17, .23)
+	_tulisan(v, "KOTA BAJA", 58, Kontrol.AKSEN); var jd := nb + (1 if naik else 0); _tulisan(v, "Bab %d: %s" % [jd, JUDUL[jd - 1]], 23, Color(.90, .92, .95)); var P := []
+	if naik: P.append(["Mulai Bab %d: %s" % [nb + 1, JUDUL[nb]], func(): mulai_bab(nb + 1), hj])
+	elif not s.is_empty() and not ta: P.append(["Lanjut cerita", func(): lanjut(), hj])
+	if nb > 1: P.append(["Ulang Bab %d dari awal" % nb, func(): mulai_bab(nb), ab])
+	P.append(["Mulai Bab 1" if s.is_empty() else "Ulang Bab 1 dari awal", func(): _bikin(baru), hj if s.is_empty() else ab])
+	if nb == 1 and not naik: P.append(["Langsung ke Bab 2: Tes Las", func(): _loncat(2), ab])
+	P.append(["Jelajah bebas", func(): _mulai_bebas(), Color(.13, .17, .23)]); if u.takdir.buku.size(): P.append(["Ending yang pernah kamu lihat", func(): _buka_ending(), Color(.13, .17, .23)])
 	P.append(["Credit", func(): buka_credit(), Color(.13, .17, .23)])
 	for p in P: var b := Dialog.tombol(p[0], 26, p[2]); v.add_child(b); b.pressed.connect(func(): menu.queue_free(); menu = null; u.kontrol.visible = true; u._bunyi("klik"); p[1].call())
 ## layar bikin tokoh dulu, sesudah Selesai baru mulai; tokoh dari simpanan lama jadi titik awalnya
 func _bikin(f: Callable) -> void:
 	var s := baca(berkas); V.gaya = s["var"].get("gaya", {}) if not s.is_empty() else {}; var p := Pencipta.buka(u, true); p.jadi.connect(func(g): f.call(g))
+func _loncat(n: int) -> void:
+	if baca(berkas).is_empty(): _bikin(func(g): V.gaya = g.duplicate(true); u.gaya.pakai(); i = 0; aktif = false; tamat = false; mulai_bab(n))
+	else: i = -1; mulai_bab(n)
 func _mulai_bebas() -> void:
 	if baca(berkas).is_empty(): _bikin(bebas)
 	else: bebas()

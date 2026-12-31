@@ -39,7 +39,7 @@ func _patung(n: String, p: Vector3, h: float) -> void:
 	var b := StaticBody3D.new(); var c := CollisionShape3D.new(); var k := CapsuleShape3D.new(); k.radius = .28; k.height = 1.6; c.shape = k; c.position.y = .8; b.add_child(c); m.add_child(b)
 func _diam(i: int, p: Vector3, h: float, g: String) -> void: var q := Isi.new(); q.diam = true; q.o = _orang(i); q.o.position = p; q.o.rotation.y = h; q.gaya = g; q.o.main_(g, acak.randf_range(.88, 1.1), 0); q.o.A.seek(acak.randf() * 8); O.append(q)
 func _orang(i: int) -> Orang:
-	var o := Orang.buat(["rp_wanita", "rp_pria1", "wanita2", "pria2", "bapak", "rp_pria1", "wanita1", "pria1"][i % 8], dunia.gabung, acak); add_child(o); return o
+	var o := Orang.buat(Orang.warga(["rp_wanita", "rp_pria1", "wanita2", "pria2", "bapak", "rp_pria1", "wanita1", "pria1"][i % 8]), dunia.gabung, acak); add_child(o); return o
 func atur(n: int) -> void:
 	jumlah = n
 	for i in O.size(): O[i].o.visible = O[i].diam or i < n; O[i].o.A.active = O[i].o.visible

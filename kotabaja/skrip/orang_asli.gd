@@ -24,6 +24,7 @@ static func ambil(n: String) -> Array:
 	var h := ArrayMesh.new(); h.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, d.a, [], d.l)
 	if not _t.has(d.sumber):
 		var t := _buka("t_" + d.sumber); var b := ShaderMaterial.new(); b.shader = load("res://aset/shader/orang.gdshader"); b.set_shader_parameter("terang", Vector2(d.lum[0], d.lum[1]))
+		for z in Rupa.DASAR: if z.m == n or Rupa.WARGA.has(n) and Rupa.DASAR[Rupa.WARGA[n][0]] == z: b.set_shader_parameter("mulut_", z.mulut); b.set_shader_parameter("mata_", z.celah)
 		for k in t: b.set_shader_parameter("tex_" + k, ImageTexture.create_from_image(Image.create_from_data(t[k][0], t[k][0], true, t[k][1], t[k][2])))
 		_t[d.sumber] = b
 	_j[n] = [h, _t[d.sumber]]; return _j[n]

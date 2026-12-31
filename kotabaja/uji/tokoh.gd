@@ -7,10 +7,15 @@ func _ready() -> void:
 	var bahan: Material = load("res://aset/shader/gabung.tres") if ResourceLoader.exists("res://aset/shader/gabung.tres") else StandardMaterial3D.new(); var simpan := {}
 	for i in n:
 		var d: Array = D[i]; R.seed = i * 7 + 1; var kunci := JSON.stringify([d[0], d[2], i if d[2].has("i") else 0]); var o: Orang = simpan.get(kunci)
-		if o == null: o = Orang.buat(d[0], bahan, R); add_child(o); if d.size() > 2 and d[2].size() and not d[2].has("i"): var tm := Time.get_ticks_usec(); Rupa.pasang(o, d[2]); print("bangun ", d[0], " ", (Time.get_ticks_usec() - tm) / 1000.0, " ms, helai ", (o.get_meta("helai") as MeshInstance3D).mesh.surface_get_array_index_len(0) / 3 if o.get_meta("berhelai", false) else 0)
+		if o == null and d[0] == "@": o = Cerita.buat_tokoh(d[2].T, "x", bahan, R); add_child(o)
+		if o == null: o = Orang.buat(d[0], bahan, R); add_child(o); if d.size() > 2 and d[2].size() and not d[2].has("i"): var tm := Time.get_ticks_usec(); Rupa.pasang(o, d[2]); if d[2].has("bj"): o.warna_asli(Color(d[2].bj[0], d[2].bj[1], d[2].bj[2]), Color(d[2].bj[3], d[2].bj[4], d[2].bj[5]))
+
+		if d[2].has("e"): var ex: Dictionary = d[2].e; o.badan.set_instance_shader_parameter("ekspresi", Vector4(ex.get("kedip", 0), ex.get("mulut", 0), 0, 0)); for z in Rupa.EKSPRESI: var ib := o.badan.find_blend_shape_by_name(z); if ib >= 0: o.badan.set_blend_shape_value(ib, ex.get(z, 0))
 		simpan[kunci] = o; for x in simpan.values(): x.visible = x == o
 		if i == 0: print("ms ", Time.get_ticks_msec())
-		o.rotation.y = deg_to_rad(d[1]); o.main_("Diam", 0.0, 0); o.A.seek(.4, true); c.position = Vector3(0, float(a[3]) + .03, float(a[2])); c.look_at(Vector3(0, float(a[3]), 0))
+		print("tri %s %d, helai %d" % [o.jenis, o.badan.mesh.surface_get_array_index_len(0) / 3, (o.get_meta("helai") as MeshInstance3D).mesh.surface_get_array_index_len(0) / 3 if o.get_meta("berhelai", false) else 0])
+		o.rotation.y = deg_to_rad(d[1]); if o.wajah: o.wajah.set_process(false)
+		o.main_("Diam", 0.0, 0); o.A.seek(.4, true); c.position = Vector3(0, float(a[3]) + .03, float(a[2])); c.look_at(Vector3(0, float(a[3]), 0))
 		for f in 4: await RenderingServer.frame_post_draw
 		var p := get_viewport().get_texture().get_image(); p.convert(Image.FORMAT_RGB8); p.resize(U.x, U.y); g.blit_rect(p, Rect2i(Vector2i.ZERO, U), Vector2i(i % kol, i / kol) * U)
 	g.save_png(a[0]); print("SELESAI"); get_tree().quit()

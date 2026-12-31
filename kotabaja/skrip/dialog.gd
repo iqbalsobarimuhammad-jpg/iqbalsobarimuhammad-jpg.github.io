@@ -37,7 +37,7 @@ func terapkan(S) -> void:
 	if S == null: return
 	for k: String in S:
 		if not k.begins_with("+"): V[k] = S[k]; continue
-		var n := k.substr(1); V[n] = clampf(V[n] + S[k], 0, 100) if n == "nama" else V[n] + S[k]; nilai_berubah.emit(n, float(S[k]))
+		var n := k.substr(1); V[n] = clampf(V[n] + S[k], 0, 100) if n == "nama" else (maxf(0, V[n] + S[k]) if n == "koneksi" else V[n] + S[k]); nilai_berubah.emit(n, float(S[k]))
 func isi_teks(t: String, siapa := "dika") -> String: return Gaya.sapa(t.replace("{bukti}", str(int(V.get("bukti", 0)))), siapa in ["dika", "udin"])
 func mulai(graf: Array, z: Rect2) -> void: _graf = graf; aman = z; visible = true; modulate.a = 1.0; _ke(0)
 func jalan() -> bool: return visible

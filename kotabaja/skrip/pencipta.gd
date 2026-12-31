@@ -57,7 +57,10 @@ func _isi() -> void:
 					laci.tulisan("Kumis dan jenggot", 19, Kontrol.AKSEN); for n in Rupa.JENGGOT: laci.baris("j_" + n, Rupa.JENGGOT[n], "", _ganti.bind("jenggot", n), false, g.jenggot == n)
 				laci.tulisan("Potongan", 19, Kontrol.AKSEN); for n in Rambut.GAYA: laci.baris("r_" + n, Rambut.GAYA[n][0], "", _ganti.bind("rambut", n), false, g.rambut == n)
 		"badan":
-			_geser("badan", "gemuk", "Kurus - gemuk"); laci.tulisan("Warna baju", 19, Kontrol.AKSEN); laci.warna("w", Gaya.WARNA, int(g.w), func(i): _ganti("w", i)); laci.tulisan("Celana", 19, Kontrol.AKSEN); laci.warna("c", [Color(.10, .16, .28)] + Gaya.CELANA.slice(1), int(g.celana), func(i): _ganti("celana", i)); laci.tulisan("Baju, topi, dan kacamata lain dijual di toko baju.", 16)
+			laci.tulisan("Bentuk badan", 19, Kontrol.AKSEN)
+			for z in Rupa.TUBUH: laci.baris("b_" + z[0], z[1], "", func(): g.badan = {"gemuk": z[2], "otot": z[3]}; _pakai(); _isi(), false, is_equal_approx(g.badan.get("gemuk", 0.0), z[2]) and is_equal_approx(g.badan.get("otot", 0.0), z[3]))
+			for z in Rupa.BADAN: _geser("badan", z[0], z[1])
+			laci.tulisan("Warna baju", 19, Kontrol.AKSEN); laci.warna("w", Gaya.WARNA, int(g.w), func(i): _ganti("w", i)); laci.tulisan("Celana", 19, Kontrol.AKSEN); laci.warna("c", [Color(.10, .16, .28)] + Gaya.CELANA.slice(1), int(g.celana), func(i): _ganti("celana", i)); laci.tulisan("Baju, topi, dan kacamata lain dijual di toko baju.", 16)
 	laci.gulir.set_deferred("scroll_vertical", geser)
 func cewek() -> bool: return Rupa.DASAR[int(g.dasar)].p
 ## satu ukuran: tombol kurang, garis letak, tombol tambah (tujuh sampai sembilan langkah, gampang ditekan jempol)
@@ -84,9 +87,9 @@ func acak() -> void:
 	var r := RandomNumberGenerator.new(); r.randomize(); var d := int(g.dasar)
 	if bebas_rambut(): g.dasar = r.randi() % Rupa.DASAR.size() if Rupa.ada(2) else 0
 	g.muka = {}; for z in Rupa.MUKA: g.muka[z[0]] = snappedf(clampf(r.randfn(0, .45), -1, 1), .25)
-	g.badan = {"gemuk": snappedf(clampf(r.randfn(0, .4), -1, 1), .25)}; g.kulit = 2 + r.randi() % 5; g.w = r.randi() % Gaya.WARNA.size(); g.celana = r.randi() % Gaya.CELANA.size()
+	g.badan = {"gemuk": snappedf(clampf(r.randfn(0, .5), -1, 1), .25), "otot": snappedf(clampf(r.randfn(.1, .5), -.5, 1), .25)}; g.kulit = 2 + r.randi() % 5; g.w = r.randi() % Gaya.WARNA.size(); g.celana = r.randi() % Gaya.CELANA.size()
 	if bebas_rambut():
-		var L := Rambut.GAYA.keys() if not cewek() else ["asli", "cepol", "ekor", "bob", "poni", "panjang", "gelombang", "pendek", "kuncir"]; g.rambut = L[r.randi() % L.size()]; g.jenggot = Rupa.JENGGOT.keys()[r.randi() % Rupa.JENGGOT.size()] if not cewek() else "asli"; g.cat = 0 if r.randf() < .7 else 1 + r.randi() % 7; g.topi = "kerudung" if cewek() and r.randf() < .5 else ""; g.wt = r.randi() % Gaya.WARNA.size()
+		var L := Rambut.GAYA.keys() if not cewek() else ["asli", "cepol", "ekor", "jepit", "bob", "poni", "panjang", "gelombang", "pendek", "kuncir"]; g.rambut = L[r.randi() % L.size()]; g.jenggot = Rupa.JENGGOT.keys()[r.randi() % Rupa.JENGGOT.size()] if not cewek() else "asli"; g.cat = 0 if r.randf() < .7 else 1 + r.randi() % 7; g.topi = "kerudung" if cewek() and r.randf() < .5 else ""; g.wt = r.randi() % Gaya.WARNA.size()
 	if int(g.dasar) != d: _orang()
 	else: _pakai()
 	_isi()

@@ -34,3 +34,8 @@ t = np.arange(int(F * .20)) / F; simpan('pukulan', (saring(R.normal(size=len(t))
 t = np.arange(int(F * .24)) / F; simpan('ayun', saring(R.normal(size=len(t)), 500, 2600) * np.exp(-((t - .09) * 18) ** 2), .32)
 def letus(d, rendah, ekor): t = np.arange(int(F * d)) / F; return np.tanh(3.0 * (saring(R.normal(size=len(t)), 60, 8000) * np.exp(-t * 55) + .8 * np.sin(2 * np.pi * rendah * t) * np.exp(-t * 24) + ekor * saring(R.normal(size=len(t)), 70, 900) * np.exp(-t * 6.5))) * np.minimum(1, (t[-1] - t) * 20)
 simpan('tembak', letus(.7, 120, .22), .85); simpan('tembak_besar', letus(1.0, 70, .42), .92)
+# ---- ngelas ----
+n = F * 2; t = np.arange(n) / F; e = np.zeros(n); R2 = np.random.default_rng(77)
+for i in range(420): a = R2.integers(0, n - 900); m = R2.integers(60, 800); e[a:a + m] += R2.uniform(.2, 1) * np.exp(-np.arange(m) / (m * .22))
+simpan('las', np.tanh(1.5 * (saring(R2.normal(size=n), 700, 7500) * (.35 + e) + .28 * np.sign(np.sin(2 * np.pi * 100 * t)) * (.6 + .4 * saring(R2.normal(size=n), 1, 9)) + .10 * np.sin(2 * np.pi * 300 * t))), .6)
+t = np.arange(int(F * .22)) / F; simpan('ketok', sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, a, d in ((2150, 1, 34), (3480, .6, 46), (5230, .35, 60), (820, .5, 50))) + saring(R2.normal(size=len(t)), 1500, 8000) * np.exp(-t * 130) * .8, .6)
