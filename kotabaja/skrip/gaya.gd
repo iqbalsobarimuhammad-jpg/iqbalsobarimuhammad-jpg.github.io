@@ -24,6 +24,11 @@ func simpanan() -> Dictionary: var g: Dictionary = AWAL.duplicate(true); g.merge
 ## yang sedang dipakai; selama mencoba di toko = yang di cermin, belum tentu dibayar
 func G() -> Dictionary: return _coba if _coba.size() else simpanan()
 func punya(n: String) -> bool: return n == "" or n in simpanan().punya
+var _jas := false
+## jas hujan biru dipakai sendiri selama naik motor kehujanan
+func jas(ya: bool) -> void:
+	if ya == _jas: return
+	_jas = ya; pakai()
 func ciri(g := G()) -> String: return "%s %d %d %s %s %s %s %d %s" % [g.baju, g.w, g.celana, g.topi, g.mata, g.masker, g.rambut, g.cat, g.jenggot]
 func nama() -> String: return str(G().nama)
 func cewek() -> bool: return Rupa.DASAR[int(G().dasar)].p
@@ -37,7 +42,8 @@ func pakai() -> void:
 	var g := G().duplicate(); var i := int(g.dasar); NAMA = str(g.nama); CEWEK = Rupa.DASAR[i].p; var p: Pemain = u.pemain
 	if _pangkas: g.topi = ""; g.masker = ""; g.mata = ""
 	if Rupa.ada(i) and p.orang.jenis != Rupa.DASAR[i].m: p.ganti_orang(Rupa.DASAR[i].m); tempel = null; pasangan = {}; u.kelahi.lepas_alat()
-	var o := p.orang; kenakan(o, g); _tempelkan(g)
+	var o := p.orang; kenakan(o, g); if _jas and o.asli: o.warna_asli(Color(.02, .10, .34), Color(.02, .09, .30)); o.badan.set_instance_shader_parameter("motif", 0.0)
+	_tempelkan(g)
 static func kenakan(o: Orang, g: Dictionary) -> void:
 	var b: Array = BAJU.get(g.baju, BAJU.kaos); var w: Color = WARNA[int(g.w) % WARNA.size()]; var c: Color = CELANA[int(g.celana) % CELANA.size()]
 	if not o.asli: o.warna(w, Color(.1, .1, .1), Color(.82, .59, .44), c if c.a > 0 else Color(.10, .14, .22)); return

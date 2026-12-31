@@ -12,7 +12,7 @@ class Isi:
 	var orang: Orang
 	var rem := false
 	var belok := 0.0
-	var geser := 0.0
+	var geser := 0.0; var minggir := 0.0
 	var diam := 0.0
 	var silang := false
 	var setir := 0.0
@@ -48,8 +48,9 @@ func titik(q: Isi, s: float) -> Vector3:
 	var c: Curve3D = rute[q.r]; return c.sample_baked(clampf(s, 0, c.get_baked_length()))
 func _physics_process(dt: float) -> void:
 	var pp: Vector3 = utama.pemain.global_position; var l := 0; var pm: Kendaraan = utama.pemain.motor; var lp: float = Kendaraan.PANJANG[pm.jenis] * .8 if pm and not pm.dua else 0.0
+	var pelan: float = 1.0 - .24 * (utama.cuaca.hujan if utama.cuaca else 0.0)   # hujan: semua orang menyetir lebih pelan
 	for i in jumlah:
-		var q: Isi = K[i]; var P := q.k.position; var arah := q.k.basis.x; var batas := q.vmaks; var c: Curve3D = rute[q.r]; var ke_pusat := Vector2(P.x, P.z).distance_to(dunia.pusat)
+		var q: Isi = K[i]; var P := q.k.position; var arah := q.k.basis.x; var batas := q.vmaks * pelan; var c: Curve3D = rute[q.r]; var ke_pusat := Vector2(P.x, P.z).distance_to(dunia.pusat)
 		if ke_pusat < 42.0: batas = minf(batas, 7.0)
 		if (Engine.get_physics_frames() + i) % 3 == 0:   # lihat ke depan
 			var jarak := 99.0; q.silang = false; var pj: float = Kendaraan.PANJANG[q.k.jenis]
@@ -64,7 +65,9 @@ func _physics_process(dt: float) -> void:
 			var e := pp - P
 			if absf(e.x) < 24 and absf(e.z) < 24: jarak = minf(jarak, e.dot(arah) - pj - .9) - lp if e.dot(arah) > 0 and absf(e.dot(q.k.basis.z)) < 1.7 + (lp if lp > 0 else 0.0) * .6 else jarak
 			q.belok = clampf((jarak - 1.6) * 1.15, 0, 99)
-		batas = minf(batas, q.belok)
+		batas = minf(batas, q.belok); var ingin := 0.0
+		if utama.kerja and utama.kerja.sirine and pm: var sd := P - pp; var dp: Vector3 = utama.pemain.depan(); if sd.dot(dp) > -4.0 and sd.dot(dp) < 60.0 and absf(sd.dot(Vector3(-dp.z, 0, dp.x))) < 9.0: ingin = 1.0; batas = minf(batas, 3.0)   # ada sirene di belakang: menepi
+		q.minggir = move_toward(q.minggir, ingin, dt * .9)
 		if batas < .3: q.diam += dt
 		else: q.diam = 0
 		if q.diam > (2.5 if q.silang else 9.0): batas = 2.5   # jangan macet selamanya; yang saling menunggu di persilangan gantian lebih cepat
@@ -75,7 +78,7 @@ func _physics_process(dt: float) -> void:
 			continue
 		if (Engine.get_physics_frames() + i * 7) % 24 == 0 and P.distance_squared_to(pp) > LEPAS * LEPAS and _sekitar(q, pp, DEKAT): continue   # ikut pemain ke mana pun
 		var pr := q.k.as_ / 2; var a := c.sample_baked(q.s + pr); var b := c.sample_baked(maxf(q.s - pr, 0)); var t := (a - b).normalized(); var w := atan2(-t.z, t.x); var beda := wrapf(w - q.k.rotation.y, -PI, PI)
-		var z := (a + b) / 2 + Vector3(-t.z, 0, t.x) * q.geser - t * (q.k.poros + pr if not q.k.dua else 0.0); if q.geger: z = _terdorong(q, z, t, dt); w += q.offr
+		var z := (a + b) / 2 + Vector3(-t.z, 0, t.x) * (q.geser - q.minggir * 1.7) - t * (q.k.poros + pr if not q.k.dua else 0.0); if q.geger: z = _terdorong(q, z, t, dt); w += q.offr
 		z.y = dunia.tinggi(z.x, z.z); q.k.position = z; q.k.rotation.y = w
 		var dekat: bool = z.distance_squared_to(pp) < 1600.0; q.k.satu(not dekat)
 		var w_ := beda / maxf(dt, .001); q.setir = lerpf(q.setir, clampf(beda * 6.0, -.5, .5), .15)

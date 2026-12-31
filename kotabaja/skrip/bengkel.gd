@@ -18,7 +18,7 @@ func pasang(d) -> void:   # dari simpanan
 	u.dekat = null
 func data() -> Array: _catat(); return G.duplicate(true)
 func _catat() -> void:
-	for g in G: if K.has(g.id) and is_instance_valid(K[g.id]): var k: Kendaraan = K[g.id]; var P := k.global_position; g.p = [snappedf(P.x, .01), snappedf(P.y, .01), snappedf(P.z, .01), snappedf(u.pemain.arah if u.pemain.motor == k else k.rotation.y, .001)]; g.w = warna_data(k._w); g.w2 = warna_data(k._w2); g["mod"] = k.mod.duplicate(true); g.rusak = snappedf(k.rusak, .1)
+	for g in G: if K.has(g.id) and is_instance_valid(K[g.id]): var k: Kendaraan = K[g.id]; var P := k.global_position; g.p = [snappedf(P.x, .01), snappedf(P.y, .01), snappedf(P.z, .01), snappedf(u.pemain.arah if u.pemain.motor == k else k.rotation.y, .001)]; g.w = warna_data(k._w); g.w2 = warna_data(k._w2); g["mod"] = k.mod.duplicate(true); g.rusak = snappedf(k.rusak, .1); g.bensin = snappedf(k.bensin, .1)
 func punya(k: Kendaraan) -> int:
 	for i in K: if K[i] == k: return i
 	return 0
@@ -27,7 +27,7 @@ func daftarkan(k: Kendaraan, rumah := false) -> void:
 	if punya(k): return
 	_nomor += 1; G.append({"id": _nomor, "j": k.jenis, "p": [0, 0, 0, 0], "rumah": rumah}); K[_nomor] = k; k.set_meta("milik", true); k.set_meta("garasi", true); k.remove_meta("curian"); _catat()
 func _hadirkan(g: Dictionary) -> Kendaraan:
-	var k := Kendaraan.buat(g.j, u.dunia.gabung, data_warna(g.w)); u.add_child(k); k.warna_dua(data_warna(g.w2)); k.position = Vector3(g.p[0], u.dunia.tinggi_di(g.p[0], g.p[2], g.p[1] + .4), g.p[2]); k.rotation.y = g.p[3]; k.pasang_mod(g.get("mod", {})); k.rusak = float(g.get("rusak", 0)); k.set_meta("milik", true); k.set_meta("garasi", true); k.keras(true); if k.dua: k.miring.rotation.x = -.12
+	var k := Kendaraan.buat(g.j, u.dunia.gabung, data_warna(g.w)); u.add_child(k); k.warna_dua(data_warna(g.w2)); k.position = Vector3(g.p[0], u.dunia.tinggi_di(g.p[0], g.p[2], g.p[1] + .4), g.p[2]); k.rotation.y = g.p[3]; k.pasang_mod(g.get("mod", {})); k.rusak = float(g.get("rusak", 0)); k.bensin = float(g.get("bensin", 100)); k.set_meta("milik", true); k.set_meta("garasi", true); k.keras(true); if k.dua: k.miring.rotation.x = -.12
 	k.reset_physics_interpolation(); u.parkir.append(k); K[g.id] = k; return k
 func antar(id: int, P: Vector3, h: float) -> void:   # dipanggil ke tempat pemain
 	for g in G:

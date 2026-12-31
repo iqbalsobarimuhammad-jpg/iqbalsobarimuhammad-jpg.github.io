@@ -101,8 +101,23 @@ func lari(v: float) -> void:
 func setang(j: String, henti: bool, belok: float) -> void:
 	main_(("Henti_" if henti else "Kemudi_") + Kendaraan.POSE.get(j, j), 0.0, .35); A.seek(clampf(1.0 + belok / .61, 0, 2), false)
 const LAJU := [["Jalan1", .9], ["Jalan2", 1.45], ["Jalan3", 2.05], ["Lari1", 2.9], ["Lari2", 4.0], ["Lari3", 5.2]]
+static var _pustaka := {}
+## renang, jongkok, guling, dan lain-lain dari satu pustaka bersama; hanya tinggi panggulnya yang disesuaikan
+func tambahan() -> void:
+	if A.has_animation_library("x"): return
+	if not _pustaka.has(jenis):
+		var L: AnimationLibrary = load("res://aset/orang/tambahan.res"); var B := AnimationLibrary.new(); var r: Skeleton3D = luwes.get_parent(); var i := -1; var bh := {}; for b in r.get_bone_count(): bh[r.get_bone_name(b).replace(".", "_")] = r.get_bone_name(b)
+		i = r.find_bone(bh["DEF-hips"]); var s := r.get_bone_rest(i).origin.z / float(L.get_meta("istirahat").z)
+		for n in L.get_animation_list():
+			var a: Animation = L.get_animation(n).duplicate(true)
+			for k in a.get_track_count():
+				a.track_set_path(k, NodePath("Orang/Skeleton3D:" + bh[str(a.track_get_path(k)).get_slice(":", 1).replace(".", "_")])); if a.track_get_type(k) == Animation.TYPE_POSITION_3D: for q in a.track_get_key_count(k): a.track_set_key_value(k, q, a.track_get_key_value(k, q) * s)
+			B.add_animation(n, a)
+		_pustaka[jenis] = B
+	A.add_animation_library("x", _pustaka[jenis])
 ## pohon gerak pemain: jalan..lari dicampur menurut laju pada fase langkah yang sama
 func pohon() -> void:
+	tambahan()
 	var t := AnimationNodeBlendTree.new(); var kl := func(n: String) -> AnimationNodeAnimation: var a := AnimationNodeAnimation.new(); a.animation = n; return a
 	var r := AnimationNodeBlendSpace1D.new(); r.min_space = 0; r.max_space = 7; r.sync = true
 	for x in LAJU: r.add_blend_point(kl.call(x[0]), x[1], -1, x[0])
@@ -112,6 +127,9 @@ func pohon() -> void:
 	masuk.call("kaki", "kaki")
 	for n in ["Lompat", "LompatL", "LompatR"]: geser.call(n); masuk.call(n, "s" + n)
 	for n in PUKUL: geser.call(n); masuk.call(n, "s" + n)
+	for z in [["renang", "Apung", "Renang"], ["jongkok", "Jongkok", "JongkokJalan"]]:
+		t.add_node("a_" + z[0], kl.call("x/" + z[1])); t.add_node("b_" + z[0], kl.call("x/" + z[2])); t.add_node("laju_" + z[0], AnimationNodeTimeScale.new()); t.connect_node("laju_" + z[0], 0, "b_" + z[0]); t.add_node(z[0], AnimationNodeBlend2.new()); t.connect_node(z[0], 0, "a_" + z[0]); t.connect_node(z[0], 1, "laju_" + z[0]); masuk.call(z[0], z[0])
+	t.add_node("Guling", kl.call("x/Guling")); t.add_node("sGuling", AnimationNodeTimeSeek.new()); t.connect_node("sGuling", 0, "Guling"); masuk.call("Guling", "sGuling")
 	for j in ["matic", "bebek", "sport"]:
 		for q in ["Kemudi_", "Henti_", "Naik_"]: geser.call(q + j)
 		t.add_node("b" + j, AnimationNodeBlend2.new()); t.connect_node("b" + j, 0, "sKemudi_" + j); t.connect_node("b" + j, 1, "sHenti_" + j); masuk.call("motor_" + j, "b" + j); masuk.call("naik_" + j, "sNaik_" + j)

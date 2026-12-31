@@ -77,7 +77,6 @@ def pantai(g):
             [pipa(g, [(s * 94.6, -69.6, z), (s * 94.6, -14, z)], .04, BAMBU, 5) for z in (.5, .95, 1.4)]
             for y in np.arange(-15, 47, 1.7): [batu(g, s * (92.2 + R.uniform(-1.2, 2.2)), y + R.uniform(-.6, .6), pasir(y) + R.uniform(.05, .55), R.uniform(.8, 1.7), R) for _ in range(3 if y > 0 else 2)]
             g.tabrak([(s * 94.6, -70), (s * 94.6, -14), (s * 90.6, -13), (s * 90.6, 48)], -3, 3.5, False)
-        for y, z in ((46.6, 3.5),): g.tabrak([(-93, y), (93, y)], -3.5, z, False)
         for i, x in enumerate(np.arange(-88, 89, 4.)): silinder(g, x, 44.5, AIR - .15, AIR + .22, .22, (.92, .32, .04) if i % 2 else (.94, .94, .92), 8, .16)
         pipa(g, [(x, 44.5, AIR + .03) for x in np.arange(-90, 91, 6.)], .03, (.92, .80, .20), 4)
     g.lampu(0, -66, 4., (1, .86, .6), 12., 2.)

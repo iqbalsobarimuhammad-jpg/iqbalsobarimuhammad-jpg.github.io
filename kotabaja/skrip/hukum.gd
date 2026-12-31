@@ -1,12 +1,12 @@
 class_name Hukum extends Node3D
 ## Baik dan jahat: mengambil kendaraan orang, menabrak, saksi yang melapor, bintang buron, polisi yang mengejar, dan tertangkap.
 class Unit:
-	var k: Kendaraan; var v := 0.0; var h := 0.0; var y := 0.0; var jalur := PackedVector2Array(); var i := 0; var t := 0.0; var o: Orang = null; var lampu := []; var macet := 0.0; var turun := 0.0; var tembak := 2.0; var khusus := false; var blok := false; var dekat := false
+	var k: Kendaraan; var v := 0.0; var h := 0.0; var y := 0.0; var jalur := PackedVector2Array(); var i := 0; var t := 0.0; var o: Orang = null; var lampu := []; var macet := 0.0; var turun := 0.0; var tembak := 2.0; var khusus := false; var blok := false; var dekat := false; var runduk := false
 var u: Node; var bintang := 0; var aktif := true; var U: Array[Unit] = []; var lapor := -1.0; var _lapor_n := 0; var lihat := 0.0; var pegang := 0.0; var korban := []; var sirine: AudioStreamPlayer3D; var kedip := 0.0; var _isi := 0.0; var _blokade := 4.0; var _tabrak := 0.0; var _sidang := false; var dikenal := false
 const NAMA := ["bersih", "dicari 1", "dicari 2", "dicari 3", "dicari 4", "dicari 5"]
 func siap(ut: Node) -> void:
 	u = ut; aktif = not u.nasib.beku or " ".join(OS.get_cmdline_user_args()).contains("hukum"); u.pemain.menabrak.connect(_menabrak); sirine = AudioStreamPlayer3D.new(); var w: AudioStreamWAV = load("res://aset/suara/sirine.wav").duplicate(); w.loop_mode = AudioStreamWAV.LOOP_FORWARD; w.loop_end = int(w.get_length() * w.mix_rate); sirine.stream = w; sirine.max_distance = 260; sirine.unit_size = 14; add_child(sirine)
-static func milik(k: Kendaraan) -> bool: return k.has_meta("milik") or k.has_meta("cerita") or k.has_meta("curian")
+static func milik(k: Kendaraan) -> bool: return k.has_meta("milik") or k.has_meta("cerita") or k.has_meta("curian") or k.has_meta("dinas")
 func saksi(P: Vector3, r := 26.0) -> int:
 	var n := 0; r *= .6 if u.gelap else 1.0
 	for q in u.pejalan.O: if q.o.visible and q.o.position.distance_to(P) < r: n += 1
@@ -69,6 +69,7 @@ func _physics_process(dt: float) -> void:
 		if d < 22.0 or (d < 80.0 and _jelas(x.k.position, P)): terlihat = true
 		if x.blok: continue
 		_gerak(x, dt, P, d); if x.o and u.kelahi.lawan(x.o) == null and _petugas(x, dt, P): kena = true
+	if u.heli.ada and not u.heli.kabur and u.heli.tampak: terlihat = true
 	if U.size() and not sirine.playing: sirine.play()
 	_pernah = _pernah or terlihat; lihat = 0.0 if terlihat or U.is_empty() else lihat + dt * (1.0 if _pernah else .4)   # baru bisa lolos sesudah ada yang mengejar
 	if lihat > 9.0 + 5.0 * bintang: bersihkan(); u.pesan("Polisi kehilangan jejak. Aman, untuk sekarang.", 5); u.radio.kabar("lolos"); return
@@ -134,7 +135,7 @@ func _petugas(x: Unit, dt: float, P: Vector3) -> bool:   # berlari ke pemain; tr
 		o.queue_free(); x.o = null; if x.k.has_meta("sopir"): x.k.get_meta("sopir").visible = true
 		return false
 	var lihat_ := _tembak(x, dt, P, butuh + 1.2)
-	if lihat_ and (x.tembak < .8 or (j < 9.0 and u.kelahi.api())): o.rotation.y = lerp_angle(o.rotation.y, atan2(g.x, g.z), 1 - exp(-dt * 9)); o.main_("Diam", 1.0, .2); return false
+	if lihat_ and (x.tembak < .8 or (j < 9.0 and u.kelahi.api())): o.rotation.y = lerp_angle(o.rotation.y, atan2(g.x, g.z), 1 - exp(-dt * 9)); o.main_("x/Jongkok" if x.runduk else "Diam", 1.0, .2); return false
 	o.rotation.y = lerp_angle(o.rotation.y, atan2(g.x, g.z), 1 - exp(-dt * 9)); if j <= butuh and tg < 2.0: o.main_("Diam", 1.0, .2); return absf(p.laju) < (6.0 if p.motor == null else 1.6)
 	var a := g.normalized(); var q := o.global_position + a * (5.3 if x.khusus else 4.7) * dt; if get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o.global_position + Vector3(0, .9, 0), q + Vector3(0, .9, 0) + a * .35, 2)): q = o.global_position + a.rotated(Vector3.UP, 1.3) * 4.0 * dt
 	q.y = u.dunia.tinggi_di(q.x, q.z, o.global_position.y + .5); o.global_position = q; o.lari(4.7); return false
@@ -144,8 +145,11 @@ func _tembak(x: Unit, dt: float, P: Vector3, dekat_ := 2.5) -> bool:   # tiga bi
 	if lihat_ and not o.has_meta("pistol"): var s := Kelahi.benda("senapan" if ks else "pistol"); o.akar.add_child(s); s.position = Luwes.LARAS[1 if ks else 0]; o.set_meta("pistol", s)
 	if o.has_meta("pistol"): o.get_meta("pistol").visible = o.luwes.bidik > .5
 	if lihat_ and x.blok: o.rotation.y = lerp_angle(o.rotation.y, atan2(g.x, g.z), 1 - exp(-dt * 9))
+	var dulu_ := x.runduk; x.runduk = lihat_ and x.tembak > .5 and u.kelahi.pukul_terakhir < 6.0 and u.kelahi.api() and U.any(func(z): return z.k.position.distance_to(o.global_position) < 3.4)   # dibalas tembak: merunduk di balik mobil di antara tembakan
+	if x.runduk: o.tambahan(); o.main_("x/Jongkok", 1.0, .2); o.luwes.bidik = 0.0
+	elif dulu_: o.main_("Diam", 1.0, .2)
 	if lihat_ and x.tembak <= 0 and o.luwes.bidik > .9:
-		x.tembak = randf_range(.55, 1.1) if ks else randf_range(1.3, 2.2); letus += 1; var a := o.global_position + Vector3(0, 1.4, 0) + g / j * .6; var kena_ := randf() < clampf((.70 if ks else .62) - j * .014 - absf(p.laju) * .05, .10, .6); var b := P + Vector3(0, 1.1, 0) + (Vector3.ZERO if kena_ else Vector3(randf_range(-1, 1), randf_range(-.2, .9), randf_range(-1, 1)).normalized() * .9); u.kelahi.letusan(a, b); if kena_: u.kelahi.kena((8.0 if ks else 9.0) if p.motor == null or p.motor.dua else 4.0, a)
+		x.tembak = randf_range(.55, 1.1) if ks else randf_range(1.3, 2.2); letus += 1; var a := o.global_position + Vector3(0, 1.4, 0) + g / j * .6; var kena_: bool = randf() < clampf((.70 if ks else .62) - j * .014 - absf(p.laju) * .05, .10, .6) * u.lindung.bocor(o.global_position); var b := P + Vector3(0, 1.1, 0) + (Vector3.ZERO if kena_ else Vector3(randf_range(-1, 1), randf_range(-.2, .9), randf_range(-1, 1)).normalized() * .9); u.kelahi.letusan(a, b); if kena_: u.kelahi.kena((8.0 if ks else 9.0) if p.motor == null or p.motor.dua else 4.0, a)
 	return lihat_
 func tertangkap() -> void:
 	if _sidang: return

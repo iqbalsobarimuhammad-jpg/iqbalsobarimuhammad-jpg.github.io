@@ -86,7 +86,7 @@ func _henti() -> void:
 func simpan() -> void: V0 = V.duplicate(true); _tulis(V)
 func simpan_bebas() -> void: _tulis(V0 if aktif else V)   # di titik simpan, sesudah tidur, dan sesudah satu kerjaan selesai
 func _tulis(W: Dictionary) -> void:
-	W.garasi = u.bengkel.data(); W.tarikan = u.tarikan.data(); W.takdir = u.takdir.data(); if motor and is_instance_valid(motor): W.mod_motor = {"mod": motor.mod.duplicate(), "w": Bengkel.warna_data(motor._w), "w2": Bengkel.warna_data(motor._w2), "rusak": motor.rusak}
+	W.garasi = u.bengkel.data(); W.tarikan = u.tarikan.data(); W.takdir = u.takdir.data(); if motor and is_instance_valid(motor): W.mod_motor = {"mod": motor.mod.duplicate(), "w": Bengkel.warna_data(motor._w), "w2": Bengkel.warna_data(motor._w2), "rusak": motor.rusak, "bensin": snappedf(motor.bensin, .1)}
 	var p: Vector3 = u.pemain.global_position; var d := {"versi": VERSI, "bab": nobab, "langkah": i, "tamat": tamat, "malam": u.gelap, "nasib": u.nasib.data(), "var": W, "pos": [p.x, p.y, p.z, u.pemain.arah], "motor": null}
 	if motor and is_instance_valid(motor) and motor.is_inside_tree(): var q := motor.global_position; d.motor = [q.x, q.y, q.z, u.pemain.arah if u.pemain.motor == motor else motor.rotation.y]
 	if tulis(berkas, d) != OK: u.pesan("Simpanan gagal ditulis. Cek ruang di HP ya.", 5)
@@ -154,7 +154,7 @@ func _motor_di(p: Vector3, h: float) -> void:
 	if motor == null or not is_instance_valid(motor): motor = Kendaraan.buat("bebek", u.dunia.gabung, Color(.10, .22, .16)); u.add_child(motor); motor.set_meta("cerita", true); motor.miring.rotation.x = -.12; motor.keras(true); _dandani(motor)
 	if u.pemain.motor == motor: return
 	motor.global_position = Vector3(p.x, u.dunia.tinggi_di(p.x, p.z, p.y + .3), p.z); motor.rotation = Vector3(0, h, 0); motor.reset_physics_interpolation(); if motor not in u.parkir: u.parkir.append(motor)
-func _dandani(m: Kendaraan) -> void: var d: Dictionary = V.get("mod_motor", {}); if d.size(): m.warna(Bengkel.data_warna(d.w)); m.warna_dua(Bengkel.data_warna(d.w2)); m.pasang_mod(d["mod"]); m.rusak = float(d.rusak)
+func _dandani(m: Kendaraan) -> void: var d: Dictionary = V.get("mod_motor", {}); if d.size(): m.warna(Bengkel.data_warna(d.w)); m.warna_dua(Bengkel.data_warna(d.w2)); m.pasang_mod(d["mod"]); m.rusak = float(d.rusak); m.bensin = float(d.get("bensin", 100))
 func _buka(id: String) -> void:
 	u.pemain.masukan = Vector2.ZERO; u.pemain.gas = 0; u.pemain.rem_ = 0; u.kontrol.bersih(); dlg.V = V; dlg.mulai(D.dialog[id], u.kontrol.aman); u.kontrol.visible = false
 func _dialog_selesai() -> void:

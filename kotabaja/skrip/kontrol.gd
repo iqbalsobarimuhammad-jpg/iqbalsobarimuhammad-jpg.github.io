@@ -14,16 +14,17 @@ func susun() -> void:
 	tombol = {"atur": [Vector2(kn.x - 30, aman.position.y + 30), 30.0]}
 	if utama != null and utama.angkutan != null and utama.angkutan.di_atas():
 		tombol["lewati"] = [kn - Vector2(78, 84), 64.0]; if utama.angkutan.ka.is_empty(): tombol["henti"] = [kn - Vector2(222, 62), 50.0]
+	elif utama != null and utama.laut != null and utama.laut.di: tombol.merge({"gas": [kn - Vector2(78, 84), 74.0], "rem": [kn - Vector2(236, 62), 56.0], "turun": [kn - Vector2(64, 232), 44.0], "aksi": [kn - Vector2(190, 200), 56.0]})
 	elif mtr:
 		tombol.merge({"gas": [kn - Vector2(78, 84), 74.0], "rem": [kn - Vector2(236, 62), 56.0], "turun": [kn - Vector2(64, 232), 44.0], "klakson": [kn - Vector2(180, 188), 44.0], "aksi": [kn - Vector2(66, 342), 52.0]})
 		if not utama.pemain.motor.garpu: tombol["radio"] = [kn - Vector2(292, 172), 36.0]
 		if utama.pemain.motor.garpu: tombol.merge({"garpu_naik": [kn - Vector2(352, 150), 44.0], "garpu_turun": [kn - Vector2(352, 50), 44.0]})
 	else: tombol.merge({"lari": [kn - Vector2(78, 84), 70.0], "lompat": [kn - Vector2(222, 62), 52.0], "naik": [kn - Vector2(168, 186), 54.0], "aksi": [kn - Vector2(52, 232), 50.0], "aksi2": [kn - Vector2(54, 340), 46.0]})
-	if not mtr and utama != null and utama.kelahi != null and utama.kelahi.aktif and not tombol.has("lewati"): tombol.merge({"pukul": [kn - Vector2(348, 60), 50.0], "tangkis": [kn - Vector2(290, 172), 42.0], "senjata": [kn - Vector2(458, 46), 40.0]})
+	if not mtr and utama != null and (utama.laut == null or utama.laut.di == null and not utama.pemain.berenang) and utama.kelahi != null and utama.kelahi.aktif and not tombol.has("lewati"): tombol.merge({"pukul": [kn - Vector2(348, 60), 50.0], "tangkis": [kn - Vector2(290, 172), 42.0], "lindung": [kn - Vector2(290, 172), 44.0], "senjata": [kn - Vector2(458, 46), 40.0]})
 	if not tombol.has("lewati"): var kr := Tarikan.Kartu.letak(aman); tombol.merge({"hp": [Vector2(kn.x - 30, aman.position.y + 100), 30.0], "ambil": [Vector2(kr.end.x + 62, kr.get_center().y), 52.0], "tolak": [Vector2(kr.end.x + 164, kr.get_center().y), 40.0]})
 	pangkal = Vector2(aman.position.x + 128, kn.y - 126); kotak_peta.position = aman.position; kotak_peta.size = Vector2(150, 150); queue_redraw()
 func bersih() -> void: jari.clear(); stik = Vector2.ZERO; stik_jari = -1
-func _tidak(n: String) -> bool: return n in ["ambil", "tolak"] and utama.tarikan.fase != "tawar" or n == "naik" and utama.dekat == null and utama.rebut == null or n == "aksi" and utama.aksi.is_empty() or n == "aksi2" and utama.aksi2.is_empty() or n in ["pukul", "tangkis"] and not utama.kelahi.terlihat() or n == "tangkis" and utama.kelahi.pukul_terakhir > 12.0 and not utama.kelahi.ada_lawan() or n == "senjata" and (utama.cerita.V.senjata.is_empty() or not utama.kelahi.terlihat())
+func _tidak(n: String) -> bool: return n == "lindung" and not utama.lindung.terlihat() or n == "tangkis" and utama.lindung.terlihat() or utama.pemain.berenang and n in ["pukul", "tangkis", "senjata", "lompat", "naik"] or n in ["ambil", "tolak"] and utama.tarikan.fase != "tawar" or n == "naik" and utama.dekat == null and utama.rebut == null or n == "aksi" and utama.aksi.is_empty() or n == "aksi2" and utama.aksi2.is_empty() or n in ["pukul", "tangkis"] and not utama.kelahi.terlihat() or n == "tangkis" and utama.kelahi.pukul_terakhir > 12.0 and not utama.kelahi.ada_lawan() or n == "senjata" and (utama.cerita.V.senjata.is_empty() or not utama.kelahi.terlihat())
 func _di(p: Vector2) -> String:
 	for n in tombol:
 		if _tidak(n): continue
@@ -56,16 +57,20 @@ func _process(dt: float) -> void:
 	if p == null: return
 	if utama.cerita and utama.cerita.kunci(): stik = Vector2.ZERO; jari.clear(); waktu_pesan = maxf(0, waktu_pesan - dt); return
 	var m := stik; var k := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down"); m = k if k != Vector2.ZERO else m; p.masukan = m; p.lari = ditekan("lari") or Input.is_key_pressed(KEY_SHIFT)
-	if p.motor: p.gas = 1.0 if ditekan("gas") or k.y < 0 else 0.0; p.rem_ = 1.0 if ditekan("rem") or k.y > 0 else 0.0; p.garpu = (1.0 if ditekan("garpu_naik") or Input.is_key_pressed(KEY_R) else 0.0) - (1.0 if ditekan("garpu_turun") or Input.is_key_pressed(KEY_F) else 0.0)
+	if p.motor or utama.laut.di: p.gas = 1.0 if ditekan("gas") or k.y < 0 else 0.0; p.rem_ = 1.0 if ditekan("rem") or k.y > 0 else 0.0; p.garpu = (1.0 if ditekan("garpu_naik") or Input.is_key_pressed(KEY_R) else 0.0) - (1.0 if ditekan("garpu_turun") or Input.is_key_pressed(KEY_F) else 0.0)
 	var a: float = utama.yaw; var gx := p.global_position.x; var ip := 1 if p.global_position.z < -1100.0 and gx < -500.0 else (0 if gx > -640.0 else (2 if gx > -3420.0 else (3 if gx > -5860.0 else 4))); var T: Array = utama.dunia.D.peta[ip]; var L := Vector2(T[2], T[3]); if ip != _ip: _ip = ip; bahan_peta.set_shader_parameter("t", load("res://aset/dunia/peta%s.jpg" % (str(ip) if ip else "")))
 	bahan_peta.set_shader_parameter("pos", (Vector2(p.global_position.x, p.global_position.z) - Vector2(T[0], T[1])) / L); bahan_peta.set_shader_parameter("z", Vector2.ONE * LINGKUP / L); bahan_peta.set_shader_parameter("a", -a); waktu_pesan = maxf(0, waktu_pesan - dt); queue_redraw()
+func _tangki(m: Kendaraan) -> void:   # jarum bensin di kanan angka laju
+	if m == null or m.bensin < 0 or utama.angkutan.di_atas(): return
+	var a := Vector2(L_.x / 2 + 62, aman.end.y - 34); var f := m.bensin / 100.0; var w := Color(.92, .20, .12) if f < .15 else Color(.96, .72, .20) if f < .3 else Color(.90, .93, .95); if f < .15 and fmod(Time.get_ticks_msec() / 1000.0, .8) < .3: w.a = .35
+	draw_rect(Rect2(a - Vector2(2, 2), Vector2(74, 14)), DASAR); draw_rect(Rect2(a, Vector2(70 * f, 10)), w); draw_rect(Rect2(a - Vector2(2, 2), Vector2(74, 14)), Color(1, 1, 1, .45), false, 1.5); _huruf(a + Vector2(35, 26), Bensin.nama(m), 14)
 func _huruf(p: Vector2, t: String, u: int, w := TINTA, rata := HORIZONTAL_ALIGNMENT_CENTER) -> void:
 	var l := F.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, u).x; var q := p - Vector2(l / 2 if rata == HORIZONTAL_ALIGNMENT_CENTER else (l if rata == HORIZONTAL_ALIGNMENT_RIGHT else 0.0), -u * .36); draw_string_outline(F, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, u, 5, Color(0, 0, 0, .55)); draw_string(F, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, u, w)
 func _uk(n: String, r: float) -> int: return 15 if n == "garpu_turun" else (19 if n == "rem" and utama.pemain.motor and not utama.pemain.motor.dua and utama.pemain.laju <= .5 else 22 if r > 48 else 18)
 func _draw() -> void:
 	if utama.pemain == null: return
 	draw_circle(pangkal, 92, DASAR); draw_arc(pangkal, 92, 0, TAU, 48, Color(1, 1, 1, .30), 2.5, true); draw_circle(pangkal + stik * 82, 38, Color(1, 1, 1, .72 if stik_jari >= 0 else .42))
-	var label := {"gas": "GAS", "rem": "REM", "turun": "Turun", "klakson": "Tiin", "lari": "Lari", "lompat": "Lompat", "naik": "Naik", "hp": "HP", "ambil": "Ambil", "tolak": "Lewat", "radio": "Radio", "garpu_naik": "Angkat", "garpu_turun": "Turunkan", "lewati": "Lewati", "pukul": "Tembak" if utama.kelahi.api() else "Pukul", "tangkis": "Tangkis", "senjata": utama.kelahi.ISI[utama.kelahi.pakai][0], "henti": "Turun", "aksi": utama.aksi[0] if utama.aksi.size() else "", "aksi2": utama.aksi2[0] if utama.aksi2.size() else ""}; var mb: bool = utama.pemain.motor != null and not utama.pemain.motor.dua
+	var label := {"gas": "GAS", "rem": "REM", "turun": "Turun", "klakson": "Tiin", "lari": "Cepat" if utama.pemain.berenang else "Lari", "lindung": "Lepas" if utama.lindung.aktif else "Lindung", "lompat": "Lompat", "naik": "Naik", "hp": "HP", "ambil": "Ambil", "tolak": "Lewat", "radio": "Radio", "garpu_naik": "Angkat", "garpu_turun": "Turunkan", "lewati": "Lewati", "pukul": "Tembak" if utama.kelahi.api() else "Pukul", "tangkis": "Tangkis", "senjata": utama.kelahi.ISI[utama.kelahi.pakai][0], "henti": "Turun", "aksi": utama.aksi[0] if utama.aksi.size() else "", "aksi2": utama.aksi2[0] if utama.aksi2.size() else ""}; var mb: bool = utama.pemain.motor != null and not utama.pemain.motor.dua
 	if utama.rebut != null: label.naik = "Rebut"
 	elif utama.dekat and not Hukum.milik(utama.dekat) and utama.hukum.aktif: label.naik = "Ambil"
 	elif utama.dekat and not utama.dekat.dua: label.naik = "Masuk"
@@ -79,7 +84,7 @@ func _draw() -> void:
 	var kd: Kendaraan = utama.dekat if utama.dekat else (utama.rebut.k if utama.rebut != null else null); if kd and tombol.has("naik") and utama.pemain.motor == null: _huruf(tombol.naik[0] - Vector2(0, 66), Kendaraan.SIFAT[kd.jenis][0] + ("" if Hukum.milik(kd) or not utama.hukum.aktif else "  (punya orang)"), 18)
 	var pt := kotak_peta.position + kotak_peta.size / 2; var h: float = (utama.pemain.arah + PI / 2 if true else 0.0); var d := Vector2(cos(utama.pemain.arah), -sin(utama.pemain.arah)).rotated(utama.yaw); draw_set_transform(Vector2.ZERO)
 	_segitiga = [pt, d]
-	if utama.pemain.motor or utama.angkutan.di_atas(): _huruf(Vector2(L_.x / 2, aman.end.y - 34), "%d" % roundi(absf(utama.pemain.laju) * 3.6), 46); _huruf(Vector2(L_.x / 2, aman.end.y - 2), "km/jam", 16)
+	if utama.pemain.motor or utama.angkutan.di_atas() or utama.laut.di: _huruf(Vector2(L_.x / 2, aman.end.y - 34), "%d" % roundi(absf(utama.pemain.laju) * 3.6), 46); _huruf(Vector2(L_.x / 2, aman.end.y - 2), "km/jam", 16); _tangki(utama.pemain.motor)
 	_huruf(Vector2(aman.position.x + 2, aman.position.y + 226), info, 15, Color(.92, .95, .98), HORIZONTAL_ALIGNMENT_LEFT)
 	if waktu_pesan > 0: var w := Color(TINTA, minf(1, waktu_pesan)); _huruf(Vector2(L_.x / 2, aman.position.y + (212 if utama.tarikan.fase == "tawar" else 134 if utama.cerita and utama.cerita.aktif else 78)), teks_pesan, 23, w)
 var _segitiga := []

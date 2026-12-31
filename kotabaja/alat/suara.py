@@ -39,3 +39,13 @@ n = F * 2; t = np.arange(n) / F; e = np.zeros(n); R2 = np.random.default_rng(77)
 for i in range(420): a = R2.integers(0, n - 900); m = R2.integers(60, 800); e[a:a + m] += R2.uniform(.2, 1) * np.exp(-np.arange(m) / (m * .22))
 simpan('las', np.tanh(1.5 * (saring(R2.normal(size=n), 700, 7500) * (.35 + e) + .28 * np.sign(np.sin(2 * np.pi * 100 * t)) * (.6 + .4 * saring(R2.normal(size=n), 1, 9)) + .10 * np.sin(2 * np.pi * 300 * t))), .6)
 t = np.arange(int(F * .22)) / F; simpan('ketok', sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, a, d in ((2150, 1, 34), (3480, .6, 46), (5230, .35, 60), (820, .5, 50))) + saring(R2.normal(size=len(t)), 1500, 8000) * np.exp(-t * 130) * .8, .6)
+# ---- cuaca, air, helikopter ----
+R3 = np.random.default_rng(16); n = F * 6; x = saring(R3.normal(size=n), 900, 6500) * .55 + saring(R3.normal(size=n), 180, 900) * .30
+for i in range(2600): a = R3.integers(0, n); m = R3.integers(40, 130); tt = np.arange(m) / F; np.add.at(x, (a + np.arange(m)) % n, R3.uniform(.2, 1.5) * np.exp(-tt * 420) * np.sin(2 * np.pi * R3.uniform(1800, 5200) * tt))
+simpan('hujan', np.tanh(x), .7)
+t = np.arange(int(F * 4.2)) / F; e = np.exp(-t * .95) * np.minimum(1, t * 28) + .55 * np.exp(-((t - .9) * 2.4) ** 2) + .35 * np.exp(-((t - 1.9) * 1.7) ** 2); simpan('guntur', np.tanh(2.2 * (saring(R3.normal(size=len(t)), 25, 170) * e * 1.4 + saring(R3.normal(size=len(t)), 200, 1800) * np.exp(-t * 7) * .5)) * np.minimum(1, (t[-1] - t) * 2), .9)
+
+t = np.arange(int(F * .75)) / F; R4 = np.random.default_rng(44); simpan('cebur', saring(R4.normal(size=len(t)), 260, 3800) * np.minimum(1, t * 90) * np.exp(-t * 7) + .5 * saring(R4.normal(size=len(t)), 80, 500) * np.exp(-t * 11) + .16 * np.sin(2 * np.pi * (300 * t + 420 * t * t)) * np.exp(-((t - .30) * 11) ** 2), .6)
+
+R5 = np.random.default_rng(55); n = int(F * 1.0); t = np.arange(n) / F; f = (t * 11.0) % 1.0; g = np.exp(-f * 9.0) + .35 * np.exp(-((f - .5) * 9) ** 2); d = R5.normal(size=n); d = saring(np.concatenate([d, d, d]), 45, 420)[n:2 * n]; q = R5.normal(size=n); q = saring(np.concatenate([q, q, q]), 700, 3200)[n:2 * n]
+simpan('rotor', np.tanh(1.8 * (d * g * 1.3 + .16 * q * (.4 + g) + .10 * np.sin(2 * np.pi * 88 * t))))   # baling-baling helikopter, satu detik, menyambung

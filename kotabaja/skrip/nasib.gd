@@ -5,10 +5,10 @@ const DETIK_PER_JAM := 90.0; const HARI := ["Senin", "Selasa", "Rabu", "Kamis", 
 var u: Node; var jam := 10.0; var hari := 0; var tenaga := 100.0; var kenyang := 100.0; var sehat := 100.0; var beku := false; var makan_ibu := -99.0; var _peringatan := ""; var _g := -1.0; var _t := 0.0; var pingsan_ := false
 func siap(ut: Node) -> void: u = ut; var a := OS.get_cmdline_user_args(); beku = a.size() > 0 and not "waktu" in a; if beku: jam = 21.0 if u.atur.malam else 10.0
 func total() -> float: return hari * 24.0 + jam
-func data() -> Dictionary: return {"jam": jam, "hari": hari, "tenaga": tenaga, "kenyang": kenyang, "sehat": sehat, "ibu": makan_ibu}
+func data() -> Dictionary: return {"jam": jam, "hari": hari, "tenaga": tenaga, "kenyang": kenyang, "sehat": sehat, "ibu": makan_ibu, "cuaca": u.cuaca.data()}
 func pasang(d) -> void:   # simpanan lama belum punya ini
 	if not d is Dictionary: d = {}
-	jam = clampf(float(d.get("jam", 6.0)), 0, 23.999); hari = maxi(0, int(d.get("hari", 0))); tenaga = clampf(float(d.get("tenaga", 100)), 1, 100); kenyang = clampf(float(d.get("kenyang", 90)), 0, 100); sehat = clampf(float(d.get("sehat", 100)), 1, 100); makan_ibu = float(d.get("ibu", -99)); _g = -1; segar(true)
+	jam = clampf(float(d.get("jam", 6.0)), 0, 23.999); hari = maxi(0, int(d.get("hari", 0))); tenaga = clampf(float(d.get("tenaga", 100)), 1, 100); kenyang = clampf(float(d.get("kenyang", 90)), 0, 100); sehat = clampf(float(d.get("sehat", 100)), 1, 100); makan_ibu = float(d.get("ibu", -99)); _g = -1; u.cuaca.pasang(d.get("cuaca")); segar(true)
 func teks_jam(j := -1.0) -> String: var m := roundi((jam if j < 0 else j) * 60.0) % 1440; return "%02d.%02d" % [m / 60, m % 60]
 func nama_hari() -> String: return HARI[hari % 7]
 ## maju ke jam tertentu; kalau sudah lewat berarti besok

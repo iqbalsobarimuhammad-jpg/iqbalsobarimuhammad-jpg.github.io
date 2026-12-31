@@ -17,6 +17,7 @@ class Isi:
 	var jatuh_lama := 1.0
 	var takut := 0.0
 	var lemas := false   # sedang terpental (Tabrakan)
+	var payung: MeshInstance3D
 	var pinjam := false   # sedang digerakkan Kelahi
 func siap(d: Dunia, u: Node) -> void:
 	dunia = d; utama = u; acak.seed = 5; var jalur := []
@@ -43,13 +44,21 @@ func _orang(i: int) -> Orang:
 func atur(n: int) -> void:
 	jumlah = n
 	for i in O.size(): O[i].o.visible = O[i].diam or i < n; O[i].o.A.active = O[i].o.visible
+## saat hujan sebagian membuka payung, sisanya buru-buru
+func _hujan(q: Isi, i: int, dt: float) -> float:
+	if utama.cuaca == null: return 1.0
+	var h: float = utama.cuaca.hujan; var buka: bool = h > .10 and i % 5 != 2 and not q.pinjam and not q.lemas and q.jatuh <= 0 and not q.gaya.begins_with("Sitting")
+	if q.payung == null and buka: q.payung = Cuaca.pasang_payung(q.o, [Color(.55, .05, .05), Color(.05, .16, .45), Color(.03, .035, .04), Color(.08, .34, .18), Color(.62, .40, .05), Color(.40, .10, .34)][(i * 7) % 6])
+	if q.payung: q.o.luwes.payung = move_toward(q.o.luwes.payung, 1.0 if buka else 0.0, dt * 3.0); q.payung.visible = q.o.luwes.payung > .5
+	return 1.5 if h > .10 and not buka else 1.0
 func _physics_process(dt: float) -> void:
 	var pp: Vector3 = utama.pemain.global_position; var f := Engine.get_physics_frames(); var pm: Kendaraan = utama.pemain.motor; var lebar: float = Kendaraan.PANJANG[pm.jenis] if pm and not pm.dua else 0.0
 	for i in O.size():
 		var q: Isi = O[i]
 		if q.diam and not q.pinjam and (f + i) % 20 == 0: q.o.visible = q.o.position.distance_squared_to(pp) < 25600.0
+		if q.pinjam or q.lemas or not q.o.visible: if q.payung and q.payung.visible: q.payung.visible = false; q.o.luwes.payung = 0.0
 		if q.pinjam or q.lemas or not q.o.visible: continue
-		var j := q.o.position.distance_to(pp); var ke := pp - q.o.position
+		var j := q.o.position.distance_to(pp); var ke := pp - q.o.position; var cepat := _hujan(q, i, dt)
 		if (f + i) % 20 == 0: q.o.A.active = j < 85.0; q.o.luwes.active = j < 16.0
 		if j < 16.0:   # melirik pemain
 			var d := wrapf(atan2(ke.x, ke.z) - q.o.rotation.y, -PI, PI); q.o.luwes.tengok = Vector2(clampf(d, -1.0, 1.0) * .8, 0) if j < 4.5 and absf(d) < 1.7 and q.gaya != "Hp" else Vector2.ZERO
@@ -60,14 +69,14 @@ func _physics_process(dt: float) -> void:
 			var l: Vector3 = pm.global_transform.affine_inverse() * q.o.position; if absf(l.x) < Kendaraan.PANJANG[pm.jenis] + .25 and absf(l.z) < float(Kendaraan.LEBAR.get(pm.jenis, .35)) + .22 and not q.gaya.begins_with("Sitting"): jatuhkan(q); utama.tabrakan.orang(q, utama.pemain.depan() * utama.pemain.laju); utama._bunyi("benturan", .5); utama.pemain.laju *= .82; utama.pemain.oleng = .8 if pm.dua else 0.0; utama.pemain.guncang = .3; utama.hukum.tertabrak(q.o.position); continue
 		if q.diam: continue
 		if j > 105.0 and (f + i * 3) % 30 == 0: _sekitar(q, pp)
-		var t := (q.c.sample_baked(clampf(q.s + q.arah * .8, 0, q.c.get_baked_length())) - q.c.sample_baked(q.s)).normalized(); var h := 0.0; var mau := q.v; if q.takut > 0: q.takut -= dt; mau = 2.1; if ke.dot(t) > 0 and j < 14.0 and int(q.takut * 60) % 40 == 0: q.arah = -q.arah
+		var t := (q.c.sample_baked(clampf(q.s + q.arah * .8, 0, q.c.get_baked_length())) - q.c.sample_baked(q.s)).normalized(); var h := 0.0; var mau := q.v * cepat; if q.takut > 0: q.takut -= dt; mau = 2.1; if ke.dot(t) > 0 and j < 14.0 and int(q.takut * 60) % 40 == 0: q.arah = -q.arah
 		if q.jeda > 0:
 			q.jeda -= dt; mau = 0; if q.jeda <= 0: q.gaya = ""; q.lagi = acak.randf_range(15, 60)
 		else:
 			q.lagi -= dt
 			if j < 2.6 + lebar and ke.dot(t) > 0: h = .8 + lebar * .8
 			if j < .95 + lebar and ke.dot(t) > 0: q.jeda = 1.6; q.gaya = "Diam"
-			elif q.lagi <= 0 and j > 3: q.jeda = acak.randf_range(5, 11); q.gaya = ["Hp", "Telepon", "Diam"][acak.randi() % 3]
+			elif q.lagi <= 0 and j > 3: q.jeda = acak.randf_range(5, 11); q.gaya = ["Hp", "Telepon", "Diam"][acak.randi() % 3] if utama.cuaca.hujan < .1 else "Diam"
 		var pt := atan2(t.x, t.z) if t.length() > .5 else q.o.rotation.y; var beda := wrapf(pt - q.o.rotation.y, -PI, PI); mau *= lerpf(.15, 1.0, clampf(cos(beda) * 1.4, 0, 1)); q.laju = move_toward(q.laju, mau, dt * (1.6 if mau > q.laju else 2.6))
 		if q.laju < .12 and q.jeda > 0: q.o.main_(q.gaya, 1.0, .55); continue
 		q.o.jalan(q.laju, .5); q.s += q.laju * q.arah * dt

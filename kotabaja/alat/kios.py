@@ -97,7 +97,26 @@ def petak():
 def papan():
     """papan DIJUAL dua tiang; tulisannya dipasang game"""
     k = Rakit('papan'); [k.kotak((0, s * .55, .75), (.06, .06, 1.5), 'kayu', bevel=.006) for s in (1, -1)]; k.kotak((.035, 0, 1.18), (.03, 1.36, .74), 'kuning', bevel=.006); k.kotak((.052, 0, 1.18), (.008, 1.26, .64), 'putih'); return k
-SEMUA = dict(kios=kios, rolling=rolling, isi_usaha=isi_usaha, isi_baju=isi_baju, isi_pangkas=isi_pangkas, atm=atm, petak=petak, papan=papan)
+def spbu():
+    """pom bensin kecil: kanopi dua tiang, dua mesin pengisi di pulau tengah, bilik kasir, tiang papan harga. Jalur isi di x = +-2.5, sejajar jalan"""
+    k = Rakit('spbu'); X, Y, H_ = 4.6, 6.2, 4.7; k.kotak((0, 0, .05), (2 * X + .6, 2 * Y + .6, .10), 'beton', bevel=.01)
+    for s in (1, -1): k.kotak((s * 2.5, 0, .103), (.08, 9., .006), 'kuning'); [k.kotak((s * 2.5 + a * 1.35, 0, .103), (.07, 11., .006), 'putih') for a in (1, -1)]
+    k.kotak((0, 0, .19), (1.0, 8.6, .18), 'beton', bevel=.03); [k.kotak((0, s * 4.32, .19), (1.02, .10, .20), 'kuning', bevel=.02) for s in (1, -1)]
+    for s in (1, -1): k.kotak((0, s * 3.2, H_ / 2), (.34, .34, H_), 'putih', bevel=.02); k.kotak((0, s * 3.2, .85), (.37, .37, 1.1), 'strip', bevel=.02)
+    k.kotak((0, 0, H_ + .28), (2 * X, 2 * Y, .56), 'putih', bevel=.03); k.kotak((0, 0, H_ - .01), (2 * X - .3, 2 * Y - .3, .03), 'krem')
+    for a, b in (((X + .01, 0), (.05, 2 * Y + .04)), ((-X - .01, 0), (.05, 2 * Y + .04)), ((0, Y + .01), (2 * X + .04, .05)), ((0, -Y - .01), (2 * X + .04, .05))): k.kotak((*a, H_ + .28), (*b, .34), 'strip'); k.kotak((*a, H_ + .06), (b[0] + .01, b[1] + .01, .05), 'kuning')
+    for x in (-2.5, 2.5): [k.kotak((x, y, H_ - .03), (.5, 1.1, .03), 'lampu_putih') for y in (-3.6, 0, 3.6)]
+    for y in (-1.45, 1.45):   # mesin pengisi: dua muka, layar, tombol, dan dua selang tiap muka
+        k.kotak((0, y, 1.06), (.52, .92, 1.56), 'putih', bevel=.04); k.kotak((0, y, .62), (.55, .95, .62), 'strip', bevel=.03); k.kotak((0, y, 1.98), (.46, 1.0, .30), 'strip', bevel=.04)
+        for s in (1, -1):
+            k.kotak((s * .265, y, 1.50), (.015, .66, .34), 'hitam', bevel=.01); k.kotak((s * .275, y, 1.52), (.008, .52, .20), 'layar'); [k.kotak((s * .275, y - .20 + i * .13, 1.25), (.012, .09, .07), WB[i], bevel=.006) for i in range(4)]
+            for q in (1, -1): k.kotak((s * .16, y + q * .485, 1.18), (.12, .06, .26), 'hitam', bevel=.015); k.pipa([(s * .16, y + q * .52, 1.10), (s * .17, y + q * .60, .70), (s * .18, y + q * .58, .42), (s * .17, y + q * .52, .60), (s * .14, y + q * .50, 1.80)], .016, 'hitam', 6); k.kotak((s * .17, y + q * .535, 1.24), (.05, .06, .20), ('hijau_muda', 'merah_plastik')[q > 0], bevel=.012)
+    k.kotak((0, 0, .75), (.36, .36, .92), 'merah_plastik', bevel=.03); k.putar([(.075, 0), (.08, .05), (.08, .38), (.03, .46), (.001, .46)], 'merah_plastik', 12, Matrix.Translation((0, -.42, .28)))   # bak pasir dan tabung pemadam
+    k.kotak((-X + .55, Y - 1.3, 1.30), (1.0, 2.0, 2.40), 'cat', bevel=.02); k.kotak((-X + 1.06, Y - 1.3, 1.62), (.03, 1.6, 1.0), 'kaca'); k.kotak((-X + .57, Y - 1.3, 2.42), (1.08, 2.08, .16), 'strip', bevel=.015)   # bilik kasir
+    for s in (1, -1): k.kotak((X - .25, -Y + .9 + s * .72, 1.7), (.12, .12, 3.4), 'putih', bevel=.01)
+    k.kotak((X - .25, -Y + .9, 2.55), (.16, 1.7, 1.9), 'strip', bevel=.02); k.kotak((X - .165, -Y + .9, 2.28), (.012, 1.5, 1.18), 'putih'); k.kotak((X - .335, -Y + .9, 2.28), (.012, 1.5, 1.18), 'putih')   # papan harga
+    return k
+SEMUA = dict(spbu=spbu, kios=kios, rolling=rolling, isi_usaha=isi_usaha, isi_baju=isi_baju, isi_pangkas=isi_pangkas, atm=atm, petak=petak, papan=papan)
 if __name__ == '__main__':
     WARNA.update({n: w for n, w in {'galvanis': ((.40, .42, .43), .7, .48, 0), 'boks': ((.72, .73, .74), .1, .42, 0), 'kaca_bening': ((.30, .36, .38), 0, .06, 0)}.items() if n not in WARNA})
     a = sys.argv[1:]; bersih()

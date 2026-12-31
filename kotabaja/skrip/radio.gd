@@ -39,6 +39,7 @@ const ULAH := {
 	"beli": ["%s ganti pemilik. Pengusaha muda, katanya. Semoga pajaknya juga muda-muda bayarnya."],
 	"balap": ["Warga %s mengeluh soal balapan liar tengah malam. Taruhannya, kata warga, jutaan rupiah."],
 	"blokade": ["Polisi memasang penghalang jalan di %s. Pengguna jalan dimohon sabar, dan jangan ikut kabur."],
+	"heli": ["Helikopter polisi berputar rendah di atas %s. Yang jemurannya terbang, harap sabar.", "Ada helikopter polisi di %s. Kalau Anda merasa tidak bersalah, silakan melambai."],
 	"tembak": ["Suara tembakan terdengar di %s. Polisi minta warga tetap di rumah."],
 	"copet": ["Seorang warga mengejar dan melumpuhkan copet di %s. Tas korban kembali utuh. Salut."]}
 const BIASA := ["Lowongan baru di kawasan industri dibuka. Syaratnya pengalaman lima tahun, umur maksimal dua puluh dua, dan kenal orang dalam.", "Antrean kendaraan ke pelabuhan Merak pagi ini dua kilometer. Sopir truk sudah mulai main kartu.", "Dinas pekerjaan umum memastikan lubang di jalan kawasan akan ditambal. Pernyataan yang sama disampaikan tahun lalu, dan tahun sebelumnya.",

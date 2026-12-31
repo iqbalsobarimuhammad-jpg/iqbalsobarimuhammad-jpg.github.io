@@ -6,7 +6,7 @@ var bahan := {}; var gabung: ShaderMaterial; var kilau: MultiMeshInstance3D; var
 const PEPOHONAN := ["rindang_a", "rindang_b", "sirip", "glodokan", "palem", "palem_kecil", "perdu", "rumput", "jauh"]
 const JARAK := {"rumput": 60.0, "perdu": 90.0, "bola": 95.0, "bangku": 95.0, "sampah": 90.0, "pembatas": 160.0, "gerobak": 130.0, "lampu_hias": 190.0, "rambu_parkir": 130.0, "rambu_larang": 130.0, "palem_kecil": 220.0}
 const KELUAR := [Vector2(-7.1, -41.9), Vector2(26.5, -40.2), Vector2(23.2, -53.9)]   # celah untuk mobil keluar dari plaza
-const MUAT := [480.0, 640.0, 800.0]; const KISI := 24.0
+const MUAT := [480.0, 640.0, 800.0, 380.0]; const KISI := 24.0
 class Bagian:
 	var k: Vector2i          # nomor petak; tempat memakai nama
 	var nama := ""
@@ -29,7 +29,7 @@ func _ready() -> void:
 	for k in D.berjaring: _jaring[Vector2i(k[0], k[1])] = true
 	_lingkar = [[pusat, radius]]; for l in D.lingkar: _lingkar.append([Vector2(l[0], l[1]), float(l[2])])
 	for w in D.wilayah: for i in w[0].size() - 1: _garis.append([Vector2(w[0][i][0], w[0][i][1]), Vector2(w[0][i + 1][0], w[0][i + 1][1]), float(w[1])])
-	gabung = ShaderMaterial.new(); gabung.shader = load("res://aset/shader/gabung.gdshader"); _siapkan_landai(); _tetap(); _cahaya()
+	gabung = ShaderMaterial.new(); gabung.shader = load("res://aset/shader/gabung.gdshader"); _siapkan_landai(); _siapkan_laut(); _tetap(); _cahaya()
 func _exit_tree() -> void:
 	for p in petak.values() + tempat.values(): if p.tugas >= 0: WorkerThreadPool.wait_for_task_completion(p.tugas); p.tugas = -1
 # ---------------------------------------------------------------- tinggi tanah, pijakan, batas wilayah
@@ -39,17 +39,33 @@ func _siapkan_landai() -> void:
 		_ld = l; var h: Array = l[5]; _landai_p = h[-2]; _landai.min_value = -5.0; _landai.max_value = 1.0; for i in range(0, h.size(), 2): _landai.add_point(Vector2(h[i] / _landai_p, h[i + 1]), 0, 0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)
 		var a := Vector2(l[0], l[1]); var d := Vector2(l[2], l[3]); var n := Vector2(-d.y, d.x) * float(l[4]); _rl = Rect2(a + n, Vector2.ZERO).expand(a - n).expand(a + n + d * _landai_p).expand(a - n + d * _landai_p)
 ## seberapa dalam kaki terendam air laut di pantai (0 = kering)
-func rendam(P: Vector3) -> float: return maxf(0.0, -1.5 - P.y) if P.x < -6200.0 and _rl.has_point(Vector2(P.x, P.z)) else 0.0
+func rendam(P: Vector3) -> float: return maxf(0.0, -1.5 - P.y) if P.y < -1.5 and laut_di(P.x, P.z) > -40.0 else 0.0
+## laut: x = jarak ke garis pantai (positif di air, negatif di darat), y = jarak ke tepi laut yang digambar (alat/laut.py)
+var _lb := PackedByteArray(); var _lh := PackedFloat32Array()
+func _siapkan_laut() -> void: var b := FileAccess.get_file_as_bytes("res://aset/dunia/laut.bin"); _lh = b.slice(0, 20).to_float32_array(); _lb = b.slice(20).decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
+func laut_(x: float, z: float) -> Vector2:
+	var a := (x - _lh[0]) / _lh[2]; var b := (z - _lh[1]) / _lh[2]; var w := int(_lh[3]); var i := floori(a); var j := floori(b); if i < 0 or j < 0 or i >= w - 1 or j >= int(_lh[4]) - 1: return Vector2(-250, 0)
+	var c := (j * w + i) * 2; var p := a - i; var q := b - j; var d := c + w * 2; return Vector2((lerpf(lerpf(_lb[c], _lb[c + 2], p), lerpf(_lb[d], _lb[d + 2], p), q) - 128.0) * 2.0, lerpf(lerpf(_lb[c + 1], _lb[c + 3], p), lerpf(_lb[d + 1], _lb[d + 3], p), q) * 4.0)
+func laut_di(x: float, z: float) -> float: return laut_(x, z).x
 var _kt := Vector2i(99999, 0); var _tt := PackedByteArray(); var _nt := 0
 func tinggi(x: float, z: float) -> float:
 	if x < -6200.0 and _rl.has_point(Vector2(x, z)):   # pasir pantai menurun sampai di bawah muka laut
 		var s: float = (x - _ld[0]) * _ld[2] + (z - _ld[1]) * _ld[3]
-		if s > 0.0 and absf((x - _ld[0]) * _ld[3] - (z - _ld[1]) * _ld[2]) < _ld[4]: return _landai.sample(s / _landai_p)
+		if s > 0.0 and absf((x - _ld[0]) * _ld[3] - (z - _ld[1]) * _ld[2]) < _ld[4]: return _landai.sample(s / _landai_p) - clampf((s - 30.0) * .11, 0.0, 2.4)   # makin ke tengah makin dalam, sampai harus berenang
 	var k := Vector2i(floori(x / U), floori(z / U))
-	if k != _kt: _kt = k; var p: Bagian = petak.get(k); _tt = p.T if p and p.siap else PackedByteArray(); _nt = int(sqrt(_tt.size()))
-	if _nt == 0: return 0.0
+	if k != _kt: _kt = k; _la = _berlaut(k); var p: Bagian = petak.get(k); _tt = p.T if p and p.siap else PackedByteArray(); _nt = int(sqrt(_tt.size()))
+	if _nt == 0: return -5.0 if _la and laut_(x, z).x > 0.0 else 0.0
 	var a := (x - k.x * U) * 2.0 + .5; var b := (z - k.y * U) * 2.0 + .5; var i := int(a); var j := int(b); var c := j * _nt + i; var p := a - i; var q := b - j
-	return lerpf(lerpf(_tt[c], _tt[c + 1], p), lerpf(_tt[c + _nt], _tt[c + _nt + 1], p), q) * .02
+	var t := lerpf(lerpf(_tt[c], _tt[c + 1], p), lerpf(_tt[c + _nt], _tt[c + _nt + 1], p), q) * .02
+	if _la and t < .06: var d := laut_(x, z).x; if d > 0.0: return -1.7 - minf(d * .8, 3.3)   # dasar laut
+	return t
+var _la := false; var _ln := {}
+## apakah petak ini berisi air laut
+func _berlaut(k: Vector2i) -> bool:
+	if _ln.has(k): return _ln[k]
+	var ya := false
+	for i in 13: for j in 13: if laut_((k.x + i / 12.0) * U, (k.y + j / 12.0) * U).x > -20.0: ya = true
+	_ln[k] = ya; return ya
 ## tinggi pijakan bagi sesuatu yang kakinya di y: lantai di atasnya hanya terhitung kalau sudah setinggi itu
 func tinggi_di(x: float, z: float, y: float) -> float:
 	var t := tinggi(x, z); var L = _pijak.get(Vector2i(floori(x / KISI), floori(z / KISI)))
@@ -71,8 +87,11 @@ func eskalator(P: Vector3) -> Vector3:
 			var A := Vector2(e[0], e[1]); var d := Vector2(e[2], e[3]) - A; var j := d.length(); d /= j; var q := Vector2(P.x, P.z) - A; var s := q.dot(d)
 			if s > .2 and s < j - .1 and absf(q.cross(d)) < float(e[6]) + .05 and absf(tinggi_di(P.x, P.z, P.y) - P.y) < .5 and absf(clampf(remap(s, 1.1, j - 1.1, e[4], e[5]), minf(e[4], e[5]), maxf(e[4], e[5])) - P.y) < .7: return Vector3(d.x, 0, d.y) * .95
 	return Vector3.ZERO
+## laut boleh dilayari sampai dekat tepi luarnya
+func darat_boleh(q: Vector2) -> bool: return _batas(q).distance_squared_to(q) < 1e-5
+func batas(q: Vector2) -> Vector2: var n := laut_(q.x, q.y); return q if n.x > 0.0 and n.y > 24.0 else _batas(q)
 ## titik terdekat yang masih di dalam wilayah main
-func batas(q: Vector2) -> Vector2:
+func _batas(q: Vector2) -> Vector2:
 	var j := INF; var dekat := q
 	for l in _lingkar: var k: Vector2 = l[0] + (q - l[0]).limit_length(l[1]); var r := k.distance_squared_to(q); if r < j: j = r; dekat = k; if r == 0.0: return q
 	for g in _garis: var c := Geometry2D.get_closest_point_to_segment(q, g[0], g[1]); var k := c + (q - c).limit_length(g[2]); var r := k.distance_squared_to(q); if r < j: j = r; dekat = k; if r < 1e-6: return q
@@ -181,7 +200,7 @@ func _banyak(p: Bagian, x: Array) -> void:
 	if n in ["rumput", "bola", "jauh", "perdu"]: h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if JARAK.has(n): p.kecil.append([h, JARAK[n] + 60.0, false]); h.visibility_range_end = _jangkau(p.kecil[-1])
 	p.simpul.add_child(h)
-func _jangkau(k: Array) -> float: return [130.0, 190.0, 260.0][mutu] if k[2] else k[1] * [.55, .8, 1.1][mutu]
+func _jangkau(k: Array) -> float: return [130.0, 190.0, 260.0, 90.0][mutu] if k[2] else k[1] * [.55, .8, 1.1, .38][mutu]
 func _pasang_jaring(p: Bagian) -> void:
 	var s: Node = (ResourceLoader.load_threaded_get(p.jalur) as PackedScene).instantiate(); p.jalur = ""
 	for m: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):

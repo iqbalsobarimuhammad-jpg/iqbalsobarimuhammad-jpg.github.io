@@ -3,8 +3,9 @@ class_name Sampingan extends Node3D
 ## [jenis, nama, model, x, z, jam mulai, jam selesai]
 const ORANG := {"balap_c": ["balap", "Bang Ipul", "rp_pria2", 1290.0, 690.0, 20.0, 4.0], "balap_a": ["balap", "Kang Derus", "rp_pria1", -6400.0, 2150.0, 20.0, 4.0],
 	"paket_l": ["paket", "Mas Tebe", "bapak", -190.0, 95.0, 15.0, 2.0], "paket_t": ["paket", "Bang Lontong", "rp_pria1", -1500.0, -2200.0, 15.0, 2.0],
-	"utang_c": ["utang", "Bu Haji Enok", "rp_wanita", 1600.0, 850.0, 8.0, 19.0], "utang_k": ["utang", "Koh Awi", "bapak", -2600.0, 60.0, 8.0, 19.0]}
-const HURUF := {"balap": ["?", Color(.80, .20, .55)], "paket": ["?", Color(.45, .22, .62)], "utang": ["?", Color(.72, .46, .06)]}
+	"utang_c": ["utang", "Bu Haji Enok", "rp_wanita", 1600.0, 850.0, 8.0, 19.0], "utang_k": ["utang", "Koh Awi", "bapak", -2600.0, 60.0, 8.0, 19.0],
+	"angkot_c": ["angkot", "Haji Mamat", "bapak", 1750.0, 900.0, 5.0, 21.0], "angkot_m": ["angkot", "Mak Onah", "rp_wanita", -1440.0, -2060.0, 5.0, 21.0], "truk_k": ["truk", "Mandor Darto", "bapak", -2300.0, 120.0, 6.0, 23.0], "ambulans_c": ["ambulans", "Suster Rini", "rp_wanita", 960.0, 540.0, 0.0, 24.0]}
+const HURUF := {"balap": ["?", Color(.80, .20, .55)], "paket": ["?", Color(.45, .22, .62)], "utang": ["?", Color(.72, .46, .06)], "angkot": ["AK", Color(.05, .28, .66)], "truk": ["TR", Color(.40, .30, .16)], "ambulans": ["+", Color(.78, .08, .08)]}
 const PENGUTANG := [["Pak Kosim", "bapak", "Bengkelku sepi, Bos. Anak masuk sekolah pula. Minggu depan, ya?"], ["Mas Hari", "rp_pria1", "Gajiku ditahan yayasan. Katanya nunggu tanda tangan. Tiga bulan, Mas."], ["Mbak Yanti", "rp_wanita", "Pinjam sejuta, dibalikin dua juta masih kurang. Bunganya dihitung pakai apa, sih?"], ["Bang Ucok", "rp_pria2", "Utang? Utang yang mana? Lagian situ siapa?"]]
 class Lawan:
 	var k: Kendaraan; var o: Orang; var s := 0.0; var v := 0.0; var geser := 0.0; var mau := 0.0; var maks := 14.0; var sampai := false; var y := 0.0; var h := 0.0; var n := ""
@@ -21,7 +22,7 @@ func catat(k: String, v) -> void: var d: Dictionary = u.cerita.V.jalanan.duplica
 func buka(id: String) -> bool: var a: Array = ORANG[id]; var j: float = u.nasib.jam; return (j >= a[5] and j < a[6]) if a[5] < a[6] else (j >= a[5] or j < a[6])
 func bebas() -> bool: return jenis == "" and u.tarikan.fase == "" and not u.cerita.terikat() and not u.angkutan._sibuk and u.hukum.bintang == 0
 func tempat() -> Array:
-	var A := []; for id in ORANG: if buka(id): var h: Array = HURUF[ORANG[id][0]]; A.append([h[0], Vector2(K[id].P.x, K[id].P.z), ORANG[id][1] + {"balap": " (balapan liar)", "paket": " (titipan)", "utang": " (tagih utang)"}[ORANG[id][0]], h[1]])
+	var A := []; for id in ORANG: if buka(id): var h: Array = HURUF[ORANG[id][0]]; A.append([h[0], Vector2(K[id].P.x, K[id].P.z), ORANG[id][1] + {"balap": " (balapan liar)", "paket": " (titipan)", "utang": " (tagih utang)", "angkot": " (sopir angkot)", "truk": " (sopir truk)", "ambulans": " (sopir ambulans)"}[ORANG[id][0]], h[1]])
 	return A
 # ---------------------------------------------------------------- tombol
 func aksi() -> Array:
@@ -42,6 +43,7 @@ func _bicara(id: String) -> void:
 			var O := []; for n in [50000, 200000, 1000000]: if V.uang >= n: O.append(["Taruhan %s   menang %s" % [Layan.rp(n), Layan.rp(n * 3)], func(): _balap(id, n)])
 			if O.is_empty(): u.pesan("\"Taruhan paling kecil lima puluh ribu, tunai. Balik lagi kalau ada.\"", 4); return
 			O.append(["Lain kali", func(): pass]); u.pilihan(a[1], "\"Empat orang, satu garis akhir. Yang kalah pulang jalan kaki. Bercanda. Yang kalah bayar.\"\nDompet %s" % Layan.rp(int(V.uang)), O)
+		"angkot", "truk", "ambulans": u.kerja.tawar(id)
 		"paket": u.pilihan(a[1], "\"Cuma nganter. Jangan dibuka, jangan ditanya, jangan telat. Kalau ada razia, itu bukan punya saya.\"", [["Antar paketnya", func(): _paket(id)], ["Tolak", func(): u.cerita.ubah("nama", 1); u.pesan("\"Ya sudah. Anggap kita enggak pernah ketemu.\"", 4)]])
 		"utang": u.pilihan(a[1], "\"Ada yang pinjam, janjinya manis, bayarnya pahit. Tolong tagihkan. Seperempatnya buat kamu.\"", [["Kerjakan", func(): _utang(id)], ["Tidak, makasih", func(): pass]])
 func _mulai(j: String, id: String) -> void: jenis = j; D = {"id": id}; u.tarikan.nyala(false); _keluar = 0
@@ -49,6 +51,7 @@ func _ke(P, n: String) -> void: tuju = P; u.tandai(P, n)
 func _tinggi(p: Vector2, y := 1.0) -> Vector3: return Vector3(p.x, u.dunia.tinggi_di(p.x, p.y, y), p.y)
 ## selesai atau batal: semua yang dimunculkan dibereskan
 func bubar(t := "") -> void:
+	if jenis in Kerja.KENDARAAN and u.kerja: u.kerja.bubar()
 	for x in L: x.k.queue_free()
 	L.clear(); if orang and is_instance_valid(orang): var o := orang; get_tree().create_timer(20).timeout.connect(func(): if is_instance_valid(o): o.queue_free())
 	if korban and is_instance_valid(korban): var o := korban; get_tree().create_timer(20).timeout.connect(func(): if is_instance_valid(o): o.queue_free())
@@ -171,13 +174,14 @@ func _process(dt: float) -> void:
 	if u == null or u.kontrol == null: return
 	_sela -= dt; if _sela <= 0: _sela = .5; _hadirkan()
 	if u.berhenti() or u.tirai.color.a > .5: return
-	pilar.visible = tuju != null and jenis != "copet" and Vector2(tuju.x - u.pemain.global_position.x, tuju.z - u.pemain.global_position.z).length() < 260.0; if pilar.visible: pilar.global_position = tuju + Vector3(0, 1.1, 0); pilar.scale = Vector3(5.0, 1.6, 5.0) if jenis == "balap" else Vector3(1.4, 1, 1.4)
+	pilar.visible = tuju != null and jenis != "copet" and Vector2(tuju.x - u.pemain.global_position.x, tuju.z - u.pemain.global_position.z).length() < 260.0; if pilar.visible: pilar.global_position = tuju + Vector3(0, 1.1, 0); pilar.scale = Vector3(5.0, 1.6, 5.0) if jenis == "balap" else Vector3(2.6, 1.2, 2.6) if jenis in Kerja.KENDARAAN else Vector3(1.4, 1, 1.4)
 	if jenis != "" and tuju != null and u.tanda == null and jenis != "copet" and Vector2(tuju.x - u.pemain.global_position.x, tuju.z - u.pemain.global_position.z).length() > 16.0: u.tandai(tuju, "Tujuan")
 	if u.hukum._sidang and jenis != "": bubar("Urusanmu batal gara-gara ditangkap."); return
 	if orang and D.get("angkat", false): orang.luwes.angkat = move_toward(orang.luwes.angkat, 1.0 if tahap != "balik" or orang.global_position.distance_to(u.pemain.global_position) < 6 else 0.0, dt * 3)
 	if u.nasib.pingsan_ and jenis != "": bubar(); return
 	match jenis:
 		"": _cari_copet(dt)
+		"angkot", "truk", "ambulans": u.kerja.jalan(dt)
 		"paket": _antar(dt)
 		"utang":
 			judul = "Tagih " + D.o[0] if tahap == "ke" else ("Lawan temannya" if tahap == "ribut" else "Setor uangnya"); isi = Layan.rp(D.n if tahap != "balik" else D.dapat); if tahap == "ke" and orang == null and Vector2(tuju.x - u.pemain.global_position.x, tuju.z - u.pemain.global_position.z).length() < 130.0: _hadir(D.o[1], D.P, "Tunggu")

@@ -71,6 +71,10 @@ basah={
 "type": "float",
 "value": 0.0
 }
+hujan={
+"type": "float",
+"value": 0.0
+}
 lampu_area={
 "type": "vec4",
 "value": Vector4(-307.7, -405.2, 720, 0)

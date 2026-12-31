@@ -8,7 +8,7 @@ const POSE := {"listrik": "matic"}   # motor yang posisi duduknya sama
 const SIFAT := {"matic": ["Motor matic", 21.0, 5.2, 38, 8.5, 13.0, 4.7, "motor"], "listrik": ["Skuter listrik", 19.0, 6.4, 38, 8.5, 13.0, 4.7, "listrik"], "bebek": ["Motor bebek", 23.0, 5.6, 38, 8.5, 13.0, 4.7, "motor"], "sport": ["Motor sport", 31.0, 8.0, 38, 8.5, 13.0, 4.7, "motor"],
 	"mpv": ["Mobil keluarga", 28.0, 4.4, 34, 7.6, 11.0, 6.4, "mobil"], "hatch": ["Mobil kota", 27.0, 4.3, 36, 7.8, 11.0, 6.0, "mobil"], "sedan": ["BajaSedan LX", 34.0, 5.2, 34, 8.2, 12.0, 6.3, "mobil"], "taksi": ["Taksi", 29.0, 4.6, 34, 7.8, 11.5, 6.3, "mobil"], "bullet": ["Bullet 70 Rebel", 43.0, 8.6, 32, 7.4, 10.5, 6.5, "balap"], "safari": ["Terra Safari 4x4", 31.0, 5.4, 36, 7.4, 11.0, 6.9, "diesel"], "cargo": ["Cargo Master UT", 32.0, 5.6, 33, 7.0, 10.5, 7.6, "diesel"], "balap": ["Apex V8", 48.0, 9.5, 33, 11.5, 15.0, 6.0, "balap"], "angkot": ["Angkot", 23.0, 3.6, 37, 6.4, 9.5, 6.4, "mobil"], "pikap": ["Pikap", 28.0, 4.4, 34, 6.8, 10.5, 6.8, "diesel"], "truk": ["Truk boks", 22.0, 2.9, 36, 5.2, 8.5, 8.2, "diesel"], "bus": ["Bus", 24.0, 2.5, 40, 4.8, 7.5, 11.0, "diesel"], "tronton": ["Truk baja", 20.0, 1.9, 40, 4.2, 6.5, 12.0, "diesel"], "forklift": ["Forklift", 5.2, 2.4, 62, 3.6, 6.0, 5.2, "listrik"]}
 var jenis := ""; var badan: MeshInstance3D; var roda: Array[MeshInstance3D] = []; var putar := 0.0; var dua := false; var miring: Node3D; var utuh := false; var _m := []; var gantung: Node3D; var stang: Node3D; var pegas := [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]; var _kasar := 0.0
-var kabin := {}; var _isi: Node3D; var pintu: Node3D; var setir: Node3D; var garpu: MeshInstance3D; var angkat := 0.0; var bahan: Material; var _w := Color.WHITE; var _w2 := Color(.1, .1, .1); var _rem := 0.0; var as_ := 2.6; var poros := 0.0; var tubuh: StaticBody3D; var mod := {}; var rusak := 0.0; var _tambah: Node3D
+var kabin := {}; var _isi: Node3D; var pintu: Node3D; var setir: Node3D; var garpu: MeshInstance3D; var angkat := 0.0; var bahan: Material; var _w := Color.WHITE; var _w2 := Color(.1, .1, .1); var _rem := 0.0; var as_ := 2.6; var poros := 0.0; var tubuh: StaticBody3D; var mod := {}; var rusak := 0.0; var bensin := -1.0; var beban := 0.0; var _tambah: Node3D
 const POROS := Vector3(.44, 1.0, 0); const SUMBU := Vector3(-.2707, .9627, 0)
 static func muat() -> void:   # sekali saja: gabungkan data mobil dari alat/mobil.py
 	if KABIN.size(): return
@@ -16,9 +16,11 @@ static func muat() -> void:   # sekali saja: gabungkan data mobil dari alat/mobi
 	for j in D: RODA[j] = D[j].roda; PANJANG[j] = D[j].ukuran[0]; LEBAR[j] = D[j].ukuran[1]; TINGGI[j] = D[j].ukuran[2]; KABIN[j] = D[j].kabin; BELOK[j] = D[j].belok.map(func(x): return int(x))
 ## sifat sesudah dimodifikasi dan sesudah rusak
 func sifat() -> Array:
-	var s: Array = SIFAT[jenis]; if mod.is_empty() and rusak < 55.0: return s
+	var s: Array = SIFAT[jenis]; if mod.is_empty() and rusak < 55.0 and bensin != 0.0 and beban == 0.0: return s
 	s = s.duplicate(); var m := int(mod.get("mesin", 0)); s[1] *= 1.0 + .07 * m + (.02 if mod.get("knalpot", 0) else 0.0); s[2] *= 1.0 + .17 * m + (.05 if mod.get("knalpot", 0) else 0.0); s[5] *= 1.0 + .20 * int(mod.get("rem", 0)); s[4] *= 1.0 + .13 * int(mod.get("ban", 0)) + (.05 if mod.get("ceper", 0) else 0.0)
-	if rusak >= 100.0: s[2] = 0.0
+	if beban != 0.0: s[1] *= 1.0 - .22 * beban; s[2] *= 1.0 - .42 * beban; s[5] *= 1.0 - .34 * maxf(0, beban)   # muatan berat: lambat dan susah berhenti
+	if bensin == 0.0: s[2] = 1.4 if dua and rusak < 100.0 else 0.0; s[1] = 2.2   # motor kosong masih bisa didorong
+	elif rusak >= 100.0: s[2] = 0.0
 	elif rusak >= 55.0: s[1] *= lerpf(.8, .45, (rusak - 55.0) / 45.0); s[2] *= .7
 	return s
 func ceper_() -> float: return .055 if mod.get("ceper", 0) else 0.0

@@ -8,6 +8,8 @@ func _draw() -> void:
 	var G := []; var diri := Vector2(u.pemain.global_position.x, u.pemain.global_position.z); var L: Array = u.TUJUAN.filter(func(t): return diri.distance_to(Vector2(t[1], t[2])) < 3500.0)
 	for n in u.GEDUNG: var z: Array = u.dunia.D.tempat[n].p; var j := diri.distance_to(Vector2(z[0], z[1])); if j < 420.0 or n not in ["tk", "sd", "smp", "sma"]: G.append([u.GEDUNG[n][0], z[0], z[1], u.GEDUNG[n][1], j])
 	for t in u.niaga.tempat(): var j := diri.distance_to(t[1]); if j < 260.0: L.push_front([t[0], t[1].x, t[1].y, t[3]])
+	for t in u.bensin.tempat(): var j := diri.distance_to(t[1]); if j < 420.0 or u.pemain.motor and u.pemain.motor.bensin >= 0 and u.pemain.motor.bensin < 15.0 and t[1] == u.bensin.terdekat(u.pemain.global_position)[1]: L.append([t[0], t[1].x, t[1].y, t[3]])
+	for t in u.laut.tempat(): if diri.distance_to(t[1]) < 420.0: L.append([t[0], t[1].x, t[1].y, t[3]])
 	for t in u.sampingan.tempat(): if diri.distance_to(t[1]) < 600.0: L.append([t[0], t[1].x, t[1].y, t[3]])
 	G.sort_custom(func(a, b): return a[4] < b[4])
 	for i in G.size(): if i < 6 or G[i][4] < 420.0 or G[i][0] == "R": L.push_front(G[i])   # yang terdekat saja, ditambah rumah
