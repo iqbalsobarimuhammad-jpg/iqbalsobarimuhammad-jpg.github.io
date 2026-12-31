@@ -1,6 +1,6 @@
 class_name Cerita extends Node3D
 ## Penjalan cerita: langkah demi langkah dari berkas naskah, tokoh di tempatnya, kamera percakapan, penunjuk jalan, dan simpanan.
-const NASKAH := ["res://aset/cerita/bab1.json", "res://aset/cerita/bab2.json"]; const JUDUL := ["Orang Dalam", "Tes Las"]; const SIMPANAN := "user://cerita.json"; const VERSI := 3
+const NASKAH := ["res://aset/cerita/bab1.json", "res://aset/cerita/bab2.json"]; const JUDUL := ["Orang Dalam", "Tes Las"]; const SIMPANAN := "user://cerita.json"; const VERSI := 4
 var u: Node; var D := {}; var V := {}; var V0 := {};   # V0: nilai saat langkah dimulai, yang ditulis bila menyimpan di tengah langkah
 var i := 0; var aktif := false; var tamat := false; var dlg: Dialog; var layan: Layan; var papan: Papan; var kartu: Control; var menu: Control
 var orang := {}; var motor: Kendaraan; var bonceng: Orang; var tuju = null; var teks := ""; var jarak := 0.0; var sisa := -1.0; var bab := ""   # bab: bagian dari langkah yang sedang berjalan
@@ -103,10 +103,14 @@ static func baca(f: String) -> Dictionary:
 		if int(d.get("versi", 0)) < 1 or int(d.versi) > VERSI: continue   # dari versi game yang lebih baru: jangan dipaksa
 		if d.get("var") is Dictionary and d.get("pos") is Array and d.pos.size() == 4 and d.has("langkah"): return _pindahkan(d)
 	return {}
+const SETARA_GEMUK := .38
 ## simpanan versi 1: belum ada langkah keliling cari orderan
 static func _pindahkan(d: Dictionary) -> Dictionary:
 	if int(d.versi) == 1: var n := int(d.langkah); d.langkah = n if n < 13 else (n + 1 if n < 15 else (n + 2 if n < 18 else n + 3)); d["var"]["urut"] = "ABC"; d.versi = 2
 	if int(d.versi) == 2: d.versi = 3   # versi 3: ada bab 2; simpanan lama selalu bab 1
+	if int(d.versi) == 3:   # versi 4: sejak 0.15 ukuran gemuk jauh lebih kuat; simpanan 0.14 (belum kenal otot) disetarakan supaya badannya tidak mendadak buncit
+		d.versi = 4; var g = d["var"].get("gaya", {}); var b = g.get("badan", {}) if g is Dictionary else {}
+		if b is Dictionary and float(b.get("gemuk", 0.0)) > 0.0 and not b.has("otot"): b.gemuk = snappedf(float(b.gemuk) * SETARA_GEMUK, .01); b.otot = 0.0
 	return d
 # ---- langkah ----
 func L() -> Dictionary: return D.langkah[i]

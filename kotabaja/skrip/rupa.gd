@@ -171,14 +171,12 @@ static func _tubuh(P: PackedVector3Array, N: PackedVector3Array, K: PackedVector
 		elif w == 0:
 			var perut := bulat(y - .605, .085); a = .010 + .015 * bulat(y - .60, .10) + .046 * perut * pow(depan, 1.3) + .012 * bulat(y - .755, .05) * depan
 			b = .020 * bulat(y - .745, .050) * smoothstep(.1, .8, n.z) * smoothstep(.0, .035, x) + .015 * bulat(y - .715, .060) * smoothstep(.055, .095, x) - .010 * bulat(y - .605, .060) + .010 * bulat(y - .775, .035) * smoothstep(0, -.7, n.z)
-			b += .010 * bulat(y - .845, .022) * smoothstep(.06, .03, x)
 		else: a = .006 + .018 * smoothstep(.10, .40, y); b = .009 * bulat(y - .40, .08) + .007 * bulat(y - .20, .05) * smoothstep(.2, -.6, n.z)
 		d += n * (a * g + b * o) * leher
 		d.x += tanda * (o * .015 + g * .005) * smoothstep(.055, .110, x) * smoothstep(.68, .78, y) * leher   # bahu lebih lebar
+		var batang := smoothstep(.785, .835, y) * smoothstep(.115, .070, x)   # batang leher tidak ikut menggembung, terutama bagian depannya
+		d *= 1.0 - batang; d.x += tanda * (.003 * maxf(g, 0) + .004 * maxf(o, 0)) * batang * smoothstep(.0, .045, x) * leher
 		P[v] += d * t
-	if g > 0:
-		for v in badan:   # leher dan bawah dagu
-			var q := K[v]; if q.y > 1.425 and q.z > -.02 and absf(q.x) < .07: P[v] += N[v] * .012 * g * bulat(q.y - 1.475, .030)
 ## bentuk ekspresi, dihitung di ruang baku lalu ditambahkan ke bentuk muka yang sudah jadi
 static func _ekspresi(e: String, P0: PackedVector3Array, K: PackedVector3Array, kepala: PackedInt32Array, s: float, b: Dictionary) -> PackedVector3Array:
 	var P := P0.duplicate(); var mw: float = b.mulut.x; var ya: float = b.alis
