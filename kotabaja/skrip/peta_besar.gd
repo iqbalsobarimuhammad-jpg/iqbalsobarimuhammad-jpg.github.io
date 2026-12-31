@@ -83,6 +83,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(.10, .14, .17)); for g in gambar: draw_texture_rect(g[0], Rect2(ke_layar(g[1].position), g[1].size * skala), false)
 	for r in _rel:
 		var A: PackedVector2Array = T_ * r; draw_polyline(A, Color(.93, .90, .80), 2.2)
+	var H: Hukum = u.hukum; if H.bintang > 0: var ps := ke_layar(Vector2(H.titik.x, H.titik.z)); var wd: Color = Color(.95, .16, .10) if H.tahu else Color(1.0, .70, .14); draw_circle(ps, H.luas() * skala, Color(wd, .22)); draw_arc(ps, H.luas() * skala, 0, TAU, 64, wd, 2.5)
 	if u.cerita.aktif: _garis(u.cerita.lintas, Kontrol.AKSEN, 5.0)
 	if skala > .22: for s in u.TITIK_SIMPAN: var q: Vector2 = ke_layar(u.titik_simpan(s)) + Vector2(0, -24); draw_circle(q, 8, Color(.04, .05, .07)); draw_circle(q, 6.5, Color(.25, .85, .55)); draw_string(F, q + Vector2(-4, 4), "S", 0, -1, 12, Color(.02, .08, .05))
 	_garis(rute if pilih != null else u.lintas_tanda, Color(.25, .75, 1.0), 5.0)

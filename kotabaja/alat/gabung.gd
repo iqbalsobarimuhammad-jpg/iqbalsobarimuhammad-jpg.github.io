@@ -4,13 +4,13 @@ extends SceneTree
 const CELAH := {"cat": 1, "kulit": 2, "baju": 3, "celana": 4, "kerudung": 5, "helm": 6, "lampu_depan": 7, "lampu_belakang": 8, "lampu_hangat": 9, "lampu_putih": 10, "strip": 11, "kaca_hijau": 12}
 func _initialize() -> void:
 	var B: Node = load("res://skrip/bahan.gd").new(); var jumlah := 0
-	for f in ["model/heli", "model/mpv", "model/hatch", "model/angkot", "model/truk", "model/sedan", "model/taksi", "model/balap", "model/pikap", "model/bullet", "model/safari", "model/cargo", "model/bus", "model/tronton", "model/forklift", "model/lok", "model/kios", "model/perahu", "model/gerbong", "model/ekskavator", "model/listrik", "model/matic", "model/bebek", "model/sport", "model/perabot", "model/landmark", "model/masjid", "orang/pemain", "orang/pria1", "orang/pria2", "orang/bapak", "orang/wanita1", "orang/wanita2", "orang_rp/rp_pemain", "orang_rp/rp_pemain2", "orang_rp/rp_pemain3", "orang_rp/rp_pria1", "orang_rp/rp_pria2", "orang_rp/rp_wanita"]:
+	for f in ["model/heli", "model/mpv", "model/hatch", "model/angkot", "model/truk", "model/sedan", "model/taksi", "model/balap", "model/pikap", "model/bullet", "model/safari", "model/cargo", "model/bus", "model/tronton", "model/forklift", "model/lok", "model/kios", "model/perahu", "model/gerbong", "model/ekskavator", "model/listrik", "model/matic", "model/bebek", "model/sport", "model/perabot", "model/landmark", "model/masjid"] + Array(DirAccess.get_files_at("res://aset/tokoh")).filter(func(x): return x.ends_with(".glb")).map(func(x): return "tokoh/" + x.get_basename()):
 		if not ResourceLoader.exists("res://aset/%s.glb" % f): continue
-		if OS.get_environment("HANYA") not in ["", f.get_file()]: continue
+		if OS.get_environment("HANYA") != "" and not f.get_file() in OS.get_environment("HANYA").split(","): continue
 		var s: Node = load("res://aset/%s.glb" % f).instantiate(); var nama: String = f.get_file()
 		for m in s.find_children("*", "MeshInstance3D", true, false):
-			if f.begins_with("orang_rp/") and m.name == "badan": continue   # badannya dikunci terpisah (kemas_orang.gd)
-			var h := satukan(m.mesh, B, nama == "perabot" or nama in ["landmark", "masjid"], nama in ["pemain", "pria1", "pria2", "bapak", "wanita1", "wanita2"] or nama.begins_with("rp_")); var p := "res://aset/%s/%s_%s.res" % ["orang_rp" if nama.begins_with("rp_") else "gabung", nama, m.name]
+			if (f.begins_with("orang_rp/") or f.begins_with("tokoh/")) and m.name == "badan": continue   # badannya dikunci terpisah (kemas_orang.gd)
+			var h := satukan(m.mesh, B, nama == "perabot" or nama in ["landmark", "masjid"], nama in ["pemain", "pria1", "pria2", "bapak", "wanita1", "wanita2"] or nama.begins_with("rp_") or nama.begins_with("tk_") or nama.begins_with("pp_")); var p := "res://aset/%s/%s_%s.res" % ["orang_rp" if nama.begins_with("rp_") else ("tokoh" if nama.begins_with("tk") or nama.begins_with("pp_") else "gabung"), nama, m.name]
 			if ResourceSaver.save(h, p, ResourceSaver.FLAG_COMPRESS) != OK: push_error("gagal simpan " + p)
 			jumlah += 1
 		if f.begins_with("model/") and not nama in ["perabot", "landmark", "masjid", "kios", "perahu", "heli"]:   # versi satu jaring (roda ikut) untuk jarak jauh & parkir

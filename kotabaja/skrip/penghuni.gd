@@ -24,12 +24,12 @@ func _process(dt: float) -> void:
 		if j < 12.0: var d := wrapf(atan2(ke.x, ke.z) - o.rotation.y, -PI, PI); o.luwes.tengok = Vector2(clampf(d, -1.0, 1.0) * .8, 0) if j < 3.6 and absf(d) < 1.7 and o.kini != "Hp" else Vector2.ZERO
 func _istirahat(k: String) -> void: var o: Orang = _hidup[k]; _hidup.erase(k); o.visible = false; o.A.active = false; o.luwes.active = false; _simpan.get_or_add(o.jenis, []).append(o)
 func _hadir(k: String, d: Array) -> void:
-	var o: Orang; var j: String = d[4]
+	var o: Orang; var j: String = d[4]; var t := Tokoh.penghuni(j, d.size() > 9, d[8]); if t != "": j = t
 	if _simpan.get(j, []).size(): o = _simpan[j].pop_back()
-	else: o = Orang.buat(j, dunia.gabung, acak); add_child(o); o.badan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else: o = Orang.buat(j, dunia.gabung, acak); add_child(o); for m in [o.badan, o.muka, o.get_meta("helai") if o.has_meta("helai") else null]: if m: m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	o.helm.visible = false; o.pakai_helm_proyek(Color(d[9][0], d[9][1], d[9][2]) if d.size() > 9 else Color(0, 0, 0, 0))   # kuning pekerja, merah petugas keselamatan, putih pimpinan
-	o.visible = true; o.position = Vector3(d[0], d[1], d[2]); o.rotation.y = d[3]; o.scale = Vector3.ONE * d[8]
+	o.visible = true; o.position = Vector3(d[0], d[1], d[2]); o.rotation.y = d[3]; o.scale = Vector3.ONE * (d[8] if not j.begins_with("tk_s") else minf(d[8] * 1.12, 1.0)); Rambut.helm(o)
 	var pil := func(a: Array) -> Color: return a[acak.randi() % a.size()]
 	var w := func(c, lain: Color) -> Color: return Color(c[0], c[1], c[2]) if c != null else lain
-	o.warna(w.call(d[6], pil.call(Orang.BAJU)), (Color(.80, .80, .79) if d[8] < .95 or (d[6] != null and d[6][0] > .73 and d[6][2] > .7) else pil.call(Orang.KERUDUNG)) if j.begins_with("wanita") else Color(.1, .1, .1), pil.call(Orang.KULIT), w.call(d[7], pil.call(Orang.CELANA)))
+	o.warna(w.call(d[6], pil.call(Orang.BAJU)), (Color(.80, .80, .79) if d[8] < .95 or (d[6] != null and d[6][0] > .73 and d[6][2] > .7) else pil.call(Orang.KERUDUNG)) if d[4].begins_with("wanita") else Color(.1, .1, .1), pil.call(Orang.KULIT), w.call(d[7], pil.call(Orang.CELANA)))
 	o.A.active = true; o.kini = ""; o.main_(d[5], acak.randf_range(.88, 1.1), 0.0); o.A.seek(acak.randf() * 6.0, true); o.reset_physics_interpolation(); _hidup[k] = o

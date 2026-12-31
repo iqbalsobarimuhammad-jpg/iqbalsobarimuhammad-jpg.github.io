@@ -15,12 +15,12 @@ func bunyi(n: String, P: Vector3, t := 1.0) -> void: S[n].global_position = P; S
 ## gerakan memukul dan lari dipinjam dari model pemain; semua rangka orang memakai nama tulang yang sama
 static func klip(n: String) -> Animation:
 	if _klip.is_empty():
-		var g: Node = load("res://aset/orang/pemain.glb").instantiate(); var A: AnimationPlayer = g.find_children("*", "AnimationPlayer", true, false)[0]; for z in ["Punch_Jab", "Punch_Cross", "Hit_Chest", "Lari1", "Lari2", "Lari3"]: if A.has_animation(z): _klip[z] = A.get_animation(z)
+		var g: Node = load("res://aset/tokoh/pp_1.glb").instantiate(); var A: AnimationPlayer = g.find_children("*", "AnimationPlayer", true, false)[0]; for z in ["Punch_Jab", "Punch_Cross", "Hit_Chest", "Lari1", "Lari2", "Lari3"]: if A.has_animation(z): _klip[z] = A.get_animation(z)
 		g.free()
 	return _klip.get(n)
 static func siapkan(o: Orang) -> void:
 	klip(""); var L := o.A.get_animation_library(""); for n in _klip: if not L.has_animation(n): L.add_animation(n, _klip[n])
-	for n in ["Lari1", "Lari2", "Lari3"]: if not o.catat.has(n): o.catat[n] = Orang.GERAK.pemain[n]
+	for n in ["Lari1", "Lari2", "Lari3"]: if not o.catat.has(n): o.catat[n] = Tokoh.catat("pp_1").gerak[n]
 static func main_sekali(o: Orang, n: String, laju := 1.0) -> void: o.kini = ""; o.A.stop(true); o.main_(n, laju, .08)
 # ---------------------------------------------------------------- senjata yang dipegang
 func punya() -> Array: return URUT.filter(func(n): return n == "" or u.cerita.V.senjata.has(n))
@@ -86,7 +86,7 @@ func _pinjam(c: Array) -> Petarung:
 	var f := lawan(c[0]); if f: return f
 	f = Petarung.new(); f.o = c[0]; f.asal = c[1]; f.dulu = f.o.global_transform; siapkan(f.o); f.wanita = f.o.jenis.contains("wanita") or f.o.jenis.contains("hijab"); f.o.A.active = true
 	if f.asal is Pejalan.Isi: f.asal.pinjam = true; f.dompet = randi_range(8, 60) * 1000; f.mode = "lari" if f.wanita or randf() < .5 else "lawan"; u.hukum.salah(5, 8 if f.wanita else 5, f.o.global_position, 1, false, "Kamu memukul orang.")
-	elif f.asal is Hukum.Unit: f.darah = 200 if f.asal.khusus else 130; u.hukum.salah(8, 6, f.o.global_position, 1, true, "Kamu menyerang polisi!"); if u.hukum.bintang < 2: u.hukum.naikkan(1)
+	elif f.asal is Hukum.Unit: f.darah = f.asal.nyawa; u.hukum.salah(8, 6, f.o.global_position, 1, true, "Kamu menyerang polisi!"); if u.hukum.bintang < 2: u.hukum.naikkan(1)
 	F.append(f); return f
 # ---------------------------------------------------------------- pemain menyerang
 func serang() -> void:
@@ -101,7 +101,8 @@ func _cek_kena() -> void:
 	u.nasib.tenaga = maxf(1, u.nasib.tenaga - .5); var f := _pinjam(c); var lemah: float = .6 if u.nasib.tenaga < 20 else 1.0; bunyi("pukulan", c[0].global_position + Vector3(0, 1.3, 0)); luka(f, (48.0 if tumpul(pakai) else (30.0 if _pukul == "Punch_Cross" else 22.0)) * lemah, arah); u.pemain.guncang = .16; pukul_terakhir = 0
 func luka(f: Petarung, n: float, arah: Vector3) -> void:
 	if f.mode == "jatuh": return
-	f.darah -= n; f.kena = .33; f.pukul = ""; f.jeda = maxf(f.jeda, .55); f.o.global_position += arah * .16; main_sekali(f.o, "Hit_Chest")
+	f.darah -= n; if f.asal is Hukum.Unit: f.asal.nyawa = maxf(f.darah, 40.0)
+	f.kena = .33; f.pukul = ""; f.jeda = maxf(f.jeda, .55); f.o.global_position += arah * .16; main_sekali(f.o, "Hit_Chest")
 	if f.darah <= 0: _jatuhkan(f)
 	elif f.asal is Pejalan.Isi and f.mode == "lawan" and f.darah < 35 and randf() < .5: f.mode = "lari"
 func _jatuhkan(f: Petarung) -> void:
@@ -117,10 +118,13 @@ func _tembak() -> void:
 	var K: Vector3 = -u.kamera.global_basis.z; var datar := Vector3(K.x, 0, K.z).normalized(); var c := _pilih(42.0, .44, datar); var dari: Vector3 = p.global_position + Vector3(0, 1.42, 0); var ke := dari + K * 60.0
 	if c.size(): ke = c[0].global_position + Vector3(0, 1.15, 0)
 	var heli_: bool = c.is_empty() and u.heli.dibidik(dari, K); if heli_: ke = u.heli.g.global_position + Vector3(0, 1.2, 0)
+	var mp: Hukum.Unit = null if c.size() or heli_ else u.hukum.dibidik(dari, K); if mp: ke = mp.k.global_position + Vector3(0, .8, 0)
 	p.menghadap = atan2(ke.x - dari.x, ke.z - dari.z); bidik = 1.4 if not u.lindung.aktif else .9; for W in [u.cerita.V, u.cerita.V0]: W.senjata = W.senjata.duplicate(); W.senjata[pakai] = maxi(0, int(W.senjata.get(pakai, 0)) - 1)
 	_isi += 1; _jeda = ISI[pakai][2]; if _isi >= ISI[pakai][1]: _isi = 0; _jeda = 1.5; u.pesan("Isi ulang...", 1.4)
 	var g := (ke - dari).normalized(); var qs := PhysicsRayQueryParameters3D.create(dari, ke, 2); qs.exclude = u.lindung.benda; var h := get_world_3d().direct_space_state.intersect_ray(qs); letusan(dari + g * (.62 if not panjang(pakai) else .95 if pakai != "smg" else .72), h.position if h else ke, pakai == "senapan", {"smg": 1.35, "laras": .82}.get(pakai, 1.0)); p.guncang = {"pistol": .22, "senapan": .45, "smg": .10, "laras": .18}[pakai]; pukul_terakhir = 0
 	u.pejalan.takut(p.global_position, 48.0); if _bunyi_tembak <= 0: _bunyi_tembak = 5.0; u.hukum.salah(3, 2, p.global_position, 2, false, "Suara tembakan terdengar."); u.radio.kabar("tembak")
+	if mp: if h.is_empty(): u.hukum.rusakkan(mp, DAYA.get(pakai, 60.0) * .3); u.hukum.salah(4, 3, p.global_position, 2, true)
+	if mp: return
 	if heli_ and h.is_empty(): u.heli.kena(DAYA.get(pakai, 60.0)); return
 	if c.size() and not h and pakai in ["smg", "laras"] and randf() > .92 - dari.distance_to(ke) * (.014 if pakai == "smg" else .005): return   # tembakan beruntun menyebar
 	if c.size() and c[1] is Hukum.Unit and c[1].runduk and randf() < .65: return   # polisinya sedang merunduk di balik mobil

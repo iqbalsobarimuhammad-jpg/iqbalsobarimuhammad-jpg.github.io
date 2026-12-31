@@ -33,11 +33,6 @@ func siap(d: Dunia, u: Node) -> void:
 	for i in 6:   # duduk dan ngobrol di halaman masjid & taman
 		var L2: Array = d.D.bangku.filter(func(b): return Vector2(b[0], b[2]).distance_to(Vector2(1120, 632)) < 90); if L2.is_empty(): break
 		var b: Array = L2[(i * 5 + 1) % L2.size()]; var z := Basis(Vector3.UP, b[3]); _diam(i, Vector3(b[0], b[1], b[2]) + z * Vector3(.35 if i % 2 else -.35, 0, .45), b[3], "Sitting_Idle" if i % 2 else "Sitting_Talking")
-	if OrangAsli.ada("rp_hijab"): _patung("rp_hijab", Vector3(-9.5, 0, -57.5), -1.9)
-## orang hasil pindai yang posenya tetap (berdiri dengar musik)
-func _patung(n: String, p: Vector3, h: float) -> void:
-	var x := OrangAsli.ambil(n); var m := MeshInstance3D.new(); m.mesh = x[0]; m.material_override = x[1]; m.lod_bias = .8; add_child(m); m.position = Vector3(p.x, dunia.tinggi(p.x, p.z), p.z); m.rotation.y = h
-	var b := StaticBody3D.new(); var c := CollisionShape3D.new(); var k := CapsuleShape3D.new(); k.radius = .28; k.height = 1.6; c.shape = k; c.position.y = .8; b.add_child(c); m.add_child(b)
 func _diam(i: int, p: Vector3, h: float, g: String) -> void: var q := Isi.new(); q.diam = true; q.o = _orang(i); q.o.position = p; q.o.rotation.y = h; q.gaya = g; q.o.main_(g, acak.randf_range(.88, 1.1), 0); q.o.A.seek(acak.randf() * 8); O.append(q)
 func _orang(i: int) -> Orang:
 	var o := Orang.buat(Orang.warga(["rp_wanita", "rp_pria1", "wanita2", "pria2", "bapak", "rp_pria1", "wanita1", "pria1"][i % 8]), dunia.gabung, acak); add_child(o); return o

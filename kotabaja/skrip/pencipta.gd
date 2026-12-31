@@ -25,7 +25,7 @@ func _susun() -> void:
 	var a: Rect2 = u.kontrol.aman; var l := size.x - laci.lebar - (size.x - a.end.x); wadah.position = Vector2.ZERO; wadah.size = Vector2(l, size.y); var f: float = get_window().size.y / maxf(size.y, 1.0); layar.size = Vector2i(maxi(64, int(l * f)), maxi(64, int(size.y * f)))
 func _orang() -> void:
 	if orang: orang.queue_free()
-	var b := int(g.dasar); var a := RandomNumberGenerator.new(); a.seed = 1; orang = Orang.buat(Rupa.DASAR[b].m, u.dunia.gabung, a); orang.badan.lod_bias = 4.0; layar.add_child(orang); orang.position = PANGGUNG; orang.main_("Diam"); _pakai()
+	var b := int(g.dasar); var a := RandomNumberGenerator.new(); a.seed = 1; orang = Orang.buat(Rupa.DASAR[b].m, u.dunia.gabung, a); Diri.halus(orang, 4.0); layar.add_child(orang); orang.position = PANGGUNG; orang.main_("Diam"); _pakai()
 func _pakai() -> void: Gaya.kenakan(orang, g)
 func _process(dt: float) -> void:
 	var kepala := lembar in ["muka", "rambut"]; _tuju = 0.0 if kepala else 1.0; _dekat = lerpf(_dekat, _tuju, 1 - exp(-dt * 7)); var b: Dictionary = Rupa.DASAR[int(g.dasar)]; var t := lerpf(b.mata.y - .035, .88, _dekat); var j := lerpf(1.02, 4.7, _dekat); var P := PANGGUNG + Vector3(0, t, 0); kamera.position = P + Vector3(0, .02, j); kamera.look_at(P); orang.rotation.y = lerp_angle(orang.rotation.y, putar, 1 - exp(-dt * 12))
@@ -45,7 +45,7 @@ func _isi() -> void:
 				for i in Rupa.DASAR.size(): if Rupa.ada(i) or i == 0: laci.baris("d%d" % i, Rupa.DASAR[i].n, "", _dasar.bind(i), false, int(g.dasar) == i)
 			laci.tulisan("Warna kulit", 19, Kontrol.AKSEN); laci.warna("k", Rupa.KULIT.slice(1), int(g.kulit) - 1, func(i): _ganti("kulit", i + 1)); laci.baris("acak", "Acak semuanya", "", acak); laci.tulisan("Geser tokohnya untuk memutar.", 16)
 		"muka":
-			for z in Rupa.MUKA: if z[0] != "telinga" or not cewek(): _geser("muka", z[0], z[1])
+			for z in Rupa.MUKA: _geser("muka", z[0], z[1])
 			laci.baris("rata", "Kembalikan ke bentuk awal", "", func(): g.muka = {}; _pakai(); _isi())
 		"rambut":
 			if not bebas_rambut(): laci.tulisan("Potongan, warna rambut, dan jenggot sekarang urusan tukang pangkas. Cari tandanya di peta.", 19)
@@ -55,7 +55,7 @@ func _isi() -> void:
 				if g.topi == "kerudung": laci.tulisan("Warna kerudung", 17); laci.warna("wt", Gaya.WARNA, int(g.wt), func(i): _ganti("wt", i))
 				if not cewek():
 					laci.tulisan("Kumis dan jenggot", 19, Kontrol.AKSEN); for n in Rupa.JENGGOT: laci.baris("j_" + n, Rupa.JENGGOT[n], "", _ganti.bind("jenggot", n), false, g.jenggot == n)
-				laci.tulisan("Potongan", 19, Kontrol.AKSEN); for n in Rambut.GAYA: laci.baris("r_" + n, Rambut.GAYA[n][0], "", _ganti.bind("rambut", n), false, g.rambut == n)
+				laci.tulisan("Potongan", 19, Kontrol.AKSEN); for n in Rambut.daftar(int(g.dasar)): laci.baris("r_" + n, Rambut.GAYA[n][0], "", _ganti.bind("rambut", n), false, g.rambut == n)
 		"badan":
 			laci.tulisan("Bentuk badan", 19, Kontrol.AKSEN)
 			for z in Rupa.TUBUH: laci.baris("b_" + z[0], z[1], "", func(): g.badan = {"gemuk": z[2], "otot": z[3]}; _pakai(); _isi(), false, is_equal_approx(g.badan.get("gemuk", 0.0), z[2]) and is_equal_approx(g.badan.get("otot", 0.0), z[3]))
@@ -73,7 +73,7 @@ func _geser(grup: String, k: String, n: String) -> void:
 func _pita(w: Color) -> StyleBoxFlat: var s := StyleBoxFlat.new(); s.bg_color = w; s.set_corner_radius_all(7); return s
 func _ganti(k: String, v) -> void: g[k] = v; _pakai(); _isi()
 func _dasar(i: int) -> void:
-	g.dasar = i; g.muka = {}
+	g.dasar = i; g.muka = {}; if not Diri.ada_rambut(i, g.rambut): g.rambut = "asli"
 	if cewek(): g.jenggot = "asli"
 	elif g.topi == "kerudung": g.topi = ""
 	_orang(); _isi()
@@ -89,7 +89,7 @@ func acak() -> void:
 	g.muka = {}; for z in Rupa.MUKA: g.muka[z[0]] = snappedf(clampf(r.randfn(0, .45), -1, 1), .25)
 	g.badan = {"gemuk": snappedf(clampf(r.randfn(0, .5), -1, 1), .25), "otot": snappedf(clampf(r.randfn(.1, .5), -.5, 1), .25)}; g.kulit = 2 + r.randi() % 5; g.w = r.randi() % Gaya.WARNA.size(); g.celana = r.randi() % Gaya.CELANA.size()
 	if bebas_rambut():
-		var L := Rambut.GAYA.keys() if not cewek() else ["asli", "cepol", "ekor", "jepit", "bob", "poni", "panjang", "gelombang", "pendek", "kuncir"]; g.rambut = L[r.randi() % L.size()]; g.jenggot = Rupa.JENGGOT.keys()[r.randi() % Rupa.JENGGOT.size()] if not cewek() else "asli"; g.cat = 0 if r.randf() < .7 else 1 + r.randi() % 7; g.topi = "kerudung" if cewek() and r.randf() < .5 else ""; g.wt = r.randi() % Gaya.WARNA.size()
+		var L := Rambut.daftar(int(g.dasar)) if not cewek() else ["asli", "cepol", "ekor", "jepit", "bob", "poni", "panjang", "gelombang", "pendek", "kuncir"]; g.rambut = L[r.randi() % L.size()]; g.jenggot = Rupa.JENGGOT.keys()[r.randi() % Rupa.JENGGOT.size()] if not cewek() else "asli"; g.cat = 0 if r.randf() < .7 else 1 + r.randi() % 7; g.topi = "kerudung" if cewek() and r.randf() < .5 else ""; g.wt = r.randi() % Gaya.WARNA.size()
 	if int(g.dasar) != d: _orang()
 	else: _pakai()
 	_isi()

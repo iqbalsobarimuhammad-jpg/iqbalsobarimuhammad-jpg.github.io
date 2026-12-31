@@ -42,7 +42,7 @@ func _urus(P: Vector3) -> void:
 	var p: Pemain = u.pemain
 	for id in PANGKAL:   # nelayan penjaga pangkalan
 		var a: Array = PANGKAL[id]; var d: float = a[1].distance_to(Vector2(P.x, P.z))
-		if d < 70.0 and not O.has(id): var r := RandomNumberGenerator.new(); r.seed = hash(id); var o := Orang.buat(Orang.warga(["bapak", "rp_pria1", "rp_pria2"][r.randi() % 3]), u.dunia.gabung, r); add_child(o); O[id] = o; o.position = Vector3(a[1].x, u.dunia.tinggi_di(a[1].x, a[1].y, 1.0), a[1].y); o.rotation.y = a[2]; o.A.active = true; o.luwes.active = true; o.main_("Pinggang" if o.A.has_animation("Pinggang") else "Diam"); o.reset_physics_interpolation()
+		if d < 70.0 and not O.has(id): var r := RandomNumberGenerator.new(); r.seed = hash(id); var o := Orang.buat(Orang.warga(["bapak", "rp_pria1", "rp_pria2"][r.randi() % 3], str(id)), u.dunia.gabung, r); add_child(o); O[id] = o; o.position = Vector3(a[1].x, u.dunia.tinggi_di(a[1].x, a[1].y, 1.0), a[1].y); o.rotation.y = a[2]; o.A.active = true; o.luwes.active = true; o.main_("Pinggang" if o.A.has_animation("Pinggang") else "Diam"); o.reset_physics_interpolation()
 		elif d > 90.0 and O.has(id): O[id].queue_free(); O.erase(id)
 	for k in K: if k != di and k.g.position.distance_to(P) > 380.0 and Vector2(k.asal.x - k.g.position.x, k.asal.z - k.g.position.z).length() > 3.0: k.g.position = Vector3(k.asal.x, AIR, k.asal.z); k.arah = k.asal.y; k.g.rotation.y = k.arah; k.laju = 0; k.sewa = -99.0
 	if p.urusan == "" and not p.berenang and not p.udara and u.dunia.laut_di(P.x, P.z) < -5.0: _darat = [P, p.arah]

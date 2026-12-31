@@ -1,7 +1,7 @@
 extends Node3D
 ## Kota Baja: dari Fakultas Teknik Untiba, Landmark, Masjid Agung, sampai Baja Center Mall.
 var cerita: Cerita; var kisah: Kisah; var penunjuk: Control; var nasib: Nasib; var peta: PetaBesar; var angkutan: Angkutan; var hukum: Hukum; var tabrakan: Tabrakan; var kelahi: Kelahi; var bengkel: Bengkel; var tarikan: Tarikan; var takdir: Takdir; var niaga: Niaga; var gaya: Gaya; var radio: Radio; var kerja: Kerja; var sampingan: Sampingan; var cuaca: Cuaca; var laut: Laut; var lindung: Lindung; var heli: Heli; var hemat: Hemat; var bensin: Bensin; var tanda = null; var nama_tanda := ""; var lintas_tanda := PackedVector2Array(); var aksi := []; var rebut = null; var tirai: ColorRect; var pilih_: Control = null; var _lap: CanvasLayer
-const VERSI := "0.17.0"
+const VERSI := "0.18.0"
 var dunia: Dunia; var pemain: Pemain; var lalu: LaluLintas; var pejalan: Pejalan; var penghuni: Penghuni; var kontrol: Kontrol; var kamera: Camera3D; var env: Environment; var langit: ShaderMaterial; var surya: DirectionalLight3D; var senter: SpotLight3D
 var yaw := 0.0; var pitch := -.16; var _diam_kamera := 9.0; var gelap := false; var mutu := 1; var dekat: Kendaraan = null; var parkir: Array[Kendaraan] = []; var atur := {"malam": false, "mutu": 1, "oto": true, "info": true, "suara": true, "halus": false}; var S := {}; var panel: PanelContainer; var _jarak := 4.2; var _fov := 62.0; var kapan := 0.0; var pusat_kamera := Vector3.ZERO
 var _yaw := 0.0; var _pitch := -.16; var _guling := 0.0; var _ayun_k := 0.0
@@ -93,6 +93,7 @@ func pindah(P: Vector3, h: float) -> void: pemain.taruh(P, h); yaw = h - PI / 2;
 func gelapkan() -> void: tirai.mouse_filter = Control.MOUSE_FILTER_STOP; kontrol.bersih(); var t := create_tween(); t.tween_property(tirai, "color:a", 1.0, .28); await t.finished
 func terangkan() -> void: await get_tree().create_timer(.15).timeout; tirai.mouse_filter = Control.MOUSE_FILTER_IGNORE; var t := create_tween(); t.tween_property(tirai, "color:a", 0.0, .35); await t.finished
 func berhenti() -> bool: return panel == null or panel.visible or peta.visible or pilih_ != null or cerita.kunci()
+func sibuk_tegur() -> bool: return cerita.kunci() or pemain.urusan != "" or pemain.udara or tirai.color.a > .01 or berhenti()
 func sibuk() -> bool: return cerita.kunci() or pemain.urusan != "" or pemain.udara or angkutan._sibuk or tirai.color.a > .01 or hukum.bintang > 0
 func tandai(P, n: String) -> void: tanda = P; nama_tanda = n; _hitung_tanda()
 func _urus_tanda() -> void:
@@ -128,7 +129,8 @@ func _jualan_hujan() -> Array:
 	return L
 func beli_hujan(z: Array) -> void: if niaga.bayar(z[2]): cerita.ubah(z[0], 1); _bunyi("klik"); pesan("%s dipakai sendiri kalau hujan." % z[1], 4)
 func pingsan(t: String) -> void:
-	if nasib.pingsan_ or cerita.terikat(): return
+	if nasib.pingsan_ or cerita.terikat() or hukum._sidang: return
+	if hukum.aktif and hukum.bintang > 1 and hukum.U.size() and nasib.sehat <= 0: hukum.tertangkap(); return   # roboh waktu dikejar: polisinya yang membawa
 	nasib.pingsan_ = true; await gelapkan(); tarikan.batal("Order batal."); takdir.tambah("pingsan"); if angkutan.di_atas(): angkutan._lepas(pemain.global_position, pemain.arah)
 	var b := int(cerita.V.uang * .12 / 500.0) * 500; var a: Array = dunia.D.tempat.rumah.titik.bangun; cerita._taruh(Vector3(a[0], a[1], a[2]), a[3]); hukum.bersihkan(); if b > 0: cerita.bayar(b)
 	nasib.maju(6.0, "tidur"); nasib.sehat = maxf(nasib.sehat, 45); nasib.kenyang = maxf(nasib.kenyang, 35); nasib.pingsan_ = false; pesan(t + (" Biaya berobat %s." % Layan.rp(b) if b > 0 else ""), 8); await terangkan()

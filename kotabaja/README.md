@@ -1,7 +1,7 @@
 # TKP: Kota Baja
 
 Game dunia terbuka di kota industri rekaan di ujung barat Jawa. Godot 4.8, renderer Mobile, Android. Rating dewasa (18+). Versi beta.
-Versi 0.17.0 = hidup bebas tanpa bab: pemain bangun di rumah dan menentukan sendiri harinya; tokoh punya jadwal, kesempatan punya tanggal, dan 18 ending bergantung pada hidup yang dijalani (lihat "Cerita"). Nama game, sampul, dan nama tempat di kota ini plesetan atau karangan. Riwayat: 0.16 cuaca, laut, bensin, kerja sopir, helikopter; 0.15 mengelas dan raut muka; 0.14 bikin tokoh dan tabrakan; 0.13 radio, usaha, misi jalanan; 0.12 berkelahi, bengkel, orderan acak.
+Versi 0.18.0 = semua tokoh dibuat ulang (muka, umur, badan, baju, rambut, kerudung), pemain bisa dibentuk dari tiga badan baru, dan polisi lebih adil (lihat "Tokoh dan tabrakan" dan "Polisi"). Sejak 0.17 hidup bebas tanpa bab: pemain bangun di rumah dan menentukan sendiri harinya; tokoh punya jadwal, kesempatan punya tanggal, dan 18 ending bergantung pada hidup yang dijalani (lihat "Cerita"). Nama game, sampul, dan nama tempat di kota ini plesetan atau karangan. Riwayat: 0.16 cuaca, laut, bensin, kerja sopir, helikopter; 0.15 mengelas dan raut muka; 0.14 bikin tokoh dan tabrakan; 0.13 radio, usaha, misi jalanan; 0.12 berkelahi, bengkel, orderan acak.
 
 Isi peta: Fakultas Teknik Untiba - Bundaran Landmark - Masjid Agung - Baja Center Mall, ke utara lewat Terminal Terpadu Merak, Soroso Mall, dan dermaga feri. Dari jalan Merak ada jalan tembus sekitar 4 km lewat kawasan industri ke Jalan Katamso, arah Anyer, dan balik ke bundaran lewat Jalan Suprapto. Rumah ke Soroso Mall 4,6 km, ke pantai Anyer 9,2 km. Puluhan pabrik di kiri-kanannya; empat bisa dimasuki.
 
@@ -12,7 +12,7 @@ Isi peta: Fakultas Teknik Untiba - Bundaran Landmark - Masjid Agung - Baja Cente
 - `uji/` : uji otomatis dan foto sudut pandang
 
 ## Sistem gerak
-- `alat/gerak.py` menghitung pose dari pola langkah manusia. Semua gerakan jalan/lari = 1 langkah penuh per detik; laju aslinya di `aset/orang/gerak.json`, jadi bisa dicampur tanpa telapak meluncur
+- `alat/gerak.py` menghitung pose dari pola langkah manusia. Semua gerakan jalan/lari = 1 langkah penuh per detik; laju aslinya di `aset/tokoh/*.json`, jadi bisa dicampur tanpa telapak meluncur
 - `skrip/luwes.gd` menambah condong badan, tolehan kepala, dan tapak/tangan yang menempel di atas gerakan itu
 - `skrip/dunia.gd` memuat dan melepas petak (`aset/dunia/petak/`) serta tempat (`aset/dunia/tempat/`); `skrip/penghuni.gd` memunculkan orang terdekat di dalam gedung; `skrip/hidup.gd` menggerakkan baja menyala, busur las, barang di ban berjalan, derek, asap, api, sorot mercusuar, dan kapal yang berlayar
 - `skrip/kendaraan.gd` punya suspensi berpegas dan setang yang berputar
@@ -35,7 +35,7 @@ Game ini harus memakai prinsip dasar GTA dengan cerita sendiri: dunia bebas, ken
 - `skrip/nasib.gd` : jam (90 detik = 1 jam), hari, siang-malam, tenaga/kenyang/sehat, tidur, makan, pingsan
 - `skrip/peta_besar.gd` : ketuk peta bulat untuk peta penuh (geser, cubit, ketuk tempat), tandai tujuan, garis arah, pesan angkutan
 - `skrip/angkutan.gd` : angkot, "Tarikan" motor dan mobil, kereta lokal berjadwal (Kota Baja 06.00, Krenceng 06.30, Merak 07.30, bolak-balik sampai malam). Rel dan stasiun dibuat `alat/rel.py`, kereta dan ekskavator oleh `alat/kereta.py`
-- `skrip/hukum.gd` : kendaraan orang, saksi, kejahatan, bintang, kejaran, tertangkap
+- `skrip/hukum.gd` : polisi. Pelanggaran baru dihitung kalau dilihat polisi atau dilaporkan saksi; senggolan kecil diabaikan. Bintang satu cuma ditegur dan didenda, dikejar hanya kalau kabur atau berulah lagi. Bintang 1-2 lebih pelan dan cepat kehilangan jejak, mulai bintang 3 galak. Daerah pencarian digambar di peta bulat dan peta penuh; keluar dari situ, sembunyi, ganti baju, atau ganti kendaraan menurunkan bintang. Mobil dan orangnya punya darah. Tertangkap hanya kalau tumbang, atau kendaraan mati dan terkepung
 - Simpan: hanya di titik simpan (`TITIK_SIMPAN` di `skrip/utama.gd`: rumah, masjid, bengkel, tiga stasiun, pantai), sesudah tidur, dan otomatis tiap satu urusan cerita selesai. Tidak ada simpan otomatis berkala
 - Uji: `-- ujikota peta|motor|mobil|angkot|kereta|hidup|hukum|simpan|alat` (ketukan jari sungguhan)
 
@@ -47,7 +47,7 @@ Game ini harus memakai prinsip dasar GTA dengan cerita sendiri: dunia bebas, ken
 
 ## Kota ala GTA
 - `skrip/niaga.gd` : 21 kios di pinggir jalan (ATM, toko baju, pangkas rambut, usaha), rumah singgah, usaha yang setor tiap hari, rampok toko. Uang di bank aman, dompet berkurang kalau ditangkap atau masuk rumah sakit. Model kios dari `alat/kios.py`
-- `skrip/gaya.gd` : baju, celana, topi, kacamata, masker, potongan dan cat rambut; ganti penampilan tanpa kelihatan polisi menghilangkan kejaran. Bagian rambut dan motif baju ditandai di `skrip/orang_asli.gd` dan digambar `aset/shader/orang.gdshader`
+- `skrip/gaya.gd` : baju, celana, topi, kacamata, masker, potongan dan cat rambut; ganti penampilan tanpa kelihatan polisi menghilangkan kejaran. Dipasang ke badan oleh `skrip/diri.gd`
 - `skrip/radio.gd` : empat stasiun (Goyang 96, Cadas 101, Senja 88, Warta 90). Semua lagu dibuat sendiri oleh `alat/radio.py`; penyiar memakai suara baca dari HP, dan teksnya selalu tampil. Berita mengikuti ulah pemain
 - `skrip/sampingan.gd` : balapan liar, paket gelap, tagih utang, kejar copet
 - `skrip/hukum.gd` : blokade mulai bintang 4, tim khusus di bintang 5
@@ -64,8 +64,9 @@ Game ini harus memakai prinsip dasar GTA dengan cerita sendiri: dunia bebas, ken
 
 ## Tokoh dan tabrakan
 - `skrip/pencipta.gd` : layar bikin tokoh sebelum mulai (nama, tiga tubuh, bentuk muka, kulit, rambut, badan, baju). Nama dan sapaan (Mas/Bang atau Mbak/Kak) ikut masuk percakapan
-- `skrip/rupa.gd`, `aset/shader/orang.gdshader` : bentuk muka dan warna kulit dihitung di atas model dasar, dipakai juga supaya warga di jalan berwajah Asia dan berbeda-beda; `skrip/kerudung.gd` + `aset/shader/kain.gdshader` : kerudung
-- `skrip/rambut.gd` + `aset/shader/rambut.gdshader` : 26 potongan rambut dan 12 warna. Di pangkas rambut dan toko baju semua dicoba dulu, uang baru berkurang saat ditekan Bayar
+- `skrip/tokoh.gd` : memasang tubuh, kulit, mata, baju, dan rambut warga; `skrip/diri.gd` : badan pemain (19 ukuran muka dan badan, baju, topi, masker, jenggot, potongan rambut). Shader: `kulit`, `kulit_p`, `mata`, `pakaian`, `helai`
+- `skrip/rupa.gd` : daftar pilihan bentuk muka, warna kulit, dan badan
+- `skrip/rambut.gd` : daftar potongan rambut dan harganya (18 potongan untuk badan cowok, 14 untuk cewek) dan 12 warna. Di pangkas rambut dan toko baju semua dicoba dulu, uang baru berkurang saat ditekan Bayar
 - `skrip/tabrakan.gd` : kecepatan sesudah tabrakan dihitung dari massa dan kecepatan kedua benda (momentum, kelentingan .14). Motor yang kehilangan lebih dari 7 m/dtk (25 km/jam) sekaligus melempar pengendara dan yang dibonceng; di bawah itu oleng. Mobil terdorong, berputar kalau kena di pinggir, lalu sopirnya jalan lagi. Pengendara motor lain dan pejalan kaki ikut terlempar
 - `skrip/lemas.gd` : tubuh lemas 15 titik (Verlet): gravitasi, tanah, tembok, dan badan kendaraan; sesudah diam melebur ke gerakan bangun
 
@@ -73,28 +74,27 @@ Game ini harus memakai prinsip dasar GTA dengan cerita sendiri: dunia bebas, ken
 Butuh Python 3.13 (bpy, numpy, scipy, shapely, pyarrow, pillow) dan data sumber di luar repo.
 1. `python alat/mobil.py mpv ao` (juga hatch, sedan, taksi, balap, bullet, safari, cargo, pikap, angkot, truk, bus, tronton, forklift; bentuk sedan, taksi, balap, bullet, safari, cargo ada di `alat/mobil2.py`) dan `python alat/motor.py matic ao` (juga bebek, sport, listrik). Mobil juga menulis `aset/gabung/mobil.json`: letak roda, kursi, setir, engsel pintu
 2. `python alat/landmark.py`, `masjid.py`, `perabot.py`, `pohon.py`, `atlas.py --sumber <folder berisi ph/ dari Poly Haven>`, `suara.py`. Langit: `godot --headless --path . -s alat/langit.gd` (HDR dimampatkan ke PNG 8 bit)
-3. `python alat/orang.py semua --sumber <folder MakeHuman + Quaternius>`
+3. Orang: lihat "Membuat tokoh"
 4. `python alat/tekstur_dalam.py`, lalu `python alat/dunia.py --peta <folder parquet Overture>`. Jalan ke Merak dan letak tempatnya di `alat/jalur.py` dan `alat/merak.py`, jalan pesisir di `alat/anyer.py`. Isi gedung ada di `alat/tempat.py`, `alat/pabrik.py` (pabrik baja), `alat/pabrik2.py` (fabrikasi, pabrik mi, pembangkit), `alat/kawasan.py` (pagar, gapura, papan arah, pabrik tambahan di kawasan industri), `alat/dermaga.py` (terminal, Soroso Mall, pelabuhan, kapal), `alat/kimia.py` (petrokimia dan klor-alkali), `alat/pesisir.py` (pantai, mercusuar), `alat/cerita.py` (toko, posko); alat bangunnya di `alat/gedung.py`. Tanpa data peta, tempat dan petak yang ada di repo tetap bisa dipakai
 5. `godot --headless --path . --import` lalu `godot --headless --path . -s alat/gabung.gd`
 
-## Orang hasil pindai (Renderpeople)
-Pemain dan sebagian pejalan memakai model gratis Renderpeople. Lisensinya membolehkan dipakai di game, tapi melarang filenya disebar, jadi `aset/orang_rp/` tidak ada di repo ini dan di APK modelnya terkunci (AES). Tanpa folder itu game tetap jalan dengan orang buatan sendiri.
-1. Unduh sendiri "Animated People" format FBX dari renderpeople.com/free-3d-people, bongkar jadi folder `manuel/`, `nathan/`, `sophia/` (dan model posed ke `posed/`)
-2. `python alat/orang_asli.py <rp_pemain|rp_pemain2|rp_pemain3|rp_pria1|rp_pria2|rp_wanita|rp_hijab> --sumber <folder MakeHuman + Quaternius> --rp <folder tadi> --mentah <folder sementara>`
-3. `godot --headless --path . -s alat/kemas_orang.gd -- <folder sementara>`, lalu `--import` dan `alat/gabung.gd` seperti biasa
+## Membuat tokoh
+1. `alat/peran.py` : daftar warga dan tokoh (umur, tinggi, berat, bentuk muka, baju, rambut). Tokoh Main Story dibaca dari `naskah/peran.py`, yang tidak ada di repo ini. `alat/tokoh.py` membentuk tubuh dari MakeHuman (CC0), `tokoh_baju.py` menjahit baju, `tokoh_kulit.py` melukis kulit, `tokoh_rambut.py` menanam helai, `tokoh_pelengkap.py` membuat topi, kacamata, dan masker
+2. `python alat/peran.py --sumber <folder MakeHuman> --mentah <folder sementara> tk_ibu` dan `python alat/pemain_tokoh.py` (tiga badan pemain: pp_1, pp_2, pp_3)
+3. `godot --headless --path . -s alat/kemas_tokoh.gd -- <folder sementara> tk_ibu`, `--import`, `python alat/impor_tokoh.py`, `--import` lagi, lalu `-s alat/gabung.gd`. Jaringnya disimpan padat (`alat/padat.gd`, `.bin`) dan dibaca `Tokoh.muat`
+4. Tanpa tokoh Main Story, `skrip/tokoh.gd` memakai warga biasa sebagai gantinya
 
 ## Uji dan APK
 - `godot --headless --fixed-fps 60 --path . res://utama.tscn -- uji`, lalu `-- ujimobil [jenis,jenis]` untuk masuk, jalan, belok, rem, mundur, dan keluar tiap mobil, dan `-- ujijalan` untuk naik JPO, berkendara dari bundaran ke masjid, naik teras masjid, dan batas wilayah
 - `-- ujigedung toko,posko,rumah,tk,sd,smp,sma,untirta,mall,baja,fabrikasi,kemasan,pembangkit,terminal,sosoro,pelabuhan,etilena,klorin,mercusuar,pantai` : menjelajah tiap gedung dari gerbang dan memastikan semua ruangan bisa dicapai, lalu pemain benar-benar jalan ke sana. `-- ujijauh ST0 260 2500` : naik motor jauh, petak harus selalu siap sebelum dilewati (jalur di peta 0.10.0: TS0 300-6050, KT0 100-6250, LINGKAR0 2000-7700, PESISIR0 100-4700, PULANG1 450-5000, MERAK0 1500-5350, ANYER1 1500-5900, dipecah per 2-3 km). `-- ujilanjut` : jalur kendaraan yang bersambung tidak bercelah. `-- ujipergi` : tombol pindah cepat. `-- telusur <tempat> x,y,h x,y,h` : mencetak tinggi lantai dan dinding di sepanjang garis
-- `alat/apk.sh <kunci.properties> <keluaran.apk>` (kunci tetap di luar repo)
+- `alat/apk.sh <kunci.properties> <keluaran.apk>` (kunci tetap di luar repo). Isi APK dimampatkan ulang oleh `alat/rampingkan.py`, lalu ditandatangani
 
 ## Sumber dan lisensi data
 - Bentuk jalan dan bangunan: (c) kontributor OpenStreetMap, ODbL 1.0; Overture Maps Foundation; Google Open Buildings, CC BY 4.0; Microsoft Buildings, ODbL. Data turunan di `aset/dunia/` ikut ODbL 1.0.
 - Masjid Agung: denah dan letak menara dari data peta; bentuknya dimodelkan sendiri dengan melihat video publik sebagai acuan
 - Tekstur, langit, daun: Poly Haven, CC0
 - Gerakan duduk di bangku: Quaternius Universal Animation Library, CC0. Jalan, lari, diam, lompat, naik motor, masuk mobil, menyetir: dihitung sendiri oleh `alat/gerak.py`
-- Bentuk tubuh orang buatan sendiri: MakeHuman / MPFB2, CC0
-- Orang hasil pindai: (c) Renderpeople GmbH, dipakai menurut syaratnya (render waktu nyata dalam game); file model tidak disertakan
+- Bentuk dasar tubuh semua orang: MakeHuman / MPFB2, CC0. Baju, rambut, kerudung, dan warna kulit dibuat sendiri
 - Suara, kendaraan, menara, dan perabot jalan: dibuat sendiri. Nama toko karangan.
 
 ## Orang yang hidup

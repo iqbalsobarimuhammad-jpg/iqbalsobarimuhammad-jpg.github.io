@@ -3,6 +3,7 @@ class_name Wajah extends Node
 const RASA := {"": {}, "senang": {"senyum": .85, "alis": .25}, "ramah": {"senyum": .45}, "marah": {"kerut": 1.0, "senyum": -.45}, "sedih": {"senyum": -.55, "alis": .5, "kerut": .2}, "kaget": {"alis": 1.0}, "heran": {"alis": .7, "kerut": .25}, "sinis": {"senyum": .35, "kerut": .45}, "tegang": {"kerut": .55, "senyum": -.2}}
 const VOKAL := {"a": 1.0, "o": .75, "e": .60, "i": .42, "u": .34}
 var o: Orang; var teks := ""; var rasa := ""; var pejam := false; var _h := 0.0; var _kedip := 0.0; var _jeda := 1.0; var _dekat := false; var _cek := 0.0; var _mulut := 0.0; var _nilai := {"senyum": 0.0, "alis": 0.0, "kerut": 0.0}; var _ix := {}; var _jaring: Mesh; var _ujung := Vector3.ZERO; var _laju := Vector3.ZERO; var _isi := Vector2.ZERO
+var _lirik := Vector2.ZERO; var _lirik_k := Vector2.ZERO; var _lirik_h := 1.0
 static func pasang(o_: Orang) -> void:
 	if o_.wajah: return
 	var w := Wajah.new(); w.o = o_; o_.wajah = w; w._jeda = randf_range(.5, 4.5); w._cek = randf() * .5; o_.add_child(w)
@@ -28,19 +29,23 @@ func _process(dt: float) -> void:
 		_h += dt * 13.0; var i := int(_h)
 		if i >= teks.length(): teks = ""
 		else: m = VOKAL.get(teks[i], 0.0 if teks[i] in ["m", "b", "p", " ", ".", ",", "?", "!"] else .20)
-	_mulut = lerpf(_mulut, m, 1 - exp(-dt * 24.0)); var b := o.badan
+	_mulut = lerpf(_mulut, m, 1 - exp(-dt * 24.0)); var b := o.muka
 	if b.mesh != _jaring: _jaring = b.mesh; _ix = {}; for e in Rupa.EKSPRESI: var k := b.find_blend_shape_by_name(e); if k >= 0: _ix[e] = k
 	var isi := Vector2(snappedf(tutup, .02), snappedf(_mulut, .02) if _ix.size() else 0.0)
-	if isi != _isi: _isi = isi; b.set_instance_shader_parameter("ekspresi", Vector4(isi.x, isi.y, 0, 0))
+	if isi != _isi: _isi = isi; b.set_blend_shape_value(b.find_blend_shape_by_name("kedip"), isi.x)
 	if _ix.is_empty(): return
-	b.set_blend_shape_value(_ix.mulut, isi.y); var R: Dictionary = RASA.get(rasa if o._mode not in Orang.PUKUL else "marah", {})
+	_lirik_h -= dt
+	if _lirik_h <= 0.0: _lirik_h = randf_range(.5, 2.8); _lirik = Vector2(randf_range(-.16, .16), randf_range(-.05, .05)) if randf() < .55 else Vector2.ZERO
+	_lirik_k = _lirik_k.lerp(_lirik, 1 - exp(-dt * 28.0)); b.set_instance_shader_parameter("lirik", Vector4(_lirik_k.x, _lirik_k.y, 0, 0))
+	b.set_blend_shape_value(_ix.mulut, isi.y); if o.has_meta("diri"): Diri.raut(o, isi.y, _nilai.senyum)
+	var R: Dictionary = RASA.get(rasa if o._mode not in Orang.PUKUL else "marah", {})
 	for e in _nilai: _nilai[e] = move_toward(_nilai[e], R.get(e, 0.0), dt * 3.2); b.set_blend_shape_value(_ix[e], snappedf(_nilai[e], .01))
-## ujung rambut = titik berpegas yang tertinggal di belakang kepala dan tertahan angin
+## ujung rambut panjang = titik berpegas yang tertinggal di belakang kepala dan tertahan angin
 func _ayunkan(dt: float) -> void:
 	if not o.get_meta("berhelai", false): return
 	var x: MeshInstance3D = o.get_meta("helai"); if not x.visible: return
-	var T := x.global_transform; var A := T * Vector3(0, 1.50, -.09) + (Vector3.DOWN + T.basis.y.normalized()) * .16
+	var T := o.akar.global_transform; var A := T * Vector3(0, 1.45, -.09) + (Vector3.DOWN + T.basis.y.normalized()) * .16
 	if A.distance_squared_to(_ujung) > 1.0: _ujung = A; _laju = Vector3.ZERO; return
 	for k in 2: _laju += ((A - _ujung) * 105.0 - _laju * 2.1) * dt * .5; _ujung += _laju * dt * .5
 	var d := _ujung - A; var j := d.length(); if j > .11: d *= .11 / j; _ujung = A + d; _laju *= .7
-	x.set_instance_shader_parameter("ayun", T.basis.inverse() * (d + (Vector3.DOWN + T.basis.y.normalized()) * .16))
+	x.set_instance_shader_parameter("ayun", x.global_transform.basis.inverse() * (d + (Vector3.DOWN + T.basis.y.normalized()) * .16))

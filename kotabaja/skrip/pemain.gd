@@ -12,11 +12,10 @@ var garpu := 0.0; var berenang := false; var _sah := Vector2.ZERO; var _panjat :
 const LUAR := .97; const Z_LUAR := -.30; const HADAP_LUAR := 1.15; const LAMA_MASUK := 1.75; const KLIP_MASUK := 1.9; const V_LOMPAT := 4.05   # harus sama dengan alat/gerak.py
 func siap(d: Dunia, u: Node) -> void:
 	dunia = d; utama = u; motion_mode = CharacterBody3D.MOTION_MODE_FLOATING; collision_layer = 8; collision_mask = 2 | 4; bentuk = CollisionShape3D.new(); var c := CapsuleShape3D.new(); c.radius = .3; c.height = 1.6; bentuk.shape = c; _tabung = c; bentuk.position.y = .95; add_child(bentuk)
-	ganti_orang("rp_pemain")
+	ganti_orang("pp_1")
 ## badan baru (dasar tokoh lain) dengan rangka dan gerakannya sendiri
 func ganti_orang(j: String) -> void:
-	var a := RandomNumberGenerator.new(); a.seed = 1; var lama := orang; orang = Orang.buat(j, dunia.gabung, a); orang.badan.lod_bias = 2.0; add_child(orang); orang.warna(Color(.10, .11, .13), Color(.1, .1, .1), Color(.82, .59, .44), Color(.10, .14, .22));
-	if orang.asli: orang.warna_asli(Color(.10, .11, .13), Color(1, 1, 1, 0))
+	var a := RandomNumberGenerator.new(); a.seed = 1; var lama := orang; orang = Orang.buat(j, dunia.gabung, a); Diri.halus(orang, 2.0); add_child(orang)
 	orang.helm.set_instance_shader_parameter("w_dua", Color(.04, .04, .045)); orang.pohon(); orang.luwes.tanah = tanah
 	if lama: orang.transform = lama.transform; orang.helm.visible = lama.helm.visible; lama.get_parent().remove_child(lama); lama.queue_free(); orang.reset_physics_interpolation()
 func tanah(x: float, z: float) -> float: return dunia.tinggi_di(x, z, y)
@@ -41,7 +40,7 @@ func _physics_process(dt: float) -> void:
 	var j := Vector2(global_position.x, global_position.z); var k := dunia.batas(j)
 	if j.distance_to(k) <= .01: _sah = j
 	else: k = _sah if _sah.distance_to(j) < 6.0 else k; global_position.x = k.x; global_position.z = k.y; laju *= .9; utama.pesan("Sampai sini dulu ya. Ini batas petanya.")
-	guncang = move_toward(guncang, 0, dt * 2); if orang.asli: Rambut.helm(orang)
+	guncang = move_toward(guncang, 0, dt * 2); Rambut.helm(orang)
 func _naik_turun(dt: float) -> void:
 	var t := tanah(global_position.x, global_position.z)
 	if udara:

@@ -193,11 +193,14 @@ func ada_di(x: float, z: float) -> bool:
 	return false
 func _orang(id: String) -> Orang: var o := buat_tokoh(D.tokoh[id], id, u.dunia.gabung, _acak); add_child(o); return o
 static func buat_tokoh(T: Dictionary, id: String, bahan: Material, acak: RandomNumberGenerator) -> Orang:
-	var j: String = T.jenis if OrangAsli.ada(T.jenis) else T.get("cadangan", T.jenis); var o := Orang.buat(j, bahan, acak); var w := func(c: Array) -> Color: return Color(c[0], c[1], c[2])
-	o.helm.visible = false; o.scale = Vector3.ONE * float(T.get("skala", 1.0)); o.A.active = true; o.luwes.active = true; o.badan.lod_bias = 2.0; if T.has("helm"): o.pakai_helm_proyek(w.call(T.helm))
-	if not o.asli: o.warna(w.call(T.baju), w.call(T.get("dua", [.1, .1, .1])), Orang.KULIT[absi(id.hash()) % 5] if not j.begins_with("wanita") else Orang.KULIT[0], w.call(T.celana)); return o
-	var g := Gaya.AWAL.duplicate(true); g.merge(T.get("rupa", {}), true); if g.topi == "kerudung": g.kain = w.call(T.get("dua", [.5, .5, .5]))
-	o.warna_asli(w.call(T.baju), w.call(T.celana)); o.badan.set_instance_shader_parameter("motif", float(T.get("motif", 0))); o.badan.set_instance_shader_parameter("w_dua", w.call(T.get("dua", [.7, .6, .42]))); Rupa.terapkan(o, g); Gaya.pasangkan(o, g); return o
+	for t in ["tkk_" + id, "tk_" + id]:   # tokoh dengan badan, umur, dan pakaiannya sendiri
+		if not Tokoh.ada(t): continue
+		var x := Orang.buat(t, bahan, acak); x.helm.visible = false; x.A.active = true; x.luwes.active = true; Tokoh.halus(x, 2.0); Rambut.helm(x)
+		if T.has("helm"): x.pakai_helm_proyek(Color(T.helm[0], T.helm[1], T.helm[2])); Rambut.helm(x)
+		return x
+	# salinan tanpa berkas cerita: pakai warga biasa
+	var o := Orang.buat(Tokoh.warga(str(T.jenis), id), bahan, acak); o.helm.visible = false; o.scale = Vector3.ONE * float(T.get("skala", 1.0)); o.A.active = true; o.luwes.active = true; Tokoh.halus(o, 2.0); if T.has("helm"): o.pakai_helm_proyek(Color(T.helm[0], T.helm[1], T.helm[2]))
+	Rambut.helm(o); return o
 func _hadirkan(id: String, p: Vector3, h: float) -> void:
 	if orang.has(id) and is_instance_valid(orang[id]): _jalan.erase(id); orang[id].remove_meta("usang")
 	else: orang[id] = _orang(id)
@@ -323,7 +326,7 @@ func _bikin(f: Callable) -> void:
 	var s := baca(berkas); V.gaya = s["var"].get("gaya", {}) if not s.is_empty() else {}; var p := Pencipta.buka(u, true); p.jadi.connect(func(g): f.call(g))
 func _buka_ending() -> void:
 	var L := Laci.buka(u, "Ending yang pernah kamu lihat", "Hidup yang lain, ujungnya bisa lain."); L.ditutup.connect(buka_menu); for e in u.takdir.dilihat(): L.tulisan(e.judul, 22, Color(1, .86, .5)); L.tulisan(e.naskah[-1], 17)
-const CREDIT := [["Pembuat", "Iqbal%s\nCerita, ide, dan arahan. Dibuat bersama Claude Code."], ["Peta", "Bentuk jalan dan bangunan: © kontributor OpenStreetMap (ODbL), Overture Maps, Google Open Buildings (CC BY 4.0), Microsoft Buildings (ODbL)."], ["Orang", "Tubuh hasil pindai: Renderpeople. Tubuh lain: MakeHuman (CC0). Sebagian gerakan: Quaternius Universal Animation Library (CC0)."], ["Tekstur dan langit", "Poly Haven (CC0)."], ["Model", "Kendaraan, kereta, ekskavator, gedung, perabot, dan suara dibuat sendiri untuk game ini. Ukuran ekskavator mengikuti acuan dari pembuat game."], ["Mesin game", "Godot Engine (MIT), fisika Jolt (MIT)."], ["Catatan", "Cerita, tokoh, partai, ormas, perusahaan, sekolah, dan aplikasi di game ini karangan. Kemiripan dengan yang sungguhan cuma kebetulan."]]
+const CREDIT := [["Pembuat", "Iqbal%s\nCerita, ide, dan arahan. Dibuat bersama Claude Code."], ["Peta", "Bentuk jalan dan bangunan: © kontributor OpenStreetMap (ODbL), Overture Maps, Google Open Buildings (CC BY 4.0), Microsoft Buildings (ODbL)."], ["Orang", "Tubuh, muka, baju, dan rambut semua tokoh dibuat sendiri di atas bentuk dasar MakeHuman (CC0). Gerakan duduk: Quaternius (CC0)."], ["Tekstur dan langit", "Poly Haven (CC0)."], ["Model", "Kendaraan, kereta, ekskavator, gedung, perabot, dan suara dibuat sendiri untuk game ini. Ukuran ekskavator mengikuti acuan dari pembuat game."], ["Mesin game", "Godot Engine (MIT), fisika Jolt (MIT)."], ["Catatan", "Cerita, tokoh, partai, ormas, perusahaan, sekolah, dan aplikasi di game ini karangan. Kemiripan dengan yang sungguhan cuma kebetulan."]]
 const KONTAK := "res://aset/pembuat.txt"
 func buka_credit() -> void:
 	menu = _layar(Color(.02, .03, .045, .94)); u.kontrol.visible = false; var a: Rect2 = u.kontrol.aman; var v := VBoxContainer.new(); v.position = Vector2(a.get_center().x - 460, a.position.y + 8); v.size = Vector2(920, a.size.y - 16); v.add_theme_constant_override("separation", 12); menu.add_child(v); _tulisan(v, "CREDIT", 40, Kontrol.AKSEN); var g := ScrollContainer.new(); g.size_flags_vertical = Control.SIZE_EXPAND_FILL; g.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; v.add_child(g); var w := VBoxContainer.new(); w.size_flags_horizontal = Control.SIZE_EXPAND_FILL; w.add_theme_constant_override("separation", 6); g.add_child(w)

@@ -5,6 +5,7 @@ func _draw() -> void:
 	if k == null or k._segitiga.is_empty(): return
 	var u: Node = k.utama; var tengah: Vector2 = k._segitiga[0]
 	_tarung(u)
+	_daerah(u, tengah)
 	var G := []; var diri := Vector2(u.pemain.global_position.x, u.pemain.global_position.z); var L: Array = u.TUJUAN.filter(func(t): return diri.distance_to(Vector2(t[1], t[2])) < 3500.0)
 	for n in u.GEDUNG: var z: Array = u.dunia.D.tempat[n].p; var j := diri.distance_to(Vector2(z[0], z[1])); if j < 420.0 or n not in ["tk", "sd", "smp", "sma"]: G.append([u.GEDUNG[n][0], z[0], z[1], u.GEDUNG[n][1], j])
 	for t in u.niaga.tempat(): var j := diri.distance_to(t[1]); if j < 260.0: L.push_front([t[0], t[1].x, t[1].y, t[3]])
@@ -35,11 +36,28 @@ func _draw() -> void:
 		var r := 11.0 if t[0].length() < 3 else 13.5; draw_circle(tengah + q, r, Color(.05, .06, .08, .9)); draw_circle(tengah + q, r - 2.0, t[3]); draw_string(k.F, tengah + q + Vector2(-k.F.get_string_size(t[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13 if t[0].length() < 3 else 10).x / 2, 5), t[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13 if t[0].length() < 3 else 10, Color.WHITE)
 	var p: Vector2 = k._segitiga[0]; var d: Vector2 = k._segitiga[1]; var s := Vector2(-d.y, d.x); draw_colored_polygon(PackedVector2Array([p + d * 13, p - d * 9 + s * 9, p - d * 4, p - d * 9 - s * 9]), Kontrol.AKSEN); draw_polyline(PackedVector2Array([p + d * 13, p - d * 9 + s * 9, p - d * 4, p - d * 9 - s * 9, p + d * 13]), Color(.1, .08, .02), 2.0, true)
 
+## daerah pencarian polisi, dipotong tepi peta bulat
+static func lingkaran(p: Vector2, r: float, n := 40) -> PackedVector2Array:
+	var A := PackedVector2Array(); for i in n: A.append(p + Vector2.from_angle(TAU * i / n) * r)
+	return A
+static func warna_daerah(H: Hukum) -> Color: return Color(.95, .16, .10) if H.tahu else Color(1.0, .70, .14)
+func _daerah(u: Node, tengah: Vector2) -> void:
+	var H: Hukum = u.hukum; if H.bintang == 0: return
+	var z := 150.0 / Kontrol.LINGKUP; var c := tengah + (Vector2(H.titik.x, H.titik.z) - Vector2(u.pemain.global_position.x, u.pemain.global_position.z)).rotated(u.yaw) * z; var w := warna_daerah(H)
+	for A in Geometry2D.intersect_polygons(lingkaran(c, H.luas() * z, 56), lingkaran(tengah, 71.0)): draw_colored_polygon(A, Color(w, .20 + .08 * sin(H.kedip * 5.0)))
+	for A in Geometry2D.intersect_polyline_with_polygon(lingkaran(c, H.luas() * z, 56), lingkaran(tengah, 71.0)): draw_polyline(A, Color(w, .9), 2.5)
+func _batang(P: Vector3, isi: float, u: Node, w: Color, jauh := 45.0) -> void:
+	if P.distance_to(u.kamera.global_position) > jauh or u.kamera.is_position_behind(P): return
+	var q: Vector2 = u.kamera.unproject_position(P); draw_rect(Rect2(q.x - 34, q.y - 5, 68, 9), Color(.03, .04, .05, .8)); draw_rect(Rect2(q.x - 32, q.y - 3, 64 * clampf(isi, 0, 1), 5), w)
 ## layar merah saat kena pukul, darah lawan di atas kepalanya, dan titik bidik
 func _tarung(u: Node) -> void:
 	var K: Kelahi = u.kelahi; if K == null or not K.aktif: return
 	var size := get_viewport_rect().size
 	if K.kilat > .01: for i in 5: var t := 26.0 - i * 5; draw_rect(Rect2(t / 2, t / 2, size.x - t, size.y - t), Color(.85, .04, .02, K.kilat * .32), false, t)
+	for x in u.hukum.U:
+		if x.darah < x.penuh and not x.mogok: _batang(x.k.get_global_transform_interpolated().origin + Vector3(0, 2.1, 0), x.darah / x.penuh, u, Color(.30, .62, 1.0))
+		if x.o and x.nyawa < (200.0 if x.khusus else 130.0) and not K.F.any(func(f): return f.o == x.o): _batang(x.o.get_global_transform_interpolated().origin + Vector3(0, 1.95, 0), x.nyawa / (200.0 if x.khusus else 130.0), u, Color(.30, .62, 1.0))
+	if u.hukum.pegang > .15: var a: float = float(u.hukum.pegang) / Hukum.TERKEPUNG; var c := Vector2(size.x / 2, size.y * .30); draw_rect(Rect2(c.x - 122, c.y - 8, 244, 16), Color(.03, .04, .05, .8)); draw_rect(Rect2(c.x - 119, c.y - 5, 238 * clampf(a, 0, 1), 10), Color(.95, .20, .12)); var t := "Terkepung! Terus bergerak"; var l := k.F.get_string_size(t, 0, -1, 22).x; draw_string_outline(k.F, c + Vector2(-l / 2, -18), t, 0, -1, 22, 6, Color(0, 0, 0, .7)); draw_string(k.F, c + Vector2(-l / 2, -18), t, 0, -1, 22, Color.WHITE)
 	for f in K.F:
 		if f.mode != "lawan" or not is_instance_valid(f.o): continue
 		var P := f.o.get_global_transform_interpolated().origin + Vector3(0, 1.95, 0); if P.distance_to(u.kamera.global_position) > 22 or u.kamera.is_position_behind(P): continue

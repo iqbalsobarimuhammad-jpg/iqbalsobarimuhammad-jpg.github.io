@@ -17,3 +17,6 @@ aset/pembuat.txt
 naskah/*
 !naskah/dasar.txt
 aset/cerita/kisah.json
+
+# badan tokoh Main Story: disimpan di repo naskah yang privat
+aset/tokoh/tkk_*

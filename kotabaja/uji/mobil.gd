@@ -8,7 +8,7 @@ func _ready() -> void:
 	for i in n.size():
 		for q in 2:
 			var k := Kendaraan.buat(n[i], b, W[i % 6]); add_child(k); k.warna_dua(Color(.95, .75, .1) if i % 2 else Color(.08, .2, .5)); k.position = Vector3(i * 40, 0, q * 40); k.satu(false)
-			if a[2] == "isi" and k.kabin: k.rinci(true); k.pintu_(float(a[3]) if a.size() > 3 else 0.0); var o := Orang.buat("rp_pemain", b, RandomNumberGenerator.new()); k.gantung.add_child(o); o.rotation.y = PI / 2; o.position = k.kursi(); o.A.play("Setir_" + k.kabin.pose); o.A.seek(1.0, true); o.A.pause()
+			if a[2] == "isi" and k.kabin: k.rinci(true); k.pintu_(float(a[3]) if a.size() > 3 else 0.0); var o := Orang.buat("pp_1", b, RandomNumberGenerator.new()); k.gantung.add_child(o); o.rotation.y = PI / 2; o.position = k.kursi(); o.A.play("Setir_" + k.kabin.pose); o.A.seek(1.0, true); o.A.pause()
 			if q == 0: h.append(k)
 			for x in k.find_children("*", "MeshInstance3D", true, false): x.lod_bias = 20.0
 	var im := Image.create(640 * mini(3, n.size()), 360 * 2 * ceili(n.size() / 3.0), false, Image.FORMAT_RGB8); get_window().size = Vector2i(640, 360)

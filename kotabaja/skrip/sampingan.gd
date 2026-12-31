@@ -192,7 +192,7 @@ func _physics_process(dt: float) -> void:
 func _hadirkan() -> void:   # pemberi kerja berdiri di tempatnya pada jamnya
 	for id in K:
 		var z: Dictionary = K[id]; var d: float = Vector2(z.P.x - u.pemain.global_position.x, z.P.z - u.pemain.global_position.z).length(); var ada: bool = d < 60.0 and (buka(id) or D.get("id", "") == id)
-		if ada and z.o == null: var a: Array = ORANG[id]; acak.seed = hash(id); var o := Orang.buat(Orang.warga(a[2]), u.dunia.gabung, acak); acak.randomize(); add_child(o); z.P.y = u.dunia.tinggi_di(z.P.x, z.P.z, 1.0); o.global_position = z.P; o.A.active = true; o.main_("Tunggu" if a[0] != "paket" else "Hp", 1.0, 0); var j: Vector2 = u.cerita.jaring.get_point_position(u.cerita.jaring.get_closest_point(Vector2(z.P.x, z.P.z))); o.rotation.y = atan2(j.x - z.P.x, j.y - z.P.z); o.reset_physics_interpolation(); z.o = o
+		if ada and z.o == null: var a: Array = ORANG[id]; acak.seed = hash(id); var o := Orang.buat(Orang.warga(a[2], id), u.dunia.gabung, acak); acak.randomize(); add_child(o); z.P.y = u.dunia.tinggi_di(z.P.x, z.P.z, 1.0); o.global_position = z.P; o.A.active = true; o.main_("Tunggu" if a[0] != "paket" else "Hp", 1.0, 0); var j: Vector2 = u.cerita.jaring.get_point_position(u.cerita.jaring.get_closest_point(Vector2(z.P.x, z.P.z))); o.rotation.y = atan2(j.x - z.P.x, j.y - z.P.z); o.reset_physics_interpolation(); z.o = o
 		elif not ada and z.o and d > 45.0: z.o.queue_free(); z.o = null
 ## kotak kecil di atas layar: posisi balapan, sisa waktu, atau isi tas saat merampok
 class Papan extends Control:

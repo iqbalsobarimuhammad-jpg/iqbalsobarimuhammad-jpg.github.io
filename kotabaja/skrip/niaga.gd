@@ -84,7 +84,7 @@ func _periksa() -> void:
 		if d < 48.0 and k.buka and k.o == null: _penjaga(k)
 		elif k.o and (d > 60.0 or (not k.buka and d > 8.0)): k.o.queue_free(); k.o = null
 func _penjaga(k: Kios) -> void:
-	acak.seed = hash(k.id); var pr: bool = k.id in ["baju_c", "laundry_u", "kopi_t", "baju_t"]; var o := Orang.buat(Orang.warga(("rp_wanita" if pr else ["rp_pria1", "rp_pria2", "bapak"][acak.randi() % 3])), u.dunia.gabung, acak); k.o = o; k.g.add_child(o)
+	acak.seed = hash(k.id); var pr: bool = k.id in ["baju_c", "laundry_u", "kopi_t", "baju_t"]; var o := Orang.buat(Orang.warga(("rp_wanita" if pr else ["rp_pria1", "rp_pria2", "bapak"][acak.randi() % 3]), k.id), u.dunia.gabung, acak); k.o = o; k.g.add_child(o)
 	o.position = {"usaha": Vector3(.12, .13, .75), "baju": Vector3(.18, .13, -1.25), "pangkas": Vector3(.25, .13, .10)}[k.j]; o.rotation.y = PI / 2; o.A.active = true; o.luwes.active = true; o.main_("Diam", 1.0, 0); o.reset_physics_interpolation()
 ## kios yang bisa diajak bicara dari tempat pemain berdiri
 func dekat() -> Kios:

@@ -407,7 +407,7 @@ func _foto_bonceng(k: String) -> void:
 	utama.atur.mutu = 2; utama.terapkan(); utama.set_process(false); utama.kontrol.get_parent().visible = false; utama.pemain.visible = false; utama.pemain.set_physics_process(false); var c := Vector3(-14, .16, -52); var A := RandomNumberGenerator.new(); var i := 0
 	for j in ["bebek", "matic", "listrik", "sport"]:
 		for n in 2:
-			var m := Kendaraan.buat(j, utama.dunia.gabung, Color(.5, .06, .05)); utama.add_child(m); m.position = c + Vector3(n * 3.2, 0, i * 2.4); m.satu(false); var o := Orang.buat("rp_pemain", utama.dunia.gabung, A, true); m.gantung.add_child(o); o.rotation.y = PI / 2; o.setang(j, false, 0); m.gelinding(0, 0)
+			var m := Kendaraan.buat(j, utama.dunia.gabung, Color(.5, .06, .05)); utama.add_child(m); m.position = c + Vector3(n * 3.2, 0, i * 2.4); m.satu(false); var o := Orang.buat("pp_1", utama.dunia.gabung, A, true); m.gantung.add_child(o); o.rotation.y = PI / 2; o.setang(j, false, 0); m.gelinding(0, 0)
 			var b := Orang.buat("wanita2" if n == 0 else "bapak", utama.dunia.gabung, A, true); m.gantung.add_child(b); Cerita.dudukkan(b, m, n == 0)
 		i += 1
 	var km: Camera3D = utama.kamera; await tunggu(1.0); i = 0

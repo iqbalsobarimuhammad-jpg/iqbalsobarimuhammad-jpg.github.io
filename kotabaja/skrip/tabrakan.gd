@@ -33,11 +33,17 @@ func laju_(k: Kendaraan) -> Vector3:
 	return Vector3.ZERO
 ## kendaraan pemain (laju v) menabrak sesuatu; n menjauhi yang ditabrak. Hasil: [kecepatan saling mendekat, perubahan laju kita]
 func hantam(m: Kendaraan, v: Vector3, n: Vector3, lain: Object, titik: Vector3) -> Array:
-	var k := pemilik(lain); n = Vector3(n.x, 0, n.z).normalized(); var vn := -(v - (laju_(k) if k else Vector3.ZERO)).dot(n); if vn <= 0: return [0.0, 0.0]
+	var k := pemilik(lain); n = Vector3(n.x, 0, n.z).normalized(); if k and not k.dua and not m.dua: n = _sisi(k, n)
+	var vn := -(v - (laju_(k) if k else Vector3.ZERO)).dot(n); if vn <= 0: return [0.0, 0.0]
 	var m1 := massa(m) + ORANG * (1 + _penumpang(m).size()); if k == null: return [vn, vn * (1 + E)]
 	var m2 := massa(k) + (ORANG if _isi(k) else 0.0); var j := (1 + E) * vn / (1 / m1 + 1 / m2); if not m.dua: titik = (k.global_position + m.global_position) * .5
-	if vn > .8: dorong(k, -n * j / m2, titik, m2, vn)
+	if vn > .8: dorong(k, -n * j / m2, titik, m2, vn); u.hukum.diseruduk(k, vn, m1, m2)
 	return [vn, j / m1]
+## arah dorong antarmobil mengikuti sisi bodi yang kena; arah dari mesin fisika goyang waktu dua sudut bersentuhan
+func _sisi(k: Kendaraan, n: Vector3) -> Vector3:
+	for z in [k.global_basis.x, -k.global_basis.x, k.global_basis.z, -k.global_basis.z]:
+		var s := Vector3(z.x, 0, z.z).normalized(); if s.dot(n) > .75: return s
+	return n
 func dorong(k: Kendaraan, dv: Vector3, titik: Vector3, m2: float, vn := 9.0) -> void:
 	var r := titik - k.global_position; var pj: float = Kendaraan.PANJANG[k.jenis] * 2.0; var lb: float = float(Kendaraan.LEBAR.get(k.jenis, .35)) * 2.0; var w := clampf((r.cross(dv * m2)).y / (m2 * (pj * pj + lb * lb) / 12.0) * (.45 if not k.dua else 1.0), -2.6, 2.6); var q = _isi(k)   # ban ikut menahan putaran
 	if q:
