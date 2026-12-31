@@ -6,9 +6,9 @@ const SIFAT := {"nelayan": [9.5, 1.9, .55, [-1.05, .10], 35000, 9.5, "mesin_dies
 const NAMA := {"nelayan": "Perahu nelayan", "cepat": "Speedboat"}
 ## pangkalan: [nama, tempat berdiri nelayan, arah hadap (radian, 0 = ke +z), letak tiap perahu [x, z, arah]]
 const PANGKAL := {
-	"anyer": ["Nelayan Karang Senja", Vector2(-6494.0, 2640.9), -1.66, [["nelayan", -6531.0, 2640.0, 3.05], ["cepat", -6532.0, 2628.0, 3.05]]],
+	"anyer": ["Nelayan Karang Senja", Vector2(-6494.0, 2637.4), -1.66, [["nelayan", -6531.0, 2640.0, 3.05], ["cepat", -6532.0, 2628.0, 3.05]]],
 	"merak": ["Nelayan Merak", Vector2(-1765.5, -2346.0), -1.57, [["nelayan", -1784.0, -2349.0, 3.05], ["cepat", -1783.0, -2340.0, 3.05]]],
-	"karang": ["Nelayan Karang", Vector2(-6143.0, 1657.0), 3.14, [["nelayan", -6146.0, 1643.0, 1.62], ["cepat", -6154.0, 1640.0, 1.62]]]}
+	"karang": ["Nelayan Karang", Vector2(-6136.6, 1657.4), 3.14, [["nelayan", -6146.0, 1643.0, 1.62], ["cepat", -6154.0, 1640.0, 1.62]]]}
 const IKAN := [["Kembung", 9000, 22000], ["Tongkol", 18000, 42000], ["Kerapu", 45000, 90000], ["Kakap merah", 60000, 130000]]
 class Kapal:
 	var j := ""; var g: Node3D; var m: MeshInstance3D; var laju := 0.0; var belok := 0.0; var arah := 0.0; var asal := Vector3.ZERO; var sewa := -99.0; var goyang := 0.0; var angguk := 0.0; var id := ""

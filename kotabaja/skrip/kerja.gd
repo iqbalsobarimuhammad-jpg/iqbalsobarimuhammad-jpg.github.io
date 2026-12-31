@@ -23,12 +23,16 @@ func mulai(id: String, lebih: bool) -> void:
 	if not _rencana(j): S.bubar("\"Enggak jadi, jalannya ditutup. Besok lagi, ya.\""); u.terangkan(); return
 	var p: Pemain = u.pemain; var asal := p.motor; if asal: u.cerita._taruh(p.global_position, p.arah)
 	var P: Vector3 = S.K[id].P; var a := Vector2(P.x, P.z); var J: AStar2D = u.cerita.jaring; var c := J.get_closest_position_in_segment(a); var r: PackedVector2Array = S.D.lintas; var i := 0; while i < r.size() - 2 and r[i + 1].distance_to(c) < 9.0: i += 1
-	var t := (r[i + 1] - c).normalized(); var q := c + Vector2(t.y, -t.x) * 1.9 + t * 3.0; var h := atan2(-t.y, t.x)
+	var t := (r[i + 1] - c).normalized(); var q := c + Vector2(t.y, -t.x) * 1.9 + t * 3.0; var dkt := 9.0
+	for l: Curve3D in u.lalu.rute:   # berdiri di lajur lalu lintas yang searah, bukan di garis tengah jalan
+		var of := l.get_closest_offset(Vector3(q.x, 0, q.y)); var z := l.sample_baked(of); var e := l.sample_baked(of + 2.0) - z; var jr := Vector2(z.x, z.z).distance_to(q)
+		if jr < dkt and Vector2(e.x, e.z).normalized().dot(t) > .8: dkt = jr; q = Vector2(z.x, z.z)
+	var h := atan2(-t.y, t.x)
 	k = Kendaraan.buat(KENDARAAN[j][0], u.dunia.gabung, KENDARAAN[j][1]); u.add_child(k); k.warna_dua(Color(.75, .06, .05) if j == "ambulans" else Color(.90, .72, .10)); k.set_meta("dinas", true); k.bensin = 100.0; k.beban = .9 if lebih else (.25 if j == "truk" else (-.55 if j == "ambulans" else 0.0)); k.global_position = Vector3(q.x, u.dunia.tinggi_di(q.x, q.y, 1.0), q.y); k.rotation.y = h; k.keras(true); k.reset_physics_interpolation(); u.parkir.append(k); if j == "ambulans": _ambulans()
 	var kn := Vector2(-t.y, t.x); p.taruh(Vector3(q.x + kn.x * 2.1, k.global_position.y + .1, q.y + kn.y * 2.1), h); u.yaw = h - PI / 2; u._yaw = u.yaw; u._diam_kamera = 0; u.pusat_kamera = p.global_position + Vector3(0, 1.5, 0); p.naik(k); _jauh = 0; _oceh = 16.0; S.tahap = "jalan"; _tunggu = 0
 	match j:
 		"angkot": u.pesan("Berhenti di dekat orang yang melambai. Kalau ada yang bilang kiri, minggir.", 6); _angkot_tuju()
-		"truk": S._ke(S.D.P, "Antar ke " + S.D.nama); u.pesan("Antar muatan ke %s. Jangan sampai terbentur." % S.D.nama, 6)
+		"truk": S._ke(S.D.P, S.D.nama); u.pesan("Antar muatan ke %s. Jangan sampai terbentur." % S.D.nama, 6)
 		"ambulans": _panggilan()
 	await u.terangkan()
 func _ambulans() -> void:
@@ -36,7 +40,7 @@ func _ambulans() -> void:
 	for i in 2:
 		var m := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(.20, .13, .52); var w := StandardMaterial3D.new(); w.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; w.albedo_color = Color(1, .08, .05) if i else Color(.12, .32, 1); b.material = w; m.mesh = b; m.position = Vector3(.45, T + .05, .30 if i else -.30); k.gantung.add_child(m); lampu.append(m)
 	for s: int in [1, -1]:
-		var l := Label3D.new(); l.text = "AMBULANS"; l.font_size = 64; l.pixel_size = .0042; l.modulate = Color(.72, .04, .04); l.outline_size = 0; l.position = Vector3(-.45, .78, s * (float(Kendaraan.LEBAR[k.jenis]) + .02)); l.rotation.y = 0.0 if s > 0 else PI; l.double_sided = false; k.gantung.add_child(l)
+		var l := Label3D.new(); l.text = "AMBULANS"; l.font_size = 64; l.pixel_size = .0042; l.modulate = Color(.72, .04, .04); l.outline_size = 0; l.position = Vector3(-.40, .74, s * (float(Kendaraan.LEBAR[k.jenis]) + .10)); l.rotation.y = 0.0 if s > 0 else PI; l.double_sided = false; k.gantung.add_child(l)
 ## rute dan isinya; false kalau tidak ketemu jalan yang pantas
 func _rencana(j: String) -> bool:
 	var D: Dictionary = S.D; var a := Vector2(S.K[D.id].P.x, S.K[D.id].P.z); var A: Cerita = u.cerita
@@ -62,7 +66,7 @@ func _tebar(r: PackedVector2Array) -> bool:   # calon penumpang di trotoar sepan
 	var m := c.get_baked_length(); penumpang = []; var s := 110.0
 	while s < m - 420.0:
 		var q = _tepi_di(c, s); var e := minf(s + S.acak.randf_range(260, 620), m - 60.0); var t = _tepi_di(c, e)
-		if q != null and t != null: penumpang.append({"s": s, "e": e, "P": q, "Q": t, "n": S.acak.randi_range(1, 3), "st": "tunggu", "o": null, "nama": NAMA[(penumpang.size() + S.D.id.length()) % NAMA.size()], "sekolah": false})
+		if q != null and t != null: penumpang.append({"s": s, "e": e, "P": q, "Q": t, "n": S.acak.randi_range(2, 3), "st": "tunggu", "o": null, "nama": NAMA[(penumpang.size() + S.D.id.length()) % NAMA.size()], "sekolah": false})
 		s += S.acak.randf_range(150, 240)
 	if penumpang.size() < 6: return false
 	penumpang[2 + S.acak.randi() % 3].sekolah = true; S.D.merge({"c": c, "m": m, "s": 0.0, "dapat": 0, "muat": 0}); return true
@@ -83,7 +87,7 @@ func _angkot_berikut() -> Array:   # [penumpang, titik, "naik"/"turun"] yang pal
 	return b
 func _angkot_tuju() -> void:
 	var b := _angkot_berikut(); if b.is_empty(): S.D["ujung"] = true; S._ke(S._tinggi(Vector2(S.K[S.D.id].P.x, S.K[S.D.id].P.z)), "Pangkalan"); return
-	S._ke(S._tinggi(b[1]), b[0].nama + (" mau naik" if b[2] == "naik" else " turun")); S.D["b"] = b
+	S._ke(S._tinggi(b[1]), b[0].nama if b[2] == "naik" else "tempat turun " + b[0].nama); S.D["b"] = b
 func _angkot(dt: float) -> void:
 	var D: Dictionary = S.D; var p: Pemain = u.pemain; _maju_s(); S.judul = "Penumpang %d dari 11" % D.muat; S.isi = "%s   setoran %s" % [Layan.rp(D.dapat), Layan.rp(SETORAN)]; S.bagian = clampf(D.s / D.m, 0, 1)
 	for x in penumpang:
@@ -95,7 +99,7 @@ func _angkot(dt: float) -> void:
 	if b[2] == "turun" and not x.has("bilang") and D.s > s0 - 70.0: x["bilang"] = true; u.tarikan.ucap(x.nama, "Kiri, Bang! Depan situ, ya.")
 	if D.s > s0 + 48.0:   # kelewatan
 		if b[2] == "naik": x.st = "lewat"; _pergi(x)
-		else: x.st = "selesai"; D.muat -= x.n; D.dapat += 2500 * x.n; u.cerita.ubah("nama", -1); u.tarikan.ucap(x.nama, "Kiri dari tadi, Bang! Kelewatan jauh ini. Bayarnya separuh!")
+		else: x.st = "selesai"; D.muat -= x.n; D.dapat += 3000 * x.n; u.cerita.ubah("nama", -1); u.tarikan.ucap(x.nama, "Kiri dari tadi, Bang! Kelewatan jauh ini. Bayarnya separuh!")
 		_angkot_tuju(); return
 	if not _di_tuju(11.0) or p.motor != k or p.urusan != "" or absf(p.laju) > 1.2: _tunggu = 0; return
 	if b[2] == "naik":
@@ -107,7 +111,7 @@ func _angkot(dt: float) -> void:
 	else:
 		D.muat -= x.n; x.st = "selesai"; var o := _orang(b[1]); o.global_position = _pintu(); o.main_("Diam", 1.0, 0); _nanti(o); u._bunyi("klik", .6)
 		if x.sekolah: x.sekolah = false; p.laju = 0; u.pilihan(x.nama, "\"Bang, uangku tinggal dua ribu. Buat besok sekolah.\"", [["Simpan saja uangnya", func(): u.cerita.ubah("nama", 3); u.pesan("Dia turun sambil lari kecil, lalu melambai.", 4)], ["Dua ribu juga jadi", func(): D.dapat += 2000], ["Suruh bayar penuh", func(): D.dapat += 6000; u.cerita.ubah("nama", -3); u.pesan("Penumpang lain mendadak diam semua.", 4)]])
-		else: D.dapat += 7000 * x.n
+		else: D.dapat += 8000 * x.n
 		_angkot_tuju()
 	_tunggu = 0
 func _angkot_setor() -> void:
@@ -138,14 +142,14 @@ func _cari_pasien() -> bool:
 		D["lintas"] = r; D["m"] = m; D["b"] = b; return true
 	return false
 func _panggilan() -> void:
-	var D: Dictionary = S.D; var z: Array = D.L[D.n % D.L.size()]; D["z"] = z; D["darah"] = 100.0; D["laju"] = 100.0 / (D.m * 2.0 / 9.5 + 48.0); D["angkut"] = false; sirine = true; suara.play(); S._ke(S._tinggi(D.b), "Jemput " + z[0])
-	if D.n == 1 and not D.has("pejabat"): D["pejabat"] = true; u.pilihan("Radio ambulans", "Dua panggilan masuk bareng. %s: %s Yang satu lagi keponakan Pak Kadis, keseleo waktu golf. Ajudannya bilang ada uang bensin %s." % [z[0], z[1], Layan.rp(300000)], [["Jemput " + z[0], func(): u.cerita.ubah("nama", 4); u.pesan("Ajudannya menutup telepon tanpa salam.", 4)], ["Jemput keponakan Pak Kadis", func(): D.z = ["Keponakan Pak Kadis", ""]; D.upah += 300000; D.laju *= .5; D["titip"] = true; u.cerita.ubah("koneksi", 2); u.cerita.ubah("jahat", 3); u.cerita.ubah("nama", -4); S._ke(S.tuju, "Jemput keponakan Pak Kadis"); u.pesan("%s dititipkan ke mobil bak tetangganya." % z[0], 5)]])
+	var D: Dictionary = S.D; var z: Array = D.L[D.n % D.L.size()]; D["z"] = z; D["darah"] = 100.0; D["laju"] = 100.0 / (D.m * 2.0 / 9.5 + 48.0); D["angkut"] = false; sirine = true; suara.play(); S._ke(S._tinggi(D.b), z[0])
+	if D.n == 1 and not D.has("pejabat"): D["pejabat"] = true; u.pilihan("Radio ambulans", "Dua panggilan masuk bareng. %s: %s Yang satu lagi keponakan Pak Kadis, keseleo waktu golf. Ajudannya bilang ada uang bensin %s." % [z[0], z[1], Layan.rp(300000)], [["Jemput " + z[0], func(): u.cerita.ubah("nama", 4); u.pesan("Ajudannya menutup telepon tanpa salam.", 4)], ["Jemput keponakan Pak Kadis", func(): D.z = ["Keponakan Pak Kadis", ""]; D.upah += 300000; D.laju *= .5; D["titip"] = true; u.cerita.ubah("koneksi", 2); u.cerita.ubah("jahat", 3); u.cerita.ubah("nama", -4); S._ke(S.tuju, "keponakan Pak Kadis"); u.pesan("%s dititipkan ke mobil bak tetangganya." % z[0], 5)]])
 	else: u.pesan("Panggilan %d dari 3. %s: %s" % [D.n + 1, z[0], z[1]], 6)
 func _pasien(dt: float) -> void:
 	var D: Dictionary = S.D; var p: Pemain = u.pemain; S.judul = "Kondisi %s" % D.z[0]; S.isi = "Bawa ke klinik" if D.angkut else "Jemput pasiennya"; S.bagian = clampf(D.darah / 100.0, 0, 1); D.darah -= D.laju * dt
 	if D.darah <= 0: _habis("Keburu dibawa tetangga pakai mobil bak. Untung masih tertolong." if not D.angkut else "Kondisinya turun. Ambulans lain mengambil alih di jalan."); return
 	if not D.angkut and S.orang == null and Vector2(p.global_position.x, p.global_position.z).distance_to(D.b) < 130.0:
-		var o := _orang(D.b); S.orang = o; o.main_("Diam", 1.0, 0); o.akar.rotation.x = -PI / 2; o.akar.position.y = .12; jalan_ = _orang(D.b + Vector2(1.1, .3)); jalan_.main_("Tunggu", 1.0, 0)
+		var o := _orang(D.b); S.orang = o; o.main_("Diam", 1.0, 0); o.akar.rotation.x = -PI / 2; o.akar.position.y = .27; _tandu(o); jalan_ = _orang(D.b + Vector2(1.1, .3)); jalan_.main_("Tunggu", 1.0, 0)
 	if not _di_tuju(12.0) or p.motor != k or p.urusan != "" or absf(p.laju) > 1.2: _tunggu = 0; return
 	_tunggu += dt; p.gas = 0; p.rem_ = 0; p.laju = 0; S.isi = "Angkat ke tandu" if not D.angkut else "Turunkan pasien"; if _tunggu < 2.6: return
 	_tunggu = 0
@@ -166,6 +170,13 @@ func _di_tuju(r: float) -> bool: return S.tuju != null and Vector2(u.pemain.glob
 func _orang(q: Vector2) -> Orang:
 	var o := Orang.buat(Orang.warga(["rp_pria1", "rp_wanita", "bapak", "wanita2", "rp_pria2"][S.acak.randi() % 5]), u.dunia.gabung, S.acak); add_child(o); o.global_position = S._tinggi(q); o.A.active = true; var a: Vector3 = u.pemain.global_position; o.rotation.y = atan2(a.x - q.x, a.z - q.y); o.reset_physics_interpolation(); return o
 func _langkah(o: Orang, g: Vector3, dt: float) -> void: var a := g.normalized(); var q := o.global_position + a * 2.4 * dt; q.y = u.dunia.tinggi_di(q.x, q.z, q.y + .3); o.global_position = q; o.rotation.y = lerp_angle(o.rotation.y, atan2(a.x, a.z), 1 - exp(-dt * 8)); o.jalan(2.3)
+## pasien dibaringkan di tandu dan diselimuti sampai dada; ikut hilang bersama pasiennya
+func _tandu(o: Orang) -> void:
+	for x: Array in [[Vector3(.56, .05, 1.95), Vector3(0, .15, -.88), Color(.86, .30, .05)], [Vector3(.05, .05, 2.35), Vector3(.30, .15, -.88), Color(.70, .71, .73)], [Vector3(.05, .05, 2.35), Vector3(-.30, .15, -.88), Color(.70, .71, .73)], [Vector3(.60, .10, .05), Vector3(0, .07, -.25), Color(.15, .15, .16)], [Vector3(.60, .10, .05), Vector3(0, .07, -1.50), Color(.15, .15, .16)], [Vector3(.40, .07, .28), Vector3(0, .20, -1.66), Color(.92, .93, .95)], [Vector3.ZERO, Vector3(0, .20, -.62), Color(.78, .86, .90)]]:
+		var m := MeshInstance3D.new(); var w := StandardMaterial3D.new(); w.albedo_color = x[2]; w.roughness = .85
+		if x[0] == Vector3.ZERO: var c := CapsuleMesh.new(); c.radius = .30; c.height = 1.50; m.mesh = c; m.rotation.x = PI / 2; m.scale = Vector3(1.14, 1, .74)
+		else: var b := BoxMesh.new(); b.size = x[0]; m.mesh = b
+		m.material_override = w; m.position = x[1]; o.add_child(m)
 func _pintu() -> Vector3: var kiri: Vector3 = u.pemain.depan().rotated(Vector3.UP, PI / 2) * (float(Kendaraan.LEBAR[k.jenis]) + .8); var P := k.global_position + kiri; P.y = u.dunia.tinggi_di(P.x, P.z, P.y + .3); return P
 func _nanti(o: Orang) -> void: get_tree().create_timer(18).timeout.connect(func(): if is_instance_valid(o): o.queue_free())
 func _hapus(x: Dictionary) -> void:

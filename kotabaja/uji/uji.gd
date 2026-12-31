@@ -145,7 +145,7 @@ func _jalan_panjang(p: Pemain) -> void:
 	z = lok.call(27, 27); p.taruh(Vector3(z.x, 0, z.y), 0)
 	for i in 60 * 13: _arah_ke(p, lok.call(27, 9)); await get_tree().physics_frame
 	q = Vector2(p.global_position.x, p.global_position.z) - pm; cek("masjid: gerbang bisa dilewati", q.dot(w) < 11, q.dot(w)); p.masukan = Vector2.ZERO
-	for b in [Vector3(1400, 0, 400), Vector3(700, 0, 100), Vector3(700, 0, 700), Vector3(3480, 0, 1812), Vector3(-2600, 0, -1500), Vector3(-3900, 0, -6000), Vector3(-5130, 0, -8500), Vector3(2300, 0, 700)]: p.taruh(b, 0); await tunggu(.2); var e := Vector2(p.global_position.x, p.global_position.z); cek("batas wilayah koridor", utama.dunia.batas(e).distance_to(e) < .1 and e.distance_to(Vector2(b.x, b.z)) > 50, e)
+	for b in [Vector3(1400, 0, 400), Vector3(700, 0, 100), Vector3(700, 0, 700), Vector3(3480, 0, 1812), Vector3(-2600, 0, -1500), Vector3(-3900, 0, -6000), Vector3(-5130, 0, -8500), Vector3(2300, 0, 700)]: p.taruh(b, 0); await tunggu(.2); var e := Vector2(p.global_position.x, p.global_position.z); cek("batas wilayah koridor", (utama.dunia.laut_(b.x, b.z).x > 0 and utama.dunia.laut_(b.x, b.z).y > 24 and p.berenang) or utama.dunia.batas(e).distance_to(e) < .1 and e.distance_to(Vector2(b.x, b.z)) > 50, e)
 	var orang := 0; p.taruh(Vector3(800, 0, 432), 0); await tunggu(6); for o in utama.pejalan.O: if not o.diam and o.o.visible and o.o.position.distance_to(p.global_position) < 125: orang += 1
 	cek("pejalan ikut pemain", orang >= 8, orang)
 ## beban gambar per kelompok di sudut awal: sembunyikan satu-satu lalu catat selisihnya
@@ -185,8 +185,8 @@ func _sentuh() -> void:
 	for x in 2: await jari(0, u * Vector2(200, 560), true)
 	await geser(0, u * Vector2(200, 470), Vector2(0, -90)); cek("tekan ganda tetap jadi stik", k.stik.y < -.9, k.stik); await jari(0, u * Vector2(200, 470), false); await tunggu(.5)
 	await jari(3, u * k.tombol.atur[0], true); await jari(3, u * k.tombol.atur[0], false); cek("menu terbuka", utama.panel.visible); var B: Array = utama.panel.find_children("*", "Button", true, false); var m0: int = utama.atur.mutu
-	for x in [true, false]: await jari(0, u * B[0].get_global_rect().get_center(), x)
-	cek("tombol grafik ringan", utama.atur.mutu == 0, B[0].text); for x in [true, false]: await jari(0, u * B[1].get_global_rect().get_center(), x)
+	for x in [true, false]: await jari(0, u * B[1].get_global_rect().get_center(), x)
+	cek("tombol grafik ringan", utama.atur.mutu == 0, B[1].text); for x in [true, false]: await jari(0, u * B[2].get_global_rect().get_center(), x)
 	cek("tombol grafik sedang", utama.atur.mutu == 1); utama.atur.mutu = m0; utama.terapkan(); for x in [true, false]: await jari(0, u * B[-1].get_global_rect().get_center(), x)
 	cek("menu tertutup", not utama.panel.visible and k.stik == Vector2.ZERO); k.set_process(false); p.masukan = Vector2.ZERO
 func _dekat(k: String) -> void:
@@ -263,18 +263,22 @@ func _uji_gedung(L: Array) -> void:
 					await get_tree().physics_frame; var s := d.setempat(n, p.global_position); bawah = minf(bawah, p.global_position.y); var v := Vector2(p.global_position.x - lalu.x, p.global_position.z - lalu.z).length() * 60.0; lalu = p.global_position
 					if s.y < 6: cepat = maxf(cepat, v)
 					if s.y > 34 and s.y < 43: lambat = minf(lambat, v)
-				var s2 := d.setempat(n, p.global_position); cek("laut di x=%d menahan dan melambatkan" % x, s2.y < 47.2 and s2.y > 38 and lambat < cepat * .7 and bawah > -2.7, [s2, cepat, lambat, bawah])
-				for i in 60 * 30:
+				var s2 := d.setempat(n, p.global_position); cek("laut di x=%d: langkah berat lalu berenang" % x, s2.y > 47 and p.berenang and lambat < cepat * .7 and bawah > -3.4, [s2, cepat, lambat, bawah, p.berenang])
+				for i in 60 * 50:
 					var z := ke(n, x, -8, 0); _arah_ke(p, Vector2(z.x, z.z)); await get_tree().physics_frame
 					if d.setempat(n, p.global_position).y < -6: break
 				p.masukan = Vector2.ZERO; p.lari = false; cek("naik lagi ke pasir", d.setempat(n, p.global_position).y < -5 and p.global_position.y > -.8, p.global_position.y)
-		if n == "pelabuhan":   # tanggul menahan orang dan motor supaya tidak jatuh ke laut; kapal lain berlayar; mobil bisa masuk kapal
+		if n == "pelabuhan":   # orang bisa melompat ke laut dan naik lagi; kapal lain berlayar; mobil bisa masuk kapal
 			for x in [-60.0, 30.0, 80.0]:
 				p.taruh(ke(n, x, -34 if x > 17 else -56, .03), 0); p.lari = true
 				for i in 420:
 					var z := ke(n, x, 60, 0); _arah_ke(p, Vector2(z.x, z.z)); if i % 50 == 5: p.lompat()
 					await get_tree().physics_frame
-				var q := d.setempat(n, p.global_position); cek("tanggul menahan di x %d" % x, q.y < (-19.0 if x > 17 else -42.0), q)
+				var q := d.setempat(n, p.global_position); var dl := p.global_position.y; cek("dermaga x %d: %s" % [x, "melompat ke laut lalu berenang, tidak tembus lambung kapal" if x > 17 else "pagar halaman menahan"], p.berenang and dl > -3.0 and q.y < 0 if x > 17 else q.y < -42.0, [q, dl, p.berenang])
+				for i in 60 * 40:
+					var z := ke(n, x, -34 if x > 17 else -56, 0); _arah_ke(p, Vector2(z.x, z.z)); await get_tree().physics_frame
+					if not p.berenang and d.setempat(n, p.global_position).y < (-24.0 if x > 17 else -44.0): break
+				cek("dermaga x %d: bisa naik lagi ke darat" % x, not p.berenang and p.global_position.y > -.3, [d.setempat(n, p.global_position), p.global_position.y])
 			p.masukan = Vector2.ZERO; p.lari = false; var kj := Kendaraan.buat("mpv", d.gabung, Color.RED); utama.add_child(kj); var a0 := ke(n, 53, -44, 0); kj.position = a0; kj.rotation.y = deg_to_rad(d.D.tempat[n].a + 90); p.taruh(a0 + Vector3(2, 0, 0), 0); p.naik(kj); for i in 400: await get_tree().physics_frame; if p.motor and p.urusan == "": break
 			for i in 60 * 14: var z := ke(n, 53, 40, 0) - p.global_position; var bd := wrapf(atan2(-z.z, z.x) - p.arah, -PI, PI); p.masukan = Vector2(clampf(-bd * 2.6, -1, 1), 0); p.gas = 1.0 if p.laju < 6 else 0.0; await get_tree().physics_frame; if d.setempat(n, p.global_position).y > 5: break
 			var q2 := d.setempat(n, p.global_position); p.gas = 0; p.rem_ = 1; await tunggu(1.5); cek("mobil masuk geladak kapal", p.motor != null and q2.y > 4 and absf(p.global_position.y - 1.15) < .15, [q2, p.global_position.y, p.motor != null])

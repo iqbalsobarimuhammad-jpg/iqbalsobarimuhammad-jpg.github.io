@@ -146,7 +146,11 @@ func _tembak(x: Unit, dt: float, P: Vector3, dekat_ := 2.5) -> bool:   # tiga bi
 	if o.has_meta("pistol"): o.get_meta("pistol").visible = o.luwes.bidik > .5
 	if lihat_ and x.blok: o.rotation.y = lerp_angle(o.rotation.y, atan2(g.x, g.z), 1 - exp(-dt * 9))
 	var dulu_ := x.runduk; x.runduk = lihat_ and x.tembak > .5 and u.kelahi.pukul_terakhir < 6.0 and u.kelahi.api() and U.any(func(z): return z.k.position.distance_to(o.global_position) < 3.4)   # dibalas tembak: merunduk di balik mobil di antara tembakan
-	if x.runduk: o.tambahan(); o.main_("x/Jongkok", 1.0, .2); o.luwes.bidik = 0.0
+	if x.runduk:
+		o.tambahan(); o.main_("x/Jongkok", 1.0, .2); o.luwes.bidik = 0.0
+		for z in U:   # tangan dan lutut jangan menembus badan mobil
+			var L: Vector3 = z.k.to_local(o.global_position); var rapat: float = float(Kendaraan.LEBAR.get(z.k.jenis, .35)) + .75
+			if absf(L.x) < float(Kendaraan.PANJANG[z.k.jenis]) + .4 and absf(L.z) < rapat: L.z = move_toward(L.z, rapat * (1.0 if L.z >= 0 else -1.0), dt * 1.6); var g_: Vector3 = z.k.to_global(L); o.global_position = Vector3(g_.x, o.global_position.y, g_.z)
 	elif dulu_: o.main_("Diam", 1.0, .2)
 	if lihat_ and x.tembak <= 0 and o.luwes.bidik > .9:
 		x.tembak = randf_range(.55, 1.1) if ks else randf_range(1.3, 2.2); letus += 1; var a := o.global_position + Vector3(0, 1.4, 0) + g / j * .6; var kena_: bool = randf() < clampf((.70 if ks else .62) - j * .014 - absf(p.laju) * .05, .10, .6) * u.lindung.bocor(o.global_position); var b := P + Vector3(0, 1.1, 0) + (Vector3.ZERO if kena_ else Vector3(randf_range(-1, 1), randf_range(-.2, .9), randf_range(-1, 1)).normalized() * .9); u.kelahi.letusan(a, b); if kena_: u.kelahi.kena((8.0 if ks else 9.0) if p.motor == null or p.motor.dua else 4.0, a)

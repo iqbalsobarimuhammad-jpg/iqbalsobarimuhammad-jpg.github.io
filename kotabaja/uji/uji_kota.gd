@@ -628,6 +628,7 @@ func perahu() -> void:   # sewa, jalan, tepi, turun, bawa kabur, mancing, jual
 	u.pindah(Vector3(A.x - 1.2, 0, A.y), 0); await t.tunggu(1.0); var w := int(u.cerita.V.uang); var ik := int(u.cerita.V.ikan); L.jual(); t.cek("ikan terjual", int(u.cerita.V.uang) == w + ik and int(u.cerita.V.ikan) == 0)
 	u.hukum.aktif = true; var c: Laut.Kapal = L.K[1]; L._curi(c); await t.tunggu(1.0); t.cek("bawa kabur dicatat polisi", int(u.cerita.V.jahat) > 0 and L.di == c, [u.cerita.V.jahat, u.hukum.bintang]); u.hukum.bersihkan(); u.hukum.aktif = false; u.kontrol.set_process(false); p.gas = 1; await t.tunggu(5.0); await jepret("speedboat"); t.cek("speedboat kencang", c.laju > 12.0, c.laju); p.gas = 0; L.turun(true); t.cek("lompat ke laut", p.berenang, p.global_position); await t.tunggu(1.0); u.kontrol.set_process(true)
 func laut_foto() -> void:
+	RenderingServer.render_loop_enabled = foto == ""
 	var p: Pemain = u.pemain; var L: Laut = u.laut; u.lalu.atur(0); u.nasib.beku = true; var J := {"laut_nelayan": [0, -6620.0, 2640.0, 2.2], "laut_cepat": [1, -6640.0, 2600.0, 4.2], "laut_mancing": [0, -6610.0, 2640.0, 3.6]}
 	var S := hanya.duplicate() if hanya.size() else ["laut_renang", "laut_apung"] + J.keys() + ["pangkal_merak", "pangkal_karang", "pangkal_anyer"]
 	for n: String in S:
@@ -742,3 +743,22 @@ func grafik() -> void:
 	t.cek("langsung berat lagi: tidak bolak-balik", H.tingkat == 4, H.tingkat); u._ubah_atur("mutu"); t.cek("ganti setelan: mulai dari awal", H.tingkat == 0 and u.mutu == 2, [H.tingkat, u.mutu]); H.aktif = false; H.set_process(true)
 	u.panel.visible = true; await t.tunggu(.4); t.cek("panel setelan muat di layar", u.panel.get_global_rect().size.y < u.panel.get_viewport_rect().size.y, u.panel.get_global_rect().size); if _perlu(["grafik_panel"]): await jepret("grafik_panel")
 	u.panel.visible = false
+## foto saja: langsung ditempatkan, tanpa menunggu permainannya berjalan
+func paket_foto() -> void:
+	RenderingServer.render_loop_enabled = foto == ""
+	var S: Sampingan = u.sampingan; var H: Heli = u.heli; var p: Pemain = u.pemain; u.nasib.beku = true; u.hukum.aktif = false; u.lalu.atur(8); u.atur.info = false; u.atur.malam = false; u.terapkan()
+	for id: String in {"angkot_c": "angkot_kerja", "ambulans_c": "ambulans2", "truk_k": "truk_kerja"}:
+		var n: String = {"angkot_c": "angkot_kerja", "ambulans_c": "ambulans2", "truk_k": "truk_kerja"}[id]; if not _perlu([n]): continue
+		p.taruh(S.K[id].P + Vector3(1.4, 0, 0), 0); await t.tunggu(.2); if n == "angkot_kerja": S._hadirkan(); await jepret("juragan")
+		print("mulai kerja ", Time.get_ticks_msec() / 1000); await u.kerja.mulai(id, false); print("sudah ", Time.get_ticks_msec() / 1000); for z in 30: await t.tunggu(.15); if p.motor and p.urusan == "": break
+		u.yaw = p.arah + .95; u.pitch = -.14; u._diam_kamera = -99; await t.tunggu(.4); await jepret(n)
+		if n == "ambulans2": await _ke_tuju(); await t.tunggu(.3); u.yaw = p.arah - PI / 2 - .5; u._diam_kamera = -99; await t.tunggu(.4); await jepret("ambulans_pasien")
+		if n == "angkot_kerja": S.D.s = S.D.b[0].s - 5.0; await _ke_tuju(); await t.tunggu(.2); await jepret("angkot_naik")
+		S.bubar(); if p.motor: p.motor.remove_meta("curian"); u.cerita._taruh(p.global_position, 0)
+	if _perlu(["heli_siang", "heli_malam"]):
+		u.kelahi.aktif = false; p.taruh(Vector3(30, 0, -36), 0); H.datang(); u.hukum.bintang = 5; u.hukum._isi = 1e6; H._tembak = 99.0; H.g.position = p.global_position + Vector3(17, 11, 8); H.v = Vector3.ZERO; H.g.reset_physics_interpolation(); await t.tunggu(.3); await _bidik_heli("heli_siang", 1.0)
+		u.atur.malam = true; u.terapkan(); H.g.position = p.global_position + Vector3(44, 26, 30); H.v = Vector3.ZERO; H.g.reset_physics_interpolation(); await t.tunggu(1.6); await _bidik_heli("heli_malam", 0.0)
+	if _perlu(["panel_grafik"]): u.panel.visible = true; await t.tunggu(.2); await jepret("panel_grafik"); u.panel.visible = false
+	if _perlu(["polisi_runduk"]): await _lin_polisi(p.global_position)
+	u.kelahi.aktif = true
+	for n: String in ["smg", "laras", "kayu"]: if _perlu(["senjata_" + n]): u.kelahi.beri(n, 50); u.kelahi.pakai = n; u.kelahi._pasang(); u.kelahi.bidik = 4.0; await t.tunggu(.5); await sisi("senjata_" + n)

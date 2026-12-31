@@ -5,6 +5,7 @@ var kumpulan := {}
 var cat_mobil := [Color(.86, .87, .88), Color(.62, .64, .66), Color(.035, .037, .04), Color(.16, .17, .18), Color(.30, .035, .035), Color(.045, .09, .20), Color(.75, .72, .64), Color(.86, .87, .88), Color(.42, .30, .20)]
 # nama: [warna, metal, kasar, pancar, bening]
 const DASAR := {
+	"badan": [Color(.035, .06, .15), .25, .26], "gelap": [Color(.012, .018, .026), 0.0, .08], "bambu": [Color(.52, .37, .15), 0.0, .55],
 	"velg_g": [Color(.030, .030, .033), .5, .36], "alur": [Color(.004, .004, .004), 0.0, .95], "cakram": [Color(.36, .37, .38), .9, .34], "per": [Color(.60, .05, .025), .2, .35], "rantai": [Color(.17, .16, .145), .85, .45], "karet": [Color(.017, .017, .017), 0.0, .9], "cermin": [Color(.62, .68, .74), 1.0, .06],
 	"kaliper": [Color(.52, .085, .035), .3, .36], "mesin_t": [Color(.29, .29, .295), .8, .42], "tembaga": [Color(.30, .175, .095), .85, .4], "reflektor": [Color(.6, .025, .015), 0.0, .25], "layar": [Color(.05, .13, .17), 0.0, .1], "emas_g": [Color(.50, .28, .05), .8, .32],
 	"kaca": [Color(.015, .018, .022), 0.0, .05], "plastik": [Color(.028, .028, .03), 0.0, .62], "krom": [Color(.72, .73, .75), 1.0, .2], "velg": [Color(.45, .46, .48), .9, .36], "ban": [Color(.022, .022, .024), 0.0, .88],

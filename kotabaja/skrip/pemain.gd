@@ -22,7 +22,7 @@ func ganti_orang(j: String) -> void:
 func tanah(x: float, z: float) -> float: return dunia.tinggi_di(x, z, y)
 func taruh(p: Vector3, h: float) -> void:
 	if dunia.petak.get(Vector2i(floori(p.x / dunia.U), floori(p.z / dunia.U))) == null or global_position.distance_to(p) > 150.0: dunia.siapkan(Vector2(p.x, p.z), 200.0)
-	berenang = false; _panjat = []; _sah = Vector2(p.x, p.z); global_position = p; y = p.y; y = tanah(p.x, p.z); global_position.y = y; arah = h; hadap = h + PI / 2; dorong = 0; velocity = Vector3.ZERO; orang.rotation.y = (PI / 2 if motor else hadap); reset_physics_interpolation()
+	berenang = false; _panjat = []; _sah = utama.dunia.batas(Vector2(p.x, p.z)); global_position = p; y = p.y; y = tanah(p.x, p.z); global_position.y = y; arah = h; hadap = h + PI / 2; dorong = 0; velocity = Vector3.ZERO; orang.rotation.y = (PI / 2 if motor else hadap); reset_physics_interpolation()
 func depan() -> Vector3: return Vector3(cos(arah), 0, -sin(arah))
 func _physics_process(dt: float) -> void:
 	match urusan:
