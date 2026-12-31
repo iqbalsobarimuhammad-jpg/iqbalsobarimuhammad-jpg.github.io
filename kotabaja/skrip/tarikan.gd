@@ -1,7 +1,7 @@
 class_name Tarikan extends Node3D
 ## Narik ojek online: aplikasi dinyalakan, keliling cari orderan, jemput, antar, dan kejadian di jalan yang berbeda untuk tiap pemain.
 const TAWAR := 14.0; const RADIUS := 8.5
-var u: Node; var D := {}; var online := false; var T := {}; var fase := ""; var O := {}; var orang: Orang; var tuju = null; var teks := ""; var saran := ""; var waktu := 0.0; var jarak := 0.0; var pancing := 0.0; var butuh := 400.0; var perlu := 0; var cerita_ := {}; var pilar: MeshInstance3D; var kartu: Kartu; var kendaraan: Kendaraan; var _tepi := []; var acak := RandomNumberGenerator.new(); var _tabrak := 0; var _obr := []; var _tob := 0.0; var _sisa := -1.0; var _kej := {}; var _lemas := false; var _tg := 0.0; var beruntun := 0
+var u: Node; var D := {}; var online := false; var T := {}; var fase := ""; var O := {}; var orang: Orang; var tuju = null; var teks := ""; var saran := ""; var waktu := 0.0; var jarak := 0.0; var pancing := 0.0; var butuh := 400.0; var pilar: MeshInstance3D; var kartu: Kartu; var kendaraan: Kendaraan; var _tepi := []; var acak := RandomNumberGenerator.new(); var _tabrak := 0; var _obr := []; var _tob := 0.0; var _sisa := -1.0; var _kej := {}; var _lemas := false; var _tg := 0.0; var beruntun := 0
 func siap(ut: Node, lap: CanvasLayer) -> void:
 	u = ut; D = JSON.parse_string(FileAccess.get_file_as_string("res://aset/cerita/tarikan.json")); acak.randomize(); pasang({}); kartu = Kartu.new(); kartu.t = self; lap.add_child(kartu); lap.move_child(kartu, 2); u.pemain.menabrak.connect(func(k): if fase == "antar" and k > 4: _tabrak += 1; if O.jenis == "orang" and _tabrak in [1, 3]: ucap(O.nama, "Aduh! Pelan-pelan, Bang!" if _tabrak == 1 else "Bang, saya masih mau hidup!"))
 	pilar = u.cerita.pilar.duplicate(); var w := ShaderMaterial.new(); w.shader = (u.cerita.pilar.mesh.material as ShaderMaterial).shader; w.set_shader_parameter("w", Color(.10, .78, 1.0)); pilar.material_override = w; pilar.visible = false; add_child(pilar)
@@ -10,14 +10,12 @@ func siap(ut: Node, lap: CanvasLayer) -> void:
 			var a := Vector2(r[i][0], r[i][1]); var b := Vector2(r[i + 1][0], r[i + 1][1]); var l := a.distance_to(b)
 			while s < l: _tepi.append(a.lerp(b, s / l)); s += 34.0
 			s -= l
-func pasang(d) -> void: batal(""); T = {"n": 0, "harian": 0, "hari": -1, "pakai": []}; if d is Dictionary: T.merge(d.duplicate(true), true); T.n = int(T.n); T.harian = int(T.harian); T.hari = int(T.hari); online = false; cerita_ = {}; pancing = 0
+func pasang(d) -> void: batal(""); T = {"n": 0, "harian": 0, "hari": -1, "pakai": []}; if d is Dictionary: T.merge(d.duplicate(true), true); T.n = int(T.n); T.harian = int(T.harian); T.hari = int(T.hari); online = false; pancing = 0
 func data() -> Dictionary: return T.duplicate(true)
 # ---- aplikasi ----
 func bisa(m: Kendaraan) -> bool: return m != null and Bengkel.boleh_modif(m) and not m.has_meta("curian") and m.rusak < 100
 func nyala(ya: bool) -> void:
 	online = ya; pancing = 0; butuh = acak.randf_range(260, 620); beruntun = 0; if not ya and fase == "tawar": fase = ""
-## langkah cerita "keliling": orderan acak dulu, baru orderan cerita
-func keliling(s: Dictionary) -> void: cerita_ = s.order; perlu = acak.randi_range(int(s.acak[0]), int(s.acak[1])); nyala(true); butuh = acak.randf_range(160, 420)
 func ramai(q: Vector2) -> Array:   # [seberapa ramai, nama tempat]
 	var n := 1.0; var t := ""; var jam: float = u.nasib.jam
 	for z in D.zona:
@@ -37,7 +35,8 @@ func _tempat(p: Vector2) -> Vector3: return Vector3(p.x, u.dunia.tinggi_di(p.x, 
 func _ongkos(m: float) -> int: var jam: float = u.nasib.jam; return int((11000 + 14 * m) * (1.3 if jam >= 22 or jam < 5 else 1.0) * (1.0 if kendaraan == null or kendaraan.dua else 1.8) / 500.0) * 500
 func buat_order(paksa := {}) -> bool:
 	kendaraan = u.pemain.motor; var q := Vector2(u.pemain.global_position.x, u.pemain.global_position.z)
-	if cerita_.size() and perlu <= 0: O = cerita_.duplicate(); O["cerita"] = true; O["nama"] = O.t; fase = "tawar"; waktu = TAWAR; u._bunyi("klakson", .35, 2.1); return true
+	var ks: Dictionary = u.kisah.order(kendaraan) if paksa.is_empty() and T.n > 0 and acak.randf() < .45 else {}
+	if ks.size(): O = ks; O["cerita"] = true; O["nama"] = O.t; fase = "tawar"; waktu = TAWAR; u._bunyi("klakson", .35, 2.1); return true
 	var x := acak.randf(); var boks: bool = kendaraan.mod.has("boks"); var j := "orang" if x < (.42 if boks else .56) else ("makanan" if x < .8 else "barang"); if not kendaraan.dua and j == "makanan": j = "orang"
 	_kej = {}; var jam: float = u.nasib.jam; var K: Array = D.kejadian.filter(func(k): return k.id not in T.pakai and (not k.has("jam") or jam >= k.jam[0] and jam < k.jam[1])); if K.is_empty(): T.pakai = []
 	if K.size() and (acak.randf() < .62 or T.n == 0): _kej = K[acak.randi() % K.size()]; j = _kej.jenis; if j == "makanan" and not kendaraan.dua: _kej = {}; j = "orang"
@@ -58,11 +57,11 @@ func buat_order(paksa := {}) -> bool:
 	fase = "tawar"; waktu = TAWAR; u._bunyi("klakson", .35, 2.1); return true
 func ambil() -> void:
 	if fase != "tawar": return
-	u._bunyi("klik"); beruntun = 0; if O.cerita: fase = ""; online = false; cerita_ = {}; u.cerita._maju(); return
+	u._bunyi("klik"); beruntun = 0; if O.cerita: var ad: Dictionary = O.adegan; fase = ""; O = {}; online = false; u.cerita.main(ad); return
 	fase = "jemput"; _ke(O.A, "Jemput " + O.nama if O.jenis == "orang" else "Ambil " + O.nama)
 func tolak(habis := false) -> void:
 	if fase != "tawar": return
-	fase = ""; nyala_lagi(); if O.cerita: u.pesan("Nanti juga nongol lagi.", 3); return
+	fase = ""; nyala_lagi(); if O.cerita: u.kisah.order_ditolak(O.adegan); return
 	beruntun += 1; if beruntun >= 3: beruntun = 0; butuh += 500; u.cerita.ubah("bintang", -.1); u.pesan("Tiga kali dilewat. Aplikasi menurunkan prioritasmu.", 4)
 	elif habis: u.pesan("Ordernya diambil mitra lain.", 3)
 func nyala_lagi() -> void: pancing = 0; butuh = acak.randf_range(300, 760)
@@ -75,6 +74,9 @@ func batal(t: String) -> void:
 	orang = null; fase = ""; tuju = null; teks = ""; saran = ""; _sisa = -1; _obr = []; O = {}; if pilar: pilar.visible = false
 	nyala_lagi()
 # ---- jalan ----
+func _obrol(t: String) -> void:   # ">" = jawaban pemain
+	if not t.begins_with(">"): ucap(O.nama, t); return
+	u.cerita.subjudul = [Gaya.sapa("Dika", true), Gaya.sapa(t.substr(1), true), 5.2, Color(.55, .78, 1.0)]; Cerita._wajah(u.pemain.orang, t)
 func ucap(n: String, t: String) -> void: u.cerita.subjudul = [n, Gaya.sapa(t), 5.5, Color(.80, .92, 1.0)]; if orang and is_instance_valid(orang): Cerita._wajah(orang, t)
 func _process(dt: float) -> void:
 	if u == null or u.kontrol == null: return
@@ -85,12 +87,12 @@ func _process(dt: float) -> void:
 		waktu -= dt; if waktu <= 0: tolak(true)
 		return
 	if fase == "":
-		if online and not u.angkutan.di_atas() and u.hukum.bintang == 0:
+		if online and not c.aktif and not u.angkutan.di_atas() and u.hukum.bintang == 0:
 			if bisa(m) and p.urusan == "":
 				var r: float = ramai(Vector2(p.global_position.x, p.global_position.z))[0]; pancing += dt * (absf(p.laju) if absf(p.laju) > 1.0 else (3.0 if r > 1.3 else .8)) * r * (.7 + .06 * c.V.bintang)
 				if pancing > butuh:
 					for k in 12: if buat_order(): break
-			elif c.aktif: saran = "Naik motormu dulu" if m == null else ("Aplikasi tidak menerima kendaraan curian" if m.has_meta("curian") else "Kendaraan ini tidak bisa buat narik")
+			elif m != null: saran = ("Aplikasi tidak menerima kendaraan curian" if m.has_meta("curian") else "Kendaraan ini tidak bisa buat narik")
 		return
 	if u.hukum.bintang > 0 and fase == "antar" and O.jenis == "orang" and absf(p.laju) < 1.0 and m == kendaraan: ucap(O.nama, "Turun di sini aja, Bang! Saya enggak mau ikut-ikutan!"); _lepas(); batal("Penumpangmu kabur. Order batal."); return
 	jarak = Vector2(p.global_position.x - tuju.x, p.global_position.z - tuju.z).length() if tuju != null else 999.0
@@ -133,7 +135,7 @@ func _lepas() -> void:   # turun di sisi kiri, lalu menghilang sendiri sesudah p
 	var kiri: Vector3 = u.pemain.depan().rotated(Vector3.UP, PI / 2) * (1.0 if m.dua else float(Kendaraan.LEBAR[m.jenis]) + .6); var P := m.global_position + kiri; P.y = u.dunia.tinggi_di(P.x, P.z, u.pemain.y + .3); o.helm.visible = false; o.global_position = P; o.rotation = Vector3(0, u.pemain.arah + PI, 0); o.main_("Diam", 1.0, 0.0); o.reset_physics_interpolation(); get_tree().create_timer(25).timeout.connect(func(): if is_instance_valid(o): o.queue_free())
 func _ngobrol(dt: float) -> void:
 	if absf(u.pemain.laju) > 2.0 or _tob > 0: _tob += dt
-	if _obr.size() and _tob > 3.0 + (O.orang[3].size() - _obr.size()) * 7.0: ucap(O.nama, _obr.pop_front())
+	if _obr.size() and _tob > 3.0 + (O.orang[3].size() - _obr.size()) * 5.4: _obrol(_obr.pop_front())
 	if _kej.size() and _kej.kapan == "jalan" and not _kej.has("sudah") and (_tob > 20.0 or jarak < 140) and absf(u.pemain.laju) < 40: _tanya()
 func _sampai() -> void:
 	if O.jenis == "orang": _lepas()
@@ -158,7 +160,7 @@ func _bayar() -> void:
 	var hari: int = u.nasib.hari; if T.hari != hari: T.hari = hari; T.harian = 0
 	T.n += 1; T.harian += 1; var bonus := 60000 if T.harian % 5 == 0 else 0; if bersih + tip + bonus > 0: u.cerita.ubah("uang", bersih + tip + bonus)
 	var b: float = u.cerita.V.bintang; u.cerita.ubah("bintang", snappedf((nilai - b) * .12, .01)); if nilai >= 5 and T.n % 3 == 0: u.cerita.ubah("nama", 1)
-	var n := T.n as int; fase = ""; perlu -= 1; O = {}; batal(""); u._bunyi("klik"); if u.kontrol.waktu_pesan < 3.0: u.pesan("Order ke-%d beres. %s%s%s  Nilai %.1f" % [n, "Gratis." if g else "Bersih %s." % Layan.rp(bersih), "  Tip %s." % Layan.rp(tip) if tip else "", "  Bonus harian %s!" % Layan.rp(bonus) if bonus else "", nilai], 5)
+	var n := T.n as int; fase = ""; O = {}; batal(""); u._bunyi("klik"); if u.kontrol.waktu_pesan < 3.0: u.pesan("Order ke-%d beres. %s%s%s  Nilai %.1f" % [n, "Gratis." if g else "Bersih %s." % Layan.rp(bersih), "  Tip %s." % Layan.rp(tip) if tip else "", "  Bonus harian %s!" % Layan.rp(bonus) if bonus else "", nilai], 5)
 	if not u.cerita.aktif: u.cerita.simpan_bebas()
 	u.takdir.periksa()
 # ---- kartu orderan di atas layar ----

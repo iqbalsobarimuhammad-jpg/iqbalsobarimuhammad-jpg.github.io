@@ -161,5 +161,5 @@ func tertangkap() -> void:
 	u.cerita._taruh(Vector3(t[0], t[1], t[2]), t[3])
 	if bekas and is_instance_valid(bekas) and bekas.has_meta("curian"):   # kendaraan curian disita
 		u.parkir.erase(bekas); u.dekat = null; bekas.queue_free()
-	var sita: bool = u.cerita.V.senjata.size() > 0; u.kelahi.disita(); bersihkan(); u.cerita.bayar(denda); u.cerita.ubah("jahat", -4.0 * b); u.nasib.maju(2.0 + b, "sel"); if u.cerita.aktif and u.cerita.motor: u.cerita._motor_di(Vector3(t[0], t[1], t[2]) + Vector3(2.4, 0, 0), t[3])
+	var sita: bool = u.cerita.V.senjata.size() > 0; u.kelahi.disita(); bersihkan(); u.cerita.bayar(denda); u.cerita.ubah("jahat", -4.0 * b); u.nasib.maju(2.0 + b, "sel");
 	u.pesan("Tertangkap. Denda %s, ditahan %d jam.%s" % [Layan.rp(denda), 2 + b, " Senjatamu disita." if sita else ""], 7); _sidang = false; await u.terangkan()

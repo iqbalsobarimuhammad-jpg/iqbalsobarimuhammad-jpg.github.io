@@ -24,6 +24,14 @@ func baris(kunci: String, t: String, kanan: String, f: Callable, mati := false, 
 	var b := Dialog.tombol("", 20, Color(.62, .42, .10, .98) if pakai else Color(.13, .17, .23, .96)); b.mouse_filter = MOUSE_FILTER_PASS; b.custom_minimum_size.y = 50; b.disabled = mati; b.add_theme_stylebox_override("disabled", Dialog.gaya(Color(.62, .42, .10, .85) if pakai else Color(.09, .11, .14, .9), 12, 13)); var h := HBoxContainer.new(); h.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 13); h.mouse_filter = MOUSE_FILTER_IGNORE; b.add_child(h)
 	for x in [[t, true], [kanan, false]]: var l := Label.new(); l.text = x[0]; l.add_theme_font_size_override("font_size", 19 if x[1] else 17); l.add_theme_color_override("font_color", Color.WHITE if (x[1] and (not mati or pakai)) else Color(.70, .75, .80)); l.size_flags_horizontal = SIZE_EXPAND_FILL if x[1] else SIZE_SHRINK_END; l.clip_text = x[1]; l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if x[1] else TextServer.OVERRUN_NO_TRIMMING; h.add_child(l)
 	b.pressed.connect(func(): u._bunyi("klik"); f.call()); daftar.add_child(b); tombol[kunci] = b; return b
+## tombol yang tulisannya boleh lebih dari satu baris
+func pilihan_(kunci: String, t: String, f: Callable) -> void: var b := Dialog.tombol(t, 19, Color(.12, .30, .42, .96)); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.mouse_filter = MOUSE_FILTER_PASS; b.pressed.connect(func(): u._bunyi("klik"); f.call()); daftar.add_child(b); tombol[kunci] = b
+func gelembung(t: String, sendiri: bool) -> void:   # satu isi pesan: punya sendiri di kanan
+	var h := HBoxContainer.new(); h.mouse_filter = MOUSE_FILTER_PASS; daftar.add_child(h); var j := Control.new(); j.custom_minimum_size.x = 64; j.mouse_filter = MOUSE_FILTER_PASS; var p := PanelContainer.new(); p.mouse_filter = MOUSE_FILTER_PASS; p.size_flags_horizontal = SIZE_EXPAND_FILL; p.add_theme_stylebox_override("panel", Dialog.gaya(Color(.10, .34, .26) if sendiri else Color(.15, .18, .23), 12, 11)); var l := Label.new(); l.text = t; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.add_theme_font_size_override("font_size", 18); l.mouse_filter = MOUSE_FILTER_PASS; p.add_child(l)
+	for x in ([j, p] if sendiri else [p, j]): h.add_child(x)
+func ke_bawah() -> void:
+	for i in 3: await get_tree().process_frame
+	if is_instance_valid(gulir): gulir.scroll_vertical = 1 << 20
 func warna(kunci: String, W: Array, pilih: int, f: Callable) -> void:   # deretan bulatan warna
 	var g := GridContainer.new(); g.columns = 7; g.add_theme_constant_override("h_separation", 8); g.add_theme_constant_override("v_separation", 8); g.mouse_filter = MOUSE_FILTER_PASS; daftar.add_child(g)
 	for i in W.size():

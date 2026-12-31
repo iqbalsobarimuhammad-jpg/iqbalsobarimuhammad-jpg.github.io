@@ -154,4 +154,4 @@ def tulisan(nama, baris, besar, latar='hijau'):
     for i, b in enumerate(baris): tulis(k, b, Matrix.Translation((0, 0, .56 + besar * .42 + (len(baris) - 1 - i) * besar * .98)), besar, 'merah_plastik' if latar == 'merah' else 'putih', .16, FONT)
     return k.jadi(sudut=30)
 if __name__ == '__main__':
-    bersih(); o = [masjid(), tulisan('tulisan_taman', ['TAMAN', 'NURUL IKHLAS'], 1.6), tulisan('tulisan_kota', ['CILEGON'], 2.1, 'merah')]; simpan('masjid', o)
+    bersih(); o = [masjid(), tulisan('tulisan_taman', ['TAMAN', 'NURUL IKHLAS'], 1.6), tulisan('tulisan_kota', ['KOTA BAJA'], 2.1, 'merah')]; simpan('masjid', o)

@@ -1,0 +1,1250 @@
+{
+ "var": {
+  "payung": 0,
+  "ikan": 0,
+  "jas": 0,
+  "bank": 0,
+  "punya": {},
+  "gaya": {},
+  "jalanan": {},
+  "jahat": 0,
+  "senjata": {},
+  "garasi": [],
+  "mod_motor": {},
+  "sms_senjata": 0,
+  "uang": 40000,
+  "nama": 50,
+  "koneksi": 0,
+  "bukti": 0,
+  "bintang": 5.0,
+  "tarikan": {},
+  "takdir": {},
+  "tepat": 0,
+  "sudah": {},
+  "hp": {},
+  "peran": {},
+  "toko_kerja": 0,
+  "jaga": 0
+ },
+ "tokoh": {
+  "dika": {
+   "nama": "Dika",
+   "w": [
+    0.55,
+    0.8,
+    1.0
+   ]
+  },
+  "ibu": {
+   "nama": "Ibu",
+   "jenis": "rp_wanita",
+   "cadangan": "wanita2",
+   "gaya": "Sitting_Talking",
+   "baju": [
+    0.55,
+    0.24,
+    0.34
+   ],
+   "celana": [
+    0.1,
+    0.1,
+    0.14
+   ],
+   "dua": [
+    0.8,
+    0.79,
+    0.76
+   ],
+   "w": [
+    1.0,
+    0.72,
+    0.74
+   ],
+   "rupa": {
+    "topi": "kerudung",
+    "kulit": 4,
+    "muka": {
+     "pipi": 0.6,
+     "lebar": 0.3,
+     "bibir": -0.4,
+     "mata": -0.3
+    },
+    "badan": {
+     "gemuk": 0.45
+    }
+   }
+  },
+  "rohmah": {
+   "nama": "Bu Rohmah",
+   "jenis": "rp_wanita",
+   "cadangan": "wanita1",
+   "gaya": "Ngobrol",
+   "diam": "Pinggang",
+   "baju": [
+    0.14,
+    0.4,
+    0.32
+   ],
+   "celana": [
+    0.1,
+    0.1,
+    0.12
+   ],
+   "dua": [
+    0.86,
+    0.74,
+    0.52
+   ],
+   "w": [
+    0.98,
+    0.82,
+    0.48
+   ],
+   "rupa": {
+    "topi": "kerudung",
+    "kulit": 3,
+    "mata": "bening",
+    "muka": {
+     "lebar": 0.6,
+     "pipi": 0.6,
+     "hidung": 0.6,
+     "dagu": -0.4
+    },
+    "badan": {
+     "gemuk": 1.0
+    }
+   },
+   "motif": 3
+  },
+  "wati": {
+   "nama": "Bu Wati",
+   "jenis": "rp_wanita",
+   "cadangan": "wanita1",
+   "gaya": "Ngobrol",
+   "diam": "Diam",
+   "baju": [
+    0.62,
+    0.2,
+    0.24
+   ],
+   "celana": [
+    0.1,
+    0.1,
+    0.12
+   ],
+   "dua": [
+    0.24,
+    0.22,
+    0.3
+   ],
+   "w": [
+    1.0,
+    0.8,
+    0.7
+   ],
+   "rupa": {
+    "topi": "kerudung",
+    "kulit": 4,
+    "muka": {
+     "pipi": 0.5,
+     "dagu": 0.4
+    },
+    "badan": {
+     "gemuk": 0.7
+    }
+   },
+   "motif": 2
+  },
+  "asep": {
+   "nama": "Asep",
+   "jenis": "rp_pria2",
+   "cadangan": "pria2",
+   "gaya": "Ngobrol",
+   "diam": "Hp",
+   "baju": [
+    0.9,
+    0.62,
+    0.12
+   ],
+   "celana": [
+    0.12,
+    0.14,
+    0.2
+   ],
+   "w": [
+    1.0,
+    0.86,
+    0.5
+   ],
+   "rupa": {
+    "rambut": "crop",
+    "jenggot": "bersih",
+    "kulit": 4,
+    "muka": {
+     "rahang": -0.3,
+     "pipi": 0.3
+    },
+    "badan": {
+     "gemuk": -0.5
+    }
+   }
+  },
+  "tarjo": {
+   "nama": "Pak Tarjo",
+   "jenis": "rp_pria1",
+   "cadangan": "bapak",
+   "gaya": "Ngobrol",
+   "diam": "Tunggu",
+   "baju": [
+    0.36,
+    0.46,
+    0.52
+   ],
+   "celana": [
+    0.16,
+    0.14,
+    0.12
+   ],
+   "w": [
+    0.8,
+    0.88,
+    0.94
+   ],
+   "rupa": {
+    "rambut": "cepak",
+    "cat": 4,
+    "jenggot": "tipis",
+    "kulit": 5,
+    "muka": {
+     "pipi": -0.4,
+     "hidung": 0.4
+    },
+    "badan": {
+     "gemuk": -0.2
+    }
+   },
+   "motif": 2
+  },
+  "lilis": {
+   "nama": "Teh Lilis",
+   "jenis": "rp_wanita",
+   "cadangan": "wanita2",
+   "gaya": "Ngobrol",
+   "diam": "Hp",
+   "baju": [
+    0.2,
+    0.34,
+    0.6
+   ],
+   "celana": [
+    0.1,
+    0.12,
+    0.2
+   ],
+   "dua": [
+    0.8,
+    0.82,
+    0.86
+   ],
+   "w": [
+    0.74,
+    0.86,
+    1.0
+   ],
+   "rupa": {
+    "topi": "kerudung",
+    "kulit": 3,
+    "muka": {
+     "mata": 0.4,
+     "rahang": -0.3
+    },
+    "badan": {
+     "gemuk": -0.3
+    }
+   }
+  },
+  "dedi": {
+   "nama": "Dedi",
+   "jenis": "rp_pria1",
+   "cadangan": "pria1",
+   "gaya": "Ngobrol",
+   "diam": "Pinggang",
+   "baju": [
+    0.12,
+    0.2,
+    0.34
+   ],
+   "celana": [
+    0.1,
+    0.1,
+    0.12
+   ],
+   "w": [
+    0.7,
+    0.82,
+    1.0
+   ],
+   "rupa": {
+    "rambut": "pendek",
+    "jenggot": "tipis",
+    "kulit": 5,
+    "muka": {
+     "rahang": 0.4
+    },
+    "badan": {
+     "otot": 0.4
+    }
+   }
+  }
+ },
+ "barang": {
+  "beras": [
+   "Beras 1 kg",
+   15000
+  ],
+  "telur": [
+   "Telur 1/4",
+   8000
+  ],
+  "minyak": [
+   "Minyak 1 L",
+   20000
+  ],
+  "gula": [
+   "Gula 1 kg",
+   18000
+  ],
+  "kopi": [
+   "Kopi saset",
+   2000
+  ],
+  "mi": [
+   "Mi instan",
+   3500
+  ],
+  "sabun": [
+   "Sabun cuci",
+   6000
+  ],
+  "pulpen": [
+   "Pulpen",
+   3000
+  ],
+  "air": [
+   "Air dus",
+   22000
+  ]
+ },
+ "jadwal": {
+  "ibu": [
+   {
+    "di": [
+     "rumah",
+     "ibu"
+    ],
+    "jam": [
+     4.5,
+     21.5
+    ]
+   }
+  ],
+  "rohmah": [
+   {
+    "di": [
+     "toko",
+     "bu"
+    ],
+    "jam": [
+     6.0,
+     21.0
+    ]
+   }
+  ]
+ },
+ "adegan": [
+  {
+   "id": "ibu_pagi",
+   "cara": "temui",
+   "siapa": "ibu",
+   "urut": 50,
+   "if": [
+    [
+     "hari",
+     "==",
+     0
+    ]
+   ],
+   "jam": [
+    4.5,
+    12.0
+   ],
+   "langkah": [
+    {
+     "j": "dialog",
+     "id": "ibu_pagi",
+     "siapa": "ibu"
+    }
+   ]
+  },
+  {
+   "id": "rohmah_kerja",
+   "cara": "temui",
+   "siapa": "rohmah",
+   "urut": 40,
+   "langkah": [
+    {
+     "j": "dialog",
+     "id": "rohmah_kerja",
+     "siapa": "rohmah"
+    }
+   ]
+  },
+  {
+   "id": "rohmah_kerja2",
+   "cara": "temui",
+   "siapa": "rohmah",
+   "urut": 1,
+   "ulang": 3,
+   "if": [
+    [
+     "sudah:rohmah_kerja",
+     "==",
+     true
+    ],
+    [
+     "toko_kerja",
+     "==",
+     0
+    ]
+   ],
+   "langkah": [
+    {
+     "j": "dialog",
+     "id": "rohmah_kerja2",
+     "siapa": "rohmah"
+    }
+   ]
+  },
+  {
+   "id": "beli_wati",
+   "cara": "toko",
+   "siapa": "wati",
+   "ulang": 1,
+   "langkah": [
+    {
+     "j": "layani",
+     "minta": {
+      "minyak": 1,
+      "gula": 1
+     },
+     "bayar": 50000,
+     "id": "beli_wati",
+     "akhir": "beli_wati_akhir",
+     "siapa": "wati"
+    }
+   ]
+  },
+  {
+   "id": "beli_wati2",
+   "cara": "toko",
+   "siapa": "wati",
+   "ulang": 1,
+   "langkah": [
+    {
+     "j": "layani",
+     "minta": {
+      "telur": 2,
+      "mi": 3
+     },
+     "bayar": 30000,
+     "id": "beli_wati2",
+     "akhir": "beli_wati2_akhir",
+     "siapa": "wati"
+    }
+   ]
+  },
+  {
+   "id": "beli_asep",
+   "cara": "toko",
+   "siapa": "asep",
+   "ulang": 1,
+   "langkah": [
+    {
+     "j": "layani",
+     "minta": {
+      "kopi": 3,
+      "mi": 2
+     },
+     "bayar": 20000,
+     "id": "beli_asep",
+     "akhir": "beli_asep_akhir",
+     "siapa": "asep"
+    }
+   ]
+  },
+  {
+   "id": "beli_asep2",
+   "cara": "toko",
+   "siapa": "asep",
+   "ulang": 1,
+   "langkah": [
+    {
+     "j": "layani",
+     "minta": {
+      "sabun": 1,
+      "kopi": 1
+     },
+     "bayar": 10000,
+     "id": "beli_asep2",
+     "akhir": "beli_asep2_akhir",
+     "siapa": "asep"
+    }
+   ]
+  },
+  {
+   "id": "beli_tarjo",
+   "cara": "toko",
+   "siapa": "tarjo",
+   "ulang": 1,
+   "langkah": [
+    {
+     "j": "layani",
+     "minta": {
+      "beras": 2,
+      "gula": 1
+     },
+     "bayar": 50000,
+     "id": "beli_tarjo",
+     "akhir": "beli_tarjo_akhir",
+     "siapa": "tarjo"
+    }
+   ]
+  },
+  {
+   "id": "beli_lilis",
+   "cara": "toko",
+   "siapa": "lilis",
+   "ulang": 1,
+   "langkah": [
+    {
+     "j": "layani",
+     "minta": {
+      "air": 1,
+      "sabun": 2
+     },
+     "bayar": 50000,
+     "id": "beli_lilis",
+     "akhir": "beli_lilis_akhir",
+     "siapa": "lilis"
+    }
+   ]
+  },
+  {
+   "id": "beli_lilis2",
+   "cara": "toko",
+   "siapa": "lilis",
+   "ulang": 1,
+   "langkah": [
+    {
+     "j": "layani",
+     "minta": {
+      "pulpen": 3,
+      "kopi": 2
+     },
+     "bayar": 20000,
+     "id": "beli_lilis2",
+     "akhir": "beli_lilis2_akhir",
+     "siapa": "lilis"
+    }
+   ]
+  },
+  {
+   "id": "beli_dedi",
+   "cara": "toko",
+   "siapa": "dedi",
+   "ulang": 1,
+   "langkah": [
+    {
+     "j": "layani",
+     "minta": {
+      "air": 2,
+      "kopi": 5
+     },
+     "bayar": 100000,
+     "id": "beli_dedi",
+     "akhir": "beli_dedi_akhir",
+     "siapa": "dedi"
+    }
+   ]
+  }
+ ],
+ "dialog": {
+  "ibu_pagi": [
+   {
+    "s": "ibu",
+    "t": "Udah bangun? Nasi udah mateng, telurnya di bawah tudung.",
+    "m": "ramah"
+   },
+   {
+    "s": "dika",
+    "t": "Ibu nggak makan?"
+   },
+   {
+    "s": "ibu",
+    "t": "Udah tadi. Ibu lagi ngejar jahitan Bu Haji, mau diambil nanti sore."
+   },
+   {
+    "s": "ibu",
+    "t": "Hari ini kamu mau ke mana?",
+    "p": [
+     {
+      "t": "Mau nyari kerja, Bu.",
+      "ke": "_2"
+     },
+     {
+      "t": "Mau narik ojek pakai motor Bapak.",
+      "ke": "_3"
+     },
+     {
+      "t": "Belum tahu, Bu.",
+      "ke": "_4"
+     }
+    ]
+   },
+   {
+    "s": "ibu",
+    "t": "Bu Rohmah kemarin nanyain kamu. Dia butuh orang buat jaga toko.",
+    "id": "_2"
+   },
+   {
+    "s": "dika",
+    "t": "Bayarannya berapa, Bu?"
+   },
+   {
+    "s": "ibu",
+    "t": "Ibu nggak nanya. Kamu ke sana aja, tokonya dekat taman masjid.",
+    "ke": "_1"
+   },
+   {
+    "s": "ibu",
+    "t": "Boleh, motornya di depan. Cek bensinnya dulu, udah lama nggak diisi.",
+    "id": "_3"
+   },
+   {
+    "s": "dika",
+    "t": "Iya, Bu."
+   },
+   {
+    "s": "ibu",
+    "t": "Jangan ngebut, ya.",
+    "ke": "_1"
+   },
+   {
+    "s": "ibu",
+    "t": "Ya nggak apa-apa. Tapi jangan di kamar terus, nanti malah pusing sendiri.",
+    "ke": "_1",
+    "id": "_4"
+   },
+   {
+    "s": "ibu",
+    "t": "Ini dua puluh lima ribu, buat bensin sama makan siang.",
+    "p": [
+     {
+      "t": "Makasih, Bu.",
+      "set": {
+       "+uang": 25000
+      },
+      "ke": "_6"
+     },
+     {
+      "t": "Nggak usah, Bu. Saya masih ada.",
+      "set": {
+       "+nama": 1
+      },
+      "ke": "_7"
+     }
+    ],
+    "id": "_1"
+   },
+   {
+    "s": "ibu",
+    "t": "Iya. Pulangnya jangan kemaleman.",
+    "ke": "fin",
+    "id": "_6"
+   },
+   {
+    "s": "ibu",
+    "t": "Beneran? Ya udah, Ibu simpan. Kalau kurang bilang.",
+    "ke": "fin",
+    "id": "_7"
+   }
+  ],
+  "obrol_dasar_ibu_0": [
+   {
+    "s": "dika",
+    "t": "Jahitannya masih banyak, Bu?"
+   },
+   {
+    "s": "ibu",
+    "t": "Tinggal dua. Yang satu cuma ngecilin pinggang."
+   },
+   {
+    "s": "dika",
+    "t": "Jangan dipaksain sampai malam, Bu."
+   },
+   {
+    "s": "ibu",
+    "t": "Iya, habis ini Ibu berhenti."
+   }
+  ],
+  "obrol_dasar_ibu_1": [
+   {
+    "s": "ibu",
+    "t": "Baru pulang? Udah makan belum?",
+    "p": [
+     {
+      "t": "Udah, Bu.",
+      "ke": "_2"
+     },
+     {
+      "t": "Belum, Bu.",
+      "ke": "_3"
+     }
+    ]
+   },
+   {
+    "s": "ibu",
+    "t": "Ya udah, mandi sana. Bau matahari.",
+    "ke": "fin",
+    "id": "_2"
+   },
+   {
+    "s": "ibu",
+    "t": "Itu sayur asem masih ada. Ambil sendiri, ya.",
+    "ke": "fin",
+    "id": "_3"
+   }
+  ],
+  "obrol_dasar_ibu_2": [
+   {
+    "s": "ibu",
+    "t": "Hari ini berangkat jam berapa?"
+   },
+   {
+    "s": "dika",
+    "t": "Bentar lagi, Bu."
+   },
+   {
+    "s": "ibu",
+    "t": "Bawa minum. Di luar panas banget."
+   }
+  ],
+  "obrol_dasar_ibu_3": [
+   {
+    "s": "ibu",
+    "t": "Listrik bulan ini naik lagi. Padahal kipas cuma satu."
+   },
+   {
+    "s": "dika",
+    "t": "Nanti saya yang bayar, Bu."
+   },
+   {
+    "s": "ibu",
+    "t": "Pakai uang kamu dulu buat kamu. Listrik biar Ibu."
+   }
+  ],
+  "obrol_dasar_ibu_4": [
+   {
+    "s": "dika",
+    "t": "Bu, ini buat belanja. Dua ratus ribu."
+   },
+   {
+    "s": "ibu",
+    "t": "Lho, banyak banget. Uang dari mana?"
+   },
+   {
+    "s": "dika",
+    "t": "Dari kerja, Bu. Ambil aja.",
+    "set": {
+     "+uang": -200000,
+     "+nama": 2
+    }
+   },
+   {
+    "s": "ibu",
+    "t": "Alhamdulillah. Makasih, ya. Ibu masakin yang enak nanti malam.",
+    "m": "senang"
+   }
+  ],
+  "obrol_dasar_ibu_5": [
+   {
+    "s": "ibu",
+    "t": "Tadi ada polisi nanya-nanya ke tetangga. Nanya kamu.",
+    "m": "sedih"
+   },
+   {
+    "s": "dika",
+    "t": "Nanya apa, Bu?"
+   },
+   {
+    "s": "ibu",
+    "t": "Ibu nggak tahu. Kamu nggak macam-macam, kan?",
+    "p": [
+     {
+      "t": "Nggak, Bu. Salah orang kali.",
+      "ke": "_2"
+     },
+     {
+      "t": "Maaf, Bu. Saya beresin.",
+      "ke": "_3"
+     }
+    ]
+   },
+   {
+    "s": "ibu",
+    "t": "Ya udah. Ibu percaya.",
+    "ke": "fin",
+    "id": "_2"
+   },
+   {
+    "s": "ibu",
+    "t": "Beresin, ya. Ibu cuma punya kamu.",
+    "ke": "fin",
+    "id": "_3"
+   }
+  ],
+  "rohmah_kerja": [
+   {
+    "s": "rohmah",
+    "t": "Eh, Dika. Pas banget. Saya lagi nyari orang buat jaga toko.",
+    "m": "ramah"
+   },
+   {
+    "s": "dika",
+    "t": "Buat bantu-bantu, Bu?"
+   },
+   {
+    "s": "rohmah",
+    "t": "Buat di kasir. Kaki saya udah nggak kuat berdiri lama-lama."
+   },
+   {
+    "s": "dika",
+    "t": "Jam berapa sampai jam berapa?"
+   },
+   {
+    "s": "rohmah",
+    "t": "Dari pagi sampai jam tiga. Tujuh puluh lima ribu, makan siang dari saya. Nggak harus tiap hari, datang kalau bisa aja.",
+    "p": [
+     {
+      "t": "Saya mau, Bu.",
+      "set": {
+       "toko_kerja": 1
+      },
+      "ke": "_2"
+     },
+     {
+      "t": "Saya pikir-pikir dulu ya, Bu.",
+      "ke": "_3"
+     }
+    ]
+   },
+   {
+    "s": "rohmah",
+    "t": "Alhamdulillah. Kalau mau mulai, langsung aja ke belakang kasir.",
+    "m": "senang",
+    "id": "_2"
+   },
+   {
+    "s": "rohmah",
+    "t": "Harganya udah ada di mesin. Yang penting kembaliannya jangan salah.",
+    "ke": "fin"
+   },
+   {
+    "s": "rohmah",
+    "t": "Iya, santai. Kalau mau, ke sini aja.",
+    "ke": "fin",
+    "id": "_3"
+   }
+  ],
+  "rohmah_kerja2": [
+   {
+    "s": "rohmah",
+    "t": "Gimana, Dika? Jadi mau jaga toko?",
+    "p": [
+     {
+      "t": "Jadi, Bu.",
+      "set": {
+       "toko_kerja": 1
+      },
+      "ke": "_2"
+     },
+     {
+      "t": "Belum, Bu. Masih ada urusan.",
+      "ke": "_3"
+     }
+    ]
+   },
+   {
+    "s": "rohmah",
+    "t": "Nah, gitu. Langsung ke belakang kasir aja kalau mau mulai.",
+    "m": "senang",
+    "ke": "fin",
+    "id": "_2"
+   },
+   {
+    "s": "rohmah",
+    "t": "Ya udah, nggak apa-apa.",
+    "ke": "fin",
+    "id": "_3"
+   }
+  ],
+  "obrol_dasar_rohmah_0": [
+   {
+    "s": "dika",
+    "t": "Hari ini rame, Bu?"
+   },
+   {
+    "s": "rohmah",
+    "t": "Lumayan. Kalau kamu mau jaga, ke belakang kasir aja. Upahnya sama, tujuh puluh lima ribu."
+   }
+  ],
+  "obrol_dasar_rohmah_1": [
+   {
+    "s": "dika",
+    "t": "Masih bisa jaga hari ini, Bu?"
+   },
+   {
+    "s": "rohmah",
+    "t": "Udah siang, tanggung. Besok pagi aja, sebelum jam dua belas."
+   }
+  ],
+  "obrol_dasar_rohmah_2": [
+   {
+    "s": "rohmah",
+    "t": "Harga telur naik lagi. Kemarin dua puluh enam, sekarang dua puluh delapan sekilo."
+   },
+   {
+    "s": "dika",
+    "t": "Terus Ibu jualnya naik juga?"
+   },
+   {
+    "s": "rohmah",
+    "t": "Mau nggak mau. Tapi ibu-ibu pada protes ke saya, bukan ke pabrik telurnya."
+   }
+  ],
+  "obrol_dasar_rohmah_3": [
+   {
+    "s": "dika",
+    "t": "Kakinya gimana, Bu? Masih sakit?"
+   },
+   {
+    "s": "rohmah",
+    "t": "Masih, kalau kelamaan berdiri. Kata dokter asam urat."
+   },
+   {
+    "s": "dika",
+    "t": "Emping dikurangin, Bu."
+   },
+   {
+    "s": "rohmah",
+    "t": "Itu dia yang susah."
+   }
+  ],
+  "obrol_dasar_rohmah_4": [
+   {
+    "s": "rohmah",
+    "t": "Kamu ngopi nggak? Ambil aja satu di toples."
+   },
+   {
+    "s": "dika",
+    "t": "Makasih, Bu."
+   }
+  ],
+  "beli_wati": [
+   {
+    "s": "wati",
+    "t": "Minyak seliter sama gula sekilo, ya."
+   },
+   {
+    "s": "dika",
+    "t": "Iya, Bu. Ada lagi?"
+   },
+   {
+    "s": "wati",
+    "t": "Udah, itu aja."
+   }
+  ],
+  "beli_wati_akhir": [
+   {
+    "s": "dika",
+    "t": "Ini kembaliannya, Bu."
+   },
+   {
+    "s": "wati",
+    "t": "Makasih, ya."
+   }
+  ],
+  "beli_wati2": [
+   {
+    "s": "wati",
+    "t": "Telurnya setengah kilo, sama mi tiga."
+   },
+   {
+    "s": "dika",
+    "t": "Setengah kilo berarti dua bungkus, ya, Bu."
+   },
+   {
+    "s": "wati",
+    "t": "Iya. Pilihin yang nggak retak."
+   }
+  ],
+  "beli_wati2_akhir": [
+   {
+    "s": "wati",
+    "t": "Bu Rohmah ke mana?"
+   },
+   {
+    "s": "dika",
+    "t": "Lagi istirahat di belakang, Bu."
+   },
+   {
+    "s": "wati",
+    "t": "Oh, ya udah. Salam aja."
+   }
+  ],
+  "beli_asep": [
+   {
+    "s": "asep",
+    "t": "Kopi tiga, mi dua. Buat anak-anak bengkel."
+   },
+   {
+    "s": "dika",
+    "t": "Kopinya yang hitam apa yang susu?"
+   },
+   {
+    "s": "asep",
+    "t": "Hitam semua."
+   }
+  ],
+  "beli_asep_akhir": [
+   {
+    "s": "asep",
+    "t": "Makasih. Kalau motor lo rewel, bawa aja ke Cak Mono, bilang dari Asep."
+   },
+   {
+    "s": "dika",
+    "t": "Sip."
+   }
+  ],
+  "beli_asep2": [
+   {
+    "s": "asep",
+    "t": "Sabun cuci satu, kopi satu."
+   },
+   {
+    "s": "dika",
+    "t": "Sabunnya buat nyuci baju?"
+   },
+   {
+    "s": "asep",
+    "t": "Buat nyuci tangan. Olinya nggak ilang-ilang kalau pakai sabun biasa."
+   }
+  ],
+  "beli_asep2_akhir": [
+   {
+    "s": "asep",
+    "t": "Pas nih, dua ribu. Makasih, ya."
+   }
+  ],
+  "beli_tarjo": [
+   {
+    "s": "tarjo",
+    "t": "Beras dua kilo, gula sekilo."
+   },
+   {
+    "s": "dika",
+    "t": "Berasnya yang biasa, Pak?"
+   },
+   {
+    "s": "tarjo",
+    "t": "Yang biasa aja. Yang wangi mahal."
+   }
+  ],
+  "beli_tarjo_akhir": [
+   {
+    "s": "tarjo",
+    "t": "Makasih, Dik."
+   },
+   {
+    "s": "dika",
+    "t": "Sama-sama, Pak. Mau saya bantu angkat ke motor?"
+   },
+   {
+    "s": "tarjo",
+    "t": "Nggak usah, ringan ini."
+   }
+  ],
+  "beli_lilis": [
+   {
+    "s": "lilis",
+    "t": "Air satu dus sama sabun cuci dua."
+   },
+   {
+    "s": "dika",
+    "t": "Dusnya berat, Teh. Bawa motor?"
+   },
+   {
+    "s": "lilis",
+    "t": "Bawa. Tolong ditaruh di depan jok, ya."
+   }
+  ],
+  "beli_lilis_akhir": [
+   {
+    "s": "lilis",
+    "t": "Udah masuk semua? Makasih, ya."
+   }
+  ],
+  "beli_lilis2": [
+   {
+    "s": "lilis",
+    "t": "Pulpen tiga, kopi dua."
+   },
+   {
+    "s": "dika",
+    "t": "Pulpennya hitam apa biru?"
+   },
+   {
+    "s": "lilis",
+    "t": "Hitam. Buat ngisi formulir di kantor."
+   }
+  ],
+  "beli_lilis2_akhir": [
+   {
+    "s": "lilis",
+    "t": "Makasih. Cepet juga kamu ngitungnya."
+   }
+  ],
+  "beli_dedi": [
+   {
+    "s": "dedi",
+    "t": "Air dua dus, kopi lima. Buat orang proyek."
+   },
+   {
+    "s": "dika",
+    "t": "Proyek mana, Bang?"
+   },
+   {
+    "s": "dedi",
+    "t": "Yang lagi benerin selokan di Jalan Antasari."
+   }
+  ],
+  "beli_dedi_akhir": [
+   {
+    "s": "dedi",
+    "t": "Bisa minta notanya sekalian?"
+   },
+   {
+    "s": "dika",
+    "t": "Bisa. Saya tulis lima puluh empat ribu, ya."
+   },
+   {
+    "s": "dedi",
+    "t": "Iya, segitu aja, jangan dilebihin. Nanti saya yang ditanya."
+   }
+  ]
+ },
+ "pesan": [],
+ "agenda": [],
+ "obrol": {
+  "ibu": [
+   {
+    "id": "obrol_dasar_ibu_0"
+   },
+   {
+    "if": [
+     [
+      "jam",
+      ">=",
+      17
+     ]
+    ],
+    "id": "obrol_dasar_ibu_1"
+   },
+   {
+    "if": [
+     [
+      "jam",
+      "<=",
+      10
+     ]
+    ],
+    "id": "obrol_dasar_ibu_2"
+   },
+   {
+    "id": "obrol_dasar_ibu_3"
+   },
+   {
+    "if": [
+     [
+      "uang",
+      ">=",
+      1000000
+     ]
+    ],
+    "id": "obrol_dasar_ibu_4"
+   },
+   {
+    "if": [
+     [
+      "jahat",
+      ">=",
+      30
+     ]
+    ],
+    "id": "obrol_dasar_ibu_5"
+   }
+  ],
+  "rohmah": [
+   {
+    "if": [
+     [
+      "toko_kerja",
+      "==",
+      1
+     ],
+     [
+      "jam",
+      "<=",
+      12
+     ]
+    ],
+    "id": "obrol_dasar_rohmah_0"
+   },
+   {
+    "if": [
+     [
+      "toko_kerja",
+      "==",
+      1
+     ],
+     [
+      "jam",
+      ">=",
+      12
+     ]
+    ],
+    "id": "obrol_dasar_rohmah_1"
+   },
+   {
+    "id": "obrol_dasar_rohmah_2"
+   },
+   {
+    "id": "obrol_dasar_rohmah_3"
+   },
+   {
+    "id": "obrol_dasar_rohmah_4"
+   }
+  ]
+ },
+ "takdir": []
+}

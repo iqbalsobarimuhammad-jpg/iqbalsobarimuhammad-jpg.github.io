@@ -1,4 +1,4 @@
-"""Terminal bus, Sosoro Mall, dan pelabuhan Merak; juga laut, tanggul, dan bukit di latar.
+"""Terminal bus, Soroso Mall, dan pelabuhan Merak; juga laut, tanggul, dan bukit di latar.
 Kerangka pelabuhan: s = sepanjang dermaga (ke utara), n = ke arah laut, titik nol di ujung utara gedung Sosoro."""
 import numpy as np, shapely
 from shapely import Polygon, LineString, Point, box

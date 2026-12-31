@@ -2,7 +2,7 @@ class_name Dialog extends Control
 ## Kotak percakapan: nama, baris, pilihan. Isinya dari berkas naskah; keadaan cerita (V) milik Cerita, bukan milik tampilan ini.
 signal selesai; signal berbicara(siapa: String); signal nilai_berubah(kunci: String, beda: float)
 var V := {}; var tokoh := {}; var _graf := []; var _i := -1; var _huruf := 0.0; var _pilihan := []; var _tunggu := 0.0
-var kotak: PanelContainer; var nama: Label; var isi: Label; var baris: VBoxContainer; var lanjut: Label; var aman := Rect2()
+var kotak: PanelContainer; var nama: Label; var isi: Label; var baris: VBoxContainer; var lanjut: Label; var aman := Rect2(); var telepon := false
 static func gaya(w: Color, r := 14, m := 16) -> StyleBoxFlat: var s := StyleBoxFlat.new(); s.bg_color = w; s.set_corner_radius_all(r); s.set_content_margin_all(m); return s
 static func tombol(t: String, u := 22, w := Color(.13, .17, .23, .96)) -> Button:
 	var b := Button.new(); b.text = t; b.focus_mode = Control.FOCUS_NONE; b.add_theme_font_size_override("font_size", u); b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -20,34 +20,49 @@ func _susun() -> void:
 	var l := minf(aman.size.x - 40.0, 980.0); var x := aman.position.x + (aman.size.x - l) / 2
 	kotak.size = Vector2(l, 0); kotak.position = Vector2(x, aman.end.y - kotak.get_combined_minimum_size().y - 4)
 	baris.size = Vector2(minf(l, 760.0), 0); baris.position = Vector2(aman.position.x + (aman.size.x - baris.size.x) / 2, aman.end.y - baris.get_combined_minimum_size().y - 10)
+	if baris.visible: kotak.position.y = baris.position.y - kotak.get_combined_minimum_size().y - 10   # pertanyaannya tetap terbaca di atas pilihan
 ## aturan data: "set" {"kunci": nilai} mengganti, {"+kunci": angka} menambah; "if" daftar [kunci, tanda, nilai] yang semuanya harus benar
+## yang bisa ditanya: peubah V, keadaan sekarang (jam, hari, order), "sudah:id" pernah terjadi, "lama:id" berapa jam yang lalu (-1 = belum)
+static var kini := {}
+static func ambil(V_: Dictionary, k: String) -> Variant:
+	if k.begins_with("sudah:"): return V_.get("sudah", {}).has(k.substr(6))
+	if k.begins_with("lama:"): var a = V_.get("sudah", {}).get(k.substr(5)); return -1.0 if a == null else float(kini.get("total", 0.0)) - float(a)
+	return kini[k] if kini.has(k) else V_.get(k, 0)
+static func sama(a, b) -> bool: return a == b if (a is String) == (b is String) else false
 static func benar(V_: Dictionary, S) -> bool:
 	if S == null: return true
 	for c in S:
-		var a = V_[c[0]]; var b = c[2]; var ok := false
+		var a = ambil(V_, c[0]); var b = c[2]; var ok := false
 		match c[1]:
-			"==": ok = a == b
-			"!=": ok = a != b
-			">=": ok = a >= b
-			"<=": ok = a <= b
-			"in": ok = a in b
+			"==": ok = sama(a, b)
+			"!=": ok = not sama(a, b)
+			">=": ok = not a is String and a >= b
+			"<=": ok = not a is String and a <= b
+			"in": ok = b.any(func(x): return sama(a, x))
 		if not ok: return false
 	return true
+## tanggal di naskah: "@sabtu" = Sabtu yang akan datang, "@hari+2" = dua hari lagi
+static func tanggal(t: String) -> int:
+	var h: int = kini.get("hari", 0); if t.begins_with("@hari"): return h + int(t.substr(5))
+	var n := Nasib.HARI.find(t.substr(1).capitalize()); var d := posmod(n - h % 7, 7); return h + (d if d > 0 else 7)
 func terapkan(S) -> void:
 	if S == null: return
 	for k: String in S:
-		if not k.begins_with("+"): V[k] = S[k]; continue
-		var n := k.substr(1); V[n] = clampf(V[n] + S[k], 0, 100) if n == "nama" else (maxf(0, V[n] + S[k]) if n == "koneksi" else V[n] + S[k]); nilai_berubah.emit(n, float(S[k]))
-func isi_teks(t: String, siapa := "dika") -> String: return Gaya.sapa(t.replace("{bukti}", str(int(V.get("bukti", 0)))), siapa in ["dika", "udin"])
+		if not k.begins_with("+"): V[k] = tanggal(S[k]) if S[k] is String and S[k].begins_with("@") else S[k]; continue
+		var n := k.substr(1); var a: float = V.get(n, 0) + S[k]; V[n] = clampf(a, 0, 100) if n in ["nama", "jahat"] else (maxf(0, a) if n in ["koneksi", "uang"] else a); nilai_berubah.emit(n, float(S[k]))
+func isi_teks(t: String, siapa := "dika") -> String:
+	if "{" in t: for k in ["las", "latih", "bukti"]: t = t.replace("{%s}" % k, str(int(V.get(k, 0))))
+	return Gaya.sapa(t, siapa in ["dika", "udin"])
 func mulai(graf: Array, z: Rect2) -> void: _graf = graf; aman = z; visible = true; modulate.a = 1.0; _ke(0)
 func jalan() -> bool: return visible
 func _ke(i: int) -> void:
-	while i < _graf.size() and not benar(V, _graf[i].get("if")): i += 1
+	while i < _graf.size() and not benar(V, _graf[i].get("if")): i = _cari(_graf[i].lw) if _graf[i].has("lw") else i + 1   # bagian bersyarat dilewati utuh
 	if i >= _graf.size(): _tutup(); return
 	_i = i; var s: Dictionary = _graf[i]; terapkan(s.get("set")); for b in baris.get_children(): baris.remove_child(b); b.queue_free()
-	_pilihan = s.get("p", []).filter(func(p): return benar(V, p.get("if"))); var T: Dictionary = tokoh[s.s]; berbicara.emit(s.s)
-	kotak.visible = s.t != ""; baris.visible = _pilihan.size() > 0; _tunggu = .22
-	if s.t != "": nama.text = ("▣  " if T.get("hp", false) else "") + Gaya.sapa(T.nama, true); nama.add_theme_color_override("font_color", Color(T.w[0], T.w[1], T.w[2])); isi.text = isi_teks(s.t, s.s); isi.visible_characters = 0; _huruf = 0; lanjut.modulate.a = 0
+	_pilihan = s.get("p", []).filter(func(p): return benar(V, p.get("if"))); if s.t == "" and _pilihan.is_empty(): _lompat(s.get("ke", "")); return
+	var T: Dictionary = tokoh[s.s]; berbicara.emit(s.s)
+	kotak.visible = s.t != ""; baris.visible = _pilihan.size() > 0; isi.custom_minimum_size.y = 36 if baris.visible else 72; lanjut.visible = not baris.visible; _tunggu = .22
+	if s.t != "": nama.text = ("Telepon   " if telepon else "") + Gaya.sapa(T.nama, true); nama.add_theme_color_override("font_color", Color(T.w[0], T.w[1], T.w[2])); isi.text = isi_teks(s.t, s.s); isi.visible_characters = 0; _huruf = 0; lanjut.modulate.a = 0
 	for k in _pilihan.size(): var b := tombol(isi_teks(_pilihan[k].t)); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.custom_minimum_size.x = 700; baris.add_child(b); b.pressed.connect(pilih.bind(k))
 	_susun(); _susun.call_deferred()
 func pilih(k: int) -> void:
@@ -57,11 +72,11 @@ func maju() -> void:   # ketukan pertama menyelesaikan huruf, ketukan berikutnya
 	if not visible or _pilihan.size() or _tunggu > 0: return
 	if isi.visible_characters >= 0 and isi.visible_characters < isi.text.length(): _huruf = 9999; isi.visible_characters = -1; lanjut.modulate.a = 1; _tunggu = .12; return
 	_lompat(_graf[_i].get("ke", ""))
-func _lompat(ke: String) -> void:
-	if ke == "": _ke(_i + 1); return
-	if ke == "fin": _tutup(); return
-	for i in _graf.size(): if _graf[i].get("id", "") == ke: _ke(i); return
-	push_error("naskah: tujuan tidak ada: " + ke); _tutup()
+func _lompat(ke: String) -> void: _ke(_i + 1 if ke == "" else _cari(ke))
+func _cari(ke: String) -> int:
+	if ke == "fin": return 1 << 20
+	for i in _graf.size(): if _graf[i].get("id", "") == ke: return i
+	push_error("naskah: tujuan tidak ada: " + ke); return 1 << 20
 func _tutup() -> void: visible = false; _i = -1; _pilihan = []; selesai.emit()
 func _process(dt: float) -> void:
 	if not visible: return
@@ -75,29 +90,3 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	if visible and e.is_pressed() and not e.is_echo():
 		if e.keycode in [KEY_SPACE, KEY_ENTER]: maju(); get_viewport().set_input_as_handled()
 		elif e.keycode >= KEY_1 and e.keycode <= KEY_4: pilih(e.keycode - KEY_1); get_viewport().set_input_as_handled()
-## pemeriksaan naskah: tujuan yang hilang, peubah tak dikenal, simpul yang tak pernah tercapai, tokoh tak dikenal
-static func periksa(D: Dictionary) -> PackedStringArray:
-	var R := PackedStringArray(); var pakai := {}
-	var cek_v := func(S, di: String) -> void: if S != null: for k: String in S: if not D["var"].has(k.trim_prefix("+")): R.append(di + ": peubah tak dikenal " + k)
-	var cek_i := func(S, di: String) -> void: if S != null: for c in S: if not D["var"].has(c[0]) or c[1] not in ["==", "!=", ">=", "<=", "in"]: R.append(di + ": syarat salah " + str(c))
-	for l in D.langkah:
-		cek_i.call(l.get("if"), "langkah")
-		for k in ["id", "akhir"]: if l.has(k): pakai[l[k]] = true; if not D.dialog.has(l[k]): R.append("dialog tidak ada: " + l[k])
-		for k in ["siapa", "teman", "bonceng"]: if l.has(k) and not D.tokoh.has(l[k]): R.append("tokoh tidak ada: " + l[k])
-	for n in D.dialog:
-		var G: Array = D.dialog[n]; var id := {}; if not pakai.has(n): R.append("dialog tak terpakai: " + n)
-		for i in G.size(): if G[i].has("id"): id[G[i].id] = i
-		var sampai := {}; var antre := [0]
-		while antre.size():
-			var i: int = antre.pop_back(); if i >= G.size() or sampai.has(i): continue
-			sampai[i] = true; var s: Dictionary = G[i]; var di := "%s[%d]" % [n, i]; cek_v.call(s.get("set"), di); cek_i.call(s.get("if"), di); if s.has("if"): antre.append(i + 1)
-			if not D.tokoh.has(s.s): R.append(di + ": tokoh tidak ada " + s.s)
-			if s.t == "" and not s.has("p"): R.append(di + ": kosong")
-			if s.has("p") and s.p.all(func(p): return p.has("if")): R.append(di + ": semua pilihan bersyarat")
-			for p in s.get("p", [s]):
-				if s.has("p"): cek_v.call(p.get("set"), di); cek_i.call(p.get("if"), di)
-				var ke: String = p.get("ke", ""); if ke == "": antre.append(i + 1)
-				elif ke != "fin": if id.has(ke): antre.append(id[ke])
-				else: if ke != "fin" and not id.has(ke): R.append(di + ": tujuan tidak ada " + ke)
-		for i in G.size(): if not sampai.has(i): R.append("%s[%d]: tidak pernah tercapai" % [n, i])
-	return R

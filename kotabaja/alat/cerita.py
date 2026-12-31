@@ -116,7 +116,7 @@ def polsek(g):
         g.kotak('d_polos', 4.6, 5.3, 6.8, 6.0, h, h + .45, (.62, .62, .60), padat=True)
     COK = (.42, .33, .20); g.orang(-3.6, 3.9, h, -90, 'bapak', 'Sitting_Idle', COK, (.22, .16, .10)); g.orang(1.9, .3, h, -100, 'pria1', 'Tunggu', COK, (.22, .16, .10)); g.orang(5.4, 5.05, h, -90, 'pria2', 'Sitting_Idle', (.86, .42, .06), (.10, .10, .12))
     g.titik('masuk', 0, -5.6, .03, 90); g.titik('lepas', 0, -4.6, .03, -90); g.titik('dalam', 0, 1.0, h, 90); g.ruangan('depan', -1., 1.2, h)
-ST = {'st_cilegon': ('STASIUN CILEGON', 13.2), 'st_krenceng': ('STASIUN KRENCENG', 13.2), 'st_merak': ('STASIUN MERAK', 14.2)}   # nama papan, dalam lahan
+ST = {'st_cilegon': ('STASIUN KOTA BAJA', 13.2), 'st_krenceng': ('STASIUN KRENCENG', 13.2), 'st_merak': ('STASIUN MERAK', 14.2)}   # nama papan, dalam lahan
 def stasiun(g):
     """stasiun kecil di pinggir rel: balai tunggu dan loket di depan, peron beratap di belakang. Rel ada 1,8 m di belakang lahan"""
     nama, D = ST[g.n]; h, T = .62, 3.7; CL, HJ, KU = (.93, .91, .84), (.08, .30, .34), (.86, .46, .10); lu, dl = ('polos', CL), ('d_polos', (.93, .92, .88)); A, B = -9., 9.; Yp, Yb = D / 2 - .25, D / 2 - 4.0; Y0 = -D / 2 + 3.4
@@ -147,7 +147,7 @@ def stasiun(g):
     with g.di('dalam0'):
         ym = (Y0 + Yb) / 2; g.lantai(A, Y0, B, Yb, h, 'd_ubin2', (.86, .84, .78)); g.langit(A, Y0, B, Yb, h + T - .06, 'd_polos', (.94, .94, .91)); [g.lampu_plafon(x, ym, h + T - .06, 1.3, .3) for x in (-5.6, 0., 5.6)]
         g.kotak('d_kayu', 5.4, Y0 + .3, 5.9, Yb - .3, h, h + 1.05, (.46, .32, .20), padat=True); g.q('kaca_ruang', [(5.62, Yb - .3, h + 1.05), (5.62, Y0 + .3, h + 1.05), (5.62, Y0 + .3, h + 2.3), (5.62, Yb - .3, h + 2.3)]); g.tanda('LOKET', (5.40, Yb - .7), (5.40, Y0 + .7), h + 2.35, h + 2.85, HJ, (1, 1, 1), .03, 64); g.kursi(6.6, ym, h, 180, (.12, .12, .14)); g.layar((6.05, ym + .2), (6.05, ym - .3), h + 1.06, h + 1.4)
-        g.tanda('JADWAL KERETA\nCILEGON  06.00 09.00 12.00 15.00 18.00\nKRENCENG KE MERAK  06.30 09.30 12.30 15.30 18.30\nMERAK  07.30 10.30 13.30 16.30 19.30\nKRENCENG KE CILEGON  08.30 11.30 14.30 17.30', (A + .09, Y0 + .3), (A + .09, Yb - .3), h + 1.25, h + 2.95, (.06, .10, .12), (1, .80, .30), .03, 200, bentuk='kecil')
+        g.tanda('JADWAL KERETA\nKOTA BAJA  06.00 09.00 12.00 15.00 18.00\nKRENCENG KE MERAK  06.30 09.30 12.30 15.30 18.30\nMERAK  07.30 10.30 13.30 16.30 19.30\nKRENCENG KE KOTA BAJA  08.30 11.30 14.30 17.30', (A + .09, Y0 + .3), (A + .09, Yb - .3), h + 1.25, h + 2.95, (.06, .10, .12), (1, .80, .30), .03, 200, bentuk='kecil')
         for x in (-7.4, -5.6, -3.8):
             for k in range(3): g.kursi(x + (k - 1) * .56, Yb - .55, h, -90, (.10, .34, .40))
         g.kotak('d_polos', -2.95, Y0 + .25, -2.45, Y0 + .7, h, h + .7, (.30, .34, .36), padat=True)

@@ -6,7 +6,7 @@ const ORANG := {"balap_c": ["balap", "Bang Ipul", "rp_pria2", 1290.0, 690.0, 20.
 	"utang_c": ["utang", "Bu Haji Enok", "rp_wanita", 1600.0, 850.0, 8.0, 19.0], "utang_k": ["utang", "Koh Awi", "bapak", -2600.0, 60.0, 8.0, 19.0],
 	"angkot_c": ["angkot", "Haji Mamat", "bapak", 1750.0, 900.0, 5.0, 21.0], "angkot_m": ["angkot", "Mak Onah", "rp_wanita", -1440.0, -2060.0, 5.0, 21.0], "truk_k": ["truk", "Mandor Darto", "bapak", -2300.0, 120.0, 6.0, 23.0], "ambulans_c": ["ambulans", "Suster Rini", "rp_wanita", 960.0, 540.0, 0.0, 24.0]}
 const HURUF := {"balap": ["?", Color(.80, .20, .55)], "paket": ["?", Color(.45, .22, .62)], "utang": ["?", Color(.72, .46, .06)], "angkot": ["AK", Color(.05, .28, .66)], "truk": ["TR", Color(.40, .30, .16)], "ambulans": ["+", Color(.78, .08, .08)]}
-const PENGUTANG := [["Pak Kosim", "bapak", "Bengkelku sepi, Bos. Anak masuk sekolah pula. Minggu depan, ya?"], ["Mas Hari", "rp_pria1", "Gajiku ditahan yayasan. Katanya nunggu tanda tangan. Tiga bulan, Mas."], ["Mbak Yanti", "rp_wanita", "Pinjam sejuta, dibalikin dua juta masih kurang. Bunganya dihitung pakai apa, sih?"], ["Bang Ucok", "rp_pria2", "Utang? Utang yang mana? Lagian situ siapa?"]]
+const PENGUTANG := [["Pak Kosim", "bapak", "Bengkel lagi sepi, Bos. Anak saya baru masuk sekolah. Minggu depan, ya?"], ["Mas Hari", "rp_pria1", "Gaji saya belum keluar tiga bulan, Mas. Kasih waktu sampai akhir bulan, ya."], ["Mbak Yanti", "rp_wanita", "Saya pinjam sejuta, udah bayar dua juta, kok masih kurang?"], ["Bang Ucok", "rp_pria2", "Utang? Utang yang mana? Lagian situ siapa?"]]
 class Lawan:
 	var k: Kendaraan; var o: Orang; var s := 0.0; var v := 0.0; var geser := 0.0; var mau := 0.0; var maks := 14.0; var sampai := false; var y := 0.0; var h := 0.0; var n := ""
 var u: Node; var K := {}; var jenis := ""; var tahap := ""; var D := {}; var L: Array[Lawan] = []; var tuju = null; var pilar: MeshInstance3D; var orang: Orang; var waktu := 0.0; var papan: Papan; var judul := ""; var isi := ""; var bagian := -1.0; var _t := 0.0; var acak := RandomNumberGenerator.new(); var _copet := 300.0; var copet: Kelahi.Petarung = null; var korban: Orang; var hitung := 0.0; var _keluar := 0.0; var _sela := 0.0
@@ -42,10 +42,10 @@ func _bicara(id: String) -> void:
 			if m.garpu or m.jenis in ["bus", "truk", "tronton", "cargo"]: u.pesan("\"Itu mau balapan apa mau pindahan?\"", 4); return
 			var O := []; for n in [50000, 200000, 1000000]: if V.uang >= n: O.append(["Taruhan %s   menang %s" % [Layan.rp(n), Layan.rp(n * 3)], func(): _balap(id, n)])
 			if O.is_empty(): u.pesan("\"Taruhan paling kecil lima puluh ribu, tunai. Balik lagi kalau ada.\"", 4); return
-			O.append(["Lain kali", func(): pass]); u.pilihan(a[1], "\"Empat orang, satu garis akhir. Yang kalah pulang jalan kaki. Bercanda. Yang kalah bayar.\"\nDompet %s" % Layan.rp(int(V.uang)), O)
+			O.append(["Lain kali", func(): pass]); u.pilihan(a[1], "\"Empat orang, sampai garis akhir. Yang kalah bayar.\"\nDompet %s" % Layan.rp(int(V.uang)), O)
 		"angkot", "truk", "ambulans": u.kerja.tawar(id)
-		"paket": u.pilihan(a[1], "\"Cuma nganter. Jangan dibuka, jangan ditanya, jangan telat. Kalau ada razia, itu bukan punya saya.\"", [["Antar paketnya", func(): _paket(id)], ["Tolak", func(): u.cerita.ubah("nama", 1); u.pesan("\"Ya sudah. Anggap kita enggak pernah ketemu.\"", 4)]])
-		"utang": u.pilihan(a[1], "\"Ada yang pinjam, janjinya manis, bayarnya pahit. Tolong tagihkan. Seperempatnya buat kamu.\"", [["Kerjakan", func(): _utang(id)], ["Tidak, makasih", func(): pass]])
+		"paket": u.pilihan(a[1], "\"Cuma nganter doang. Jangan dibuka, jangan telat. Kalau kena razia, jangan bawa-bawa nama saya.\"", [["Antar paketnya", func(): _paket(id)], ["Tolak", func(): u.cerita.ubah("nama", 1); u.pesan("\"Ya sudah. Anggap kita enggak pernah ketemu.\"", 4)]])
+		"utang": u.pilihan(a[1], "\"Ada yang pinjam uang, udah lewat dua bulan nggak bayar. Tolong tagihin. Seperempatnya buat kamu.\"", [["Kerjakan", func(): _utang(id)], ["Tidak, makasih", func(): pass]])
 func _mulai(j: String, id: String) -> void: jenis = j; D = {"id": id}; u.tarikan.nyala(false); _keluar = 0
 func _ke(P, n: String) -> void: tuju = P; u.tandai(P, n)
 func _tinggi(p: Vector2, y := 1.0) -> Vector3: return Vector3(p.x, u.dunia.tinggi_di(p.x, p.y, y), p.y)
@@ -112,7 +112,7 @@ func _jam(t: float) -> String: return "%d:%02d" % [int(t) / 60, int(t) % 60]
 func _finis() -> void:
 	var pos := 1 + L.filter(func(x): return x.sampai).size(); var n: int = D.taruhan; var t := "Finis nomor %d, waktu %s. Taruhan %s melayang." % [pos, _jam(waktu), Layan.rp(n)]
 	if pos == 1: u.cerita.ubah("uang", n * 3); t = "JUARA! Waktu %s. Dapat %s." % [_jam(waktu), Layan.rp(n * 3)]; catat("balap", jumlah("balap") + 1)
-	elif pos == 2: u.cerita.ubah("uang", n); t = "Finis kedua, waktu %s. Taruhanmu balik, gengsinya enggak." % _jam(waktu)
+	elif pos == 2: u.cerita.ubah("uang", n); t = "Finis kedua, waktu %s. Uang taruhanmu balik." % _jam(waktu)
 	u.cerita.ubah("jahat", 1); u.radio.kabar("balap"); bubar(t); if not u.cerita.aktif: u.cerita.simpan_bebas()
 # ---------------------------------------------------------------- paket gelap
 func _paket(id: String) -> void:
@@ -126,7 +126,7 @@ func _antar(dt: float) -> void:
 	if j < 5.0 and absf(p.laju) < 1.5:
 		if u.hukum.bintang > 0: isi = "Lepaskan polisinya dulu"; return
 		var n: int = D.upah; u.cerita.ubah("uang", n); u.cerita.ubah("jahat", 6); u.cerita.ubah("koneksi", 1); catat("paket", jumlah("paket") + 1); bubar("Paket diterima tanpa kata-kata. Dapat %s." % Layan.rp(n)); if not u.cerita.aktif: u.cerita.simpan_bebas()
-func _lapor() -> void: u.cerita.ubah("nama", 8); u.cerita.ubah("jahat", -6); u.cerita.ubah("bukti", 1); u.hukum.bersihkan(); catat("lapor", jumlah("lapor") + 1); u.cerita.ubah("uang", 100000); bubar("Isinya oli palsu dan pita cukai palsu. Petugas mencatat namamu baik-baik. Uang lelah %s." % Layan.rp(100000)); if not u.cerita.aktif: u.cerita.simpan_bebas()
+func _lapor() -> void: u.cerita.ubah("nama", 8); u.cerita.ubah("jahat", -6); u.cerita.ubah("bukti", 1); u.hukum.bersihkan(); catat("lapor", jumlah("lapor") + 1); u.cerita.ubah("uang", 100000); bubar("Isinya oli palsu sama pita cukai palsu. \"Makasih laporannya,\" kata petugasnya. Kamu dikasih %s." % Layan.rp(100000)); if not u.cerita.aktif: u.cerita.simpan_bebas()
 func _hadir(j: String, q: Vector2, g: String) -> void: orang = Orang.buat(Orang.warga(j), u.dunia.gabung, acak); add_child(orang); orang.global_position = _tinggi(q); orang.A.active = true; orang.main_(g, 1.0, 0.0); var a: Vector3 = u.pemain.global_position; orang.rotation.y = atan2(a.x - q.x, a.z - q.y); orang.reset_physics_interpolation()
 # ---------------------------------------------------------------- tagih utang
 func _utang(id: String) -> void:
@@ -144,7 +144,7 @@ func _ancam() -> void:
 	else: D.dapat = D.n; _balik("\"I-iya, ini! Ambil semuanya!\" Dapat %s." % Layan.rp(D.dapat))
 func _balik(t: String) -> void: tahap = "balik"; u.pesan(t, 5); _ke(K[D.id].P, "Setor ke " + ORANG[D.id][1])
 func _setor() -> void:
-	var n: int = D.dapat; var bagi := int(n * .25 / 1000.0) * 1000; var nama: String = ORANG[D.id][1]; var baik: bool = D.has("baik"); u.pilihan(nama, "\"Mana uangnya?\"  (%s)" % Layan.rp(n), [["Setor semuanya", func(): u.cerita.ubah("uang", bagi); u.cerita.ubah("koneksi", 1); _beres("utang"); bubar("Bagianmu %s. \"%s\"" % [Layan.rp(bagi), "Kok uangnya masih baru semua, ya?" if baik else "Kerja rapi. Besok ada lagi."])], ["Bilang dia cuma bayar separuh", func(): u.cerita.ubah("uang", int(n * .5) + int(bagi * .5)); u.cerita.ubah("jahat", 3); _beres("utang"); bubar("Kamu kantongi %s. Dia menghitung uangnya dua kali sambil melihatmu." % Layan.rp(int(n * .5) + int(bagi * .5)))]])
+	var n: int = D.dapat; var bagi := int(n * .25 / 1000.0) * 1000; var nama: String = ORANG[D.id][1]; var baik: bool = D.has("baik"); u.pilihan(nama, "\"Mana uangnya?\"  (%s)" % Layan.rp(n), [["Setor semuanya", func(): u.cerita.ubah("uang", bagi); u.cerita.ubah("koneksi", 1); _beres("utang"); bubar("Bagianmu %s. \"%s\"" % [Layan.rp(bagi), "Kok uangnya masih baru semua, ya?" if baik else "Kerja rapi. Besok ada lagi."])], ["Bilang dia cuma bayar separuh", func(): u.cerita.ubah("uang", int(n * .5) + int(bagi * .5)); u.cerita.ubah("jahat", 3); _beres("utang"); bubar("Kamu kantongi %s. Dia ngitung uangnya dua kali sambil ngelihatin kamu." % Layan.rp(int(n * .5) + int(bagi * .5)))]])
 # ---------------------------------------------------------------- copet
 func _cari_copet(dt: float) -> void:
 	var p: Pemain = u.pemain; if u.nasib.beku or not bebas() or u.sibuk() or u.cerita.aktif or u.ruang > .1 or u.nasib.jam < 6 or u.nasib.jam > 21 or u.kelahi.F.size(): return

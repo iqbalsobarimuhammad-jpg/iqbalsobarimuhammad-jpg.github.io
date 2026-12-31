@@ -188,7 +188,7 @@ func _muat(h: float) -> bool:
 	var q := PhysicsShapeQueryParameters3D.new(); var b: BoxShape3D = (bentuk.shape as BoxShape3D).duplicate(); b.size -= Vector3(.10, .1, .10); q.shape = b; q.transform = Transform3D(Basis(Vector3.UP, h), global_position + Vector3(0, bentuk.position.y, 0)); q.collision_mask = 2 | 16; return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 func sisi_pintu(m: Kendaraan) -> Vector3: return Vector3(m.kabin.kursi[0] + Z_LUAR, 0, m.kabin.kursi[1] + LUAR)
 func _dekati_mobil(dt: float) -> void:   # memutari mobil sampai pintu kanan
-	var m := tuju; var h := m.rotation.y; var b := Basis(Vector3.UP, h); var dari := b.inverse() * (global_position - m.global_position); var pj: float = Kendaraan.PANJANG[m.jenis] + .55; var lb: float = Kendaraan.LEBAR[m.jenis] + .42; var pt := sisi_pintu(m); var ke := pt; var ujung := dari.z > lb - .12
+	var m := tuju; var h := m.rotation.y; var b := Basis(Vector3.UP, h); var dari := b.inverse() * (global_position - m.global_position); var pj: float = Kendaraan.PANJANG[m.jenis] + .55; var lb: float = Kendaraan.LEBAR[m.jenis] + .42; var pt := sisi_pintu(m); var ke := pt; var ujung := dari.z > minf(lb, pt.z) - .12   # mobil lebar: pintunya lebih dekat dari batas samping, jangan bolak-balik
 	if not ujung: var s := signf(dari.x - pt.x * .3) if absf(dari.x) < pj - .1 else signf(dari.x); ke = Vector3(s * pj, 0, dari.z) if absf(dari.x) < pj - .1 else Vector3(s * pj, 0, lb + .1)
 	var g := m.global_position + b * ke - global_position; g.y = 0; var j := g.length(); waktu += dt; var akhir := h + PI / 2 + HADAP_LUAR; dorong = move_toward(dorong, minf(3.0, j * 5.0) if ujung else 3.0, dt * 9)
 	if j > .02: global_position += g.normalized() * minf(dorong * dt, j)

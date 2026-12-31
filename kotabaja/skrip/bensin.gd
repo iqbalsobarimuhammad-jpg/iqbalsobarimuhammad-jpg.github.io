@@ -1,7 +1,7 @@
 class_name Bensin extends Node3D
 ## Bensin semua kendaraan dan SPBU di kota. Mereknya karangan. Motor yang kehabisan bensin masih bisa didorong, mobil harus diantar bensinnya lewat HP.
 ## Letak dicari alat uji `cari_kios`: [x, z, arah, nama]
-const SPBU := {"spbu_l": [444.4, 200.6, -2.18, "SPBU Bundaran"], "spbu_c": [1880.97, 932.67, -2.108, "SPBU Cilegon Timur"], "spbu_k": [-2376.37, -455.24, 3.102, "SPBU Kawasan"], "spbu_m": [-1417.6, -1493.41, .833, "SPBU Jalan Merak"], "spbu_t": [-1635.5, -2413.1, .819, "SPBU Pelabuhan"], "spbu_w": [-5234.88, 1326.87, -1.135, "SPBU Ciwandan"], "spbu_a": [-6380.24, 1919.34, .152, "SPBU Anyer"]}
+const SPBU := {"spbu_l": [444.4, 200.6, -2.18, "SPBU Bundaran"], "spbu_c": [1880.97, 932.67, -2.108, "SPBU Baja Timur"], "spbu_k": [-2376.37, -455.24, 3.102, "SPBU Kawasan"], "spbu_m": [-1417.6, -1493.41, .833, "SPBU Jalan Merak"], "spbu_t": [-1635.5, -2413.1, .819, "SPBU Pelabuhan"], "spbu_w": [-5234.88, 1326.87, -1.135, "SPBU Ciwandan"], "spbu_a": [-6380.24, 1919.34, .152, "SPBU Anyer"]}
 const LITER := 10000; const WARNA := Color(.62, .06, .05)
 class Pom:
 	var id := ""; var T := Transform3D(); var g: Node3D; var lampu: OmniLight3D; var o: Orang

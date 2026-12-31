@@ -81,11 +81,12 @@ func _draw() -> void:
 		if n == "atur": for i in 3: draw_line(c + Vector2(-12, (i - 1) * 9), c + Vector2(12, (i - 1) * 9), TINTA, 3.0, true)
 		elif " " in label[n]: var W: PackedStringArray = label[n].split(" "); for i in W.size(): draw_string(F, c + Vector2(-F.get_string_size(W[i], 0, -1, 18).x / 2, 7 + (i - (W.size() - 1) * .5) * 20), W[i], 0, -1, 18, Color(.10, .07, .02) if utm else TINTA)
 		else: draw_string(F, c + Vector2(-F.get_string_size(label[n], HORIZONTAL_ALIGNMENT_LEFT, -1, _uk(n, r)).x / 2, 7), label[n], HORIZONTAL_ALIGNMENT_LEFT, -1, _uk(n, r), Color(.10, .07, .02) if utm else TINTA)
+	if tombol.has("hp") and not _tidak("hp") and utama.kisah and utama.kisah.baru() > 0: var hb: Vector2 = tombol.hp[0] + Vector2(22, -22); draw_circle(hb, 13, Color(.86, .16, .14)); _huruf(hb + Vector2(0, 6), str(mini(utama.kisah.baru(), 99)), 16)
 	var kd: Kendaraan = utama.dekat if utama.dekat else (utama.rebut.k if utama.rebut != null else null); if kd and tombol.has("naik") and utama.pemain.motor == null: _huruf(tombol.naik[0] - Vector2(0, 66), Kendaraan.SIFAT[kd.jenis][0] + ("" if Hukum.milik(kd) or not utama.hukum.aktif else "  (punya orang)"), 18)
 	var pt := kotak_peta.position + kotak_peta.size / 2; var h: float = (utama.pemain.arah + PI / 2 if true else 0.0); var d := Vector2(cos(utama.pemain.arah), -sin(utama.pemain.arah)).rotated(utama.yaw); draw_set_transform(Vector2.ZERO)
 	_segitiga = [pt, d]
 	if utama.pemain.motor or utama.angkutan.di_atas() or utama.laut.di: _huruf(Vector2(L_.x / 2, aman.end.y - 34), "%d" % roundi(absf(utama.pemain.laju) * 3.6), 46); _huruf(Vector2(L_.x / 2, aman.end.y - 2), "km/jam", 16); _tangki(utama.pemain.motor)
 	_huruf(Vector2(aman.position.x + 2, aman.position.y + 226), info, 15, Color(.92, .95, .98), HORIZONTAL_ALIGNMENT_LEFT)
-	if waktu_pesan > 0: var w := Color(TINTA, minf(1, waktu_pesan)); _huruf(Vector2(L_.x / 2, aman.position.y + (212 if utama.tarikan.fase == "tawar" else 134 if utama.cerita and utama.cerita.aktif else 78)), teks_pesan, 23, w)
+	if waktu_pesan > 0: var w := Color(TINTA, minf(1, waktu_pesan)); _huruf(Vector2(L_.x / 2, aman.position.y + (212 if utama.tarikan.fase == "tawar" else 134 if utama.cerita and (utama.cerita.aktif or utama.kisah and utama.kisah.toast.size()) else 78)), teks_pesan, 23, w)
 var _segitiga := []
 func pesan(t: String, l := 3.5) -> void: teks_pesan = Gaya.sapa(t); waktu_pesan = l

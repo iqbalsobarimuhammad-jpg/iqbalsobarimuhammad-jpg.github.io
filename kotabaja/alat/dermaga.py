@@ -1,4 +1,4 @@
-"""Merak: terminal bus, Sosoro Mall (terminal eksekutif), dermaga dan kapal feri. Denah dalamnya karangan; bentuk luarnya mengikuti denah bangunan di data peta terbuka."""
+"""Merak: terminal bus, Soroso Mall (terminal eksekutif), dermaga dan kapal feri. Denah dalamnya karangan; bentuk luarnya mengikuti denah bangunan di data peta terbuka."""
 import numpy as np, shapely
 from gedung import *
 from gedung import KERJA, ORANYE, KNG, PTH, MRH, BRU, BIRU, silinder
@@ -123,13 +123,13 @@ def terminal(g):
         for i, (n, j) in enumerate((('MUSALA', 'musala'), ('POS KESEHATAN', 'uks'))):
             with g.geser(12 + i * 9, Y0 + .2): isi_ruang(g, j, 8.8, 7., H1, 4.5, 'sma'); g.ruangan(n.lower(), 4.4, 5.6, H1)
             a = 12 + i * 9; g.dinding((a + 8.8, 3.4), (a, 3.4), H1, T1, [(3.4, 5., 0, 2.3, 'lubang')], lw, lw); g.dinding((a, Y0), (a, 3.4), H1, T1, (), lw, lw); g.dinding((a + 8.8, 3.4), (a + 8.8, Y0), H1, T1, (), lw, lw); g.tanda(n, (a + 6.6, 3.5), (a + 2.2, 3.5), H1 + 2.5, H1 + 3.1, (.08, .40, .28), tebal=.03, u=32)
-        g.tanda('KE SOSORO MALL', (44.4, Y1 - .2), (37.2, Y1 - .2), H1 + 3.3, H1 + 4.2, (.92, .46, .06), tebal=.04, u=48); [garis(g, 40.4, y, 41.6, y + .8, H1 + .008, (.95, .62, .10)) for y in np.arange(8, 22, 2.4)]
+        g.tanda('KE SOROSO MALL', (44.4, Y1 - .2), (37.2, Y1 - .2), H1 + 3.3, H1 + 4.2, (.92, .46, .06), tebal=.04, u=48); [garis(g, 40.4, y, 41.6, y + .8, H1 + .008, (.95, .62, .10)) for y in np.arange(8, 22, 2.4)]
     berdiri(g, ((-4, 14.4, 0, 'Hp'), (28, 16, 180, 'Telepon'), (37, 18, 90, 'Tunggu'), (36.2, 17.6, 60, 'Ngobrol')), H1)
     lorong(g, (41, Y1, H1), JEMB, 4., [(y, 0) for y in (13, 30, 47, 64, 79)], warna=(.92, .50, .10), masuk=(0, .3))
     [g.lampu(x, y, 5., j=9.) for x in (-40, -20, 0, 20, 40) for y in (-7, 30)]; [g.lampu(x, -30, 7., (1, .85, .65), 20., 5.) for x in (-30, 0, 30)]
     with g.di('luar'): [(pipa(g, [(x, -31.4, 0), (x, -31.4, 7.6)], .11, (.5, .52, .54), 6), g.kotak('polos', x - .6, -31.6, x + .6, -31.2, 7.5, 7.7, (.9, .88, .8), .5), g.tabrak([(x - .15, -31.5), (x + .15, -31.5), (x + .15, -31.2), (x - .15, -31.2)], 0, 3)) for x in (-30, 0, 30)]
     g.titik('masuk', -38, -36, .03); g.titik('dalam', -30, 14.6, H0, 0); g.titik('atas', -34, 14, H1, -60); g.titik('jembatan', 41, 21, H1); g.ruangan('peron', 0, -7, H0); g.ruangan('ruang tunggu bus', -12, 16, H0); g.ruangan('makan terminal', -22, 14.5, H1); g.ruangan('atas timur', 41, 12, H1); g.ruangan('belakang terminal', 0, 30, .03)
-# -------------------------------------------------------------------- Sosoro Mall
+# -------------------------------------------------------------------- Soroso Mall
 AP_ = (60., -32.); KI, KA = (0., 14.), (86., 14.)
 kiri = lambda y: KI[0] + (AP_[0] - KI[0]) * (14 - y) / 46; kanan = lambda y: KA[0] + (AP_[0] - KA[0]) * (14 - y) / 46; atap_h = lambda y: 11.2 + (14 - y) / 46 * 4.6
 def sosoro(g):
@@ -151,7 +151,7 @@ def sosoro(g):
         for i in range(n): a, b = py[i], py[i + 1]; g.q('seng_atap', [(-X - 2, a, pz[i]), (X + 2, a, pz[i]), (X + 2, b, pz[i + 1]), (-X - 2, b, pz[i + 1])], [(0, i * 2), (92, i * 2), (92, i * 2 + 2), (0, i * 2 + 2)], (.88, .90, .92))
         for s in (-1, 1):
             for i in range(n): Q = [(s * X, py[i], T1 + .5), (s * X, py[i + 1], T1 + .5), (s * X, py[i + 1], pz[i + 1]), (s * X, py[i], pz[i])]; g.q('polos', Q if s > 0 else Q[::-1], C=BT)
-        g.tanda('TERMINAL EKSEKUTIF MERAK', (-66, YA - .3), (-26, YA - .3), 1.9, 4.6, BB, tebal=.08, u=96); g.tanda('SOSORO MALL', (30, YB + .3), (8, YB + .3), 6.7, 9.2, OR, tebal=.12, u=96) if 0 else g.tanda('SOSORO MALL', (-36, YB + .4), (-60, YB + .4), T1 - .3, T1 + 2.7, OR, tebal=.2, u=96)
+        g.tanda('TERMINAL EKSEKUTIF MERAK', (-66, YA - .3), (-26, YA - .3), 1.9, 4.6, BB, tebal=.08, u=96); g.tanda('SOROSO MALL', (30, YB + .3), (8, YB + .3), 6.7, 9.2, OR, tebal=.12, u=96) if 0 else g.tanda('SOROSO MALL', (-36, YB + .4), (-60, YB + .4), T1 - .3, T1 + 2.7, OR, tebal=.2, u=96)
         # sayap kaca segitiga
         for p, q, n in ((KI, AP_, 9), (AP_, KA, 7)):
             p, q = np.array(p), np.array(q)
@@ -166,7 +166,7 @@ def sosoro(g):
                 [[g.tegak('polos', tuple(u + s * o), tuple(v + s * o), y, y + .14, (.86, .87, .88), .5) for s, u, v in ((1, a, b), (-1, b, a))] for y in ((3.3, T0, 8.7) if not jb else (T0, H1 + 3.1))]; g.kotak('polos', *(a - .25), *(a + .25), 0, H0 + .2, (.5, .5, .5), .5) if i == 0 else None
                 if max(a[1], b[1]) > .5: [g.tegak('polos', tuple(u + s * o * 1.2), tuple(v + s * o * 1.2), T0, H1, OR, .5) for s, u, v in ((1, a, b), (-1, b, a))]
         A = [(-5, 14.4, 11.5), (60.6, -38.5, 16.8), (91.4, 14.4, 11.5)]; segi3(g, 'polos', A, (.93, .93, .92)); segi3(g, 'polos', [(a[0], a[1], a[2] - .8) for a in A], (.80, .81, .82), naik=False); [g.J.quad('luar', 'polos', [[*g.lok(*A[i][:2]), A[i][2] - .8], [*g.lok(*A[i + 1][:2]), A[i + 1][2] - .8], [*g.lok(*A[i + 1][:2]), A[i + 1][2]], [*g.lok(*A[i][:2]), A[i][2]]], C=(*OR, 1)) for i in (0, 1)]
-        d = np.array([60, -46]) / np.hypot(60, 46); o = np.array([d[1], -d[0]]) * .5; a = np.array(KI) + d * 17 + o; b = np.array(KI) + d * 47 + o; g.tanda('SOSORO MALL', tuple(a), tuple(b), 8.9, 11.6, OR, tebal=.1, u=128); d2 = np.array([26, 46]) / np.hypot(26, 46); o2 = np.array([d2[1], -d2[0]]) * .5; a = np.array(AP_) + d2 * 5 + o2; b = np.array(AP_) + d2 * 27 + o2; g.tanda('SOSORO MALL', tuple(a), tuple(b), 9.4, 11.6, OR, tebal=.1, u=96)
+        d = np.array([60, -46]) / np.hypot(60, 46); o = np.array([d[1], -d[0]]) * .5; a = np.array(KI) + d * 17 + o; b = np.array(KI) + d * 47 + o; g.tanda('SOROSO MALL', tuple(a), tuple(b), 8.9, 11.6, OR, tebal=.1, u=128); d2 = np.array([26, 46]) / np.hypot(26, 46); o2 = np.array([d2[1], -d2[0]]) * .5; a = np.array(AP_) + d2 * 5 + o2; b = np.array(AP_) + d2 * 27 + o2; g.tanda('SOROSO MALL', tuple(a), tuple(b), 9.4, 11.6, OR, tebal=.1, u=96)
     n = 23
     with g.di('dalam0'):
         g.lantai(-X, YA, X, YB, H0, 'd_ubin', (.90, .88, .84)); poli(g, 'd_ubin', (KI, AP_, KA), H0, 1., (.90, .88, .84)); g.pijak(29, YB, 35, YB + 1.2, H0, .03); g.pijak(-X - 1., 31, -X, 36, H0)

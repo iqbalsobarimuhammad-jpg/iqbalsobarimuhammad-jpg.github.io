@@ -1,0 +1,299 @@
+// Bagian game yang bisa dimainkan tanpa Main Story: Ibu di rumah, kerja di Toko Bu Rohmah, pembeli biasa.
+// Cara baca format ini ada di alat/naskah.py
+
+@var
+payung = 0
+ikan = 0
+jas = 0
+bank = 0
+punya = {}
+gaya = {}
+jalanan = {}
+jahat = 0
+senjata = {}
+garasi = []
+mod_motor = {}
+sms_senjata = 0
+uang = 40000
+nama = 50
+koneksi = 0
+bukti = 0
+bintang = 5.0
+tarikan = {}
+takdir = {}
+tepat = 0
+sudah = {}
+hp = {}
+peran = {}
+toko_kerja = 0
+jaga = 0
+
+@tokoh dika
+{"nama": "Dika", "w": [0.55, 0.8, 1.0]}
+@tokoh ibu
+{"nama": "Ibu", "jenis": "rp_wanita", "cadangan": "wanita2", "gaya": "Sitting_Talking", "baju": [0.55, 0.24, 0.34], "celana": [0.1, 0.1, 0.14], "dua": [0.8, 0.79, 0.76], "w": [1.0, 0.72, 0.74], "rupa": {"topi": "kerudung", "kulit": 4, "muka": {"pipi": 0.6, "lebar": 0.3, "bibir": -0.4, "mata": -0.3}, "badan": {"gemuk": 0.45}}}
+@tokoh rohmah
+{"nama": "Bu Rohmah", "jenis": "rp_wanita", "cadangan": "wanita1", "gaya": "Ngobrol", "diam": "Pinggang", "baju": [0.14, 0.4, 0.32], "celana": [0.1, 0.1, 0.12], "dua": [0.86, 0.74, 0.52], "w": [0.98, 0.82, 0.48], "rupa": {"topi": "kerudung", "kulit": 3, "mata": "bening", "muka": {"lebar": 0.6, "pipi": 0.6, "hidung": 0.6, "dagu": -0.4}, "badan": {"gemuk": 1.0}}, "motif": 3}
+@tokoh wati
+{"nama": "Bu Wati", "jenis": "rp_wanita", "cadangan": "wanita1", "gaya": "Ngobrol", "diam": "Diam", "baju": [0.62, 0.2, 0.24], "celana": [0.1, 0.1, 0.12], "dua": [0.24, 0.22, 0.3], "w": [1.0, 0.8, 0.7], "rupa": {"topi": "kerudung", "kulit": 4, "muka": {"pipi": 0.5, "dagu": 0.4}, "badan": {"gemuk": 0.7}}, "motif": 2}
+@tokoh asep
+{"nama": "Asep", "jenis": "rp_pria2", "cadangan": "pria2", "gaya": "Ngobrol", "diam": "Hp", "baju": [0.9, 0.62, 0.12], "celana": [0.12, 0.14, 0.2], "w": [1.0, 0.86, 0.5], "rupa": {"rambut": "crop", "jenggot": "bersih", "kulit": 4, "muka": {"rahang": -0.3, "pipi": 0.3}, "badan": {"gemuk": -0.5}}}
+@tokoh tarjo
+{"nama": "Pak Tarjo", "jenis": "rp_pria1", "cadangan": "bapak", "gaya": "Ngobrol", "diam": "Tunggu", "baju": [0.36, 0.46, 0.52], "celana": [0.16, 0.14, 0.12], "w": [0.8, 0.88, 0.94], "rupa": {"rambut": "cepak", "cat": 4, "jenggot": "tipis", "kulit": 5, "muka": {"pipi": -0.4, "hidung": 0.4}, "badan": {"gemuk": -0.2}}, "motif": 2}
+@tokoh lilis
+{"nama": "Teh Lilis", "jenis": "rp_wanita", "cadangan": "wanita2", "gaya": "Ngobrol", "diam": "Hp", "baju": [0.2, 0.34, 0.6], "celana": [0.1, 0.12, 0.2], "dua": [0.8, 0.82, 0.86], "w": [0.74, 0.86, 1.0], "rupa": {"topi": "kerudung", "kulit": 3, "muka": {"mata": 0.4, "rahang": -0.3}, "badan": {"gemuk": -0.3}}}
+@tokoh dedi
+{"nama": "Dedi", "jenis": "rp_pria1", "cadangan": "pria1", "gaya": "Ngobrol", "diam": "Pinggang", "baju": [0.12, 0.2, 0.34], "celana": [0.1, 0.1, 0.12], "w": [0.7, 0.82, 1.0], "rupa": {"rambut": "pendek", "jenggot": "tipis", "kulit": 5, "muka": {"rahang": 0.4}, "badan": {"otot": 0.4}}}
+
+@barang beras
+Beras 1 kg | 15000
+@barang telur
+Telur 1/4 | 8000
+@barang minyak
+Minyak 1 L | 20000
+@barang gula
+Gula 1 kg | 18000
+@barang kopi
+Kopi saset | 2000
+@barang mi
+Mi instan | 3500
+@barang sabun
+Sabun cuci | 6000
+@barang pulpen
+Pulpen | 3000
+@barang air
+Air dus | 22000
+
+@jadwal ibu
+rumah.ibu | 4.5-21.5
+@jadwal rohmah
+toko.bu | 6-21
+
+// ------------------------------------------------ Ibu
+@adegan ibu_pagi
+cara: temui
+siapa: ibu
+urut: 50
+if: hari==0
+jam: 4.5-12
+dialog:
+  ibu(ramah): Udah bangun? Nasi udah mateng, telurnya di bawah tudung.
+  kamu: Ibu nggak makan?
+  ibu: Udah tadi. Ibu lagi ngejar jahitan Bu Haji, mau diambil nanti sore.
+  ibu: Hari ini kamu mau ke mana?
+  * Mau nyari kerja, Bu.
+      ibu: Bu Rohmah kemarin nanyain kamu. Dia butuh orang buat jaga toko.
+      kamu: Bayarannya berapa, Bu?
+      ibu: Ibu nggak nanya. Kamu ke sana aja, tokonya dekat taman masjid.
+  * Mau narik ojek pakai motor Bapak.
+      ibu: Boleh, motornya di depan. Cek bensinnya dulu, udah lama nggak diisi.
+      kamu: Iya, Bu.
+      ibu: Jangan ngebut, ya.
+  * Belum tahu, Bu.
+      ibu: Ya nggak apa-apa. Tapi jangan di kamar terus, nanti malah pusing sendiri.
+  ibu: Ini dua puluh lima ribu, buat bensin sama makan siang.
+  * Makasih, Bu. {uang+25000}
+      ibu: Iya. Pulangnya jangan kemaleman.
+  * Nggak usah, Bu. Saya masih ada. {nama+1}
+      ibu: Beneran? Ya udah, Ibu simpan. Kalau kurang bilang.
+
+@obrol ibu
+kamu: Jahitannya masih banyak, Bu?
+ibu: Tinggal dua. Yang satu cuma ngecilin pinggang.
+kamu: Jangan dipaksain sampai malam, Bu.
+ibu: Iya, habis ini Ibu berhenti.
+--
+? jam>=17
+ibu: Baru pulang? Udah makan belum?
+* Udah, Bu.
+    ibu: Ya udah, mandi sana. Bau matahari.
+* Belum, Bu.
+    ibu: Itu sayur asem masih ada. Ambil sendiri, ya.
+--
+? jam<=10
+ibu: Hari ini berangkat jam berapa?
+kamu: Bentar lagi, Bu.
+ibu: Bawa minum. Di luar panas banget.
+--
+ibu: Listrik bulan ini naik lagi. Padahal kipas cuma satu.
+kamu: Nanti saya yang bayar, Bu.
+ibu: Pakai uang kamu dulu buat kamu. Listrik biar Ibu.
+--
+? uang>=1000000
+kamu: Bu, ini buat belanja. Dua ratus ribu.
+ibu: Lho, banyak banget. Uang dari mana?
+kamu: Dari kerja, Bu. Ambil aja. {uang-200000, nama+2}
+ibu(senang): Alhamdulillah. Makasih, ya. Ibu masakin yang enak nanti malam.
+--
+? jahat>=30
+ibu(sedih): Tadi ada polisi nanya-nanya ke tetangga. Nanya kamu.
+kamu: Nanya apa, Bu?
+ibu: Ibu nggak tahu. Kamu nggak macam-macam, kan?
+* Nggak, Bu. Salah orang kali.
+    ibu: Ya udah. Ibu percaya.
+* Maaf, Bu. Saya beresin.
+    ibu: Beresin, ya. Ibu cuma punya kamu.
+
+// ------------------------------------------------ Bu Rohmah dan kerja jaga toko
+@adegan rohmah_kerja
+cara: temui
+siapa: rohmah
+urut: 40
+dialog:
+  rohmah(ramah): Eh, Dika. Pas banget. Saya lagi nyari orang buat jaga toko.
+  kamu: Buat bantu-bantu, Bu?
+  rohmah: Buat di kasir. Kaki saya udah nggak kuat berdiri lama-lama.
+  kamu: Jam berapa sampai jam berapa?
+  rohmah: Dari pagi sampai jam tiga. Tujuh puluh lima ribu, makan siang dari saya. Nggak harus tiap hari, datang kalau bisa aja.
+  * Saya mau, Bu. {toko_kerja=1}
+      rohmah(senang): Alhamdulillah. Kalau mau mulai, langsung aja ke belakang kasir.
+      rohmah: Harganya udah ada di mesin. Yang penting kembaliannya jangan salah.
+  * Saya pikir-pikir dulu ya, Bu.
+      rohmah: Iya, santai. Kalau mau, ke sini aja.
+
+@adegan rohmah_kerja2
+cara: temui
+siapa: rohmah
+urut: 1
+ulang: 3
+if: sudah:rohmah_kerja, toko_kerja==0
+dialog:
+  rohmah: Gimana, Dika? Jadi mau jaga toko?
+  * Jadi, Bu. {toko_kerja=1}
+      rohmah(senang): Nah, gitu. Langsung ke belakang kasir aja kalau mau mulai.
+  * Belum, Bu. Masih ada urusan.
+      rohmah: Ya udah, nggak apa-apa.
+
+@obrol rohmah
+? toko_kerja==1, jam<=12
+kamu: Hari ini rame, Bu?
+rohmah: Lumayan. Kalau kamu mau jaga, ke belakang kasir aja. Upahnya sama, tujuh puluh lima ribu.
+--
+? toko_kerja==1, jam>=12
+kamu: Masih bisa jaga hari ini, Bu?
+rohmah: Udah siang, tanggung. Besok pagi aja, sebelum jam dua belas.
+--
+rohmah: Harga telur naik lagi. Kemarin dua puluh enam, sekarang dua puluh delapan sekilo.
+kamu: Terus Ibu jualnya naik juga?
+rohmah: Mau nggak mau. Tapi ibu-ibu pada protes ke saya, bukan ke pabrik telurnya.
+--
+kamu: Kakinya gimana, Bu? Masih sakit?
+rohmah: Masih, kalau kelamaan berdiri. Kata dokter asam urat.
+kamu: Emping dikurangin, Bu.
+rohmah: Itu dia yang susah.
+--
+rohmah: Kamu ngopi nggak? Ambil aja satu di toples.
+kamu: Makasih, Bu.
+
+// ------------------------------------------------ pembeli biasa
+@adegan beli_wati
+cara: toko
+siapa: wati
+ulang: 1
+minta: minyak=1 gula=1
+bayar: 50000
+dialog:
+  wati: Minyak seliter sama gula sekilo, ya.
+  kamu: Iya, Bu. Ada lagi?
+  wati: Udah, itu aja.
+akhir:
+  kamu: Ini kembaliannya, Bu.
+  wati: Makasih, ya.
+
+@adegan beli_wati2
+cara: toko
+siapa: wati
+ulang: 1
+minta: telur=2 mi=3
+bayar: 30000
+dialog:
+  wati: Telurnya setengah kilo, sama mi tiga.
+  kamu: Setengah kilo berarti dua bungkus, ya, Bu.
+  wati: Iya. Pilihin yang nggak retak.
+akhir:
+  wati: Bu Rohmah ke mana?
+  kamu: Lagi istirahat di belakang, Bu.
+  wati: Oh, ya udah. Salam aja.
+
+@adegan beli_asep
+cara: toko
+siapa: asep
+ulang: 1
+minta: kopi=3 mi=2
+bayar: 20000
+dialog:
+  asep: Kopi tiga, mi dua. Buat anak-anak bengkel.
+  kamu: Kopinya yang hitam apa yang susu?
+  asep: Hitam semua.
+akhir:
+  asep: Makasih. Kalau motor lo rewel, bawa aja ke Cak Mono, bilang dari Asep.
+  kamu: Sip.
+
+@adegan beli_asep2
+cara: toko
+siapa: asep
+ulang: 1
+minta: sabun=1 kopi=1
+bayar: 10000
+dialog:
+  asep: Sabun cuci satu, kopi satu.
+  kamu: Sabunnya buat nyuci baju?
+  asep: Buat nyuci tangan. Olinya nggak ilang-ilang kalau pakai sabun biasa.
+akhir:
+  asep: Pas nih, dua ribu. Makasih, ya.
+
+@adegan beli_tarjo
+cara: toko
+siapa: tarjo
+ulang: 1
+minta: beras=2 gula=1
+bayar: 50000
+dialog:
+  tarjo: Beras dua kilo, gula sekilo.
+  kamu: Berasnya yang biasa, Pak?
+  tarjo: Yang biasa aja. Yang wangi mahal.
+akhir:
+  tarjo: Makasih, Dik.
+  kamu: Sama-sama, Pak. Mau saya bantu angkat ke motor?
+  tarjo: Nggak usah, ringan ini.
+
+@adegan beli_lilis
+cara: toko
+siapa: lilis
+ulang: 1
+minta: air=1 sabun=2
+bayar: 50000
+dialog:
+  lilis: Air satu dus sama sabun cuci dua.
+  kamu: Dusnya berat, Teh. Bawa motor?
+  lilis: Bawa. Tolong ditaruh di depan jok, ya.
+akhir:
+  lilis: Udah masuk semua? Makasih, ya.
+
+@adegan beli_lilis2
+cara: toko
+siapa: lilis
+ulang: 1
+minta: pulpen=3 kopi=2
+bayar: 20000
+dialog:
+  lilis: Pulpen tiga, kopi dua.
+  kamu: Pulpennya hitam apa biru?
+  lilis: Hitam. Buat ngisi formulir di kantor.
+akhir:
+  lilis: Makasih. Cepet juga kamu ngitungnya.
+
+@adegan beli_dedi
+cara: toko
+siapa: dedi
+ulang: 1
+minta: air=2 kopi=5
+bayar: 100000
+dialog:
+  dedi: Air dua dus, kopi lima. Buat orang proyek.
+  kamu: Proyek mana, Bang?
+  dedi: Yang lagi benerin selokan di Jalan Antasari.
+akhir:
+  dedi: Bisa minta notanya sekalian?
+  kamu: Bisa. Saya tulis lima puluh empat ribu, ya.
+  dedi: Iya, segitu aja, jangan dilebihin. Nanti saya yang ditanya.

@@ -12,3 +12,8 @@ aset/orang_rp/
 
 # alamat pembuat untuk halaman Credit: ada di APK, tidak di repo yang terbuka
 aset/pembuat.txt
+
+# naskah Main Story: repo ini terbuka, jadi ceritanya tidak ditaruh di sini. naskah/dasar.txt (bagian tanpa Main Story) tetap ikut
+naskah/*
+!naskah/dasar.txt
+aset/cerita/kisah.json

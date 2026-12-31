@@ -27,7 +27,7 @@ func _tombol(t: String, w: Color, f: Callable, mati := false) -> Button:
 	var b := Dialog.tombol(t, 19, w if not mati else Color(.12, .13, .15, .9)); b.autowrap_mode = TextServer.AUTOWRAP_OFF; b.size_flags_horizontal = SIZE_EXPAND_FILL; if mati: b.add_theme_color_override("font_color", Color(.62, .64, .67))
 	baris.add_child(b); b.pressed.connect(f); return b
 func _kosong() -> void:
-	pilih = null; rute = PackedVector2Array(); _bersih(); judul.text = "Peta Cilegon" if _naik == "" else "Mau ke mana?"; ket.text = "Ketuk tempat atau titik mana pun. Geser dan cubit untuk melihat bagian lain."
+	pilih = null; rute = PackedVector2Array(); _bersih(); judul.text = "Peta Kota Baja" if _naik == "" else "Mau ke mana?"; ket.text = "Ketuk tempat atau titik mana pun. Geser dan cubit untuk melihat bagian lain."
 	_tombol("Lihat seluruh peta", Color(.13, .17, .23), func(): pusat = Vector2(-2300, -400); skala = KECIL * size.x / 1280.0 * 1.15; queue_redraw()); _tombol("Kembali ke posisiku", Color(.13, .17, .23), func(): pusat = _diri(); skala = .5; queue_redraw()); _susun.call_deferred()
 func _tunjuk(q: Vector2, n := "") -> void:
 	var d: float = 34.0 / skala; var t := q

@@ -2,7 +2,7 @@ class_name Angkutan extends Node3D
 ## Angkot, ojek dan mobil online "Tarikan", dan kereta lokal. Semuanya bayar, benar-benar jalan di jalannya, dan boleh dilewati.
 var u: Node; var rel: Array[PackedVector2Array] = []; var stasiun := {}; var naik := {}; var ka := {}; var rangkai: Array[Node3D] = []; var _suara: AudioStreamPlayer3D; var _klakson: AudioStreamPlayer3D; var _s_lama := 0.0; var laju_ka := 0.0; var ada := {}; var _sibuk := false; var _dengar := 0.0
 const A_KA := .9; const T_KA := 22.0; const HENTI := 26.0   # percepatan (m/s2), lama memacu dan lama berhenti (detik)
-const NAMA := {"st_cilegon": "Stasiun Cilegon", "st_krenceng": "Stasiun Krenceng", "st_merak": "Stasiun Merak"}; const ONGKOS_KA := {"st_cilegonst_krenceng": 3000, "st_krencengst_merak": 4000, "st_cilegonst_merak": 6000}
+const NAMA := {"st_cilegon": "Stasiun Kota Baja", "st_krenceng": "Stasiun Krenceng", "st_merak": "Stasiun Merak"}; const ONGKOS_KA := {"st_cilegonst_krenceng": 3000, "st_krencengst_merak": 4000, "st_cilegonst_merak": 6000}
 static var JADWAL: Array = []   # [jam, stasiun, arah: 1 ke Merak, -1 ke Cilegon]
 static func jarak_teks(j: float) -> String: return "%d m" % (roundi(j / 10) * 10) if j < 1000 else ("%.1f km" % (j / 1000)).replace(".", ",")
 func siap(ut: Node) -> void:
@@ -137,8 +137,8 @@ func aksi(P: Vector3) -> Array:   # tombol yang muncul di stasiun dan di pinggir
 func tunggu(st: String) -> void:
 	var e = berikut(st); if _sibuk: return
 	if e == null or u.nasib.jam < 4.5: u.pesan("Kereta terakhir sudah lewat. Berangkat lagi besok pagi jam 06.00." if e == null else "Loketnya belum buka. Kereta pertama jam 06.00.", 5); return
-	var sisa: float = (e[0] - u.nasib.jam) * Nasib.DETIK_PER_JAM; if sisa < HENTI + 30: u.pesan("Kereta ke %s berangkat %s. Tunggu di peron." % ["Merak" if e[2] > 0 else "Cilegon", u.nasib.teks_jam(e[0])], 5); return
-	_sibuk = true; await u.gelapkan(); u.nasib.maju((sisa - HENTI - 16.0) / Nasib.DETIK_PER_JAM); var t: Array = u.dunia.D.tempat[st].titik.peron; u.pindah(Vector3(t[0], t[1], t[2]), t[3]); u.pesan("Kereta ke %s berangkat %s." % ["Merak" if e[2] > 0 else "Cilegon", u.nasib.teks_jam(e[0])], 6); _sibuk = false; await u.terangkan()
+	var sisa: float = (e[0] - u.nasib.jam) * Nasib.DETIK_PER_JAM; if sisa < HENTI + 30: u.pesan("Kereta ke %s berangkat %s. Tunggu di peron." % ["Merak" if e[2] > 0 else "Kota Baja", u.nasib.teks_jam(e[0])], 5); return
+	_sibuk = true; await u.gelapkan(); u.nasib.maju((sisa - HENTI - 16.0) / Nasib.DETIK_PER_JAM); var t: Array = u.dunia.D.tempat[st].titik.peron; u.pindah(Vector3(t[0], t[1], t[2]), t[3]); u.pesan("Kereta ke %s berangkat %s." % ["Merak" if e[2] > 0 else "Kota Baja", u.nasib.teks_jam(e[0])], 6); _sibuk = false; await u.terangkan()
 func ongkos(a: String, b: String) -> int: return ONGKOS_KA.get(a + b, ONGKOS_KA.get(b + a, 0))
 func _pilih_ka(st: String, e: Array) -> void:
 	if u.cerita.terikat(): u.pesan("Selesaikan dulu urusan yang ini."); return

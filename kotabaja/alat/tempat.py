@@ -96,10 +96,10 @@ def sekolah_atas(g):
     for i, (x, y, j, m) in enumerate(((5., -4, 'pria1', 'Ngobrol'), (5.9, -4.3, 'wanita2', 'Ngobrol'), (-4., -7, 'pria2', 'Hp'), (-9.9, 3, 'wanita2', 'Ngobrol'), (-9.3, 3.8, 'pria1', 'Ngobrol'))): g.orang(x, y, .05, i * 70, j, m, *SERAGAM['sma'])
     [g.kendara(-13.5 + i * 1.1, -14.2, 90, j) for i, j in enumerate(('matic', 'sport', 'bebek', 'matic', 'matic', 'listrik'))]; g.titik('masuk', 4, -15.5, .02); g.titik('dalam', -18.5, 14.2, .30); g.titik('atas', 18., 11.1, 3.8)
 def kampus(g):
-    """Fakultas Teknik Untirta: gerbang, gedung kuliah 3 lantai berkoridor tengah, bengkel praktikum, kantin"""
+    """Fakultas Teknik Untiba: gerbang, gedung kuliah 3 lantai berkoridor tengah, bengkel praktikum, kantin"""
     MR, C, LS = (.46, .05, .07), (.88, .87, .83), (.52, .10, .10); FH, h0, T = 3.8, .45, 3.62; n, w = 5, 7.6; X = n * w / 2; Y0, YK, Y1 = -8.6, 1.6, 8.6; ym = -8.
     with g.di('luar'): g.datar('paving', -28.8, -45.8, 28.8, 45.8, .02, (.90, .88, .86)); [g.datar('rumput', a, -30, b, -19.5, .05) for a, b in ((-26, -7), (7, 14))]
-    pagar_keliling(g, 58, 92, 0, 9., 'FAKULTAS TEKNIK UNTIRTA', MR, (1, .92, .72), C=(.80, .79, .76), besi=(.42, .08, .08), sub='SELAMAT JALAN', T=1.7)
+    pagar_keliling(g, 58, 92, 0, 9., 'FAKULTAS TEKNIK UNTIBA', MR, (1, .92, .72), C=(.80, .79, .76), besi=(.42, .08, .08), sub='SELAMAT JALAN', T=1.7)
     with g.geser(0, -9.):
         jenis = ['kelas', 'komputer', 'kelas', 'dosen', 'kelas', 'kelas', 'perpus', 'kelas', 'ipa', 'kelas', 'kelas', 'dosen']
         k = 0
@@ -249,8 +249,8 @@ def mall(g):
                 a, b = FH * l + .5, FH * (l + 1) - (.0 if l < NL - 1 else -1.1); g.q('kaca_gedung', [(*p, a), (*q, a), (*q, b), (*p, b)], [(0, 0), (L / 2, 0), (L / 2, (b - a) / 2), (0, (b - a) / 2)]); g.q('kaca_gedung', [(*q, a), (*p, a), (*p, b), (*q, b)], [(0, 0), (L / 2, 0), (L / 2, (b - a) / 2), (0, (b - a) / 2)])
                 if l < NL - 1: g.dinding(p, q, b, b + .5, (), ('polos', (.92, .91, .88)), ('d_polos', PT), .3, tabrak=False)
             g.dinding(p, q, HT + .9, HT + 2.4, (), ('polos', (.94, .93, .90)), ('polos', (.8, .8, .78)), .4, tabrak=False)
-        pt = [kel[7], kel[8], kel[9]]; g.kotak('polos', -11, YS - 33, 11, YS - 23.2, 4.0, 4.6, (.92, .92, .90), .5, bawah=True); [g.kotak('polos', x - .3, YS - 32.3, x + .3, YS - 31.7, 0, 4., (.92, .92, .90), .5, padat=True) for x in (-10, 10)]; g.tanda('CILEGON CENTER MALL', (-11, YS - 33), (11, YS - 33), 4.6, 6.6, (.95, .95, .94), (.75, .10, .12), .25, 128)
-        c = lambda i, f: tuple(np.array(kel[i]) * [1, 1] + (np.array(kel[i]) - [0, YS]) * f); g.tanda('CILEGON CENTER', c(5, .02), c(11, .02), HT + 3.3, HT + 6.2, (.10, .12, .20), (1, 1, 1), 2.0, 128); [g.tegak('polos', *z, HT + 3.3, HT + 6.2, (.1, .12, .2), .5) for z in ((c(11, .02), c(5, .02)),)]
+        pt = [kel[7], kel[8], kel[9]]; g.kotak('polos', -11, YS - 33, 11, YS - 23.2, 4.0, 4.6, (.92, .92, .90), .5, bawah=True); [g.kotak('polos', x - .3, YS - 32.3, x + .3, YS - 31.7, 0, 4., (.92, .92, .90), .5, padat=True) for x in (-10, 10)]; g.tanda('BAJA CENTER MALL', (-11, YS - 33), (11, YS - 33), 4.6, 6.6, (.95, .95, .94), (.75, .10, .12), .25, 128)
+        c = lambda i, f: tuple(np.array(kel[i]) * [1, 1] + (np.array(kel[i]) - [0, YS]) * f); g.tanda('BAJA CENTER', c(5, .02), c(11, .02), HT + 3.3, HT + 6.2, (.10, .12, .20), (1, 1, 1), 2.0, 128); [g.tegak('polos', *z, HT + 3.3, HT + 6.2, (.1, .12, .2), .5) for z in ((c(11, .02), c(5, .02)),)]
         # badan gedung: panel terang dengan sirip warna-warni
         SR = [(.85, .10, .14), (.92, .42, .08), (.95, .72, .10), (.20, .60, .28), (.08, .48, .70), (.30, .16, .52)]
         for a, b in (((A, YS), (A, B)), ((A, B), (-A, B)), ((-A, B), (-A, YS))):

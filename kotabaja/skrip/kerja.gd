@@ -15,9 +15,9 @@ func ada() -> bool: return S != null and S.jenis in KENDARAAN and k != null and 
 func tawar(id: String) -> void:
 	var a: Array = Sampingan.ORANG[id]
 	match a[0]:
-		"angkot": u.pilihan(a[1], "\"Sopirku pulang kampung. Bawa angkotnya satu putaran, setoran %s, sisanya punyamu. Yang bilang kiri ya diturunkan, jangan dibawa keliling.\"" % Layan.rp(SETORAN), [["Narik satu putaran", mulai.bind(id, false)], ["Lain kali", func(): pass]])
-		"truk": u.pilihan(a[1], "\"Barang harus utuh sampai tujuan. Kalau berani bawa dobel, upahnya hampir dobel juga. Timbangan? Urusan belakangan.\"", [["Muatan sesuai aturan", mulai.bind(id, false)], ["Muatan dobel", mulai.bind(id, true)], ["Lain kali", func(): pass]])
-		"ambulans": u.pilihan(a[1], "\"Sopir ambulansnya cuma satu, sudah jaga dua hari. Bisa bantu? Tiga panggilan saja. Nyalakan sirene, tapi tetap hati-hati, yang di belakang itu orang.\"", [["Siap, saya bawa", mulai.bind(id, false)], ["Lain kali", func(): pass]])
+		"angkot": u.pilihan(a[1], "\"Sopirku pulang kampung. Bawa angkotnya satu putaran, setoran %s, sisanya punyamu. Kalau ada yang bilang kiri, langsung minggir.\"" % Layan.rp(SETORAN), [["Narik satu putaran", mulai.bind(id, false)], ["Lain kali", func(): pass]])
+		"truk": u.pilihan(a[1], "\"Barang harus utuh sampai tujuan. Kalau berani bawa dobel, upahnya hampir dobel juga.\"", [["Muatan sesuai aturan", mulai.bind(id, false)], ["Muatan dobel", mulai.bind(id, true)], ["Lain kali", func(): pass]])
+		"ambulans": u.pilihan(a[1], "\"Sopir ambulansnya cuma satu, sudah jaga dua hari. Bisa bantu? Tiga panggilan saja. Nyalain sirenenya, tapi jangan ngebut banget.\"", [["Siap, saya bawa", mulai.bind(id, false)], ["Lain kali", func(): pass]])
 func mulai(id: String, lebih: bool) -> void:
 	var j: String = Sampingan.ORANG[id][0]; S._mulai(j, id); S.tahap = "siap"; S.D["lebih"] = lebih; await u.gelapkan()
 	if not _rencana(j): S.bubar("\"Enggak jadi, jalannya ditutup. Besok lagi, ya.\""); u.terangkan(); return
@@ -117,7 +117,7 @@ func _angkot(dt: float) -> void:
 func _angkot_setor() -> void:
 	var D: Dictionary = S.D; var n: int = D.dapat; var bos: String = Sampingan.ORANG[D.id][1]; S.tahap = "setor"
 	var O := [["Setor %s" % Layan.rp(SETORAN), func(): u.cerita.ubah("uang", n - SETORAN); u.cerita.ubah("nama", 2); _pulang("Setoran beres. Bawa pulang %s." % Layan.rp(n - SETORAN), true)]] if n >= SETORAN else [["Setor semuanya, %s" % Layan.rp(n), func(): _pulang("\"Sepi, ya? Ya sudah, kurangnya enggak usah dipikir.\" Pulang tangan kosong.", true)]]
-	O.append(["Bilang jalanan sepi, setor separuh", func(): u.cerita.ubah("uang", maxi(0, n - SETORAN / 2)); u.cerita.ubah("jahat", 2); S.catat("angkot_bohong", S.jumlah("angkot_bohong") + 1); _pulang("Kamu kantongi %s. Juragan melirik bangku yang penuh remah gorengan." % Layan.rp(maxi(0, n - SETORAN / 2)), true)]); u.pilihan(bos, "\"Dapat berapa hari ini?\"\nDi laci ada %s." % Layan.rp(n), O)
+	O.append(["Bilang jalanan sepi, setor separuh", func(): u.cerita.ubah("uang", maxi(0, n - SETORAN / 2)); u.cerita.ubah("jahat", 2); S.catat("angkot_bohong", S.jumlah("angkot_bohong") + 1); _pulang("Kamu kantongi %s. Bangkunya kotor, juragannya agak kesal." % Layan.rp(maxi(0, n - SETORAN / 2)), true)]); u.pilihan(bos, "\"Dapat berapa hari ini?\"\nDi laci ada %s." % Layan.rp(n), O)
 # ---------------------------------------------------------------- truk
 func _truk(dt: float) -> void:
 	var D: Dictionary = S.D; var p: Pemain = u.pemain; S.judul = "Muatan utuh %d%%" % roundi(D.isi); S.isi = "Balikkan truknya" if D.balik else "Upah " + Layan.rp(int(D.upah * D.isi / 100000.0) * 1000); S.bagian = D.isi / 100.0
@@ -130,8 +130,8 @@ func _truk(dt: float) -> void:
 	var n: int = int(D.upah * D.isi / 100000.0) * 1000; u.cerita.ubah("uang", n); D["jumlah"] = n + 20000; D.balik = true; k.beban = 0.0; _tunggu = 0; u.pesan("Diterima, utuh %d%%. Dapat %s. Balikkan truknya, ada tambahan %s." % [roundi(D.isi), Layan.rp(n), Layan.rp(20000)], 6); S._ke(S._tinggi(Vector2(S.K[D.id].P.x, S.K[D.id].P.z)), "Gudang")
 func _timbang() -> void:   # muatan dobel ketahuan
 	u.pemain.laju = 0; var V: Dictionary = u.cerita.V; var O := []
-	if V.uang >= 50000: O.append(["Selipkan %s" % Layan.rp(50000), func(): u.cerita.bayar(50000); u.cerita.ubah("jahat", 2); S.catat("suap", S.jumlah("suap") + 1); u.pesan("Amplopnya hilang ke laci. Angka timbangannya ikut berubah.", 5)])
-	O.append(["Terima tilang %s" % Layan.rp(150000), func(): S.D.upah = maxi(20000, S.D.upah - 150000); u.cerita.ubah("nama", 2); u.pesan("Ditilang, dipotong dari upah. Setidaknya semuanya tercatat.", 5)]); O.append(["Tancap gas", func(): u.hukum.salah(4, 4, u.pemain.global_position, 2, true, "Truk kelebihan muatan kabur dari timbangan!")])
+	if V.uang >= 50000: O.append(["Selipkan %s" % Layan.rp(50000), func(): u.cerita.bayar(50000); u.cerita.ubah("jahat", 2); S.catat("suap", S.jumlah("suap") + 1); u.pesan("Amplopnya dimasukin laci. Di suratnya ditulis muatanmu pas.", 5)])
+	O.append(["Terima tilang %s" % Layan.rp(150000), func(): S.D.upah = maxi(20000, S.D.upah - 150000); u.cerita.ubah("nama", 2); u.pesan("Ditilang, dipotong dari upah. Kamu dapat surat tilangnya.", 5)]); O.append(["Tancap gas", func(): u.hukum.salah(4, 4, u.pemain.global_position, 2, true, "Truk kelebihan muatan kabur dari timbangan!")])
 	u.pilihan("Petugas timbangan", "\"Lebih empat ton, Pak. Jalan rusak itu gara-gara begini. Mau diurus resmi, atau diurus di sini saja?\"", O)
 # ---------------------------------------------------------------- ambulans
 func _cari_pasien() -> bool:
