@@ -18,7 +18,7 @@ V={
   ('las2',66,126,1.0,None,[]),('hasil',20,100,1.05,(.5,.72,1.0,1.18),[]),('nilai00',0,86,1.05,DLG,[('LULUS ATAU NGGAK?',.6,2.8,'atas')])],
   [('senja2',20,0,'broto04',.50),('koplo1',14.3,'setel0','hasil',.42)]),
 '2-sopir-ambulans':('ambulans_',[('klinik',150,206,1.0,None,[('SOPIR AMBULANS DADAKAN',.15,1.8,'kiri')]),
-  ('tawar',0,149,1.0,POP,[('SOPIRNYA CUMA SATU, UDAH TEPAR',1.0,4.7,'atas')]),('berangkat',20,115,1.0,None,[('IBU HAMIL, NUNGGU DI PINGGIR JALAN',.3,3.0,'kiri')]),('jemput',74,134,1.0,None,[]),('tandu',22,87,1.0,None,[('NAIKIN KE TANDU',.3,2.0,'atas')]),
+  ('tawar',0,140,1.0,POP,[('SOPIRNYA CUMA SATU, UDAH TEPAR',1.0,4.7,'atas')]),('berangkat',20,115,1.0,None,[('IBU HAMIL, NUNGGU DI PINGGIR JALAN',.3,3.0,'kiri')]),('jemput',74,134,1.0,None,[]),('tandu',22,87,1.0,None,[('NAIKIN KE TANDU',.3,2.0,'atas')]),
   ('klinik',62,150,1.0,None,[('JANGAN SAMPAI TELAT',.3,2.7,'kiri')]),('sampai',62,146,1.0,None,[('KONDISINYA TURUN TERUS',.3,2.6,'kiri')]),
   ('pejabat',0,232,1.0,POP,[('KAMU JEMPUT SIAPA?',4.6,7.6,'atas')])],[('cadas2',0,0,'sampai',.30),('tegang',0,'pejabat','pejabat',1.0)]),
 '3-rampok-toko':('rampok_',[('toko',16,222,1.06,POP4,[('UANG DI DOMPET TINGGAL 35 RIBU',.2,3.0,'kiri'),('NEKAT...',4.4,6.5,'atas')]),('tas',0,156,1.06,None,[('MAKIN LAMA, MAKIN PENUH',1.6,4.6,'bawah')]),
@@ -27,7 +27,7 @@ V={
 '4-diajak-geng':('geng_',[('ribut',176,228,1.2,None,[('TAWURAN, 8 LAWAN 8',.12,1.7,'kiri')]),('dering',0,100,1.18,POP,[('AWALNYA CUMA DITELEPON...',.15,2.9,'atas')]),('imas00',0,999,1.15,DLG,[]),('imas04',0,999,1.15,DLG,[]),('imas05',0,999,1.15,DLG,[('IKUT, ATAU JALAN SENDIRI?',1.6,6.2,'atas')]),
   ('markas',0,80,1.03,None,[('MASUK ANAK JANGKAR',.2,2.4,'kiri')]),('hadap',0,76,1.2,None,[('MALAMNYA, REBUTAN WILAYAH',.2,2.4,'kiri')]),('ribut',34,326,1.2,None,[('PIPA BESI LAWAN PIPA BESI',2.0,4.8,'kiri'),('KAMU PILIH PIHAK SIAPA?',-3.0,9.6,'kiri')])],
   [('tegang',0,0,'imas05',.9),('senja1',20,'markas','markas',.5),('geng',0,'hadap','ribut',.46)]),
-'5-balapan-liar':('balap_',[('tengah',60,110,1.18,None,[('BALAPAN LIAR JAM 10 MALAM',.12,1.62,'kiri')]),('ipul',10,173,1.15,POP4,[('BERANI TARUHAN BERAPA?',1.6,5.2,'atas')]),('start',15,290,1.18,None,[('SEJUTA. MENANG DAPAT 3 JUTA',.3,3.2,'kiri'),('GAS!',4.3,6.0,'kiri')]),
+'5-balapan-liar':('balap_',[('tengah',60,110,1.18,None,[('BALAPAN LIAR JAM 10 MALAM',.12,1.62,'kiri')]),('ipul',10,162,1.15,POP4,[('BERANI TARUHAN BERAPA?',1.6,5.2,'atas')]),('start',15,290,1.18,None,[('SEJUTA. MENANG DAPAT 3 JUTA',.3,3.2,'kiri'),('GAS!',4.3,6.0,'kiri')]),
   ('tengah',110,235,1.18,None,[('SALIP SATU-SATU',.4,3.2,'kiri')]),('akhir',42,206,1.18,None,[('GARIS AKHIR TINGGAL DIKIT...',.5,3.0,'kiri'),('SATU LAGI!',3.5,5.3,'kiri')])],[('tegang',0,0,'ipul',.55),('koplo2',0,'start','akhir',.50)]),
 '6-tagih-utang':('utang_',[('enok',0,155,1.02,POP,[('KERJA SAMPINGAN: NAGIH UTANG',.2,4.6,'atas')]),('datang',24,76,1.02,None,[]),('datang',90,308,1.02,POP4,[('UTANG SEJUTA, UDAH BAYAR DUA JUTA',.5,4.0,'atas'),('EMPAT PILIHAN. KAMU YANG MANA?',4.3,7.1,'atas')]),
   ('ancam',0,214,1.02,None,[('KALO DIANCAM...',.1,1.3,'atas'),('...TEMANNYA DATANG',1.9,4.2,'kiri')]),('MUNDUR',0,24,1,None,[]),('bayar',28,170,1.02,None,[('KALO DIBAYARIN...',.1,1.3,'atas'),('...NAMA KAMU JADI BAIK',1.8,4.5,'kiri')])],
@@ -119,7 +119,7 @@ def bingkai(n):
 def tempel():   # bingkai las pertama saat busurnya mati karena elektroda menempel
     t=[(i,np.asarray(Image.open(f).convert('L').resize((96,54))).mean()) for i in range(40,210) if os.path.exists(f:=D+f'f_las0_{i:04d}.jpg')]; m=np.median([x[1] for x in t]); return next((i for i,x in t if x<m*.75),130)
 def ruas(q):
-    v,a,b,o=q; awal(v); e=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264','-preset','medium','-crf','21','-pix_fmt','yuv420p','-threads','2',o],stdin=subprocess.PIPE)
+    v,a,b,o=q; awal(v); e=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264','-preset','medium','-crf','21','-maxrate','14M','-bufsize','28M','-pix_fmt','yuv420p','-threads','2',o],stdin=subprocess.PIPE)
     for n in range(a,b): e.stdin.write(bingkai(n).tobytes())
     e.stdin.close(); return e.wait()
 # ---------------- suara

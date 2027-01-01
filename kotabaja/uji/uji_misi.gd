@@ -65,6 +65,12 @@ func jalan_ke(P: Vector3, r: float, lari := false, batas := 8.0) -> void:   # ja
 		var g: Vector3 = P - u.pemain.global_position; g.y = 0; if g.length() < r: break
 		u.yaw = lerp_angle(u.yaw, atan2(-g.x, -g.z), .08); u._diam_kamera = 0; pegang(0, false, false, -1.0, "lari" if lari else ""); await get_tree().process_frame
 	lepas_()
+func luang(b: Vector2) -> float:   # jarak ke pohon, tong, atau benda jalan terdekat
+	var n := 99.0
+	for h: MultiMeshInstance3D in u.dunia.find_children("*", "MultiMeshInstance3D", true, false):
+		if h.multimesh == null or h.multimesh.mesh in [u.dunia._pohon.get("rumput"), u.dunia._pohon.get("jauh")] or h.multimesh.instance_count > 3000 or h.multimesh.transform_format != MultiMesh.TRANSFORM_3D: continue
+		for i in h.multimesh.instance_count: var q: Vector3 = h.global_transform * h.multimesh.get_instance_transform(i).origin; var d := Vector2(q.x, q.z).distance_to(b); n = minf(n, d)
+	return n
 ## pemain digeser mengelilingi orangnya sampai pandangan kamera tidak terhalang pohon, tong, atau tembok
 func sudut(P: Vector3, r := 1.5) -> void:
 	var S := get_viewport().world_3d.direct_space_state; var b := 0.0; var n := -1e9
@@ -202,10 +208,13 @@ func _lomba_(c: Curve3D, lama: float, v: float, A: Array, B: Array, sisa := 0.0)
 func utang_() -> void:
 	var S: Sampingan = u.sampingan; siap_(10.0, "cerah", 10); pakai({"baju": "kaos", "w": 3}); u.cerita.V.uang = 950000; u.cerita.V.nama = 60; S.acak.seed = 3; u.cerita.V.jalanan = {"utang": 1}; u.kelahi.aktif = true; u.kontrol.susun(); await ke_orang("utang_k"); await sudut(S.K.utang_k.P); await diam(.5); for z in 20: if u.aksi.is_empty(): await diam(.2)
 	rol("enok"); await diam(.8); await tek("aksi"); await diam(4.0); await opsi(0); await diam(.4); cut(); print("utang ", S.D.o)
-	var P: Vector3 = S.tuju; u.pindah(P + Vector3(7.0, 0, 0), 0); u.dunia.siapkan(Vector2(P.x, P.z), 250.0); _hadap(P); S.orang = null; S._hadir("rp_wanita", Vector2(P.x, P.z), "Diam"); tatap(P, .2); await diam(1.2); rol("datang"); await jalan_ke(P, 1.9); u.yaw += .35; await diam(.6); await tek("aksi"); await diam(6.5); cut(); S.acak.seed = 1
+	u.tarikan.acak.seed = 4; var P: Vector3 = S.tuju; var baik := -1.0
+	for i in 14:   # tempat yang tidak tertutup pohon atau tong
+		var b: Vector2 = u.tarikan._di_tepi(Vector2(S.K.utang_k.P.x, S.K.utang_k.P.z), 250, 900); u.dunia.siapkan(b, 60.0); await get_tree().process_frame; var n := luang(b); if n > baik: baik = n; P = S._tinggi(b)
+	print("tempat ", P, " lapang ", baik); u.pindah(P + Vector3(7.0, 0, 0), 0); S._ke(P, "Tagih " + S.D.o[0]); u.dunia.siapkan(Vector2(P.x, P.z), 250.0); _hadap(P); S.orang = null; S.acak.seed = 5; Tokoh._giliran = 40; S._hadir("rp_wanita", Vector2(P.x, P.z), "Diam"); tatap(P, .2); await diam(1.2); rol("datang"); await jalan_ke(P, 1.9); u.yaw += .35; await diam(.6); await tek("aksi"); await diam(6.5); cut(); S.acak.seed = 1
 	var D0: Dictionary = S.D.duplicate(); rol("ancam"); await opsi(1); S.tahap = "ribut"; if not u.kelahi.ada_lawan(): u.kelahi.munculkan_preman(2, false); u.pesan("\"Woi! Ada yang main ancam di sini!\" Temannya datang.", 5)
 	await _lawan_preman(7.0); cut(); for f in u.kelahi.F: u.kelahi.luka(f, 999, Vector3.ZERO)
-	await diam(1.0); u.kelahi.bubar(); u.hukum.bersihkan(); S.D = D0; S.tahap = "ke"; u.pindah(P + Vector3(1.7, 0, 0), 0); S.orang.queue_free(); S.orang = null; S._hadir("rp_wanita", Vector2(P.x, P.z), "Diam"); tatap(P); await diam(1.0); S._tagih(); await diam(.2); rol("bayar"); await diam(1.4); await opsi(2); await diam(4.2); cut()
+	await diam(1.0); u.kelahi.bubar(); u.hukum.bersihkan(); S.D = D0; S.tahap = "ke"; u.pindah(P + Vector3(1.7, 0, 0), 0); S.orang.queue_free(); S.orang = null; S.acak.seed = 5; Tokoh._giliran = 40; S._hadir("rp_wanita", Vector2(P.x, P.z), "Diam"); tatap(P); await diam(1.0); S._tagih(); await diam(.2); rol("bayar"); await diam(1.4); await opsi(2); await diam(4.2); cut()
 func _tinju() -> void:
 	if u.kontrol.tombol.has("pukul"): S_.append([u.kontrol.tombol.pukul[0], 0.0])
 	u.tekan("pukul")
