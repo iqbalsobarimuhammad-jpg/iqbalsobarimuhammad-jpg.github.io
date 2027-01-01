@@ -19,7 +19,7 @@ for f in L:
     d = f.read_bytes(); b = len(zlib.compress(d, 9)) + 400
     if Z is None or n + b > BATAS:
         if Z: Z.close()
-        H.append("cerita-%d.zip" % (len(H) + 1)); Z = zipfile.ZipFile(K / H[-1], "w", zipfile.ZIP_DEFLATED, compresslevel=9); n = 0
+        H.append("cerita-%d-%d.zip" % (int(A[0]), len(H) + 1)); Z = zipfile.ZipFile(K / H[-1], "w", zipfile.ZIP_DEFLATED, compresslevel=9); n = 0
     i = zipfile.ZipInfo(str(f.relative_to(R)), (2027, 1, 1, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16; Z.writestr(i, d, compresslevel=9); n += b
 Z.close(); D = {"versi": int(A[0]), "skema": SKEMA, "berkas": [{"nama": h, "besar": (K / h).stat().st_size, "sha": hashlib.sha256((K / h).read_bytes()).hexdigest()} for h in H]}
 (K / "daftar.json").write_text(json.dumps(D)); print("%d berkas -> %s" % (len(L), ", ".join("%s %.1f MB" % (b["nama"], b["besar"] / 1e6) for b in D["berkas"])))

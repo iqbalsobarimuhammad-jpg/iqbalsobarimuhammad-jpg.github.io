@@ -57,7 +57,7 @@ Game ini harus memakai prinsip dasar GTA dengan cerita sendiri: dunia bebas, ken
 - Game publik tidak memuat `kisah.json` dan badan tokoh `tkk_*`. `skrip/izin.gd` (tombol Main Story di menu awal): masuk dengan Google lewat browser memakai kode, menunggu izin, mengunduh paket, lalu memasangnya dengan `load_resource_pack`. Sesudah terpasang bisa dimainkan tanpa internet. Kalau izinnya dicabut, paketnya dibuang begitu game tersambung ke internet.
 - `server/` : Cloudflare Worker `tkp-kota-baja`. `/masuk` untuk pemain, `/admin` untuk pembuat (Izinkan, Tolak, Cabut izin), `/privasi`. Yang disimpan: alamat Gmail, sidik nomor akun, status, tanggal.
 - Paket cerita: `python3 alat/paket.py <versi>` mengisi `server/berkas/` (tidak ikut repo). Naikkan versinya tiap cerita berubah; game menawarkan unduhan baru. Naikkan `SKEMA` di `izin.gd` kalau bentuk naskahnya berubah.
-- Pasang server: isi `GOOGLE_KLIEN` di `server/wrangler.jsonc`, `cd server && npx wrangler deploy`, lalu `npx wrangler secret put ADMIN` (Gmail pembuat). Klien Google jenis Web application dengan asal JavaScript `https://tkp-kota-baja.asterix13.workers.dev`.
+- Pasang server: isi `GOOGLE_KLIEN` di `server/wrangler.jsonc`, `cd server && npx wrangler deploy`, lalu isi rahasia `ADMIN` (Gmail pembuat) di dasbor Cloudflare. Ceritanya dikirim dengan `server/unggah.mjs` selama rahasia `UNGGAH` terpasang; hapus rahasia itu sesudahnya. Klien Google jenis Web application dengan asal JavaScript `https://tkp-kota-baja.asterix13.workers.dev`.
 - Uji: `WRANGLER=... node server/uji.mjs` (server) dan `WRANGLER=... alat/uji_izin.sh` (server tiruan sampai cerita terpasang; `EKSPOR=1` memakai hasil ekspor Android).
 
 ## Kota ala GTA

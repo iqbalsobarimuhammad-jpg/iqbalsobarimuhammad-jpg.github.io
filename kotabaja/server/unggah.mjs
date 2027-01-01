@@ -1,0 +1,7 @@
+// Mengirim berkas cerita (hasil alat/paket.py) ke server: UNGGAH=<sandi> node unggah.mjs <alamat server> <folder>
+// Sandinya rahasia UNGGAH di Worker. Pasang sebelum mengunggah, hapus lagi sesudahnya. daftar.json dikirim paling akhir supaya game tidak ditawari cerita yang belum lengkap.
+import { readFileSync } from 'node:fs'; import { join } from 'node:path'; import { createHash } from 'node:crypto';
+const [server, folder] = process.argv.slice(2), d = JSON.parse(readFileSync(join(folder, 'daftar.json'))), POTONG = 1_000_000;
+for (const b of d.berkas) if (createHash('sha256').update(readFileSync(join(folder, b.nama))).digest('hex') !== b.sha) throw new Error(`${b.nama} tidak cocok dengan daftar.json`);
+const kirim = async (nama, ke, isi) => { let s; for (let i = 0; i < 4; i++) { s = await fetch(`${server}/api/unggah?nama=${nama}&ke=${ke}`, { method: 'POST', headers: { 'X-Unggah': process.env.UNGGAH }, body: isi }).then((r) => r.status, (e) => e.message); if (s === 200) return; await new Promise((r) => setTimeout(r, 500 * 2 ** i)); } throw new Error(`${nama} potongan ${ke}: ${s}`); };
+for (const nama of [...d.berkas.map((b) => b.nama), 'daftar.json']) { const isi = readFileSync(join(folder, nama)); await kirim(nama, 0, isi.subarray(0, POTONG)); const L = []; for (let k = 1; k * POTONG < isi.length; k++) L.push(k); await Promise.all([0, 1, 2, 3].map(async () => { while (L.length) { const k = L.shift(); await kirim(nama, k, isi.subarray(k * POTONG, (k + 1) * POTONG)); } })); console.log(`terkirim ${nama} ${(isi.length / 1e6).toFixed(1)} MB`); }

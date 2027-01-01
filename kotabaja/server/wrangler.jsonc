@@ -6,10 +6,8 @@
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": false }, // tidak ada catatan siapa main apa
-  // run_worker_first WAJIB: tanpa itu berkas cerita bisa diunduh siapa saja tanpa izin
-  "assets": { "directory": "./berkas", "binding": "BERKAS", "run_worker_first": true, "html_handling": "none", "not_found_handling": "none" },
-  "durable_objects": { "bindings": [{ "name": "PUSAT", "class_name": "Pusat" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Pusat"] }],
+  "durable_objects": { "bindings": [{ "name": "PUSAT", "class_name": "Pusat" }, { "name": "GUDANG", "class_name": "Gudang" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Pusat", "Gudang"] }],
   "vars": { "GOOGLE_KLIEN": "" } // ID klien "Web application" dari Google Cloud. Bukan rahasia.
-  // Rahasia (npx wrangler secret put ADMIN): alamat Gmail yang boleh membuka /admin
+  // Rahasia: ADMIN = Gmail yang boleh membuka /admin (diisi di dasbor Cloudflare). UNGGAH = sandi acak pintu unggah, hanya ada selama unggah.mjs berjalan
 }

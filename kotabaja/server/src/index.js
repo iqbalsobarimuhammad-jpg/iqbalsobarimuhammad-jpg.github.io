@@ -8,6 +8,7 @@ import { periksaGoogle } from './google.js';
 import { halaman } from './halaman.js';
 
 const HURUF = 'BCDFGHJKMNPQRSTVWXYZ23456789', UMUR_KODE = 10 * 60_000, HARI = 86400_000, UMUR_SESI = 400 * HARI, UMUR_ADMIN = 12 * 3600_000, MAKS_SESI = 3, MAKS_KODE = 20;
+const NAMA = /^[a-z0-9-]+\.(json|zip)$/, POTONG = 1_000_000;
 const heks = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 const sidik = async (s) => heks(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
 const rahasia = () => heks(crypto.getRandomValues(new Uint8Array(32)));
@@ -22,11 +23,15 @@ export default {
     if (p.startsWith('/cerita/')) {
       if (req.method !== 'GET') return jawab(405, { galat: 'metode' });
       const s = kunci && await pusat.status(kunci); if (!s) return jawab(401, { galat: 'sesi' }); if (s.status !== 'boleh') return jawab(403, { galat: s.status });
-      const nama = p.slice(8); if (!/^[a-z0-9-]+\.(json|zip)$/.test(nama)) return jawab(404, { galat: 'takada' });
-      const r = await env.BERKAS.fetch(new Request(`https://berkas/${nama}`)); if (!r.ok) return jawab(404, { galat: 'takada' });
-      return new Response(r.body, { headers: { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'private, no-store', ...(r.headers.get('Content-Length') ? { 'Content-Length': r.headers.get('Content-Length') } : {}) } });
+      const nama = p.slice(8); if (!NAMA.test(nama)) return jawab(404, { galat: 'takada' });
+      return env.GUDANG.getByName('gudang').fetch(`https://gudang/${nama}`);
     }
     if (req.method !== 'POST') return jawab(405, { galat: 'metode' });
+    if (p === '/api/unggah') { // hanya terbuka selama rahasia UNGGAH terpasang
+      const sandi = req.headers.get('X-Unggah') || ''; if (!env.UNGGAH || env.UNGGAH.length < 32 || await sidik(sandi) !== await sidik(env.UNGGAH)) return jawab(404, { galat: 'aksi' });
+      const nama = url.searchParams.get('nama') || '', ke = +url.searchParams.get('ke'), b = await req.arrayBuffer(); if (!NAMA.test(nama) || !Number.isInteger(ke) || ke < 0 || ke > 40 || !b.byteLength || b.byteLength > POTONG) return jawab(400, { galat: 'isi' });
+      await env.GUDANG.getByName('gudang').tulis(nama, ke, b); return jawab(200, {});
+    }
     const asal = req.headers.get('Origin'); if (asal && asal !== url.origin) return jawab(403, { galat: 'asal' }); // halaman situs lain tidak boleh memakai server ini
     let m; try { const s = await req.text(); if (s.length > 8000) return jawab(413, { galat: 'besar' }); m = s ? JSON.parse(s) : {}; } catch { return jawab(400, { galat: 'isi' }); }
     if (!m || typeof m !== 'object') return jawab(400, { galat: 'isi' });
@@ -49,7 +54,7 @@ export default {
     }
     if (aksi === 'status') {
       const s = kunci && await pusat.status(kunci); if (!s) return jawab(401, { galat: 'sesi' });
-      if (s.status === 'boleh') { const r = await env.BERKAS.fetch(new Request('https://berkas/daftar.json')); if (r.ok) s.cerita = await r.json(); } return jawab(200, s);
+      if (s.status === 'boleh') { const r = await env.GUDANG.getByName('gudang').daftar(); if (r) s.cerita = r; } return jawab(200, s);
     }
     if (aksi === 'keluar' || aksi === 'hapus') return kunci && await pusat[aksi](kunci) ? jawab(200, {}) : jawab(401, { galat: 'sesi' });
     if (aksi === 'admin/masuk') {
@@ -64,6 +69,21 @@ export default {
     return jawab(404, { galat: 'aksi' });
   },
 };
+
+// Isi Main Story, dipotong 1 MB per baris. Dialirkan langsung dari sini supaya Worker-nya tidak ikut menghitung.
+export class Gudang extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.sql = ctx.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS berkas (nama TEXT, ke INTEGER, isi BLOB, PRIMARY KEY (nama, ke))'); }
+  potong(nama, ke) { return this.sql.exec('SELECT isi FROM berkas WHERE nama = ? AND ke = ?', nama, ke).toArray()[0]?.isi; }
+  daftar() { const d = this.potong('daftar.json', 0); return d ? JSON.parse(new TextDecoder().decode(d)) : null; }
+  tulis(nama, ke, isi) {
+    if (ke === 0) this.sql.exec('DELETE FROM berkas WHERE nama = ?', nama); this.sql.exec('INSERT OR REPLACE INTO berkas VALUES (?, ?, ?)', nama, ke, isi);
+    if (nama === 'daftar.json') { const L = [nama, ...this.daftar().berkas.map((b) => b.nama)]; this.sql.exec(`DELETE FROM berkas WHERE nama NOT IN (${L.map(() => '?').join()})`, ...L); } // cerita lama dibuang sesudah yang baru lengkap
+  }
+  fetch(req) {
+    const nama = new URL(req.url).pathname.slice(1); let ke = 0; if (!this.potong(nama, 0)) return jawab(404, { galat: 'takada' });
+    return new Response(new ReadableStream({ type: 'bytes', pull: (c) => { const b = this.potong(nama, ke++); if (b) c.enqueue(new Uint8Array(b)); else { c.close(); c.byobRequest?.respond(0); } } }), { headers: { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'private, no-store' } });
+  }
+}
 
 // Satu tempat untuk semua permintaan. Kode dan token hanya disimpan sebagai sidik (hash).
 export class Pusat extends DurableObject {
