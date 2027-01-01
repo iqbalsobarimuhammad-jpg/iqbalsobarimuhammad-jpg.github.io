@@ -27,6 +27,7 @@ func _ready() -> void:
 	if a[0] == "lihat": await _lihat(a[1], a[2], a.slice(3))
 	if a[0] == "naik": await _naik(a[1], a[2])
 	if a[0] == "ujikota": var c: Node = load("res://uji/uji_kota.gd").new(); c.t = self; add_child(c); await c.main_(a.slice(1)); print("GAGAL " if gagal else "SELESAI ", gagal)
+	if a[0] == "ujiizin": var c: Node = load("res://uji/uji_izin.gd").new(); c.t = self; add_child(c); await c.main_(a[1], a[2] if a.size() > 2 else ""); print("GAGAL " if gagal else "SELESAI ", gagal)
 	if a[0] == "ujicerita": var c: Node = load("res://uji/uji_cerita.gd").new(); c.t = self; add_child(c); await c.main_(a[1], a[2] if a.size() > 2 else ""); print("GAGAL " if gagal else "SELESAI ", gagal)
 	get_tree().quit()
 var gagal := 0

@@ -1,0 +1,5 @@
+.wrangler/
+node_modules/
+.dev.vars
+# isi Main Story, tidak boleh masuk repo terbuka
+berkas/

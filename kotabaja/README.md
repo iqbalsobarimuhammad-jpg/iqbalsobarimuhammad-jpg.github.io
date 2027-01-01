@@ -1,7 +1,7 @@
 # TKP: Kota Baja
 
 Game dunia terbuka di kota industri rekaan di ujung barat Jawa. Godot 4.8, renderer Mobile, Android. Rating dewasa (18+). Versi beta.
-Versi 0.19.0 = dua geng yang berebut kota (lihat "Dua geng"). Versi 0.18 = semua tokoh dibuat ulang (muka, umur, badan, baju, rambut, kerudung), pemain bisa dibentuk dari tiga badan baru, dan polisi lebih adil (lihat "Tokoh dan tabrakan" dan "Polisi"). Sejak 0.17 hidup bebas tanpa bab: pemain bangun di rumah dan menentukan sendiri harinya; tokoh punya jadwal, kesempatan punya tanggal, dan 18 ending bergantung pada hidup yang dijalani (lihat "Cerita"). Nama game, sampul, dan nama tempat di kota ini plesetan atau karangan. Riwayat: 0.16 cuaca, laut, bensin, kerja sopir, helikopter; 0.15 mengelas dan raut muka; 0.14 bikin tokoh dan tabrakan; 0.13 radio, usaha, misi jalanan; 0.12 berkelahi, bengkel, orderan acak.
+Versi 0.20.0 = beta publik: game tanpa Main Story bisa dimainkan siapa saja, Main Story diunduh sesudah masuk dengan Gmail dan diizinkan (lihat "Izin Main Story"). Versi 0.19 = dua geng yang berebut kota (lihat "Dua geng"). Versi 0.18 = semua tokoh dibuat ulang (muka, umur, badan, baju, rambut, kerudung), pemain bisa dibentuk dari tiga badan baru, dan polisi lebih adil (lihat "Tokoh dan tabrakan" dan "Polisi"). Sejak 0.17 hidup bebas tanpa bab: pemain bangun di rumah dan menentukan sendiri harinya; tokoh punya jadwal, kesempatan punya tanggal, dan 18 ending bergantung pada hidup yang dijalani (lihat "Cerita"). Nama game, sampul, dan nama tempat di kota ini plesetan atau karangan. Riwayat: 0.16 cuaca, laut, bensin, kerja sopir, helikopter; 0.15 mengelas dan raut muka; 0.14 bikin tokoh dan tabrakan; 0.13 radio, usaha, misi jalanan; 0.12 berkelahi, bengkel, orderan acak.
 
 Isi peta: Fakultas Teknik Untiba - Bundaran Landmark - Masjid Agung - Baja Center Mall, ke utara lewat Terminal Terpadu Merak, Soroso Mall, dan dermaga feri. Dari jalan Merak ada jalan tembus sekitar 4 km lewat kawasan industri ke Jalan Katamso, arah Anyer, dan balik ke bundaran lewat Jalan Suprapto. Rumah ke Soroso Mall 4,6 km, ke pantai Anyer 9,2 km. Puluhan pabrik di kiri-kanannya; empat bisa dimasuki.
 
@@ -53,6 +53,13 @@ Game ini harus memakai prinsip dasar GTA dengan cerita sendiri: dunia bebas, ken
 - Kepercayaan habis = dikeluarkan. Pindah geng dihitung khianat. Kedua ketua bisa didamaikan lewat percakapan, sesudah itu tidak ada tawuran lagi
 - Uji: `-- ujikota geng|geng_bantu|geng_jemput|tawuran`
 
+## Izin Main Story
+- Game publik tidak memuat `kisah.json` dan badan tokoh `tkk_*`. `skrip/izin.gd` (tombol Main Story di menu awal): masuk dengan Google lewat browser memakai kode, menunggu izin, mengunduh paket, lalu memasangnya dengan `load_resource_pack`. Sesudah terpasang bisa dimainkan tanpa internet. Kalau izinnya dicabut, paketnya dibuang begitu game tersambung ke internet.
+- `server/` : Cloudflare Worker `tkp-kota-baja`. `/masuk` untuk pemain, `/admin` untuk pembuat (Izinkan, Tolak, Cabut izin), `/privasi`. Yang disimpan: alamat Gmail, sidik nomor akun, status, tanggal.
+- Paket cerita: `python3 alat/paket.py <versi>` mengisi `server/berkas/` (tidak ikut repo). Naikkan versinya tiap cerita berubah; game menawarkan unduhan baru. Naikkan `SKEMA` di `izin.gd` kalau bentuk naskahnya berubah.
+- Pasang server: isi `GOOGLE_KLIEN` di `server/wrangler.jsonc`, `cd server && npx wrangler deploy`, lalu `npx wrangler secret put ADMIN` (Gmail pembuat). Klien Google jenis Web application dengan asal JavaScript `https://tkp-kota-baja.asterix13.workers.dev`.
+- Uji: `WRANGLER=... node server/uji.mjs` (server) dan `WRANGLER=... alat/uji_izin.sh` (server tiruan sampai cerita terpasang; `EKSPOR=1` memakai hasil ekspor Android).
+
 ## Kota ala GTA
 - `skrip/niaga.gd` : 21 kios di pinggir jalan (ATM, toko baju, pangkas rambut, usaha), rumah singgah, usaha yang setor tiap hari, rampok toko. Uang di bank aman, dompet berkurang kalau ditangkap atau masuk rumah sakit. Model kios dari `alat/kios.py`
 - `skrip/gaya.gd` : baju, celana, topi, kacamata, masker, potongan dan cat rambut; ganti penampilan tanpa kelihatan polisi menghilangkan kejaran. Dipasang ke badan oleh `skrip/diri.gd`
@@ -95,7 +102,7 @@ Butuh Python 3.13 (bpy, numpy, scipy, shapely, pyarrow, pillow) dan data sumber 
 ## Uji dan APK
 - `godot --headless --fixed-fps 60 --path . res://utama.tscn -- uji`, lalu `-- ujimobil [jenis,jenis]` untuk masuk, jalan, belok, rem, mundur, dan keluar tiap mobil, dan `-- ujijalan` untuk naik JPO, berkendara dari bundaran ke masjid, naik teras masjid, dan batas wilayah
 - `-- ujigedung toko,posko,rumah,tk,sd,smp,sma,untirta,mall,baja,fabrikasi,kemasan,pembangkit,terminal,sosoro,pelabuhan,etilena,klorin,mercusuar,pantai` : menjelajah tiap gedung dari gerbang dan memastikan semua ruangan bisa dicapai, lalu pemain benar-benar jalan ke sana. `-- ujijauh ST0 260 2500` : naik motor jauh, petak harus selalu siap sebelum dilewati (jalur di peta 0.10.0: TS0 300-6050, KT0 100-6250, LINGKAR0 2000-7700, PESISIR0 100-4700, PULANG1 450-5000, MERAK0 1500-5350, ANYER1 1500-5900, dipecah per 2-3 km). `-- ujilanjut` : jalur kendaraan yang bersambung tidak bercelah. `-- ujipergi` : tombol pindah cepat. `-- telusur <tempat> x,y,h x,y,h` : mencetak tinggi lantai dan dinding di sepanjang garis
-- `alat/apk.sh <kunci.properties> <keluaran.apk>` (kunci tetap di luar repo). Isi APK dimampatkan ulang oleh `alat/rampingkan.py`, lalu ditandatangani
+- `alat/apk.sh <kunci.properties> <keluaran.apk> [publik]` (kunci tetap di luar repo; `publik` = tanpa Main Story dan berhenti kalau ada isi cerita yang terbawa). Isi APK dimampatkan ulang oleh `alat/rampingkan.py`, lalu ditandatangani
 
 ## Sumber dan lisensi data
 - Bentuk jalan dan bangunan: (c) kontributor OpenStreetMap, ODbL 1.0; Overture Maps Foundation; Google Open Buildings, CC BY 4.0; Microsoft Buildings, ODbL. Data turunan di `aset/dunia/` ikut ODbL 1.0.

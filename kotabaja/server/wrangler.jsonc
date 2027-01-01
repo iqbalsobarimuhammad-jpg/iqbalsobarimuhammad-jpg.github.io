@@ -1,0 +1,15 @@
+{
+  // Server TKP: Kota Baja: masuk dengan Gmail, izin Main Story, dan pengiriman berkas ceritanya.
+  "name": "tkp-kota-baja",
+  "main": "src/index.js",
+  "compatibility_date": "2026-04-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false }, // tidak ada catatan siapa main apa
+  // run_worker_first WAJIB: tanpa itu berkas cerita bisa diunduh siapa saja tanpa izin
+  "assets": { "directory": "./berkas", "binding": "BERKAS", "run_worker_first": true, "html_handling": "none", "not_found_handling": "none" },
+  "durable_objects": { "bindings": [{ "name": "PUSAT", "class_name": "Pusat" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Pusat"] }],
+  "vars": { "GOOGLE_KLIEN": "" } // ID klien "Web application" dari Google Cloud. Bukan rahasia.
+  // Rahasia (npx wrangler secret put ADMIN): alamat Gmail yang boleh membuka /admin
+}

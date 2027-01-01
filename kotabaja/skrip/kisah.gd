@@ -4,9 +4,10 @@ class_name Kisah extends Node3D
 const DEKAT := 46.0; const UPAH := {1: 75000, 2: 90000}; const PEMBELI := 5; const GAJI := 230000; const GAJI_REGU := 300000
 var u: Node; var c: Cerita; var A := {}; var _t := 0.0; var _hari := -1; var toast := []; var shift := {}; var tunda := {}; var _terakhir := {}; var _sela := 0.0; var acak := RandomNumberGenerator.new(); var diam := false; var _dering := 0.0
 func siap(ut: Node) -> void:
-	u = ut; c = u.cerita; acak.randomize(); for a in c.D.adegan: A[a.id] = a
+	u = ut; c = u.cerita; acak.randomize(); naskah()
 	diam = OS.get_cmdline_user_args().size() > 0 and not "kisah" in OS.get_cmdline_user_args()   # uji lain tidak diganggu telepon dan orang lewat
 	kini()
+func naskah() -> void: A = {}; for a in c.D.adegan: A[a.id] = a
 func pasang() -> void: shift = {}; tunda = {}; toast = []; _hari = u.nasib.hari; _terakhir = {}; _sela = 5.0; kini()
 func ada() -> bool: return c.D.get("utama", false)   # Main Story terpasang
 # ---------------------------------------------------------------- keadaan yang bisa ditanya naskah

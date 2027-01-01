@@ -5,9 +5,9 @@ var u: Node; var D := {}; var V := {}; var V0 := {};   # V0: nilai saat adegan d
 var i := 0; var aktif := false; var adegan := {}; var dlg: Dialog; var layan: Layan; var papan: Papan; var menu: Control
 var orang := {}; var bonceng: Orang; var tuju = null; var teks := ""; var jarak := 0.0; var sisa := -1.0; var bab := ""   # bab: jenis langkah yang sedang berjalan
 var _sorot := ""; var _lawan := ""; var _acak := RandomNumberGenerator.new(); var _antre: Array = []; var _jalan := {}; var _ob := 0; var _tob := 0.0; var subjudul := []; var kabar := []; var berkas := SIMPANAN; var _potong := false; var _pos := Vector3.INF
-var jaring := AStar2D.new(); var lintas := PackedVector2Array(); var _tg := 0.0; var pilar: MeshInstance3D; var terang: OmniLight3D; var saran := ""
+var jaring := AStar2D.new(); var lintas := PackedVector2Array(); var _tg := 0.0; var pilar: MeshInstance3D; var terang: OmniLight3D; var saran := ""; var izin: Izin
 func siap(ut: Node, lap: CanvasLayer) -> void:
-	u = ut; _acak.seed = 5
+	u = ut; _acak.seed = 5; izin = Izin.new(); izin.c = self; izin.d = Izin.baca(); add_child(izin)
 	papan = Papan.new(); papan.c = self; lap.add_child(papan); dlg = Dialog.new(); muat(); lap.add_child(dlg); layan = Layan.new(); lap.add_child(layan); V = D["var"].duplicate(true); V0 = V.duplicate(true)
 	dlg.selesai.connect(_dialog_selesai); dlg.berbicara.connect(_berbicara); dlg.nilai_berubah.connect(_kabari); layan.beres.connect(_layan_beres)
 	var g: Dictionary = u.dunia.D.gps; for k in g.n.size(): jaring.add_point(k, Vector2(g.n[k][0], g.n[k][1]))
@@ -18,12 +18,14 @@ func siap(ut: Node, lap: CanvasLayer) -> void:
 var las: Las
 ## bagian dasar selalu ada; Main Story (kisah) digabung di atasnya kalau berkasnya terpasang
 func muat() -> void:
-	D = JSON.parse_string(FileAccess.get_file_as_string(DASAR)); D["utama"] = FileAccess.file_exists(KISAH); D["langkah"] = []
+	D = JSON.parse_string(FileAccess.get_file_as_string(DASAR)); D["utama"] = Izin.pasang(); D["langkah"] = []
 	if D.utama:
 		var K: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(KISAH)); for k in ["var", "tokoh", "barang", "dialog"]: D[k].merge(K[k], true)
 		for k in ["adegan", "pesan", "agenda", "takdir"]: D[k] += K[k]
 		for k in ["jadwal", "obrol"]: for n in K[k]: D[k][n] = D[k].get(n, []) + K[k][n]
 	dlg.tokoh = D.tokoh
+## di menu awal: Main Story baru saja terpasang, atau izinnya baru saja berubah
+func muat_ulang() -> void: if Izin.pasang() != D.utama: muat(); u.kisah.naskah(); u.takdir.D = D.takdir
 # ---- mulai, lanjut, simpan ----
 const MOTOR_BAPAK := {"id": 1, "j": "bebek", "p": [1118.85, 0.0, 557.47, -.24], "rumah": true, "w": [.10, .22, .16], "w2": [.10, .22, .16], "mod": {}, "rusak": 0.0, "bensin": 34.0}
 func _isi_lain() -> void: u.bengkel.pasang(V.garasi); u.tarikan.pasang(V.tarikan); u.takdir.pasang(V.takdir); u.niaga.segar(); u.gaya.pakai(); u.sampingan.bubar(); u.kisah.pasang(); if u.geng: u.geng.pasang()
@@ -314,10 +316,11 @@ func buka_menu() -> void:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); v.custom_minimum_size.x = 400; var tg := CenterContainer.new(); tg.position = Vector2(a.end.x - 430, a.position.y); tg.size = Vector2(400, a.size.y); tg.mouse_filter = Control.MOUSE_FILTER_IGNORE; menu.add_child(tg); tg.add_child(v); var P := []
 	if not s.is_empty(): P.append(["Lanjut main", func(): lanjut(), hj])
 	P.append(["Mulai main" if s.is_empty() else "Mulai hidup baru", func(): _mulai_baru(), hj if s.is_empty() else ab]); if u.takdir.dilihat().size(): P.append(["Ending yang pernah kamu lihat", func(): _buka_ending(), ab])
+	if Izin.bawaan == 0: P.append([izin.tulisan_menu(), func(): izin.layar(), ab])
 	P.append(["Credit", func(): buka_credit(), ab])
 	if not s.is_empty(): var N: Dictionary = s.nasib; _tulisan(v, "%s, %s jam %s, %s" % [Gaya.sapa("Dika", true) if s["var"].get("gaya", {}).get("nama", "") == "" else s["var"].gaya.nama, Nasib.HARI[int(N.hari) % 7], u.nasib.teks_jam(N.jam), Layan.rp(int(s["var"].uang))], 19, Color(.92, .94, .96))
 	for p in P: var b := Dialog.tombol(p[0], 25, p[2]); b.alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(b); b.pressed.connect(func(): menu.queue_free(); menu = null; u.kontrol.visible = true; u._bunyi("klik"); p[1].call())
-	var bt := _tulisan(menu, "Versi %s BETA. Game ini masih dibuat, jadi masih ada yang berubah. Untuk umur 18 tahun ke atas." % u.VERSI, 16, Color(1, 1, 1, .72)); bt.position = Vector2(a.position.x, a.end.y - 26); bt.size = Vector2(a.size.x, 24)
+	var bt := _tulisan(menu, "Versi %s BETA. Game ini masih dibuat, jadi masih ada yang berubah. Untuk umur 18 tahun ke atas." % u.VERSI, 16, Color(1, 1, 1, .72)); bt.position = Vector2(a.position.x, a.end.y - 26); bt.size = Vector2(a.size.x, 24); izin.menu_dibuka()
 func _mulai_baru() -> void:
 	if ada_simpanan(): u.pilihan("Mulai hidup baru?", "Simpanan yang lama akan diganti.", [["Mulai baru", func(): _bikin(baru)], ["Nggak jadi", buka_menu]])
 	else: _bikin(baru)
