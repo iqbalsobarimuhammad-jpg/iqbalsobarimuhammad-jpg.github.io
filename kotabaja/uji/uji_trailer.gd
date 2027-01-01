@@ -169,7 +169,7 @@ func tawur() -> void:   # dua geng bentrok di jalan
 		var M := Vector3.ZERO; var F := N.anggota()
 		for f in F: M += f.o.global_position
 		M = M / maxf(1, F.size()) if F.size() else P
-		var m_: Vector3 = lentur("m", M + Vector3(0, 1.0, 0), .05); lihat(m_ + k * (5.4 - w * .15) + a * (2.0 - w * .5) + Vector3(0, .35, 0), m_, 50)
+		var m_: Vector3 = lentur("m", M + Vector3(0, 1.0, 0), .05); lihat(m_ + k * (5.4 - w * .15) + a * (2.0 - w * .5) + Vector3(0, .25, 0), m_, 31)
 	await rekam("tawuran", 8.0, kam, sm); u.pemain.visible = true
 func dijemput_() -> void:   # dikejar polisi, mobil geng datang menyeruduk
 	var H: Hukum = u.hukum; var N: Geng = u.geng; _geng_siap("jangkar"); jam(18.4); u.lalu.atur(0); u.pindah(Vector3(112, 0, -5.4), 0); await t.tunggu(.5); await punya("balap", Color(.92, .55, .02)); var c := rute("ST0"); di_jalan(c, c.get_closest_offset(Vector3(150, 0, 20)), 15.0); var p: Pemain = u.pemain; H.aktif = true; H.bersihkan(); H.bintang = 3; H._isi = 1e6; H._blokade = 1e6
