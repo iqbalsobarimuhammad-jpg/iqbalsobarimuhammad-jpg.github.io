@@ -3,6 +3,7 @@ class_name Kelahi extends Node3D
 ## Penghuni sekolah, rumah, dan toko tidak bisa disentuh, dan senjata tidak bisa dipakai di lahan sekolah.
 class Petarung:
 	var o: Orang; var darah := 100.0; var mode := "lawan"; var t := 0.0; var asal = null; var jeda := .6; var kena := -1.0; var pukul := ""; var preman := false; var dulu := Transform3D(); var dompet := 0; var jauh := 0.0; var wanita := false
+	var regu := ""; var sasar = null; var api := ""; var tembak := 1.0; var bela := false; var musuh := false; var mobil = null; var cek := 0.0; var lihat := false; var penuh := 100.0; var pukul_tambah := 1.0; var gaya_tunggu := "Diam"   # anggota geng (Geng)
 var u: Node; var F: Array[Petarung] = []; var pakai := ""; var aktif := false; var S := {}; var bidik := 0.0; var _jeda := 0.0; var _kombo := 0; var _pukul := ""; var _tp := 0.0; var _kena := false; var _sasar: Petarung = null; var kilat := 0.0; var alat := {}; var _efek := []; var penjual: Orang; var _kaget := 0.0; var _begal := 420.0; var _isi := 0.0; var menangkis := false; var pukul_terakhir := 99.0; var _bunyi_tembak := 0.0
 const ISI := {"": ["Tangan", 0, 0], "pipa": ["Pipa besi", 0, 1.15], "pistol": ["Garda 9", 12, .42], "senapan": ["Rimba 12", 5, .95], "kayu": ["Balok kayu", 0, 1.0], "smg": ["Kilat 9", 30, .105], "laras": ["Rajawali 5", 25, .15]}   # nama karangan, isi magasin, jeda
 const URUT := ["", "kayu", "pipa", "pistol", "smg", "senapan", "laras"]; const DAYA := {"pistol": 70.0, "smg": 30.0, "laras": 46.0}; const LAPAK := Vector2(208.0, 63.0); const SEKOLAH := ["tk", "sd", "smp", "sma", "untirta"]
@@ -47,15 +48,16 @@ static func tangan(o: Orang) -> BoneAttachment3D:
 	if o.has_meta("tangan"): return o.get_meta("tangan")
 	var r: Skeleton3D = o.luwes.get_parent(); var a := BoneAttachment3D.new(); for b in r.get_bone_count(): if r.get_bone_name(b).replace("_", ".") == "DEF-hand.R": a.bone_name = r.get_bone_name(b)
 	r.add_child(a); o.set_meta("tangan", a); return a
+## pipa atau balok di tangan kanan, mengikuti rangka tiap orang
+static func pegang(o: Orang, n: String) -> Node3D:
+	var g := benda(n); var a := tangan(o); a.add_child(g); var r: Skeleton3D = o.luwes.get_parent(); var ih := r.find_bone(a.bone_name); var t := r.get_bone_global_rest(ih); var s := r.global_basis.get_scale().x; var j := (t.origin - r.get_bone_global_rest(r.get_bone_parent(ih)).origin).normalized(); g.transform = t.affine_inverse() * Transform3D(Basis(Quaternion(Vector3.UP, (Vector3(0, .1, .75) + j).normalized())).scaled(Vector3.ONE / s), t.origin + j * .085 / s); return g
 func lepas_alat() -> void: alat = {}; _pasang()   # badan pemain diganti: senjata dipasang ulang
 func _pasang() -> void:
 	var o: Orang = u.pemain.orang
 	for n in alat: alat[n].visible = false
 	if pakai != "" and not alat.has(pakai):
-		var g := benda(pakai); alat[pakai] = g
-		if tumpul(pakai):
-			var a := tangan(o); a.add_child(g); var r: Skeleton3D = o.luwes.get_parent(); var ih := r.find_bone(a.bone_name); var t := r.get_bone_global_rest(ih); var s := r.global_basis.get_scale().x; var j := (t.origin - r.get_bone_global_rest(r.get_bone_parent(ih)).origin).normalized(); g.transform = t.affine_inverse() * Transform3D(Basis(Quaternion(Vector3.UP, (Vector3(0, .1, .75) + j).normalized())).scaled(Vector3.ONE / s), t.origin + j * .085 / s)
-		else: o.akar.add_child(g)
+		if tumpul(pakai): alat[pakai] = pegang(o, pakai)
+		else: alat[pakai] = benda(pakai); o.akar.add_child(alat[pakai])
 	if pakai != "": alat[pakai].visible = tumpul(pakai)
 	bidik = 0.0; o.luwes.genggam = tumpul(pakai)
 # ---------------------------------------------------------------- mencari sasaran
@@ -64,11 +66,11 @@ func terlihat() -> bool: return aktif and not u.cerita.terikat()
 func lawan(o: Orang) -> Petarung:
 	for f in F: if f.o == o: return f
 	return null
-func ada_lawan() -> bool: return F.any(func(f): return f.mode == "lawan")
+func ada_lawan() -> bool: return F.any(func(f): return f.mode == "lawan" or f.mode == "geng" and f.sasar is Pemain)
 ## semua orang yang bisa kena: [Orang, asal]
 func _calon(r: float) -> Array:
 	var L := []; var P: Vector3 = u.pemain.global_position
-	for f in F: if f.mode != "jatuh" and f.o.global_position.distance_to(P) < r: L.append([f.o, f.asal])
+	for f in F: if f.mode != "jatuh" and not u.geng.kawan(f) and f.o.global_position.distance_to(P) < r: L.append([f.o, f.asal])
 	for q in u.pejalan.O: if q.o.visible and q.jatuh <= 0 and not q.pinjam and not q.gaya.begins_with("Sitting") and q.o.global_position.distance_to(P) < r: L.append([q.o, q])
 	for x in u.hukum.U: if x.o and lawan(x.o) == null and x.o.global_position.distance_to(P) < r: L.append([x.o, x])
 	return L
@@ -101,13 +103,15 @@ func _cek_kena() -> void:
 	u.nasib.tenaga = maxf(1, u.nasib.tenaga - .5); var f := _pinjam(c); var lemah: float = .6 if u.nasib.tenaga < 20 else 1.0; bunyi("pukulan", c[0].global_position + Vector3(0, 1.3, 0)); luka(f, (48.0 if tumpul(pakai) else (30.0 if _pukul == "Punch_Cross" else 22.0)) * lemah, arah); u.pemain.guncang = .16; pukul_terakhir = 0
 func luka(f: Petarung, n: float, arah: Vector3) -> void:
 	if f.mode == "jatuh": return
+	if f.regu != "": u.geng.dipukul(f)
 	f.darah -= n; if f.asal is Hukum.Unit: f.asal.nyawa = maxf(f.darah, 40.0)
 	f.kena = .33; f.pukul = ""; f.jeda = maxf(f.jeda, .55); f.o.global_position += arah * .16; main_sekali(f.o, "Hit_Chest")
 	if f.darah <= 0: _jatuhkan(f)
 	elif f.asal is Pejalan.Isi and f.mode == "lawan" and f.darah < 35 and randf() < .5: f.mode = "lari"
 func _jatuhkan(f: Petarung) -> void:
 	u.takdir.tambah("gelut"); f.mode = "jatuh"; f.t = 0; f.o.luwes.bidik = 0; f.o.main_("Diam", 1.0, .15); u.pejalan.takut(f.o.global_position)
-	if f.preman: u.cerita.ubah("nama", 2); u.pesan("Preman itu kapok.", 3)
+	if f.regu != "": u.geng.dijatuhkan(f)
+	elif f.preman: u.cerita.ubah("nama", 2); u.pesan("Preman itu kapok.", 3)
 	elif f.asal is Hukum.Unit: u.hukum.salah(6, 5, f.o.global_position, 3, true)
 	else: u.hukum.salah(5, 5, f.o.global_position, 1)
 # ---------------------------------------------------------------- senjata api
@@ -172,13 +176,14 @@ func _maju(f: Petarung, g: Vector3, v: float, dt: float) -> void:
 func _gerak(f: Petarung, dt: float, p: Pemain) -> void:
 	if not is_instance_valid(f.o): F.erase(f); return
 	var o := f.o; var g := p.global_position - o.global_position; var dy := absf(g.y); g.y = 0; var j := g.length(); var h := g / maxf(j, .01); f.t += dt; o.luwes.active = j < 16.0
-	if j > 70.0: _selesai(f); return
+	if j > (150.0 if f.regu != "" else 70.0): _selesai(f); return
 	if f.mode != "jatuh": for b in F: if b != f and b.mode != "jatuh" and is_instance_valid(b.o): o.global_position += Orang.sela(o.global_position, b.o.global_position, .8)
 	if f.mode == "jatuh":   # rebah, lalu bangun dan kabur
 		var b := smoothstep(0, .4, f.t) * (1 - smoothstep(16.0, 17.2, f.t)); o.akar.rotation.x = -PI / 2 * b; o.akar.position.y = .12 * b
 		if f.t > 17.2: f.mode = "lari"; f.darah = 40; f.t = 0
 		return
 	if f.kena > 0: f.kena -= dt; return
+	if f.mode == "geng": u.geng.gerak(f, dt); return
 	if f.mode == "lari":
 		_maju(f, -h if f.asal is Pejalan.Isi or f.preman or f.asal == null else -h, 4.4, dt); if j > 42.0 or f.t > 20.0 and j > 24.0: _selesai(f)
 		return
@@ -212,12 +217,12 @@ func _penjual(p: Pemain) -> void:
 	elif not buka and penjual: penjual.queue_free(); penjual = null
 func dekat_penjual() -> bool: return penjual != null and penjual.global_position.distance_to(u.pemain.global_position) < 2.6
 const DAGANGAN := [["pipa", 1, 75000, "Pipa besi"], ["pistol", 24, 2500000, "Pistol Garda 9 dan 24 peluru"], ["senapan", 10, 6500000, "Senapan Rimba 12 dan 10 peluru"], ["smg", 60, 4200000, "Kilat 9 dan 60 peluru"], ["laras", 50, 9500000, "Rajawali 5 dan 50 peluru"], ["kayu", 1, 25000, "Balok kayu"]]; const NAMA_JAHAT := {"smg": 50, "laras": 65}; const PELURU := {"pistol": [24, 180000, "24 peluru Garda 9"], "senapan": [10, 240000, "10 peluru Rimba 12"], "smg": [60, 320000, "60 peluru Kilat 9"], "laras": [50, 520000, "50 peluru Rajawali 5"]}
-func belanja() -> void:
+func belanja(di := "Orang di bawah jembatan") -> void:
 	var V: Dictionary = u.cerita.V; var L := []
 	for d in DAGANGAN: if not V.senjata.has(d[0]) and V.jahat >= NAMA_JAHAT.get(d[0], 0): L.append(["%s   %s" % [d[3], Layan.rp(d[2])], _beli.bind(d[0], d[1], d[2], d[3])])
 	for n in PELURU: if V.senjata.has(n): L.append(["%s   %s" % [PELURU[n][2], Layan.rp(PELURU[n][1])], _beli.bind(n, PELURU[n][0], PELURU[n][1], PELURU[n][2])])
 	var cu: Kendaraan = u.bengkel.curian_dekat(u.pemain.global_position); if cu: L.append(["Jual %s curian   +%s" % [Kendaraan.SIFAT[cu.jenis][0], Layan.rp(int(Bengkel.harga_jual(cu) * .35 / 5000.0) * 5000)], u.bengkel.jual_curian.bind(cu)])
-	L.append(["Tidak jadi", func(): pass]); u.pilihan("Orang di bawah jembatan", "\"Barang gelap. Ketahuan polisi, tanggung sendiri.\"\nUangmu %s" % Layan.rp(int(V.uang)), L)
+	L.append(["Tidak jadi", func(): pass]); u.pilihan(di, "\"Barang gelap. Ketahuan polisi, tanggung sendiri.\"\nUangmu %s" % Layan.rp(int(V.uang)), L)
 func _beli(n: String, k: int, harga: int, nama: String) -> void:
 	if u.cerita.V.uang < harga: u.pesan("\"Uangnya mana? Jangan main-main sama saya.\"", 4); return
 	u.cerita.bayar(harga); beri(n, k); u.cerita.ubah("jahat", 2 if tumpul(n) else 5); pakai = n; _pasang(); u.pesan("Dapat %s." % nama, 4)

@@ -41,6 +41,7 @@ const ULAH := {
 	"blokade": ["Polisi memasang penghalang jalan di %s. Pengguna jalan dimohon sabar, dan jangan ikut kabur."],
 	"heli": ["Helikopter polisi berputar rendah di atas %s. Yang jemurannya terbang, harap sabar.", "Ada helikopter polisi di %s. Kalau Anda merasa tidak bersalah, silakan melambai."],
 	"tembak": ["Suara tembakan terdengar di %s. Polisi minta warga tetap di rumah."],
+	"tawuran": ["Dua kelompok bentrok di %s. Warga menutup warung lebih awal, kecuali tukang kopi.", "Tawuran pecah di %s. Polisi datang setelah semuanya pulang, sesuai jadwal."],
 	"copet": ["Seorang warga mengejar dan melumpuhkan copet di %s. Tas korban kembali utuh. Salut."]}
 const BIASA := ["Lowongan baru di kawasan industri dibuka. Syaratnya pengalaman lima tahun, umur maksimal dua puluh dua, dan kenal orang dalam.", "Antrean kendaraan ke pelabuhan Merak pagi ini dua kilometer. Sopir truk sudah mulai main kartu.", "Dinas pekerjaan umum memastikan lubang di jalan kawasan akan ditambal. Pernyataan yang sama disampaikan tahun lalu, dan tahun sebelumnya.",
 	"Sebuah lembaga swadaya masyarakat mempertanyakan dana lingkungan pabrik. Pihak perusahaan bilang dananya sudah diserahkan, tinggal dicari ke siapa.", "Cuaca hari ini panas, dengan peluang debu dari kawasan industri. Jemuran sebaiknya di dalam.", "Rapat soal upah minimum kembali ditunda. Konsumsinya, menurut peserta, sudah datang tepat waktu.",
@@ -49,7 +50,7 @@ const IKLAN := ["Tarikan. Ke mana saja, sama siapa saja, dibayar berapa saja.", 
 ## dipanggil sistem lain waktu pemain berulah
 func kabar(j: String, a = null) -> void:
 	var L: Array = ULAH[j]; var s: String = L[randi() % L.size()]; var t := "%s" % u.nama_di(Vector2(u.pemain.global_position.x, u.pemain.global_position.z)); if s.count("%s") == 2: s = s % [str(a).to_lower(), t]
-	elif s.count("%s") == 1: s = s % (str(a) if j in ["tangkap", "rampok", "beli"] else t)
+	elif s.count("%s") == 1: s = s % (str(a) if j in ["tangkap", "rampok", "beli", "tawuran"] else t)
 	antre = antre.filter(func(x): return x[0] != j); antre.append([j, s, jam + 14.0]); if antre.size() > 4: antre.pop_front()
 func _siaran(dt: float, nyala: bool) -> void:
 	if teks != "":

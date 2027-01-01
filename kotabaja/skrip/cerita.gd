@@ -26,7 +26,7 @@ func muat() -> void:
 	dlg.tokoh = D.tokoh
 # ---- mulai, lanjut, simpan ----
 const MOTOR_BAPAK := {"id": 1, "j": "bebek", "p": [1118.85, 0.0, 557.47, -.24], "rumah": true, "w": [.10, .22, .16], "w2": [.10, .22, .16], "mod": {}, "rusak": 0.0, "bensin": 34.0}
-func _isi_lain() -> void: u.bengkel.pasang(V.garasi); u.tarikan.pasang(V.tarikan); u.takdir.pasang(V.takdir); u.niaga.segar(); u.gaya.pakai(); u.sampingan.bubar(); u.kisah.pasang()
+func _isi_lain() -> void: u.bengkel.pasang(V.garasi); u.tarikan.pasang(V.tarikan); u.takdir.pasang(V.takdir); u.niaga.segar(); u.gaya.pakai(); u.sampingan.bubar(); u.kisah.pasang(); if u.geng: u.geng.pasang()
 ## hidup baru: Senin jam enam pagi, di kamar sendiri
 func baru(tokoh := {}) -> void:
 	_henti(); V = D["var"].duplicate(true); V.gaya = tokoh.duplicate(true); V.garasi = [MOTOR_BAPAK.duplicate(true)]; u.nasib.pasang({}); _isi_lain(); V0 = V.duplicate(true); u.hukum.bersihkan(); u.tandai(null, "")
@@ -366,5 +366,5 @@ class Papan extends Control:
 				if not k.is_position_behind(w) and c.u.get_viewport().get_visible_rect().grow(40).has_point(k.unproject_position(w)): var p := k.unproject_position(w); draw_colored_polygon(PackedVector2Array([p + Vector2(0, 13), p + Vector2(-10, -3), p + Vector2(0, -8), p + Vector2(10, -3)]), Color(.05, .05, .06, .8)); draw_colored_polygon(PackedVector2Array([p + Vector2(0, 9), p + Vector2(-7, -2), p + Vector2(0, -5), p + Vector2(7, -2)]), Kontrol.AKSEN); _t(p + Vector2(0, -14), "%d m" % jr, 16, Color.WHITE, 1)
 		var ks: Kisah = c.u.kisah
 		if ks and ks.toast.size() and not c.kunci():   # pesan baru di HP
-			var tz: Array = ks.toast; var kd := a.end.x - 452; var tr := minf(1, tz[2] * 3); draw_style_box(Dialog.gaya(Color(.05, .07, .10, .92 * tr), 14, 8), Rect2(kd, y + 40, 360, 62)); draw_circle(Vector2(kd + 26, y + 71), 13, Color(.16, .62, .40, tr)); draw_string(F, Vector2(kd + 50, y + 64), tz[0], 0, 296, 17, Color(1, .86, .5, tr)); draw_string(F, Vector2(kd + 50, y + 88), tz[1], 0, 296, 17, Color(1, 1, 1, tr))
+			var tz: Array = ks.toast; var kd := a.end.x - 452; var tr := minf(1, tz[2] * 3); var bz := clampi(ceili(F.get_multiline_string_size(tz[1], 0, 296, 17).y / F.get_height(17) - .1), 1, 3); draw_style_box(Dialog.gaya(Color(.05, .07, .10, .92 * tr), 14, 8), Rect2(kd, y + 40, 360, 62 + 22 * (bz - 1))); draw_circle(Vector2(kd + 26, y + 71), 13, Color(.16, .62, .40, tr)); draw_string(F, Vector2(kd + 50, y + 64), tz[0], 0, 296, 17, Color(1, .86, .5, tr)); draw_multiline_string(F, Vector2(kd + 50, y + 88), tz[1], 0, 296, 17, 3, Color(1, 1, 1, tr))
 		for n in c.kabar.size(): var z: Array = c.kabar[n]; _t(Vector2(a.end.x - 6, y + 172 + n * 28), ("▲ " if z[2] else "▼ ") + z[0], 20, Color(Color(.62, .95, .62) if z[2] != z[3] else Color(1, .62, .5), minf(1, z[1])), 2)

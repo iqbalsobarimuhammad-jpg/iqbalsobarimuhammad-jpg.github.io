@@ -21,6 +21,7 @@ func _salah(D: Dictionary) -> Array:
 	for s in S: for k: String in s:
 		var n := k.trim_prefix("+"); if not D["var"].has(n): R.append("peubah tak dikenal " + k)
 		elif s[k] is String and not s[k].begins_with("@"): isi[n][s[k]] = 1
+	for g in Geng.G: isi.geng_tawar[g] = 1   # diisi skrip/geng.gd sesudah lolos dari polisi
 	var syarat := func(L, di: String) -> void:
 		if L == null: return
 		for x in L:

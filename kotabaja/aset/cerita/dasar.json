@@ -24,7 +24,23 @@
   "hp": {},
   "peran": {},
   "toko_kerja": 0,
-  "jaga": 0
+  "jaga": 0,
+  "geng": "",
+  "geng_percaya": 0,
+  "geng_wilayah": {},
+  "geng_kuasa": 0,
+  "geng_tawar": "",
+  "geng_tolak": "",
+  "geng_ketemu": "",
+  "geng_nolak": 0,
+  "geng_bantu": 0,
+  "geng_khianat": 0,
+  "geng_lolos": 0,
+  "geng_menang": 0,
+  "geng_damai": 0,
+  "geng_rembuk": 0,
+  "geng_beres": -1,
+  "geng_rencana": {}
  },
  "tokoh": {
   "dika": {
@@ -295,6 +311,30 @@
      "otot": 0.4
     }
    }
+  },
+  "imas": {
+   "nama": "Ceu Imas",
+   "jenis": "tk_imas",
+   "cadangan": "wanita1",
+   "gaya": "Ngobrol",
+   "diam": "Pinggang",
+   "w": [
+    1.0,
+    0.55,
+    0.52
+   ]
+  },
+  "wira": {
+   "nama": "Kang Wira",
+   "jenis": "tk_wira",
+   "cadangan": "bapak",
+   "gaya": "Ngobrol",
+   "diam": "Pinggang",
+   "w": [
+    1.0,
+    0.72,
+    0.32
+   ]
   }
  },
  "barang": {
@@ -357,6 +397,32 @@
     "jam": [
      6.0,
      21.0
+    ]
+   }
+  ],
+  "imas": [
+   {
+    "di": [
+     -1640.0,
+     -2330.0,
+     3.9
+    ],
+    "jam": [
+     14.0,
+     2.5
+    ]
+   }
+  ],
+  "wira": [
+   {
+    "di": [
+     -1360.0,
+     -257.0,
+     -1.3
+    ],
+    "jam": [
+     14.0,
+     2.5
     ]
    }
   ]
@@ -574,6 +640,362 @@
      "id": "beli_dedi",
      "akhir": "beli_dedi_akhir",
      "siapa": "dedi"
+    }
+   ]
+  },
+  {
+   "id": "geng_telp_imas",
+   "cara": "telepon",
+   "siapa": "imas",
+   "urut": 95,
+   "ulang": 20,
+   "if": [
+    [
+     "geng",
+     "==",
+     ""
+    ],
+    [
+     "geng_tawar",
+     "==",
+     "jangkar"
+    ]
+   ],
+   "langkah": [
+    {
+     "j": "dialog",
+     "id": "geng_telp_imas",
+     "siapa": "imas"
+    }
+   ]
+  },
+  {
+   "id": "geng_telp_wira",
+   "cara": "telepon",
+   "siapa": "wira",
+   "urut": 95,
+   "ulang": 20,
+   "if": [
+    [
+     "geng",
+     "==",
+     ""
+    ],
+    [
+     "geng_tawar",
+     "==",
+     "tungku"
+    ]
+   ],
+   "langkah": [
+    {
+     "j": "dialog",
+     "id": "geng_telp_wira",
+     "siapa": "wira"
+    }
+   ]
+  },
+  {
+   "id": "geng_temu_imas",
+   "cara": "temui",
+   "siapa": "imas",
+   "urut": 60,
+   "ulang": 20,
+   "if": [
+    [
+     "geng",
+     "==",
+     ""
+    ],
+    [
+     "geng_lolos",
+     ">=",
+     1
+    ],
+    [
+     "geng_khianat",
+     "<=",
+     1
+    ],
+    [
+     "geng_damai",
+     "==",
+     0
+    ]
+   ],
+   "langkah": [
+    {
+     "j": "dialog",
+     "id": "geng_temu_imas",
+     "siapa": "imas"
+    }
+   ]
+  },
+  {
+   "id": "geng_temu_wira",
+   "cara": "temui",
+   "siapa": "wira",
+   "urut": 60,
+   "ulang": 20,
+   "if": [
+    [
+     "geng",
+     "==",
+     ""
+    ],
+    [
+     "geng_lolos",
+     ">=",
+     1
+    ],
+    [
+     "geng_khianat",
+     "<=",
+     1
+    ],
+    [
+     "geng_damai",
+     "==",
+     0
+    ]
+   ],
+   "langkah": [
+    {
+     "j": "dialog",
+     "id": "geng_temu_wira",
+     "siapa": "wira"
+    }
+   ]
+  },
+  {
+   "id": "geng_pindah_imas",
+   "cara": "temui",
+   "siapa": "imas",
+   "urut": 55,
+   "ulang": 20,
+   "if": [
+    [
+     "geng",
+     "==",
+     "tungku"
+    ],
+    [
+     "geng_rembuk",
+     "==",
+     0
+    ],
+    [
+     "geng_damai",
+     "==",
+     0
+    ]
+   ],
+   "langkah": [
+    {
+     "j": "dialog",
+     "id": "geng_pindah_imas",
+     "siapa": "imas"
+    }
+   ]
+  },
+  {
+   "id": "geng_pindah_wira",
+   "cara": "temui",
+   "siapa": "wira",
+   "urut": 55,
+   "ulang": 20,
+   "if": [
+    [
+     "geng",
+     "==",
+     "jangkar"
+    ],
+    [
+     "geng_rembuk",
+     "==",
+     0
+    ],
+    [
+     "geng_damai",
+     "==",
+     0
+    ]
+   ],
+   "langkah": [
+    {
+     "j": "dialog",
+     "id": "geng_pindah_wira",
+     "siapa": "wira"
+    }
+   ]
+  },
+  {
+   "id": "geng_damai_imas",
+   "cara": "temui",
+   "siapa": "imas",
+   "urut": 70,
+   "if": [
+    [
+     "geng",
+     "==",
+     "jangkar"
+    ],
+    [
+     "geng_percaya",
+     ">=",
+     60
+    ],
+    [
+     "geng_rembuk",
+     "==",
+     0
+    ],
+    [
+     "geng_damai",
+     "==",
+     0
+    ]
+   ],
+   "langkah": [
+    {
+     "j": "dialog",
+     "id": "geng_damai_imas",
+     "siapa": "imas"
+    }
+   ]
+  },
+  {
+   "id": "geng_damai_wira2",
+   "cara": "temui",
+   "siapa": "wira",
+   "urut": 72,
+   "if": [
+    [
+     "geng",
+     "==",
+     "jangkar"
+    ],
+    [
+     "geng_rembuk",
+     "==",
+     1
+    ]
+   ],
+   "langkah": [
+    {
+     "j": "dialog",
+     "id": "geng_damai_wira2",
+     "siapa": "wira"
+    }
+   ]
+  },
+  {
+   "id": "geng_damai_imas3",
+   "cara": "temui",
+   "siapa": "imas",
+   "urut": 74,
+   "if": [
+    [
+     "geng",
+     "==",
+     "jangkar"
+    ],
+    [
+     "geng_rembuk",
+     "==",
+     2
+    ]
+   ],
+   "langkah": [
+    {
+     "j": "dialog",
+     "id": "geng_damai_imas3",
+     "siapa": "imas"
+    }
+   ]
+  },
+  {
+   "id": "geng_damai_wira",
+   "cara": "temui",
+   "siapa": "wira",
+   "urut": 70,
+   "if": [
+    [
+     "geng",
+     "==",
+     "tungku"
+    ],
+    [
+     "geng_percaya",
+     ">=",
+     60
+    ],
+    [
+     "geng_rembuk",
+     "==",
+     0
+    ],
+    [
+     "geng_damai",
+     "==",
+     0
+    ]
+   ],
+   "langkah": [
+    {
+     "j": "dialog",
+     "id": "geng_damai_wira",
+     "siapa": "wira"
+    }
+   ]
+  },
+  {
+   "id": "geng_damai_imas2",
+   "cara": "temui",
+   "siapa": "imas",
+   "urut": 72,
+   "if": [
+    [
+     "geng",
+     "==",
+     "tungku"
+    ],
+    [
+     "geng_rembuk",
+     "==",
+     1
+    ]
+   ],
+   "langkah": [
+    {
+     "j": "dialog",
+     "id": "geng_damai_imas2",
+     "siapa": "imas"
+    }
+   ]
+  },
+  {
+   "id": "geng_damai_wira3",
+   "cara": "temui",
+   "siapa": "wira",
+   "urut": 74,
+   "if": [
+    [
+     "geng",
+     "==",
+     "tungku"
+    ],
+    [
+     "geng_rembuk",
+     "==",
+     2
+    ]
+   ],
+   "langkah": [
+    {
+     "j": "dialog",
+     "id": "geng_damai_wira3",
+     "siapa": "wira"
     }
    ]
   }
@@ -1151,6 +1573,800 @@
     "s": "dedi",
     "t": "Iya, segitu aja, jangan dilebihin. Nanti saya yang ditanya."
    }
+  ],
+  "geng_telp_imas": [
+   {
+    "s": "imas",
+    "t": "Kamu yang barusan dikejar polisi sekota terus hilang?"
+   },
+   {
+    "s": "dika",
+    "t": "Ini siapa?"
+   },
+   {
+    "s": "imas",
+    "t": "Imas. Orang pelabuhan manggilnya Ceu Imas. Anak-anak saya nonton dari pinggir jalan, katanya seru."
+   },
+   {
+    "s": "dika",
+    "t": "Dapat nomor saya dari mana?"
+   },
+   {
+    "s": "imas",
+    "t": "Kota ini kecil. Saya langsung aja, ya. Kamu jago kabur, tapi kamu sendirian. Lama-lama kena juga."
+   },
+   {
+    "s": "imas",
+    "t": "Ikut kami. Kalau kamu dikejar lagi, anak-anak saya turun. Gantinya, kalau kami butuh orang, kamu datang.",
+    "p": [
+     {
+      "t": "Oke, saya ikut.",
+      "set": {
+       "geng": "jangkar",
+       "geng_percaya": 25,
+       "geng_tawar": ""
+      },
+      "ke": "_2"
+     },
+     {
+      "t": "Saya mau ketemu dulu, Ceu.",
+      "set": {
+       "geng_ketemu": "jangkar",
+       "geng_tawar": ""
+      },
+      "ke": "_3"
+     },
+     {
+      "t": "Nggak, Ceu. Saya jalan sendiri aja.",
+      "set": {
+       "geng_tolak": "jangkar",
+       "geng_tawar": "",
+       "+geng_nolak": 1
+      },
+      "ke": "_4"
+     }
+    ]
+   },
+   {
+    "s": "imas",
+    "t": "Bagus. Kami Anak Jangkar, warnanya merah. Markasnya di Merak, dekat pelabuhan.",
+    "id": "_2"
+   },
+   {
+    "s": "imas",
+    "t": "Satu lagi. Yang hitam-hitam dari kawasan pabrik itu Barudak Tungku. Jangan akrab sama mereka.",
+    "ke": "fin"
+   },
+   {
+    "s": "imas",
+    "t": "Nah, gitu lebih bagus. Habis jam dua siang saya ada di dekat pelabuhan. Datang aja.",
+    "ke": "fin",
+    "id": "_3"
+   },
+   {
+    "s": "imas",
+    "t": "Ya sudah. Saya nggak maksa orang. Hati-hati di jalan.",
+    "ke": "fin",
+    "id": "_4"
+   }
+  ],
+  "geng_telp_wira": [
+   {
+    "s": "wira",
+    "t": "Halo. Ini yang tadi bikin polisi muter-muter, bukan?"
+   },
+   {
+    "s": "dika",
+    "t": "Salah orang, Pak."
+   },
+   {
+    "s": "wira",
+    "t": "Kalau salah orang, kenapa napasnya masih ngos-ngosan?",
+    "m": "ramah"
+   },
+   {
+    "s": "dika",
+    "t": "...Ini siapa?"
+   },
+   {
+    "s": "wira",
+    "t": "Wira, dari kawasan pabrik. Saya punya anak-anak, kebanyakan bekas kontrak yang dirumahkan. Kami saling jaga."
+   },
+   {
+    "s": "wira",
+    "t": "Kamu bisa nyetir, kami punya orang. Kalau polisi ngejar kamu lagi, anak-anak saya yang nahan. Mau?",
+    "p": [
+     {
+      "t": "Mau, Kang.",
+      "set": {
+       "geng": "tungku",
+       "geng_percaya": 25,
+       "geng_tawar": ""
+      },
+      "ke": "_2"
+     },
+     {
+      "t": "Boleh ketemu dulu nggak, Kang?",
+      "set": {
+       "geng_ketemu": "tungku",
+       "geng_tawar": ""
+      },
+      "ke": "_3"
+     },
+     {
+      "t": "Nggak dulu, Kang.",
+      "set": {
+       "geng_tolak": "tungku",
+       "geng_tawar": "",
+       "+geng_nolak": 1
+      },
+      "ke": "_4"
+     }
+    ]
+   },
+   {
+    "s": "wira",
+    "t": "Cakep. Kami Barudak Tungku. Kumpulnya di Krenceng, di pinggir jalan pabrik.",
+    "m": "ramah",
+    "id": "_2"
+   },
+   {
+    "s": "wira",
+    "t": "Kalau lihat orang baju merah dari pelabuhan, itu Anak Jangkar. Jangan dekat-dekat kalau lagi sendirian.",
+    "ke": "fin"
+   },
+   {
+    "s": "wira",
+    "t": "Boleh banget. Lewat jam dua siang saya ada di Krenceng. Kopinya saya yang bayar.",
+    "ke": "fin",
+    "id": "_3"
+   },
+   {
+    "s": "wira",
+    "t": "Siap. Simpan aja nomor saya. Siapa tahu nanti berubah pikiran.",
+    "ke": "fin",
+    "id": "_4"
+   }
+  ],
+  "geng_temu_imas": [
+   {
+    "s": "imas",
+    "t": "Oh, kamu orangnya. Saya kira lebih tua."
+   },
+   {
+    "s": "dika",
+    "t": "Ceu Imas? Yang soal dikejar polisi itu."
+   },
+   {
+    "s": "imas",
+    "t": "Iya. Duduk kalau mau duduk."
+   },
+   {
+    "s": "dika",
+    "t": "Saya mau tahu dulu. Anak Jangkar ini ngapain aja?"
+   },
+   {
+    "s": "imas",
+    "t": "Dulu kami kuli angkut pelabuhan, dua ratus orang lebih. Terus datang mesin, yang dipakai tinggal dua puluh."
+   },
+   {
+    "s": "imas",
+    "t": "Yang sisanya saya urus. Jaga parkir, jaga gudang, jaga jalan. Kalau ada yang ganggu, ya kami lawan.",
+    "p": [
+     {
+      "t": "Saya ikut, Ceu.",
+      "set": {
+       "geng": "jangkar",
+       "geng_percaya": 30,
+       "geng_ketemu": ""
+      },
+      "ke": "_2"
+     },
+     {
+      "t": "Kalau saya ikut, saya disuruh apa?",
+      "ke": "_3"
+     },
+     {
+      "t": "Saya pikir-pikir dulu, Ceu.",
+      "ke": "_5"
+     }
+    ]
+   },
+   {
+    "s": "imas",
+    "t": "Ya sudah, mulai sekarang kamu orang sini. Kalau dikejar polisi, lari terus. Nanti ada yang nyusul.",
+    "ke": "fin",
+    "id": "_2"
+   },
+   {
+    "s": "imas",
+    "t": "Datang kalau ada tawuran. Biasanya Rabu atau Sabtu malam, jam sembilan.",
+    "id": "_3"
+   },
+   {
+    "s": "imas",
+    "t": "Saya nggak nyuruh kamu ngebunuh orang. Yang jatuh, tinggalin. Besok dia juga masih harus kerja.",
+    "p": [
+     {
+      "t": "Ya udah, saya ikut.",
+      "set": {
+       "geng": "jangkar",
+       "geng_percaya": 30,
+       "geng_ketemu": ""
+      },
+      "ke": "_6"
+     },
+     {
+      "t": "Saya pikir-pikir dulu.",
+      "ke": "_7"
+     }
+    ]
+   },
+   {
+    "s": "imas",
+    "t": "Makasih. Nomor saya jangan dihapus.",
+    "ke": "_5",
+    "id": "_6"
+   },
+   {
+    "s": "imas",
+    "t": "Silakan. Saya di sini tiap sore.",
+    "ke": "_5",
+    "id": "_7"
+   },
+   {
+    "s": "imas",
+    "t": "Silakan. Saya di sini tiap sore.",
+    "ke": "fin",
+    "id": "_5"
+   }
+  ],
+  "geng_temu_wira": [
+   {
+    "s": "wira",
+    "t": "Nah, datang juga. Ngopi?",
+    "m": "ramah"
+   },
+   {
+    "s": "dika",
+    "t": "Nanti aja, Kang. Saya mau nanya soal Barudak Tungku."
+   },
+   {
+    "s": "wira",
+    "t": "Tanya aja."
+   },
+   {
+    "s": "dika",
+    "t": "Isinya siapa?"
+   },
+   {
+    "s": "wira",
+    "t": "Tukang las, tukang cat, helper. Kontraknya diputus tiga hari sebelum Lebaran, jadi THR-nya nggak keluar."
+   },
+   {
+    "s": "dika",
+    "t": "Terus jadi geng?"
+   },
+   {
+    "s": "wira",
+    "t": "Awalnya cuma patungan beras. Terus parkiran pabrik mau diambil orang pelabuhan. Dari situ deh ributnya.",
+    "p": [
+     {
+      "t": "Oke, saya ikut.",
+      "set": {
+       "geng": "tungku",
+       "geng_percaya": 30,
+       "geng_ketemu": ""
+      },
+      "ke": "_2"
+     },
+     {
+      "t": "Kalau ikut, saya harus ngapain?",
+      "ke": "_3"
+     },
+     {
+      "t": "Saya pikir-pikir dulu, Kang.",
+      "ke": "_5"
+     }
+    ]
+   },
+   {
+    "s": "wira",
+    "t": "Sip. Kalau dikejar polisi, jangan berhenti. Anak-anak pasti nyusul.",
+    "m": "ramah",
+    "ke": "fin",
+    "id": "_2"
+   },
+   {
+    "s": "wira",
+    "t": "Rabu sama Sabtu malam biasanya ada tawuran, jam sembilanan. Kamu datang, bantu anak-anak.",
+    "id": "_3"
+   },
+   {
+    "s": "wira",
+    "t": "Kalau nggak bisa datang, bilang. Kalau keseringan nggak datang, ya kamu saya coret.",
+    "p": [
+     {
+      "t": "Ya udah, saya ikut.",
+      "set": {
+       "geng": "tungku",
+       "geng_percaya": 30,
+       "geng_ketemu": ""
+      },
+      "ke": "_6"
+     },
+     {
+      "t": "Saya pikir-pikir dulu.",
+      "ke": "_7"
+     }
+    ]
+   },
+   {
+    "s": "wira",
+    "t": "Nah. Simpan nomor saya.",
+    "ke": "_5",
+    "id": "_6"
+   },
+   {
+    "s": "wira",
+    "t": "Santai. Saya nggak ke mana-mana.",
+    "ke": "_5",
+    "id": "_7"
+   },
+   {
+    "s": "wira",
+    "t": "Santai. Saya nggak ke mana-mana.",
+    "ke": "fin",
+    "id": "_5"
+   }
+  ],
+  "geng_pindah_imas": [
+   {
+    "s": "imas",
+    "t": "Berani juga kamu ke sini. Wira tahu?"
+   },
+   {
+    "s": "dika",
+    "t": "Nggak."
+   },
+   {
+    "s": "imas",
+    "t": "Terus mau apa?",
+    "p": [
+     {
+      "t": "Saya mau pindah ke sini, Ceu.",
+      "set": {
+       "geng": "jangkar",
+       "geng_percaya": 15,
+       "+geng_khianat": 1,
+       "geng_tolak": "tungku"
+      },
+      "ke": "_2"
+     },
+     {
+      "t": "Nggak apa-apa, cuma lewat.",
+      "ke": "_3"
+     }
+    ]
+   },
+   {
+    "s": "imas",
+    "t": "Saya terima. Tapi orang yang bisa pindah sekali, bisa pindah dua kali. Jadi kamu saya lihatin terus.",
+    "ke": "fin",
+    "id": "_2"
+   },
+   {
+    "s": "imas",
+    "t": "Ya sudah, lewat. Jangan kelamaan, anak-anak saya sudah pada berdiri.",
+    "ke": "fin",
+    "id": "_3"
+   }
+  ],
+  "geng_pindah_wira": [
+   {
+    "s": "wira",
+    "t": "Lho. Kamu kan orangnya Imas."
+   },
+   {
+    "s": "dika",
+    "t": "Iya, Kang."
+   },
+   {
+    "s": "wira",
+    "t": "Salah alamat apa gimana?",
+    "p": [
+     {
+      "t": "Saya mau pindah ke sini.",
+      "set": {
+       "geng": "tungku",
+       "geng_percaya": 15,
+       "+geng_khianat": 1,
+       "geng_tolak": "jangkar"
+      },
+      "ke": "_2"
+     },
+     {
+      "t": "Salah jalan, Kang. Permisi.",
+      "ke": "_3"
+     }
+    ]
+   },
+   {
+    "s": "wira",
+    "t": "Boleh. Tapi kamu mulai dari bawah lagi. Anak-anak belum percaya, saya juga belum.",
+    "ke": "fin",
+    "id": "_2"
+   },
+   {
+    "s": "wira",
+    "t": "Ya udah, sana. Mumpung saya lagi baik.",
+    "ke": "fin",
+    "id": "_3"
+   }
+  ],
+  "geng_damai_imas": [
+   {
+    "s": "imas",
+    "t": "Tadi pagi saya jenguk anak yang kena pipa minggu kemarin. Umurnya sembilan belas."
+   },
+   {
+    "s": "dika",
+    "t": "Gimana keadaannya?"
+   },
+   {
+    "s": "imas",
+    "t": "Tangannya patah dua tempat. Ibunya nanya ke saya, jalan itu sebenarnya punya siapa. Saya nggak bisa jawab.",
+    "p": [
+     {
+      "t": "Ceu, gimana kalau kita ngomong sama Wira?",
+      "set": {
+       "geng_rembuk": 1,
+       "+nama": 2
+      },
+      "ke": "_2"
+     },
+     {
+      "t": "Berarti kita harus balas, Ceu.",
+      "set": {
+       "+geng_percaya": 5,
+       "+jahat": 2
+      },
+      "ke": "_3"
+     }
+    ]
+   },
+   {
+    "s": "imas",
+    "t": "Ngomong gimana?",
+    "id": "_2"
+   },
+   {
+    "s": "dika",
+    "t": "Pelabuhan punya Ceu Imas, pabrik punya dia. Yang di tengah nggak usah direbutin."
+   },
+   {
+    "s": "imas",
+    "t": "...Kalau saya yang datang, dia kira saya nantang. Kamu aja. Bilang dari saya.",
+    "ke": "fin"
+   },
+   {
+    "s": "imas",
+    "t": "Iya. Mungkin iya. Kamu siap-siap aja.",
+    "ke": "fin",
+    "id": "_3"
+   }
+  ],
+  "geng_damai_wira2": [
+   {
+    "s": "wira",
+    "t": "Kamu lagi. Sendirian?"
+   },
+   {
+    "s": "dika",
+    "t": "Sendirian. Ceu Imas nitip omongan."
+   },
+   {
+    "s": "wira",
+    "t": "Imas nitip omongan? Tumben. Apa katanya?"
+   },
+   {
+    "s": "dika",
+    "t": "Pelabuhan tetap pelabuhan, pabrik tetap pabrik. Yang di tengah nggak usah direbutin lagi."
+   },
+   {
+    "s": "wira",
+    "t": "Dia capek juga ternyata."
+   },
+   {
+    "s": "dika",
+    "t": "Kang Wira nggak capek?"
+   },
+   {
+    "s": "wira",
+    "t": "Anak saya kelas enam. Kemarin dia nanya kenapa saya pulangnya selalu lewat belakang."
+   },
+   {
+    "s": "wira",
+    "t": "Bilang ke Imas, saya setuju. Asal yang hari Rabu sama Sabtu itu berhenti, dua-duanya.",
+    "set": {
+     "geng_rembuk": 2
+    }
+   }
+  ],
+  "geng_damai_imas3": [
+   {
+    "s": "imas",
+    "t": "Gimana?"
+   },
+   {
+    "s": "dika",
+    "t": "Dia setuju, Ceu. Asal dua-duanya berhenti tawuran."
+   },
+   {
+    "s": "imas",
+    "t": "Dia ngomong sendiri begitu?"
+   },
+   {
+    "s": "dika",
+    "t": "Iya. Anaknya kelas enam, nanya kenapa bapaknya pulang lewat belakang terus."
+   },
+   {
+    "s": "imas",
+    "t": "Ya ampun. Saya dulu yang gendong anak itu waktu baru lahir.",
+    "m": "ramah"
+   },
+   {
+    "s": "imas",
+    "t": "Ya sudah. Mulai malam ini nggak ada lagi yang ribut. Makasih, ya.",
+    "set": {
+     "geng_damai": 1,
+     "+nama": 5
+    }
+   }
+  ],
+  "geng_damai_wira": [
+   {
+    "s": "wira",
+    "t": "Dua anak saya keterima kerja lagi minggu ini. Satu batal, soalnya mukanya masih bengkak."
+   },
+   {
+    "s": "dika",
+    "t": "Bengkak kenapa?"
+   },
+   {
+    "s": "wira",
+    "t": "Kena kayu, waktu tawuran kemarin. Susah payah ngelamar, gagalnya gara-gara itu.",
+    "p": [
+     {
+      "t": "Kang, gimana kalau kita damai aja sama Ceu Imas?",
+      "set": {
+       "geng_rembuk": 1,
+       "+nama": 2
+      },
+      "ke": "_2"
+     },
+     {
+      "t": "Berarti kita harus balas, Kang.",
+      "set": {
+       "+geng_percaya": 5,
+       "+jahat": 2
+      },
+      "ke": "_3"
+     }
+    ]
+   },
+   {
+    "s": "wira",
+    "t": "Damai? Emang dia mau?",
+    "id": "_2"
+   },
+   {
+    "s": "dika",
+    "t": "Belum tahu. Pabrik punya kita, pelabuhan punya dia. Yang di tengah nggak usah direbutin."
+   },
+   {
+    "s": "wira",
+    "t": "Kamu yang ngomong, ya. Kalau saya yang ke sana, belum turun dari motor udah dilempar.",
+    "ke": "fin"
+   },
+   {
+    "s": "wira",
+    "t": "Iya juga, sih. Ya udah, siapin anak-anak.",
+    "ke": "fin",
+    "id": "_3"
+   }
+  ],
+  "geng_damai_imas2": [
+   {
+    "s": "imas",
+    "t": "Kamu anak buahnya Wira. Ada perlu apa?"
+   },
+   {
+    "s": "dika",
+    "t": "Kang Wira nitip omongan, Ceu. Dia mau berhenti ribut."
+   },
+   {
+    "s": "imas",
+    "t": "Syaratnya?"
+   },
+   {
+    "s": "dika",
+    "t": "Nggak ada. Pabrik dia yang jaga, pelabuhan Ceu Imas. Yang di tengah dibiarin aja."
+   },
+   {
+    "s": "imas",
+    "t": "Dia kenapa? Sakit?"
+   },
+   {
+    "s": "dika",
+    "t": "Anaknya yang baru keterima kerja batal masuk, gara-gara mukanya bengkak habis tawuran."
+   },
+   {
+    "s": "imas",
+    "t": "...Anak saya juga ada yang begitu. Dua orang."
+   },
+   {
+    "s": "imas",
+    "t": "Bilang ke Wira, saya setuju. Tapi dia sendiri yang harus ngomong ke anak-anaknya.",
+    "set": {
+     "geng_rembuk": 2
+    }
+   }
+  ],
+  "geng_damai_wira3": [
+   {
+    "s": "wira",
+    "t": "Nah, balik juga. Dilempar nggak?"
+   },
+   {
+    "s": "dika",
+    "t": "Nggak, Kang. Ceu Imas setuju."
+   },
+   {
+    "s": "wira",
+    "t": "Serius?"
+   },
+   {
+    "s": "dika",
+    "t": "Serius. Tapi Kang Wira sendiri yang harus ngomong ke anak-anak."
+   },
+   {
+    "s": "wira",
+    "t": "Iya, itu mah urusan saya. Malam ini juga saya kumpulin.",
+    "m": "ramah"
+   },
+   {
+    "s": "wira",
+    "t": "Makasih, ya. Saya kira bakal begini terus sampai tua.",
+    "set": {
+     "geng_damai": 1,
+     "+nama": 5
+    }
+   }
+  ],
+  "obrol_dasar_imas_0": [
+   {
+    "s": "imas",
+    "t": "Anak-anak mulai besar kepala. Empat jalan kita pegang, katanya sebentar lagi semuanya."
+   },
+   {
+    "s": "dika",
+    "t": "Ceu Imas nggak senang?"
+   },
+   {
+    "s": "imas",
+    "t": "Senang. Tapi makin banyak jalan, makin banyak yang harus saya jagain."
+   }
+  ],
+  "obrol_dasar_imas_1": [
+   {
+    "s": "dika",
+    "t": "Sepi, Ceu?"
+   },
+   {
+    "s": "imas",
+    "t": "Jam segini emang sepi. Nanti malam baru ada truk."
+   },
+   {
+    "s": "dika",
+    "t": "Kalau ada polisi lewat gimana?"
+   },
+   {
+    "s": "imas",
+    "t": "Ya dikasih senyum. Mereka juga cuma lewat."
+   }
+  ],
+  "obrol_dasar_imas_2": [
+   {
+    "s": "imas",
+    "t": "Kalau kamu dikejar lagi, jangan lari ke gang buntu. Di jalan besar anak-anak lebih gampang nyusul."
+   },
+   {
+    "s": "dika",
+    "t": "Iya, Ceu."
+   }
+  ],
+  "obrol_dasar_imas_3": [
+   {
+    "s": "imas",
+    "t": "Semalam Sabtu, saya tidur jam sembilan. Nggak ingat kapan terakhir bisa begitu."
+   }
+  ],
+  "obrol_dasar_imas_4": [
+   {
+    "s": "imas",
+    "t": "Kamu nyari siapa?"
+   },
+   {
+    "s": "dika",
+    "t": "Nggak, Ceu. Cuma lewat."
+   },
+   {
+    "s": "imas",
+    "t": "Ya sudah. Hati-hati, truk di sini suka nggak lihat orang."
+   }
+  ],
+  "obrol_dasar_wira_0": [
+   {
+    "s": "wira",
+    "t": "Tinggal satu lagi, terus semua jalan punya kita."
+   },
+   {
+    "s": "dika",
+    "t": "Habis itu apa, Kang?"
+   },
+   {
+    "s": "wira",
+    "t": "Nah, itu. Saya juga belum kepikiran."
+   }
+  ],
+  "obrol_dasar_wira_1": [
+   {
+    "s": "dika",
+    "t": "Kang, dulu kerja di mana?"
+   },
+   {
+    "s": "wira",
+    "t": "Ngelas, borongan. Tujuh belas tahun. Terus dikasih surat satu lembar."
+   },
+   {
+    "s": "dika",
+    "t": "Nggak nyoba ngelamar lagi?"
+   },
+   {
+    "s": "wira",
+    "t": "Umur segini, yang dilihat duluan tanggal lahirnya, bukan lasannya."
+   }
+  ],
+  "obrol_dasar_wira_2": [
+   {
+    "s": "wira",
+    "t": "Kalau dikejar polisi, telepon nggak usah. Anak-anak dengar sirene juga udah jalan."
+   },
+   {
+    "s": "dika",
+    "t": "Makasih, Kang."
+   }
+  ],
+  "obrol_dasar_wira_3": [
+   {
+    "s": "wira",
+    "t": "Anak-anak sekarang nongkrongnya bareng orang pelabuhan. Yang diributin tinggal siapa yang bayar kopi."
+   }
+  ],
+  "obrol_dasar_wira_4": [
+   {
+    "s": "wira",
+    "t": "Nyari kerjaan? Di sini juga pada nyari."
+   },
+   {
+    "s": "dika",
+    "t": "Nggak, Kang. Numpang lewat aja."
+   },
+   {
+    "s": "wira",
+    "t": "Oh, silakan."
+   }
   ]
  },
  "pesan": [],
@@ -1243,6 +2459,150 @@
    },
    {
     "id": "obrol_dasar_rohmah_4"
+   }
+  ],
+  "imas": [
+   {
+    "if": [
+     [
+      "geng",
+      "==",
+      "jangkar"
+     ],
+     [
+      "geng_damai",
+      "==",
+      0
+     ],
+     [
+      "geng_kuasa",
+      ">=",
+      4
+     ]
+    ],
+    "id": "obrol_dasar_imas_0"
+   },
+   {
+    "if": [
+     [
+      "geng",
+      "==",
+      "jangkar"
+     ],
+     [
+      "geng_damai",
+      "==",
+      0
+     ]
+    ],
+    "id": "obrol_dasar_imas_1"
+   },
+   {
+    "if": [
+     [
+      "geng",
+      "==",
+      "jangkar"
+     ],
+     [
+      "geng_damai",
+      "==",
+      0
+     ]
+    ],
+    "id": "obrol_dasar_imas_2"
+   },
+   {
+    "if": [
+     [
+      "geng_damai",
+      "==",
+      1
+     ]
+    ],
+    "id": "obrol_dasar_imas_3"
+   },
+   {
+    "if": [
+     [
+      "geng",
+      "==",
+      ""
+     ]
+    ],
+    "id": "obrol_dasar_imas_4"
+   }
+  ],
+  "wira": [
+   {
+    "if": [
+     [
+      "geng",
+      "==",
+      "tungku"
+     ],
+     [
+      "geng_damai",
+      "==",
+      0
+     ],
+     [
+      "geng_kuasa",
+      ">=",
+      4
+     ]
+    ],
+    "id": "obrol_dasar_wira_0"
+   },
+   {
+    "if": [
+     [
+      "geng",
+      "==",
+      "tungku"
+     ],
+     [
+      "geng_damai",
+      "==",
+      0
+     ]
+    ],
+    "id": "obrol_dasar_wira_1"
+   },
+   {
+    "if": [
+     [
+      "geng",
+      "==",
+      "tungku"
+     ],
+     [
+      "geng_damai",
+      "==",
+      0
+     ]
+    ],
+    "id": "obrol_dasar_wira_2"
+   },
+   {
+    "if": [
+     [
+      "geng_damai",
+      "==",
+      1
+     ]
+    ],
+    "id": "obrol_dasar_wira_3"
+   },
+   {
+    "if": [
+     [
+      "geng",
+      "==",
+      ""
+     ]
+    ],
+    "id": "obrol_dasar_wira_4"
    }
   ]
  },

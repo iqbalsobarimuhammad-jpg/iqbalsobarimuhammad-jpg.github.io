@@ -67,6 +67,7 @@ func _physics_process(dt: float) -> void:
 			q.belok = clampf((jarak - 1.6) * 1.15, 0, 99)
 		batas = minf(batas, q.belok); var ingin := 0.0
 		if utama.kerja and utama.kerja.sirine and pm: var sd := P - pp; var dp: Vector3 = utama.pemain.depan(); if sd.dot(dp) > -4.0 and sd.dot(dp) < 60.0 and absf(sd.dot(Vector3(-dp.z, 0, dp.x))) < 9.0: ingin = 1.0; batas = minf(batas, 3.0)   # ada sirene di belakang: menepi
+		if utama.geng and utama.geng.tutup != Vector3.INF: var et: Vector3 = utama.geng.tutup - P; if et.dot(arah) > 0 and et.length() < 44.0: batas = minf(batas, maxf(0.0, (et.length() - 27.0) * .6)); q.diam = 0   # ada tawuran di depan
 		q.minggir = move_toward(q.minggir, ingin, dt * .9)
 		if batas < .3: q.diam += dt
 		else: q.diam = 0

@@ -11,6 +11,7 @@ func _draw() -> void:
 	for t in u.niaga.tempat(): var j := diri.distance_to(t[1]); if j < 260.0: L.push_front([t[0], t[1].x, t[1].y, t[3]])
 	for t in u.bensin.tempat(): var j := diri.distance_to(t[1]); if j < 420.0 or u.pemain.motor and u.pemain.motor.bensin >= 0 and u.pemain.motor.bensin < 15.0 and t[1] == u.bensin.terdekat(u.pemain.global_position)[1]: L.append([t[0], t[1].x, t[1].y, t[3]])
 	for t in u.laut.tempat(): if diri.distance_to(t[1]) < 420.0: L.append([t[0], t[1].x, t[1].y, t[3]])
+	for t in u.geng.tempat(): if diri.distance_to(t[1]) < 420.0: L.append([t[0], t[1].x, t[1].y, t[3]])
 	for t in u.sampingan.tempat(): if diri.distance_to(t[1]) < 600.0: L.append([t[0], t[1].x, t[1].y, t[3]])
 	G.sort_custom(func(a, b): return a[4] < b[4])
 	for i in G.size(): if i < 6 or G[i][4] < 420.0 or G[i][0] == "R": L.push_front(G[i])   # yang terdekat saja, ditambah rumah
@@ -30,6 +31,7 @@ func _draw() -> void:
 	if u.tanda != null: L.append(["•", u.tanda.x, u.tanda.z, Color(.10, .52, .85)])
 	if u.sampingan.copet and is_instance_valid(u.sampingan.copet.o): L.append(["!", u.sampingan.copet.o.global_position.x, u.sampingan.copet.o.global_position.z, Color(.85, .08, .06)])
 	for x in u.sampingan.L: L.append(["", x.k.position.x, x.k.position.z, Color(.80, .20, .55)])
+	for m in u.geng.M: L.append(["", m.x.k.position.x, m.x.k.position.z, Color(.16, .66, .34)])
 	for x in u.hukum.U: L.append(["!!", x.k.position.x, x.k.position.z, Color(.85, .08, .06) if fmod(u.hukum.kedip * 2.0, 1.0) < .5 else Color(.08, .20, .85)])
 	for t in L:   # penunjuk arah tempat penting di tepi peta mini
 		var q := ((Vector2(t[1], t[2]) - Vector2(u.pemain.global_position.x, u.pemain.global_position.z)).rotated(u.yaw) * 150.0 / Kontrol.LINGKUP).limit_length(67.0)
@@ -59,9 +61,9 @@ func _tarung(u: Node) -> void:
 		if x.o and x.nyawa < (200.0 if x.khusus else 130.0) and not K.F.any(func(f): return f.o == x.o): _batang(x.o.get_global_transform_interpolated().origin + Vector3(0, 1.95, 0), x.nyawa / (200.0 if x.khusus else 130.0), u, Color(.30, .62, 1.0))
 	if u.hukum.pegang > .15: var a: float = float(u.hukum.pegang) / Hukum.TERKEPUNG; var c := Vector2(size.x / 2, size.y * .30); draw_rect(Rect2(c.x - 122, c.y - 8, 244, 16), Color(.03, .04, .05, .8)); draw_rect(Rect2(c.x - 119, c.y - 5, 238 * clampf(a, 0, 1), 10), Color(.95, .20, .12)); var t := "Terkepung! Terus bergerak"; var l := k.F.get_string_size(t, 0, -1, 22).x; draw_string_outline(k.F, c + Vector2(-l / 2, -18), t, 0, -1, 22, 6, Color(0, 0, 0, .7)); draw_string(k.F, c + Vector2(-l / 2, -18), t, 0, -1, 22, Color.WHITE)
 	for f in K.F:
-		if f.mode != "lawan" or not is_instance_valid(f.o): continue
+		if f.mode != "lawan" and (f.mode != "geng" or f.darah >= f.penuh and f.sasar == null) or not is_instance_valid(f.o): continue
 		var P := f.o.get_global_transform_interpolated().origin + Vector3(0, 1.95, 0); if P.distance_to(u.kamera.global_position) > 22 or u.kamera.is_position_behind(P): continue
-		var q: Vector2 = u.kamera.unproject_position(P); var penuh := (200.0 if f.asal.khusus else 130.0) if f.asal is Hukum.Unit else (110.0 if f.preman else 100.0); draw_rect(Rect2(q.x - 34, q.y - 5, 68, 9), Color(.03, .04, .05, .8)); draw_rect(Rect2(q.x - 32, q.y - 3, 64 * clampf(f.darah / penuh, 0, 1), 5), Color(.92, .22, .14))
+		var q: Vector2 = u.kamera.unproject_position(P); var penuh := (200.0 if f.asal.khusus else 130.0) if f.asal is Hukum.Unit else (110.0 if f.preman else f.penuh); draw_rect(Rect2(q.x - 34, q.y - 5, 68, 9), Color(.03, .04, .05, .8)); draw_rect(Rect2(q.x - 32, q.y - 3, 64 * clampf(f.darah / penuh, 0, 1), 5), Color(.24, .74, .36) if u.geng.kawan(f) else Color(.92, .22, .14))
 	if K.api() and u.pemain.motor == null and not u.cerita.kunci():
 		var c := size / 2; for a in 4: var d := Vector2.from_angle(a * PI / 2); draw_line(c + d * 9, c + d * 19, Color(0, 0, 0, .5), 5); draw_line(c + d * 9, c + d * 19, Color(1, 1, 1, .9), 2.5)
 		if k.tombol.has("senjata"): var t := str(K.peluru(K.pakai)); var q: Vector2 = k.tombol.senjata[0] + Vector2(-k.F.get_string_size(t, 0, -1, 24).x / 2, -52); draw_string_outline(k.F, q, t, 0, -1, 24, 6, Color(0, 0, 0, .7)); draw_string(k.F, q, t, 0, -1, 24, Color.WHITE)

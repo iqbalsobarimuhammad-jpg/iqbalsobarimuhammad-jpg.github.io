@@ -27,6 +27,22 @@ hp = {}
 peran = {}
 toko_kerja = 0
 jaga = 0
+geng = ""
+geng_percaya = 0
+geng_wilayah = {}
+geng_kuasa = 0
+geng_tawar = ""
+geng_tolak = ""
+geng_ketemu = ""
+geng_nolak = 0
+geng_bantu = 0
+geng_khianat = 0
+geng_lolos = 0
+geng_menang = 0
+geng_damai = 0
+geng_rembuk = 0
+geng_beres = -1
+geng_rencana = {}
 
 @tokoh dika
 {"nama": "Dika", "w": [0.55, 0.8, 1.0]}
@@ -44,6 +60,11 @@ jaga = 0
 {"nama": "Teh Lilis", "jenis": "rp_wanita", "cadangan": "wanita2", "gaya": "Ngobrol", "diam": "Hp", "baju": [0.2, 0.34, 0.6], "celana": [0.1, 0.12, 0.2], "dua": [0.8, 0.82, 0.86], "w": [0.74, 0.86, 1.0], "rupa": {"topi": "kerudung", "kulit": 3, "muka": {"mata": 0.4, "rahang": -0.3}, "badan": {"gemuk": -0.3}}}
 @tokoh dedi
 {"nama": "Dedi", "jenis": "rp_pria1", "cadangan": "pria1", "gaya": "Ngobrol", "diam": "Pinggang", "baju": [0.12, 0.2, 0.34], "celana": [0.1, 0.1, 0.12], "w": [0.7, 0.82, 1.0], "rupa": {"rambut": "pendek", "jenggot": "tipis", "kulit": 5, "muka": {"rahang": 0.4}, "badan": {"otot": 0.4}}}
+
+@tokoh imas
+{"nama": "Ceu Imas", "jenis": "tk_imas", "cadangan": "wanita1", "gaya": "Ngobrol", "diam": "Pinggang", "w": [1.0, 0.55, 0.52]}
+@tokoh wira
+{"nama": "Kang Wira", "jenis": "tk_wira", "cadangan": "bapak", "gaya": "Ngobrol", "diam": "Pinggang", "w": [1.0, 0.72, 0.32]}
 
 @barang beras
 Beras 1 kg | 15000
@@ -68,6 +89,10 @@ Air dus | 22000
 rumah.ibu | 4.5-21.5
 @jadwal rohmah
 toko.bu | 6-21
+@jadwal imas
+[-1640, -2330, 3.9] | 14-2.5
+@jadwal wira
+[-1360, -257, -1.3] | 14-2.5
 
 // ------------------------------------------------ Ibu
 @adegan ibu_pagi
@@ -297,3 +322,266 @@ akhir:
   dedi: Bisa minta notanya sekalian?
   kamu: Bisa. Saya tulis lima puluh empat ribu, ya.
   dedi: Iya, segitu aja, jangan dilebihin. Nanti saya yang ditanya.
+
+// ------------------------------------------------ dua geng
+// Ceu Imas: dulu mengurus kuli angkut pelabuhan sebelum kerjaannya diganti mesin. Kang Wira: tukang las borongan yang dirumahkan.
+@adegan geng_telp_imas
+cara: telepon
+siapa: imas
+urut: 95
+ulang: 20
+if: geng=="", geng_tawar==jangkar
+dialog:
+  imas: Kamu yang barusan dikejar polisi sekota terus hilang?
+  kamu: Ini siapa?
+  imas: Imas. Orang pelabuhan manggilnya Ceu Imas. Anak-anak saya nonton dari pinggir jalan, katanya seru.
+  kamu: Dapat nomor saya dari mana?
+  imas: Kota ini kecil. Saya langsung aja, ya. Kamu jago kabur, tapi kamu sendirian. Lama-lama kena juga.
+  imas: Ikut kami. Kalau kamu dikejar lagi, anak-anak saya turun. Gantinya, kalau kami butuh orang, kamu datang.
+  * Oke, saya ikut. {geng=jangkar, geng_percaya=25, geng_tawar=kosong}
+      imas: Bagus. Kami Anak Jangkar, warnanya merah. Markasnya di Merak, dekat pelabuhan.
+      imas: Satu lagi. Yang hitam-hitam dari kawasan pabrik itu Barudak Tungku. Jangan akrab sama mereka.
+  * Saya mau ketemu dulu, Ceu. {geng_ketemu=jangkar, geng_tawar=kosong}
+      imas: Nah, gitu lebih bagus. Habis jam dua siang saya ada di dekat pelabuhan. Datang aja.
+  * Nggak, Ceu. Saya jalan sendiri aja. {geng_tolak=jangkar, geng_tawar=kosong, geng_nolak+1}
+      imas: Ya sudah. Saya nggak maksa orang. Hati-hati di jalan.
+
+@adegan geng_telp_wira
+cara: telepon
+siapa: wira
+urut: 95
+ulang: 20
+if: geng=="", geng_tawar==tungku
+dialog:
+  wira: Halo. Ini yang tadi bikin polisi muter-muter, bukan?
+  kamu: Salah orang, Pak.
+  wira(ramah): Kalau salah orang, kenapa napasnya masih ngos-ngosan?
+  kamu: ...Ini siapa?
+  wira: Wira, dari kawasan pabrik. Saya punya anak-anak, kebanyakan bekas kontrak yang dirumahkan. Kami saling jaga.
+  wira: Kamu bisa nyetir, kami punya orang. Kalau polisi ngejar kamu lagi, anak-anak saya yang nahan. Mau?
+  * Mau, Kang. {geng=tungku, geng_percaya=25, geng_tawar=kosong}
+      wira(ramah): Cakep. Kami Barudak Tungku. Kumpulnya di Krenceng, di pinggir jalan pabrik.
+      wira: Kalau lihat orang baju merah dari pelabuhan, itu Anak Jangkar. Jangan dekat-dekat kalau lagi sendirian.
+  * Boleh ketemu dulu nggak, Kang? {geng_ketemu=tungku, geng_tawar=kosong}
+      wira: Boleh banget. Lewat jam dua siang saya ada di Krenceng. Kopinya saya yang bayar.
+  * Nggak dulu, Kang. {geng_tolak=tungku, geng_tawar=kosong, geng_nolak+1}
+      wira: Siap. Simpan aja nomor saya. Siapa tahu nanti berubah pikiran.
+
+@adegan geng_temu_imas
+cara: temui
+siapa: imas
+urut: 60
+ulang: 20
+if: geng=="", geng_lolos>=1, geng_khianat<=1, geng_damai==0
+dialog:
+  imas: Oh, kamu orangnya. Saya kira lebih tua.
+  kamu: Ceu Imas? Yang soal dikejar polisi itu.
+  imas: Iya. Duduk kalau mau duduk.
+  kamu: Saya mau tahu dulu. Anak Jangkar ini ngapain aja?
+  imas: Dulu kami kuli angkut pelabuhan, dua ratus orang lebih. Terus datang mesin, yang dipakai tinggal dua puluh.
+  imas: Yang sisanya saya urus. Jaga parkir, jaga gudang, jaga jalan. Kalau ada yang ganggu, ya kami lawan.
+  * Saya ikut, Ceu. {geng=jangkar, geng_percaya=30, geng_ketemu=kosong}
+      imas: Ya sudah, mulai sekarang kamu orang sini. Kalau dikejar polisi, lari terus. Nanti ada yang nyusul.
+  * Kalau saya ikut, saya disuruh apa?
+      imas: Datang kalau ada tawuran. Biasanya Rabu atau Sabtu malam, jam sembilan.
+      imas: Saya nggak nyuruh kamu ngebunuh orang. Yang jatuh, tinggalin. Besok dia juga masih harus kerja.
+      * Ya udah, saya ikut. {geng=jangkar, geng_percaya=30, geng_ketemu=kosong}
+          imas: Makasih. Nomor saya jangan dihapus.
+      * Saya pikir-pikir dulu.
+          imas: Silakan. Saya di sini tiap sore.
+  * Saya pikir-pikir dulu, Ceu.
+      imas: Silakan. Saya di sini tiap sore.
+
+@adegan geng_temu_wira
+cara: temui
+siapa: wira
+urut: 60
+ulang: 20
+if: geng=="", geng_lolos>=1, geng_khianat<=1, geng_damai==0
+dialog:
+  wira(ramah): Nah, datang juga. Ngopi?
+  kamu: Nanti aja, Kang. Saya mau nanya soal Barudak Tungku.
+  wira: Tanya aja.
+  kamu: Isinya siapa?
+  wira: Tukang las, tukang cat, helper. Kontraknya diputus tiga hari sebelum Lebaran, jadi THR-nya nggak keluar.
+  kamu: Terus jadi geng?
+  wira: Awalnya cuma patungan beras. Terus parkiran pabrik mau diambil orang pelabuhan. Dari situ deh ributnya.
+  * Oke, saya ikut. {geng=tungku, geng_percaya=30, geng_ketemu=kosong}
+      wira(ramah): Sip. Kalau dikejar polisi, jangan berhenti. Anak-anak pasti nyusul.
+  * Kalau ikut, saya harus ngapain?
+      wira: Rabu sama Sabtu malam biasanya ada tawuran, jam sembilanan. Kamu datang, bantu anak-anak.
+      wira: Kalau nggak bisa datang, bilang. Kalau keseringan nggak datang, ya kamu saya coret.
+      * Ya udah, saya ikut. {geng=tungku, geng_percaya=30, geng_ketemu=kosong}
+          wira: Nah. Simpan nomor saya.
+      * Saya pikir-pikir dulu.
+          wira: Santai. Saya nggak ke mana-mana.
+  * Saya pikir-pikir dulu, Kang.
+      wira: Santai. Saya nggak ke mana-mana.
+
+// orang geng sebelah datang ke markas: bisa pindah (khianat)
+@adegan geng_pindah_imas
+cara: temui
+siapa: imas
+urut: 55
+ulang: 20
+if: geng==tungku, geng_rembuk==0, geng_damai==0
+dialog:
+  imas: Berani juga kamu ke sini. Wira tahu?
+  kamu: Nggak.
+  imas: Terus mau apa?
+  * Saya mau pindah ke sini, Ceu. {geng=jangkar, geng_percaya=15, geng_khianat+1, geng_tolak=tungku}
+      imas: Saya terima. Tapi orang yang bisa pindah sekali, bisa pindah dua kali. Jadi kamu saya lihatin terus.
+  * Nggak apa-apa, cuma lewat.
+      imas: Ya sudah, lewat. Jangan kelamaan, anak-anak saya sudah pada berdiri.
+
+@adegan geng_pindah_wira
+cara: temui
+siapa: wira
+urut: 55
+ulang: 20
+if: geng==jangkar, geng_rembuk==0, geng_damai==0
+dialog:
+  wira: Lho. Kamu kan orangnya Imas.
+  kamu: Iya, Kang.
+  wira: Salah alamat apa gimana?
+  * Saya mau pindah ke sini. {geng=tungku, geng_percaya=15, geng_khianat+1, geng_tolak=jangkar}
+      wira: Boleh. Tapi kamu mulai dari bawah lagi. Anak-anak belum percaya, saya juga belum.
+  * Salah jalan, Kang. Permisi.
+      wira: Ya udah, sana. Mumpung saya lagi baik.
+
+// berdamai: tiga kali bicara
+@adegan geng_damai_imas
+cara: temui
+siapa: imas
+urut: 70
+if: geng==jangkar, geng_percaya>=60, geng_rembuk==0, geng_damai==0
+dialog:
+  imas: Tadi pagi saya jenguk anak yang kena pipa minggu kemarin. Umurnya sembilan belas.
+  kamu: Gimana keadaannya?
+  imas: Tangannya patah dua tempat. Ibunya nanya ke saya, jalan itu sebenarnya punya siapa. Saya nggak bisa jawab.
+  * Ceu, gimana kalau kita ngomong sama Wira? {geng_rembuk=1, nama+2}
+      imas: Ngomong gimana?
+      kamu: Pelabuhan punya Ceu Imas, pabrik punya dia. Yang di tengah nggak usah direbutin.
+      imas: ...Kalau saya yang datang, dia kira saya nantang. Kamu aja. Bilang dari saya.
+  * Berarti kita harus balas, Ceu. {geng_percaya+5, jahat+2}
+      imas: Iya. Mungkin iya. Kamu siap-siap aja.
+
+@adegan geng_damai_wira2
+cara: temui
+siapa: wira
+urut: 72
+if: geng==jangkar, geng_rembuk==1
+dialog:
+  wira: Kamu lagi. Sendirian?
+  kamu: Sendirian. Ceu Imas nitip omongan.
+  wira: Imas nitip omongan? Tumben. Apa katanya?
+  kamu: Pelabuhan tetap pelabuhan, pabrik tetap pabrik. Yang di tengah nggak usah direbutin lagi.
+  wira: Dia capek juga ternyata.
+  kamu: Kang Wira nggak capek?
+  wira: Anak saya kelas enam. Kemarin dia nanya kenapa saya pulangnya selalu lewat belakang.
+  wira: Bilang ke Imas, saya setuju. Asal yang hari Rabu sama Sabtu itu berhenti, dua-duanya. {geng_rembuk=2}
+
+@adegan geng_damai_imas3
+cara: temui
+siapa: imas
+urut: 74
+if: geng==jangkar, geng_rembuk==2
+dialog:
+  imas: Gimana?
+  kamu: Dia setuju, Ceu. Asal dua-duanya berhenti tawuran.
+  imas: Dia ngomong sendiri begitu?
+  kamu: Iya. Anaknya kelas enam, nanya kenapa bapaknya pulang lewat belakang terus.
+  imas(ramah): Ya ampun. Saya dulu yang gendong anak itu waktu baru lahir.
+  imas: Ya sudah. Mulai malam ini nggak ada lagi yang ribut. Makasih, ya. {geng_damai=1, nama+5}
+
+@adegan geng_damai_wira
+cara: temui
+siapa: wira
+urut: 70
+if: geng==tungku, geng_percaya>=60, geng_rembuk==0, geng_damai==0
+dialog:
+  wira: Dua anak saya keterima kerja lagi minggu ini. Satu batal, soalnya mukanya masih bengkak.
+  kamu: Bengkak kenapa?
+  wira: Kena kayu, waktu tawuran kemarin. Susah payah ngelamar, gagalnya gara-gara itu.
+  * Kang, gimana kalau kita damai aja sama Ceu Imas? {geng_rembuk=1, nama+2}
+      wira: Damai? Emang dia mau?
+      kamu: Belum tahu. Pabrik punya kita, pelabuhan punya dia. Yang di tengah nggak usah direbutin.
+      wira: Kamu yang ngomong, ya. Kalau saya yang ke sana, belum turun dari motor udah dilempar.
+  * Berarti kita harus balas, Kang. {geng_percaya+5, jahat+2}
+      wira: Iya juga, sih. Ya udah, siapin anak-anak.
+
+@adegan geng_damai_imas2
+cara: temui
+siapa: imas
+urut: 72
+if: geng==tungku, geng_rembuk==1
+dialog:
+  imas: Kamu anak buahnya Wira. Ada perlu apa?
+  kamu: Kang Wira nitip omongan, Ceu. Dia mau berhenti ribut.
+  imas: Syaratnya?
+  kamu: Nggak ada. Pabrik dia yang jaga, pelabuhan Ceu Imas. Yang di tengah dibiarin aja.
+  imas: Dia kenapa? Sakit?
+  kamu: Anaknya yang baru keterima kerja batal masuk, gara-gara mukanya bengkak habis tawuran.
+  imas: ...Anak saya juga ada yang begitu. Dua orang.
+  imas: Bilang ke Wira, saya setuju. Tapi dia sendiri yang harus ngomong ke anak-anaknya. {geng_rembuk=2}
+
+@adegan geng_damai_wira3
+cara: temui
+siapa: wira
+urut: 74
+if: geng==tungku, geng_rembuk==2
+dialog:
+  wira: Nah, balik juga. Dilempar nggak?
+  kamu: Nggak, Kang. Ceu Imas setuju.
+  wira: Serius?
+  kamu: Serius. Tapi Kang Wira sendiri yang harus ngomong ke anak-anak.
+  wira(ramah): Iya, itu mah urusan saya. Malam ini juga saya kumpulin.
+  wira: Makasih, ya. Saya kira bakal begini terus sampai tua. {geng_damai=1, nama+5}
+
+@obrol imas
+? geng==jangkar, geng_damai==0, geng_kuasa>=4
+imas: Anak-anak mulai besar kepala. Empat jalan kita pegang, katanya sebentar lagi semuanya.
+kamu: Ceu Imas nggak senang?
+imas: Senang. Tapi makin banyak jalan, makin banyak yang harus saya jagain.
+--
+? geng==jangkar, geng_damai==0
+kamu: Sepi, Ceu?
+imas: Jam segini emang sepi. Nanti malam baru ada truk.
+kamu: Kalau ada polisi lewat gimana?
+imas: Ya dikasih senyum. Mereka juga cuma lewat.
+--
+? geng==jangkar, geng_damai==0
+imas: Kalau kamu dikejar lagi, jangan lari ke gang buntu. Di jalan besar anak-anak lebih gampang nyusul.
+kamu: Iya, Ceu.
+--
+? geng_damai==1
+imas: Semalam Sabtu, saya tidur jam sembilan. Nggak ingat kapan terakhir bisa begitu.
+--
+? geng==""
+imas: Kamu nyari siapa?
+kamu: Nggak, Ceu. Cuma lewat.
+imas: Ya sudah. Hati-hati, truk di sini suka nggak lihat orang.
+
+@obrol wira
+? geng==tungku, geng_damai==0, geng_kuasa>=4
+wira: Tinggal satu lagi, terus semua jalan punya kita.
+kamu: Habis itu apa, Kang?
+wira: Nah, itu. Saya juga belum kepikiran.
+--
+? geng==tungku, geng_damai==0
+kamu: Kang, dulu kerja di mana?
+wira: Ngelas, borongan. Tujuh belas tahun. Terus dikasih surat satu lembar.
+kamu: Nggak nyoba ngelamar lagi?
+wira: Umur segini, yang dilihat duluan tanggal lahirnya, bukan lasannya.
+--
+? geng==tungku, geng_damai==0
+wira: Kalau dikejar polisi, telepon nggak usah. Anak-anak dengar sirene juga udah jalan.
+kamu: Makasih, Kang.
+--
+? geng_damai==1
+wira: Anak-anak sekarang nongkrongnya bareng orang pelabuhan. Yang diributin tinggal siapa yang bayar kopi.
+--
+? geng==""
+wira: Nyari kerjaan? Di sini juga pada nyari.
+kamu: Nggak, Kang. Numpang lewat aja.
+wira: Oh, silakan.

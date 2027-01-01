@@ -1,7 +1,7 @@
 # TKP: Kota Baja
 
 Game dunia terbuka di kota industri rekaan di ujung barat Jawa. Godot 4.8, renderer Mobile, Android. Rating dewasa (18+). Versi beta.
-Versi 0.18.0 = semua tokoh dibuat ulang (muka, umur, badan, baju, rambut, kerudung), pemain bisa dibentuk dari tiga badan baru, dan polisi lebih adil (lihat "Tokoh dan tabrakan" dan "Polisi"). Sejak 0.17 hidup bebas tanpa bab: pemain bangun di rumah dan menentukan sendiri harinya; tokoh punya jadwal, kesempatan punya tanggal, dan 18 ending bergantung pada hidup yang dijalani (lihat "Cerita"). Nama game, sampul, dan nama tempat di kota ini plesetan atau karangan. Riwayat: 0.16 cuaca, laut, bensin, kerja sopir, helikopter; 0.15 mengelas dan raut muka; 0.14 bikin tokoh dan tabrakan; 0.13 radio, usaha, misi jalanan; 0.12 berkelahi, bengkel, orderan acak.
+Versi 0.19.0 = dua geng yang berebut kota (lihat "Dua geng"). Versi 0.18 = semua tokoh dibuat ulang (muka, umur, badan, baju, rambut, kerudung), pemain bisa dibentuk dari tiga badan baru, dan polisi lebih adil (lihat "Tokoh dan tabrakan" dan "Polisi"). Sejak 0.17 hidup bebas tanpa bab: pemain bangun di rumah dan menentukan sendiri harinya; tokoh punya jadwal, kesempatan punya tanggal, dan 18 ending bergantung pada hidup yang dijalani (lihat "Cerita"). Nama game, sampul, dan nama tempat di kota ini plesetan atau karangan. Riwayat: 0.16 cuaca, laut, bensin, kerja sopir, helikopter; 0.15 mengelas dan raut muka; 0.14 bikin tokoh dan tabrakan; 0.13 radio, usaha, misi jalanan; 0.12 berkelahi, bengkel, orderan acak.
 
 Isi peta: Fakultas Teknik Untiba - Bundaran Landmark - Masjid Agung - Baja Center Mall, ke utara lewat Terminal Terpadu Merak, Soroso Mall, dan dermaga feri. Dari jalan Merak ada jalan tembus sekitar 4 km lewat kawasan industri ke Jalan Katamso, arah Anyer, dan balik ke bundaran lewat Jalan Suprapto. Rumah ke Soroso Mall 4,6 km, ke pantai Anyer 9,2 km. Puluhan pabrik di kiri-kanannya; empat bisa dimasuki.
 
@@ -43,7 +43,15 @@ Game ini harus memakai prinsip dasar GTA dengan cerita sendiri: dunia bebas, ken
 - `skrip/kelahi.gd` : pukul, tangkis, dompet, senjata, polisi menembak. Penjual gelap di `LAPAK` baru muncul jam 20.00-04.00 dan melayani kalau kejahatan 40 ke atas; dia juga menadah kendaraan curian
 - `skrip/bengkel.gd` : Bengkel Cak Mono (mesin, rem, ban, knalpot, ceper, sayap, boks, cat, neon), beli dan jual kendaraan, garasi, derek, kerusakan. Laci menunya di `skrip/laci.gd`
 - `skrip/tarikan.gd` + `aset/cerita/tarikan.json` : ojek online. Orderan hanya datang kalau keliling, lebih cepat di tempat yang sedang ramai menurut jam; penumpang, barang, dan 16 kejadian berpilihan diacak. Baris obrolan yang diawali `>` diucapkan pemain
-- Uji: `-- ujikota kelahi|senjata|bengkel|narik|kejadian|kejadian2|takdir|takdir2|takdir3|tepi|sangkut|lama|pintu`
+- Uji: `-- ujikota kelahi|senjata|bengkel|narik|kejadian|kejadian2|takdir|takdir2|takdir3|takdir4|tepi|sangkut|lama|pintu`
+
+## Dua geng
+- `skrip/geng.gd` : Anak Jangkar (pelabuhan, merah, ketua Ceu Imas) dan Barudak Tungku (kawasan pabrik, hitam-jingga, ketua Kang Wira). Dua-duanya rekaan. Percakapannya di `naskah/dasar.txt`
+- Ajakan: sesudah lolos dari bintang 3 ke atas salah satu ketua menelepon; bisa ikut, ketemu dulu, atau menolak. Menu Geng di HP: wilayah, kepercayaan, ajak rebut, markas, keluar
+- Bantuan: dikejar di bintang 2 ke atas, mobil geng mencegat polisi dan dua orangnya turun melawan. Kalau pemain jalan kaki, mobilnya menunggu di jalan terdekat dan membawanya ke markas. Polisi yang sibuk melawan geng (`Unit.lawan`) berhenti mengejar pemain
+- Lima wilayah. Rabu dan Sabtu jam 21.00 tawuran berebut satu wilayah, ditambah ajakan pemain sendiri; hasilnya tetap jalan walau pemain tidak datang. Wilayah sendiri memberi jatah harian. Di wilayah lawan malam-malam anggota bisa disergap
+- Kepercayaan habis = dikeluarkan. Pindah geng dihitung khianat. Kedua ketua bisa didamaikan lewat percakapan, sesudah itu tidak ada tawuran lagi
+- Uji: `-- ujikota geng|geng_bantu|geng_jemput|tawuran`
 
 ## Kota ala GTA
 - `skrip/niaga.gd` : 21 kios di pinggir jalan (ATM, toko baju, pangkas rambut, usaha), rumah singgah, usaha yang setor tiap hari, rampok toko. Uang di bank aman, dompet berkurang kalau ditangkap atau masuk rumah sakit. Model kios dari `alat/kios.py`

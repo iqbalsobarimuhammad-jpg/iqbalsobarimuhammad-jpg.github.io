@@ -2,7 +2,7 @@ class_name Hukum extends Node3D
 ## Baik dan jahat: mengambil kendaraan orang, menabrak, saksi yang melapor, bintang buron, polisi yang mengejar, dan tertangkap.
 class Unit:
 	var k: Kendaraan; var v := 0.0; var h := 0.0; var y := 0.0; var jalur := PackedVector2Array(); var i := 0; var t := 0.0; var o: Orang = null; var lampu := []; var macet := 0.0; var turun := 0.0; var tembak := 2.0; var khusus := false; var blok := false; var dekat := false; var runduk := false
-	var darah := 100.0; var penuh := 100.0; var nyawa := 130.0; var mogok := false; var oleng := 0.0; var cari := Vector3.INF; var tcari := 0.0; var sabar := 0.0; var pentung := 1.0; var asap: CPUParticles3D = null; var sisi := 1.0; var awas := false
+	var darah := 100.0; var penuh := 100.0; var nyawa := 130.0; var mogok := false; var oleng := 0.0; var cari := Vector3.INF; var tcari := 0.0; var sabar := 0.0; var pentung := 1.0; var asap: CPUParticles3D = null; var sisi := 1.0; var awas := false; var maks := 0.0; var lawan := false   # lawan: sibuk menghadapi geng
 var u: Node; var bintang := 0; var aktif := true; var U: Array[Unit] = []; var lapor := -1.0; var _lapor_n := 0; var lihat := 0.0; var pegang := 0.0; var korban := []; var sirine: AudioStreamPlayer3D; var kedip := 0.0; var _isi := 0.0; var _blokade := 4.0; var _tabrak := 0.0; var _sidang := false; var dikenal := false
 const NAMA := ["bersih", "dicari 1", "dicari 2", "dicari 3", "dicari 4", "dicari 5"]
 ## angka tiap bintang: laju mobil (m/dtk), laju lari, jarak pandang, luas daerah pencarian, lama menghilang sebelum lolos, jeda bala bantuan
@@ -45,8 +45,8 @@ func _menabrak(kuat: float) -> void:
 func tertabrak(P: Vector3) -> void: salah(9, 7, P, 2 if bintang > 0 else 1, true, "Kamu menabrak orang!"); u.radio.kabar("tabrak")
 ## penampilan berganti waktu polisi kehilangan pandangan: ciri yang disiarkan sudah tidak cocok
 func mengecoh() -> void:
-	if bintang <= 2: bersihkan(true); u.pesan("Polisi mencari orang dengan ciri lama. Kamu lolos.", 5)
-	else: bintang -= 2; for x in U.duplicate(): if x.k.position.distance_to(u.pemain.global_position) > 30.0: U.erase(x); _buang(x)
+	if bintang <= 2: var b := bintang; bersihkan(true); lolos.emit(b); u.pesan("Polisi mencari orang dengan ciri lama. Kamu lolos.", 5)
+	else: lolos.emit(bintang); bintang -= 2; for x in U.duplicate(): if x.k.position.distance_to(u.pemain.global_position) > 30.0: U.erase(x); _buang(x)
 func terlihat() -> bool: return bintang > 0 and U.size() > 0 and lihat < .5
 func naikkan(n: int) -> void:
 	var b := clampi(bintang + n, 0, 5); if bintang == 0: titik = u.pemain.global_position; _isi = 2.0
@@ -100,11 +100,12 @@ func _physics_process(dt: float) -> void:
 	if terlihat: _pernah = true; lihat = 0.0
 	tahu = _pernah and lihat < 2.5; if tahu: titik = P; _kasih = true   # sesaat sesudah hilang, polisi masih bisa menebak arahnya
 	for x in U.duplicate():
-		if x.blok: _jaga(x, dt, P); continue
+		if x.blok and not x.lawan: _jaga(x, dt, P); continue
 		var A: Vector3 = x.o.global_position if x.o else x.k.position; var d: float = A.distance_to(P); terdekat = minf(terdekat, d); if d < terdekat + .1: sirine.global_position = x.k.position
 		if d > 270.0 and A.distance_to(titik) > luas() + 60.0 or x.mogok and d > 75.0: U.erase(x); _buang(x); continue   # ketinggalan jauh: menyerah, tidak dipindah mendekat
 		mencari = mencari or A.distance_to(titik) < luas()
-		if x.o == null and tahu: _gerak(x, dt, P, d)
+		if x.lawan: u.geng.polisi(x, dt)
+		elif x.o == null and tahu: _gerak(x, dt, P, d)
 		elif x.o == null: _keliling(x, dt, titik, luas())
 		elif u.kelahi.lawan(x.o) == null: x.k.rem(1.0); x.v = 0; if _petugas(x, dt, P): n += 1
 	if U.size() and bintang > 1 and not sirine.playing: sirine.play()
@@ -112,12 +113,12 @@ func _physics_process(dt: float) -> void:
 	if _kasih and lihat > 2.5: _kasih = false; u.pesan("Polisi kehilangan kamu. Keluar dari lingkaran di peta, atau sembunyi.", 5)
 	if lihat > HILANG[bintang]: var b := bintang; bersihkan(true); u.pesan("Polisi kehilangan jejak. Aman, untuk sekarang.", 5); u.radio.kabar("lolos"); lolos.emit(b); return
 	if bintang == 1: _tegur(dt, P); return
-	pegang = pegang + dt * (1.0 if n > 1 else .6) if n > 0 else maxf(0, pegang - dt * 1.4)   # satu polisi lebih lama memborgol; bergerak berarti lepas
+	pegang = pegang + dt * (1.0 if n > 1 else .6) if n > 0 and not u.angkutan.di_atas() else maxf(0, pegang - dt * 1.4)   # satu polisi lebih lama memborgol; bergerak berarti lepas
 	if pegang > TERKEPUNG: tertangkap()
 signal lolos(b: int)
 ## polisi melihat ke depan dan sekelilingnya yang dekat; tembok, gang, dan gelap menghalangi
 func _awas(x: Unit, P: Vector3) -> bool:
-	if x.o and u.kelahi.lawan(x.o) and u.kelahi.lawan(x.o).mode == "jatuh" or x.mogok and x.o == null: return false
+	if x.lawan or x.o and u.kelahi.lawan(x.o) and u.kelahi.lawan(x.o).mode == "jatuh" or x.mogok and x.o == null: return false
 	var A := x.o.global_position if x.o else x.k.position; var g := P - A; g.y = 0; var d := g.length(); if d > PANDANG[bintang] * (.72 if u.gelap else 1.0): return false
 	var h := x.o.global_basis.z if x.o else Vector3(cos(x.h), 0, -sin(x.h)); if d > 16.0 and h.dot(g / d) < -.1: return false
 	return _jelas(A, P)
@@ -164,17 +165,20 @@ func dibidik(dari: Vector3, h: Vector3) -> Unit:
 	for x in U: var g := x.k.position + Vector3(0, .8, 0) - dari; if x.o == null and not x.mogok and g.length() < n and h.angle_to(g) < .16 + 1.2 / maxf(g.length(), 4.0) and _jelas(dari - Vector3(0, 1.1, 0), x.k.position): b = x; n = g.length()
 	return b
 func _tambah(P: Vector3) -> void:
-	var L: Array = u.lalu.titik2.sekitar(P, 175.0); if L.is_empty(): return
-	var h: Vector3 = -u.kamera.global_basis.z
+	var M := titik_rute(P); if M.is_empty(): return
+	var d: Vector3 = M[2] - u.pemain.global_position
+	var ks: bool = bintang >= 5 and U.filter(func(x): return x.khusus).size() < 2; _mobil("safari" if ks else ("sedan" if U.size() % 3 != 1 else "matic"), M[2], atan2(d.z, -d.x), ks).v = 9.0; if ks and not _khusus: _khusus = true; u.pesan("Tim khusus diturunkan!", 5)
+## tempat munculnya kendaraan: di luar pandangan, rutenya ke P pendek. depan: di arah laju pemain (mobil geng yang mencegat)
+func titik_rute(P: Vector3, depan := false) -> Array:
+	var L: Array = u.lalu.titik2.sekitar(P, 175.0); if L.is_empty(): return []
+	var h: Vector3 = -u.kamera.global_basis.z; var pd: Vector3 = u.pemain.depan()
 	var M: Array = []; var dekat := INF; var uji := 0
 	for c in 60:   # titik dengan rute jalan terpendek, supaya tidak memutar jauh sebelum sampai
-		var t: Array = L[randi() % L.size()]; var d: Vector3 = t[2] - u.pemain.global_position; if d.length() < (95.0 if c < 40 else 75.0) or (c < 40 and d.length() < 140.0 and d.dot(h) > .3 * d.length()): continue
+		var t: Array = L[randi() % L.size()]; var d: Vector3 = t[2] - u.pemain.global_position; if d.length() < (95.0 if c < 40 else 75.0) or (c < 40 and d.length() < 140.0 and d.dot(h) > .3 * d.length()) or (depan and c < 40 and d.dot(pd) < .3 * d.length()): continue
 		var J: PackedVector2Array = u.cerita.jalur_ke(Vector2(t[2].x, t[2].z), Vector2(P.x, P.z)); var pj := 0.0; for i in J.size() - 1: pj += J[i].distance_to(J[i + 1])
 		if pj < dekat: dekat = pj; M = t
 		uji += 1; if uji >= 5 or pj < d.length() * 1.35: break
-	if M.is_empty(): return
-	var d: Vector3 = M[2] - u.pemain.global_position
-	var ks: bool = bintang >= 5 and U.filter(func(x): return x.khusus).size() < 2; _mobil("safari" if ks else ("sedan" if U.size() % 3 != 1 else "matic"), M[2], atan2(d.z, -d.x), ks).v = 9.0; if ks and not _khusus: _khusus = true; u.pesan("Tim khusus diturunkan!", 5)
+	return M
 var _khusus := false; var _pernah := false   # polisi sudah pernah melihat pemain sejak dilaporkan
 func _mobil(j: String, A: Vector3, h: float, ks := false) -> Unit:
 		var x := Unit.new(); x.khusus = ks; x.k = Kendaraan.buat(j, u.dunia.gabung, Color(.012, .013, .016) if ks else Color(.84, .85, .87)); add_child(x.k); x.k.warna_dua(Color(.03, .03, .035) if ks else Color(.10, .16, .30)); x.k.satu(false); x.k.position = Vector3(A.x, u.dunia.tinggi(A.x, A.z), A.z); x.y = x.k.position.y; x.h = h; x.k.rotation.y = h
@@ -210,8 +214,9 @@ func _gerak(x: Unit, dt: float, P: Vector3, d: float, kejar := true) -> void:
 		if x.t <= 0 or x.jalur.is_empty(): x.t = 1.4; x.jalur = u.cerita.jalur_ke(Vector2(A.x, A.z), Vector2(P.x, P.z)); x.i = 1
 		while x.i < x.jalur.size() - 1 and x.jalur[x.i].distance_to(Vector2(A.x, A.z)) < 5.5: x.i += 1
 		if x.i < x.jalur.size(): ke = Vector3(x.jalur[x.i].x, 0, x.jalur[x.i].y)
-	var g := ke - A; var mau := atan2(-g.z, g.x); var beda := wrapf(mau - x.h, -PI, PI); var maks: float = (CEPAT[bintang] * (1.0 if kejar else .85) if bintang else 9.0) * lerpf(1.0, .30, clampf(absf(beda) / 1.0, 0, 1))
-	if lurus and diam: maks = minf(maks, sqrt(maxf(0, 9.0 * (d - 6.0))))
+	var g := ke - A; var mau := atan2(-g.z, g.x); var beda := wrapf(mau - x.h, -PI, PI); var maks: float = (x.maks if x.maks > 0 else CEPAT[bintang] * (1.0 if kejar else .85) if bintang else 9.0) * lerpf(1.0, .30, clampf(absf(beda) / 1.0, 0, 1))
+	if x.maks > 0: maks = minf(maks, sqrt(maxf(0, 14.0 * (d - 5.0))))
+	elif lurus and diam: maks = minf(maks, sqrt(maxf(0, 9.0 * (d - 6.0))))
 	elif lurus: maks = minf(maks, absf(p.laju) + (clampf(d * .15, .5, 2.0) if bintang < 3 else maxf(2.0, d * .5)))
 	x.v = move_toward(x.v, maks, dt * (10.0 if maks < x.v else 5.0)); x.h += clampf(beda * 3.0, -2.0, 2.0) * dt * clampf(x.v / 3.0, 0, 1); var f := Vector3(cos(x.h), 0, -sin(x.h)); var B := A + f * x.v * dt
 	x.macet = x.macet + dt if x.v < 1.0 and d > 14.0 else 0.0

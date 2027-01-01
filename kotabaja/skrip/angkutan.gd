@@ -34,19 +34,29 @@ func pesan(id: String, P: Vector3, n: String, harga: int) -> void:
 	if u.cerita.terikat(): u.pesan("Selesaikan dulu urusan yang ini."); return
 	if u.cerita.V.uang < harga: u.pesan("Uangnya kurang. Ongkosnya %s." % Layan.rp(harga)); return
 	_sibuk = true; await u.gelapkan(); u.cerita.bayar(harga); var ke := P; if id == "angkot": var q = _jalan_besar(P, 260.0); if q != null: ke = q
-	var R: PackedVector2Array = u.cerita.jalur_ke(Vector2(p.global_position.x, p.global_position.z), Vector2(ke.x, ke.z)); if R.size() > 3: R.remove_at(0)
+	var c := _lintasan(p.global_position, ke)
+	var j: String = {"angkot": "angkot", "motor": "matic", "mobil": "mpv"}[id]; var m := Kendaraan.buat(j, u.dunia.gabung, {"angkot": Color(.05, .22, .62), "motor": Color(.05, .05, .06), "mobil": Color(.62, .64, .66)}[id]); m.warna_dua(Color(.88, .40, .05)); _naiki(m, id, c, P if ke.distance_to(P) < 140.0 or id != "angkot" else ke, n)
+	u.pesan({"angkot": "Naik angkot ke %s", "motor": "Ojek Tarikan ke %s", "mobil": "Mobil Tarikan ke %s"}[id] % n, 4); _sibuk = false; await u.terangkan()
+## mobil geng menjemput pemain lalu kabur ke markasnya; polisi tetap mengejar
+func jemput(m: Kendaraan, P: Vector3, n: String) -> void:
+	if _sibuk or di_atas(): return
+	_sibuk = true; await u.gelapkan(); m.get_parent().remove_child(m); _naiki(m, "geng", _lintasan(m.position, P), P, n); _sibuk = false; await u.terangkan()
+func _lintasan(a: Vector3, ke: Vector3) -> Curve3D:
+	var R: PackedVector2Array = u.cerita.jalur_ke(Vector2(a.x, a.z), Vector2(ke.x, ke.z)); if R.size() > 3: R.remove_at(0)
 	if R.size() > 3 and R[-1].distance_to(R[-2]) < 90: R.remove_at(R.size() - 1)   # berhenti di jalan, bukan masuk halaman
 	for k in 3:   # sudut dibulatkan
 		var H := PackedVector2Array([R[0]]); for i in R.size() - 1: var g := minf(.25, 9.0 / maxf(R[i].distance_to(R[i + 1]), .1)); H.append(R[i].lerp(R[i + 1], g)); H.append(R[i].lerp(R[i + 1], 1 - g))
 		H.append(R[-1]); R = H
 	var c := Curve3D.new(); c.bake_interval = 1.0; for q in R: c.add_point(Vector3(q.x, 0, q.y))
-	var j: String = {"angkot": "angkot", "motor": "matic", "mobil": "mpv"}[id]; var m := Kendaraan.buat(j, u.dunia.gabung, {"angkot": Color(.05, .22, .62), "motor": Color(.05, .05, .06), "mobil": Color(.62, .64, .66)}[id]); m.warna_dua(Color(.88, .40, .05)); m.satu(false); p.set_physics_process(false); p.bentuk.disabled = true; p.add_child(m); p.motor = m; p.urusan = "tumpang"; p.gas = 0; p.laju = 0
-	naik = {"id": id, "c": c, "s": 0.0, "v": 0.0, "L": c.get_baked_length(), "ke": P if ke.distance_to(P) < 140.0 or id != "angkot" else ke, "n": n, "macet": 0.0, "terobos": 0.0}
+	return c
+func _naiki(m: Kendaraan, id: String, c: Curve3D, tj: Vector3, n: String) -> void:
+	var p: Pemain = u.pemain; var j := m.jenis; m.transform = Transform3D.IDENTITY; m.satu(false); p.set_physics_process(false); p.bentuk.disabled = true; p.add_child(m); p.motor = m; p.urusan = "tumpang"; p.gas = 0; p.laju = 0
+	naik = {"id": id, "c": c, "s": 0.0, "v": 0.0, "L": c.get_baked_length(), "ke": tj, "n": n, "macet": 0.0, "terobos": 0.0}
 	if m.dua:
 		var a := RandomNumberGenerator.new(); a.randomize(); var o := Orang.buat(Orang.warga(["rp_pria1", "rp_pria2", "bapak"][a.randi() % 3]), u.dunia.gabung, a, true); o.warna_asli(Color(.80, .32, .03), Color(.05, .05, .06))
 		m.gantung.add_child(o); o.rotation.y = PI / 2; o.setang(j, false, 0.0); o.luwes.active = true; naik.sopir = o; p.remove_child(p.orang); m.gantung.add_child(p.orang); p.orang.T.active = false; p.orang.akar.rotation = Vector3.ZERO; p.orang.kini = ""; Cerita.dudukkan(p.orang, m, false); p.orang.helm.visible = true; p.orang.luwes.tapak = 0; p.orang.luwes.condong = Vector2.ZERO
 	else: p.orang.visible = false
-	_letak(true); p.ganti_mode.emit(); u.pesan({"angkot": "Naik angkot ke %s", "motor": "Ojek Tarikan ke %s", "mobil": "Mobil Tarikan ke %s"}[id] % n, 4); _sibuk = false; await u.terangkan()
+	_letak(true); p.ganti_mode.emit()
 func _letak(awal := false, dt := .016) -> void:
 	var p: Pemain = u.pemain; var c: Curve3D = naik.c; var m := p.motor; var pr := m.as_ / 2; var a := c.sample_baked(minf(naik.s + pr, naik.L)); var b := c.sample_baked(maxf(naik.s - pr, 0.0)); var t := (a - b).normalized() if a.distance_to(b) > .05 else p.depan(); var z := (a + b) / 2; var w := atan2(-t.z, t.x); z.y = u.dunia.tinggi_di(z.x, z.z, (p.y if not awal else 0.0) + .4)
 	if not awal: z.y = lerpf(p.y, z.y, minf(1, dt * 10))
@@ -60,19 +70,20 @@ func _physics_process(dt: float) -> void:
 	_kereta(dt)
 func _jalan(dt: float) -> void:
 	if _sibuk or u.cerita.kunci(): return
-	var p: Pemain = u.pemain; var c: Curve3D = naik.c; var maks: float = {"angkot": 11.5, "motor": 15.5, "mobil": 15.0}[naik.id]; var s: float = naik.s; var sis: float = naik.L - s
+	var p: Pemain = u.pemain; var c: Curve3D = naik.c; var maks: float = {"angkot": 11.5, "motor": 15.5, "mobil": 15.0, "geng": 21.0}[naik.id]; var s: float = naik.s; var sis: float = naik.L - s
 	for d in [8.0, 20.0, 34.0]:
 		var t0 := c.sample_baked(minf(s + d, naik.L)) - c.sample_baked(minf(s + d - 5, naik.L)); var t1 := c.sample_baked(minf(s + d + 8, naik.L)) - c.sample_baked(minf(s + d + 3, naik.L)); if t0.length() > 1 and t1.length() > 1: var k := absf(t0.signed_angle_to(t1, Vector3.UP)) / 8.0; maks = minf(maks, sqrt(5.0 / maxf(k, .01) + 5.0 * maxf(0, d - 8)))
 	maks = minf(maks, sqrt(maxf(0.1, 5.0 * (sis - .3)))); var gap := 99.0; var P := p.global_position; var dp := p.depan(); var sp := dp.cross(Vector3.UP); naik.terobos = maxf(0, naik.terobos - dt)
 	if naik.terobos <= 0: for i in u.lalu.jumlah:
 		var q = u.lalu.K[i]; var e: Vector3 = q.k.position - P; if absf(e.x) > 24 or absf(e.z) > 24: continue
 		var mj := e.dot(dp); if mj > 0 and absf(e.dot(sp)) < (1.3 if q.k.dua and p.motor.dua else 1.9): gap = minf(gap, mj - Kendaraan.PANJANG[q.k.jenis] - Kendaraan.PANJANG[p.motor.jenis] - 1.4)
-	maks = minf(maks, maxf(0, gap * 1.1)); naik.macet = naik.macet + dt if maks < .5 and sis > 3 else 0.0; if naik.macet > 3.0: naik.macet = 0.0; naik.terobos = 4.0
-	naik.v = move_toward(naik.v, maks, dt * (8.0 if maks < naik.v else 2.8)); naik.s = minf(naik.L, s + naik.v * dt); p.gas = 1.0 if maks > naik.v else 0.0; var lama: float = p.laju; _letak(false, dt); p.motor.ayun(dt, clampf((naik.v - lama) / dt, -8, 4), 0, naik.v); p.motor.rem(1.0 if maks < lama - .2 else 0.0)
+	maks = minf(maks, maxf(0, gap * 1.1)); naik.macet = naik.macet + dt if maks < .5 and sis > 3 else 0.0; if naik.macet > (.7 if naik.id == "geng" else 3.0): naik.macet = 0.0; naik.terobos = 4.0
+	naik.v = move_toward(naik.v, maks, dt * (8.0 if maks < naik.v else (5.0 if naik.id == "geng" else 2.8))); naik.s = minf(naik.L, s + naik.v * dt); p.gas = 1.0 if maks > naik.v else 0.0; var lama: float = p.laju; _letak(false, dt); p.motor.ayun(dt, clampf((naik.v - lama) / dt, -8, 4), 0, naik.v); p.motor.rem(1.0 if maks < lama - .2 else 0.0)
 	if naik.has("sopir"): naik.sopir.setang(p.motor.jenis, naik.v < .7, 0.0)
 	if sis < .8: _sampai(true)
 func lewati() -> void:
 	if _sibuk: return
+	if naik.get("id", "") == "geng" and u.hukum.bintang > 0: u.pesan("Polisinya masih nempel. Pegangan!", 3); return
 	if not naik.is_empty(): _sampai(false)
 	elif not ka.is_empty(): _ka_sampai(true)
 func henti() -> void:
@@ -82,7 +93,9 @@ func _sampai(habis: bool) -> void:
 	_sibuk = true; await u.gelapkan(); if not habis: u.nasib.maju((naik.L - naik.s) / 13.0 / Nasib.DETIK_PER_JAM)
 	var ke: Vector3 = naik.ke; var uj: Vector3 = naik.c.sample_baked(naik.L); var h: float = u.pemain.arah; var tj := uj; if Vector2(ke.x - uj.x, ke.z - uj.z).length() < 420.0: tj = ke
 	for k in u.GEDUNG: var m: Array = u.dunia.D.tempat[k].titik.masuk; if Vector2(m[0] - ke.x, m[2] - ke.z).length() < 2: h = m[3]
-	var n: String = naik.n; _lepas(tj, h); u.pesan("Sampai: " + n); _sibuk = false; await u.terangkan()
+	var n: String = naik.n; var gg: bool = naik.id == "geng"; _lepas(tj, h); if gg: u.geng.sampai_markas()
+	else: u.pesan("Sampai: " + n)
+	_sibuk = false; await u.terangkan()
 func _lepas(P: Vector3, h: float) -> void:
 	var p: Pemain = u.pemain; var m := p.motor; if p.orang.get_parent() != p: p.orang.get_parent().remove_child(p.orang); p.add_child(p.orang); p.orang.helm.visible = false; p.orang.A.stop(); p.orang.kini = ""
 	p.orang.position = Vector3.ZERO; p.orang.rotation = Vector3.ZERO; p.orang.visible = true; if m: p.remove_child(m); m.queue_free()

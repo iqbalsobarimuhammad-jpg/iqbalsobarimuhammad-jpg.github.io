@@ -18,7 +18,7 @@ static func _buat_tokoh(j: String, bahan: Material, acak: RandomNumberGenerator,
 		if m.name == "helm": o.helm = m; m.visible = pakai_helm; m.mesh = load("res://aset/tokoh/%s_helm.res" % j); m.material_override = bahan
 		else: o.badan = m
 	o.A = g.find_children("*", "AnimationPlayer", true, false)[0]; o.luwes = Luwes.new(); o.luwes.akar = g; g.find_children("*", "Skeleton3D", true, false)[0].add_child(o.luwes); o.luwes.active = false; Tokoh.pasang(o); Wajah.pasang(o)
-	if j.begins_with("tk_w") and j != "tk_wati": Tokoh.acakkan(o, acak)
+	if j.begins_with("tk_w") and j.length() == 5: Tokoh.acakkan(o, acak)
 	if pakai_helm: var q := [Color(.03, .03, .035), Color(.6, .05, .05), Color(.75, .75, .75), Color(.05, .30, .12), Color(.08, .14, .4)]; o.helm.set_instance_shader_parameter("w_dua", q[acak.randi() % q.size()])
 	Rambut.helm(o); return o
 ## alfa 0 = pakai warna asli kainnya
