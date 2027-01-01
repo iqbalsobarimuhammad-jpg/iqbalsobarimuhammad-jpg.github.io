@@ -71,7 +71,7 @@ func _balap(id: String, taruhan: int) -> void:
 	u.cerita.bayar(taruhan); var c := Curve3D.new(); c.bake_interval = 2.0; for q in A: if c.point_count == 0 or c.get_point_position(c.point_count - 1).distance_to(Vector3(q.x, 0, q.y)) > 1.0: c.add_point(Vector3(q.x, 0, q.y))
 	var n := c.get_baked_length(); D.merge({"c": c, "m": n, "taruhan": taruhan, "cek": [], "i": 0, "jarak": 0.0}); var s := 170.0
 	while s < n - 90.0: D.cek.append(s); s += 170.0
-	D.cek.append(n - 4.0); var J: Array = ["bullet", "sport", "bebek", "matic"] if p.motor.dua else ["balap", "sedan", "hatch", "safari"]; var sf: Array = p.motor.sifat()
+	D.cek.append(n - 4.0); var J: Array = ["sport", "matic", "sport", "bebek"] if p.motor.dua else ["balap", "sedan", "bullet", "safari"]; var sf: Array = p.motor.sifat()
 	for i in 4:   # tiga lawan dan pemain, dua baris
 		var g := 14.0 - int(i / 2) * 8.0; var l := 1.5 if i % 2 else -1.5
 		if i == 3: _taruh_pemain(c, g, l); break

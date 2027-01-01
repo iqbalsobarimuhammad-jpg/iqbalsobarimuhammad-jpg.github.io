@@ -14,7 +14,7 @@ func _ready() -> void:
 	nama = Label.new(); nama.add_theme_font_size_override("font_size", 21); v.add_child(nama)
 	isi = Label.new(); isi.add_theme_font_size_override("font_size", 25); isi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; isi.custom_minimum_size.y = 72; v.add_child(isi)
 	lanjut = Label.new(); lanjut.text = "ketuk untuk lanjut"; lanjut.add_theme_font_size_override("font_size", 15); lanjut.add_theme_color_override("font_color", Color(1, 1, 1, .55)); lanjut.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; v.add_child(lanjut)
-	baris = VBoxContainer.new(); baris.add_theme_constant_override("separation", 9); baris.mouse_filter = MOUSE_FILTER_IGNORE; add_child(baris); get_viewport().size_changed.connect(_susun)
+	baris = VBoxContainer.new(); baris.add_theme_constant_override("separation", 9); baris.mouse_filter = MOUSE_FILTER_IGNORE; add_child(baris); get_viewport().size_changed.connect(_susun); kotak.minimum_size_changed.connect(func(): _susun.call_deferred())   # tinggi teks dua baris baru ketahuan sesudah lebarnya dipasang
 func _susun() -> void:
 	if aman.size == Vector2.ZERO: return
 	var l := minf(aman.size.x - 40.0, 980.0); var x := aman.position.x + (aman.size.x - l) / 2
