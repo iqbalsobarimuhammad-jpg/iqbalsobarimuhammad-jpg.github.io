@@ -73,8 +73,9 @@ func gaya_() -> void:   # satu tempat, banyak tokoh: dipotong mengikuti ketukan
 	jam(9.0); u.lalu.atur(12); u.pindah(Vector3(30, 0, -36), 0); await t.tunggu(.8); kosong(u.pemain.global_position, 14.0); var p: Pemain = u.pemain; var P := p.global_position; u.pemain.hadap = .5
 	var R := [{"dasar": 0, "rambut": "undercut", "baju": "flanel", "w": 2, "mata": "hitam"}, {"dasar": 2, "rambut": "ekor", "baju": "kaos", "w": 3, "celana": 1}, {"dasar": 1, "rambut": "cepak", "baju": "batik", "jenggot": "penuh", "badan": {"gemuk": .9}}, {"dasar": 2, "topi": "kerudung", "baju": "flanel", "w": 1}, {"dasar": 0, "rambut": "asli", "topi": "snap", "masker": "kain", "baju": "kaos", "w": 4, "badan": {"otot": .9}}, {"dasar": 1, "rambut": "asli", "mata": "hitam", "baju": "kaos", "w": 1, "cat": 2}]
 	for i in R.size():
-		var g: Dictionary = Gaya.AWAL.duplicate(true); g.merge(R[i], true); u.cerita.V.gaya = g; u.gaya.pakai(); p.taruh(P, .5 - PI / 2); await t.tunggu(.5); var a: float = .5 + [-.5, .45, -.2, .6, -.6, .2][i]
-		await rekam("gaya%d" % i, .9, func(w: float) -> void: var d := Vector3(sin(a), 0, cos(a)); lihat(P + d * (1.75 - w * .3) + Vector3(0, 1.5, 0), P + Vector3(0, 1.36, 0), 42))
+		var g: Dictionary = Gaya.AWAL.duplicate(true); g.merge(R[i], true); u.cerita.V.gaya = g; u.gaya.pakai(); p.taruh(P, .5 - PI / 2); var a: float = .5 + [-.5, .45, -.2, .6, -.6, .2][i]; var toleh := func(_w: float) -> void: u.yaw = a + PI; u._yaw = u.yaw; u.pitch = -.16
+		toleh.call(0.0); await t.tunggu(.6)
+		await rekam("gaya%d" % i, .9, func(w: float) -> void: var d := Vector3(sin(a), 0, cos(a)); lihat(P + d * (1.75 - w * .3) + Vector3(0, 1.5, 0), P + Vector3(0, 1.36, 0), 42), toleh)
 	u.cerita.V.gaya = Gaya.AWAL.duplicate(true); u.gaya.pakai()
 # ------------------------------------------------------------------ malam, mobil dan balapan
 func mobil_() -> void:   # deretan mobil dengan neon
