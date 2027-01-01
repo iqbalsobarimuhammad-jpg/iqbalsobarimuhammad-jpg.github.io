@@ -13,6 +13,7 @@ func main_(a: Array) -> void:
 func gambar(ya: bool) -> void: RenderingServer.render_loop_enabled = ya; RenderingServer.viewport_set_update_mode(get_viewport().get_viewport_rid(), RenderingServer.VIEWPORT_UPDATE_ALWAYS if ya else RenderingServer.VIEWPORT_UPDATE_DISABLED)
 func jam(j: float, c := "cerah") -> void: u.cuaca.paksa(c, 90); u.nasib.jam = j; u.nasib.beku = true; u.nasib.segar(true); u.atur.malam = j > 18.4 or j < 5.6; u.suasana_(Nasib.gelap_di(j), j)
 func T(o: Node3D) -> Vector3: return o.get_global_transform_interpolated().origin
+func tegak() -> bool: var v := get_viewport().get_visible_rect().size; return v.y > v.x
 func lihat(dari: Vector3, ke: Vector3, fov := 50.0, miring := 0.0) -> void: var v := get_viewport().get_visible_rect().size; K.fov = fov if v.x > v.y else minf(fov * 1.45, 88.0); K.look_at_from_position(dari, ke); K.rotate_object_local(Vector3.FORWARD, miring)
 func lentur(n: String, v: Vector3, k := .12) -> Vector3: halus[n] = (halus[n] as Vector3).lerp(v, k) if halus.has(n) else v; return halus[n]
 ## kam(t) menaruh kamera sebelum menggambar, tiap(t) dipanggil setiap langkah fisika (60 per detik)
@@ -128,7 +129,7 @@ func blokade_() -> void:   # bintang empat: dua mobil menutup jalan
 	var X := []; var B := c.sample_baked(s + 66.0); var a := (c.sample_baked(s + 69.0) - B).normalized(); var n := Vector3(-a.z, 0, a.x)
 	for i in [-1, 1]:
 		var x: Hukum.Unit = H._mobil("sedan", B + n * i * 2.7, atan2(-n.z, n.x) + .22 * i); x.blok = true; x.o = H._polisi(); H.add_child(x.o); var q: Vector3 = B + n * i * 1.35 + a * 2.2; q.y = u.dunia.tinggi_di(q.x, q.z, 1.0); x.o.global_position = q; x.o.helm.visible = false; x.o.rotation.y = atan2(-a.x, -a.z); x.o.main_("Diam", 1.0, 0); x.o.reset_physics_interpolation(); lampu_sirine(x.k); X.append(x)
-	await rekam("blokade", 3.6, func(w: float) -> void: kedip(X, w); var C := B + a * (5.2 - w * .3) - n * (.9 - w * .25); C.y = u.dunia.tinggi_di(C.x, C.z, 1.0) + 1.5; lihat(C, B - a * 16.0 + Vector3(0, 1.0, 0), 50), func(_w): setir(c, 18.0); H.lihat = 0); H.bersihkan(); await lepas(); H.aktif = false
+	await rekam("blokade", 3.6, func(w: float) -> void: kedip(X, w); var C := B + (a * (7.9 - w * .3) - n * (.35 - w * .1) if tegak() else a * (5.2 - w * .3) - n * (.9 - w * .25)); C.y = u.dunia.tinggi_di(C.x, C.z, 1.0) + 1.5; lihat(C, B - a * 16.0 + Vector3(0, 1.0, 0), 50), func(_w): setir(c, 18.0); H.lihat = 0); H.bersihkan(); await lepas(); H.aktif = false
 func heli_() -> void:   # bintang lima, malam: lampu sorot helikopter
 	var H: Heli = u.heli; var p: Pemain = u.pemain; jam(21.0); u.cuaca.basah = .8; u.lalu.atur(0); u.pindah(Vector3(112, 0, -5.4), -.62); await t.tunggu(.6); u.hukum.aktif = true; u.hukum.bintang = 5; u.hukum._isi = 1e6; u.hukum._blokade = 1e6; H._tunda = .1; H._muter = 0; u.kelahi.aktif = false; await t.tunggu(.6)
 	u.hukum.U.map(func(x): u.hukum._buang(x)); u.hukum.U.clear(); var d := Vector3(cos(-.62), 0, -sin(-.62)); H.g.position = p.global_position - d * 45.0 + Vector3(0, 30, 12); H.g.reset_physics_interpolation(); H._cari = 0
@@ -149,7 +150,7 @@ func tembak() -> void:   # berlindung di balik mobil, lalu menembak; polisi memb
 		u.nasib.sehat = 100; H.lihat = 0; H.pegang = 0
 		if fmod(w, 1.6) > .7: u.kontrol.jari[7] = "pukul"
 		else: u.kontrol.jari.erase(7)
-	print("peluru ", D.peluru("smg")); await rekam("tembak", 5.0, func(w: float) -> void: var Q := T(p); lihat(Q + n * (2.9 - w * .1) - d * 1.0 + Vector3(0, 1.62, 0), Q + d * 2.6 + Vector3(0, 1.18, 0) - n * .4, 54); kedip(X, w), tiap); u.kontrol.jari.erase(7); print("peluru ", D.peluru("smg"))
+	print("peluru ", D.peluru("smg")); await rekam("tembak", 5.0, func(w: float) -> void: var Q := T(p); lihat(Q + (n * 1.05 - d * (2.7 - w * .1) if tegak() else n * (2.9 - w * .1) - d * 1.0) + Vector3(0, 1.62, 0), Q + d * 2.6 + Vector3(0, 1.18, 0) - n * (-.15 if tegak() else .4), 54); kedip(X, w), tiap); u.kontrol.jari.erase(7); print("peluru ", D.peluru("smg"))
 	H.bersihkan(); H.aktif = false; u.lindung.lepas(); s.queue_free(); D.pakai = ""; D._pasang(); D.bubar()
 func tabrak() -> void:   # motor menabrak mobil, pengendaranya terpental; gerak lambat
 	var p: Pemain = u.pemain; jam(16.6); u.lalu.atur(6); u.hukum.aktif = false; u.tabrakan.bisa_lempar = true; u.pindah(Vector3(112, 0, -5.4), 0); await t.tunggu(.3); await punya("sport", Color(.75, .04, .03)); u.kontrol.set_process(false)

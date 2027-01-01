@@ -28,6 +28,7 @@ def pita(t):
         for s in (0,1):   # ujung robek
             for i in range(4): y=i*h/4; X=0 if s==0 else q.width; z=12 if s==0 else -12; kd.polygon([(X,y),(X+z,y+h/8),(X,y+h/4)],fill=0)
         q.putalpha(k); q=q.rotate(2.6 if j==0 else -1.6,expand=True,resample=Image.BICUBIC); hs.append(q)
+    hs=[q if M=='h' or q.width<=980 else q.resize((980,q.height*980//q.width),Image.LANCZOS) for q in hs]
     O=[]
     for j,q in enumerate(hs):
         b=Image.new('RGBA',(q.width+60,q.height+60)); m=q.getchannel('A').point(lambda v:v*6//10); b.paste((0,0,0,255),(34,42),m); b=b.filter(ImageFilter.GaussianBlur(11)); b.alpha_composite(q,(30,30)); O.append(b)
