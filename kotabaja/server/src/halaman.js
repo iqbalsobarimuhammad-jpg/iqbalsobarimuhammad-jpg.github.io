@@ -30,7 +30,7 @@ export function halaman(p, url, env) {
     else { status = 400; isi = bungkus('TKP: Kota Baja', '<h1>TKP: Kota Baja</h1><p>Linknya tidak lengkap. Buka dari tombol Main Story di dalam game.</p>', '', nonce); }
   } else if (p === '/admin') { google = true; isi = bungkus('Izin Main Story', `<h1>Izin Main Story</h1><p id="kabar" role="status"></p><div id="google"></div><div id="daftar" hidden><button id="segar">Muat ulang daftar</button><h2 id="j_minta"></h2><ul class="d" id="minta"></ul><h2 id="j_boleh"></h2><ul class="d" id="boleh"></ul><h2 id="j_tolak"></h2><ul class="d" id="tolak"></ul></div>`, `${klien}${ALAT}${ADMIN}`, nonce, true); }
   else if (p === '/privasi') isi = bungkus('Privasi TKP: Kota Baja', PRIVASI, '', nonce);
-  else if (p === '/') isi = bungkus('TKP: Kota Baja', '<h1>TKP: Kota Baja</h1><p>Ini server izin Main Story. Main Story diminta dari dalam game.</p><p><a href="/privasi">Privasi</a></p>', '', nonce);
+  else if (p === '/') isi = bungkus('TKP: Kota Baja', '<h1>TKP: Kota Baja</h1><p>Game dunia terbuka untuk Android tentang hidup di kota pabrik karangan. Masih versi beta, untuk umur 18 tahun ke atas.</p><p>Hidup bebas di kotanya bisa dimainkan tanpa akun. Main Story dibagikan terbatas: pemain memintanya dari dalam game dengan masuk memakai akun Google, lalu pembuat game memberi izin.</p><p>Dari akun Google hanya alamat Gmail dan nomor akunnya yang dipakai, untuk mencatat siapa yang sudah diizinkan.</p><p><a href="/privasi">Kebijakan privasi</a></p>', '', nonce);
   else { status = 404; isi = bungkus('Tidak ada', '<h1>Halaman tidak ada</h1>', '', nonce); }
   // tombol Google menempelkan gaya langsung di elemennya, jadi gaya (bukan skrip) dilonggarkan di halaman masuk
   const g = google ? 'https://accounts.google.com/gsi/' : '';

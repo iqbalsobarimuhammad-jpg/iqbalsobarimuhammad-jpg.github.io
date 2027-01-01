@@ -8,6 +8,6 @@
   "observability": { "enabled": false }, // tidak ada catatan siapa main apa
   "durable_objects": { "bindings": [{ "name": "PUSAT", "class_name": "Pusat" }, { "name": "GUDANG", "class_name": "Gudang" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Pusat", "Gudang"] }],
-  "vars": { "GOOGLE_KLIEN": "" } // ID klien "Web application" dari Google Cloud. Bukan rahasia.
+  "vars": { "GOOGLE_KLIEN": "625892656440-iss45s8ol61csempamdpbspcv2u5naf6.apps.googleusercontent.com" } // ID klien "Web application" dari Google Cloud. Bukan rahasia.
   // Rahasia: ADMIN = Gmail yang boleh membuka /admin (diisi di dasbor Cloudflare). UNGGAH = sandi acak pintu unggah, hanya ada selama unggah.mjs berjalan
 }
