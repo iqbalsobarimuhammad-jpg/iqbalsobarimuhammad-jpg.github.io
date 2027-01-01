@@ -14,7 +14,7 @@ V={
 '1-tes-las':('las_',[('las1',60,126,1.0,None,[('PRAKTEK NGELAS BENERAN?',.15,2.15,'las')]),
   ('calo00',0,999,1.05,DLG,[('MAU KERJA DI PABRIK',.2,2.4,'atas')]),('calo02',0,999,1.05,DLG,[('KURSINYA UDAH DIPESEN',2.6,5.2,'atas')]),('calo04',0,999,1.05,DLG,[('SISA 4 KURSI, 200 PELAMAR',.3,3.6,'atas')]),('calo06',0,999,1.05,DLG,[('NYOGOK ATAU JUJUR?',1.2,4.4,'atas')]),
   ('bilik',0,26,1.05,None,[]),('broto02',0,999,1.05,DLG,[]),('broto04',0,999,1.05,DLG,[]),
-  ('setel0',0,102,1.05,POP,[('ATUR AMPERE',.4,3.2,'atas')]),('las0',0,210,1.0,None,[('DUA JEMPOL, TANGAN JANGAN GEMETAR',.5,3.4,'las'),('ELEKTRODANYA NEMPEL!',-1,2.3,'las')]),('ketok0',0,62,1.05,None,[('KETOK KERAKNYA',.2,1.95,'las')]),
+  ('setel0',0,102,1.05,POP,[('ATUR AMPERE',.4,3.2,'atas')]),('las0',0,210,1.0,None,[('DUA JEMPOL, TANGAN JANGAN GEMETAR',.5,3.4,'las'),('TANGAN GOYANG DIKIT...',-1,2.2,'las2')]),('ketok0',0,62,1.05,None,[('KETOK KERAKNYA',.2,1.95,'las')]),
   ('las2',66,126,1.0,None,[]),('hasil',20,100,1.05,(.5,.72,1.0,1.18),[]),('nilai00',0,86,1.05,DLG,[('LULUS ATAU NGGAK?',.6,2.8,'atas')])],
   [('senja2',20,0,'broto04',.50),('koplo1',14.3,'setel0','hasil',.42)]),
 '2-sopir-ambulans':('ambulans_',[('klinik',150,206,1.0,None,[('SOPIR AMBULANS DADAKAN',.15,1.8,'kiri')]),
@@ -24,7 +24,7 @@ V={
 '3-rampok-toko':('rampok_',[('toko',16,222,1.06,POP4,[('UANG DI DOMPET TINGGAL 35 RIBU',.2,3.0,'kiri'),('NEKAT...',4.4,6.5,'atas')]),('tas',0,156,1.06,None,[('MAKIN LAMA, MAKIN PENUH',1.6,4.6,'bawah')]),
   ('kabur',18,102,1.06,None,[('LARI!',.15,1.9,'kiri')]),('kejar',6,178,1.06,None,[('POLISI LANGSUNG DATANG',.3,2.8,'kiri'),]),('adang',22,128,1.06,None,[('LOLOS ATAU KETANGKEP?',.5,3.1,'kiri')])],
   [('tegang',0,0,'tas',.9),('kejar',0,'kabur','adang',.52)]),
-'4-diajak-geng':('geng_',[('dering',0,100,1.18,POP,[('ABIS LOLOS DARI POLISI...',.15,2.9,'atas')]),('imas00',0,999,1.15,DLG,[]),('imas04',0,999,1.15,DLG,[]),('imas05',0,999,1.15,DLG,[('IKUT, ATAU JALAN SENDIRI?',1.6,6.2,'atas')]),
+'4-diajak-geng':('geng_',[('ribut',176,228,1.2,None,[('TAWURAN, 8 LAWAN 8',.12,1.7,'kiri')]),('dering',0,100,1.18,POP,[('AWALNYA CUMA DITELEPON...',.15,2.9,'atas')]),('imas00',0,999,1.15,DLG,[]),('imas04',0,999,1.15,DLG,[]),('imas05',0,999,1.15,DLG,[('IKUT, ATAU JALAN SENDIRI?',1.6,6.2,'atas')]),
   ('markas',0,80,1.03,None,[('MASUK ANAK JANGKAR',.2,2.4,'kiri')]),('hadap',0,76,1.2,None,[('MALAMNYA, REBUTAN WILAYAH',.2,2.4,'kiri')]),('ribut',34,326,1.2,None,[('PIPA BESI LAWAN PIPA BESI',2.0,4.8,'kiri'),('KAMU PILIH PIHAK SIAPA?',-3.0,9.6,'kiri')])],
   [('tegang',0,0,'imas05',.9),('senja1',20,'markas','markas',.5),('geng',0,'hadap','ribut',.46)]),
 '5-balapan-liar':('balap_',[('tengah',60,110,1.18,None,[('BALAPAN LIAR JAM 10 MALAM',.12,1.62,'kiri')]),('ipul',10,173,1.15,POP4,[('BERANI TARUHAN BERAPA?',1.6,5.2,'atas')]),('start',15,290,1.18,None,[('SEJUTA. MENANG DAPAT 3 JUTA',.3,3.2,'kiri'),('GAS!',4.3,6.0,'kiri')]),
@@ -102,7 +102,7 @@ def bingkai(n):
             if g<0 or o<=0: continue
             b_=C['P'][t]; e=1-(1-min(1,g/7))**3; x0=30 if l=='kiri' else (W-b_.width)//2; x=int(x0-(1-e)*(b_.width+x0+40))
             if o<5: x+=int((1-o/5)**2*(W+100))
-            im.paste(b_,(x,{'kiri':int(H*.335),'atas':14,'bawah':int(H*.80),'las':int(H*.155)}[l]),b_)
+            im.paste(b_,(x,{'kiri':int(H*.335),'atas':14,'bawah':int(H*.80),'las':int(H*.155),'las2':int(H*.60)}[l]),b_)
         if k<3 and n and s[3]!=1.05 and nm not in('pejabat',): im=Image.blend(im,Image.new('RGB',(W,H),(255,255,255)),.22*(1-k/3))
         if n<4: im=Image.blend(Image.new('RGB',(W,H)),im,(n+1)/5)
         return im
@@ -116,10 +116,10 @@ def bingkai(n):
     if c<6: im=Image.blend(im,Image.new('RGB',(W,H),(255,255,255)),.9*(1-c/6))
     if KARTU-c<16: im=Image.blend(Image.new('RGB',(W,H)),im,(KARTU-c)/16)
     return im
-def tempel():   # las pertama: bingkai saat elektrodanya menempel (baris TEMPEL di catatan) atau perkiraan
-    m=re.search(r'^TEMPEL (\d+)',open(D+'f-las_.log').read(),re.M); return int(m[1]) if m else 130
+def tempel():   # bingkai las pertama saat busurnya mati karena elektroda menempel
+    t=[(i,np.asarray(Image.open(f).convert('L').resize((96,54))).mean()) for i in range(40,210) if os.path.exists(f:=D+f'f_las0_{i:04d}.jpg')]; m=np.median([x[1] for x in t]); return next((i for i,x in t if x<m*.75),130)
 def ruas(q):
-    v,a,b,o=q; awal(v); e=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-threads','2',o],stdin=subprocess.PIPE)
+    v,a,b,o=q; awal(v); e=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264','-preset','medium','-crf','21','-pix_fmt','yuv420p','-threads','2',o],stdin=subprocess.PIPE)
     for n in range(a,b): e.stdin.write(bingkai(n).tobytes())
     e.stdin.close(); return e.wait()
 # ---------------- suara
